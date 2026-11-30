@@ -241,3 +241,12 @@ def test_monitor_alarms_on_the_page_with_regional_shift():
     assert "<b>Тревога</b>" not in html and "MON" in html          # escaped JSON, lane drawn
     assert build_view(x, ch, fs, {})["monitor"] is None
     assert build_view(x, ch, fs, {}, monitor={"alarms": []})["monitor"] is None
+
+
+def test_burden_trend_bins_long_record():
+    from neurolens.outputs.regional_view import _burden_trend
+    al = [{"type": "seizure", "t0": 600.0, "t1": 660.0}, {"type": "iic", "t0": 1000.0, "t1": 1010.0}]
+    t = _burden_trend(al, 3600.0)
+    assert t["bin_s"] == 75.0 and len(t["seizure_fraction"]) == 48 and t["peak_bin"] == 8
+    assert t["peak_fraction"] == 0.8 and sum(t["alarm_count"]) == 2
+    assert _burden_trend([], 600.0)["peak_bin"] is None and _burden_trend(al, 0) is None

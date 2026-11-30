@@ -108,6 +108,27 @@ def _alarm_shift(series: Mapping, t0: float, t1: float, base_windows: int = 6) -
     return out[:3]
 
 
+def _burden_trend(alarms: list[dict], duration_s: float, max_bins: int = 48) -> dict | None:
+    """Seizure-type alarm coverage and alarm counts per time bin (for long recordings)."""
+    if duration_s <= 0:
+        return None
+    nb = int(max(1, min(max_bins, np.ceil(duration_s / 60.0))))
+    w = duration_s / nb
+    cov = [0.0] * nb
+    cnt = [0] * nb
+    for a in alarms:
+        i0 = min(nb - 1, int(a["t0"] // w))
+        cnt[i0] += 1
+        if a["type"] in ("seizure", "status_epilepticus"):
+            for i in range(nb):
+                lo, hi = i * w, (i + 1) * w
+                cov[i] += max(0.0, min(hi, a["t1"]) - max(lo, a["t0"]))
+    frac = [round(min(1.0, c / w), 3) for c in cov]
+    peak = int(np.argmax(frac)) if any(frac) else None
+    return {"bin_s": round(w, 1), "seizure_fraction": frac, "alarm_count": cnt,
+            "peak_bin": peak, "peak_fraction": frac[peak] if peak is not None else 0.0}
+
+
 def _monitor(m: Mapping | None, series: Mapping) -> dict | None:
     """Alarms and burden of a ``MonitorSummary`` (dict) placed on the page's time axis."""
     if not m or not m.get("alarms") and not m.get("seizure_burden"):
@@ -120,7 +141,7 @@ def _monitor(m: Mapping | None, series: Mapping) -> dict | None:
                    "channels": a.get("channels") or [], "where": _event_regions(a.get("channels") or []),
                    "ru": msg.get("ru", ""), "uz": msg.get("uz", ""), "critical": bool(a.get("is_critical_finding")),
                    "shift": _alarm_shift(series, float(a["t_start"]), float(a["t_end"]))})
-    return {"alarms": al, "burden": m.get("seizure_burden"), "per_hour": m.get("alarms_per_hour"),
+    return {"alarms": al, "trend": _burden_trend(al, float(series["duration_s"])), "burden": m.get("seizure_burden"), "per_hour": m.get("alarms_per_hour"),
             "budget": m.get("false_alarm_budget_per_hour"), "within_budget": m.get("within_budget"),
             "warnings": [str(w) for w in (m.get("warnings") or [])][:5]}
 
