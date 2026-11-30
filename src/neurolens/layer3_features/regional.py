@@ -189,7 +189,8 @@ LEFT_OF = {"Fp1": "Fp2", "F3": "F4", "F7": "F8", "C3": "C4", "T3": "T4", "T5": "
 
 
 def regional_series(signal: np.ndarray, channels: Sequence[str], fs: float, win_s: float = 10.0,
-                    max_windows: int = 720, max_sample_s: float = 30.0, spatial: str = "car") -> dict:
+                    max_windows: int = 720, max_sample_s: float = 30.0, spatial: str = "car",
+                    geometry: tuple | None = None) -> dict:
     """Non-overlapping windows over the whole recording (window lengthened so that at most ``max_windows`` remain).
 
     Returns relative band power per channel and window (delta/theta/alpha/beta, share of 1-30 Hz), log10 absolute alpha
@@ -197,7 +198,9 @@ def regional_series(signal: np.ndarray, channels: Sequence[str], fs: float, win_
     over the standard 10-20 electrodes when at least 8 are present (otherwise the recorded reference is kept, e.g. PSG with mastoid references), computed per window (memory stays small for 24-hour recordings). When a window is
     longer than ``max_sample_s`` seconds only its first ``max_sample_s`` seconds are analysed (a representative sample).
     ``spatial="laplacian"`` (increment 99) replaces the common average by the spherical-spline surface Laplacian (CSD) of the good
-    electrodes of each window; artefact flags still come from the raw voltages.
+    electrodes of each window; artefact flags still come from the raw voltages.  ``geometry=(names, xyz)`` (increment 100) fits the
+    Laplacian on a dense montage: ``names`` are channel names of ``channels`` with positions ``xyz`` (unit sphere); the CSD is
+    evaluated at the standard electrodes.
     Scalp mapping only (no source localisation)."""
     idx = usable_channels(signal, channels)
     if len(idx) < 3:
@@ -217,6 +220,10 @@ def regional_series(signal: np.ndarray, channels: Sequence[str], fs: float, win_
     m = int(min(win_s, max_sample_s) * fs)
     max_ptp = MAX_PTP_UV if car else MAX_PTP_UV_SPARSE          # sleep PSG montages: slow waves reach 200-300 uV (increments 79-80 used 500)
     need = min(MIN_GOOD_CHANNELS, len(idx))
+    if lap and geometry is not None:
+        gnames = list(geometry[0])
+        g_idx = [list(channels).index(c) for c in gnames]                      # rows of the dense montage in the signal
+        g_rows = [gnames.index(next(c for c in gnames if canonical(c) == nm)) for nm in names]   # standard electrodes within it
     rel = {b: [] for b in SERIES_BANDS}
     lab = {b: [] for b in SERIES_BANDS}
     abs_alpha, artefact, bad = [], [], []
@@ -228,7 +235,14 @@ def regional_series(signal: np.ndarray, channels: Sequence[str], fs: float, win_
         good = np.ptp(x, axis=1) <= max_ptp                       # increment 82: rejection per channel and window
         if not good.any():
             good = np.ones(len(idx), bool)
-        if lap:
+        if lap and geometry is not None:
+            from .laplacian import surface_laplacian
+            gnames, gxyz = geometry
+            xa = sig[g_idx, w * n:w * n + m].astype(float)
+            xa = np.nan_to_num(xa, nan=0.0, posinf=0.0, neginf=0.0)
+            good_a = np.ptp(xa, axis=1) <= max_ptp
+            x = surface_laplacian(xa, gnames, good_a, gxyz)[g_rows] if good_a.sum() >= 8 else x - x.mean(axis=0, keepdims=True)
+        elif lap:
             from .laplacian import surface_laplacian
             x = surface_laplacian(x, names, good) if good.sum() >= 4 else x - x.mean(axis=0, keepdims=True)
         elif car:
