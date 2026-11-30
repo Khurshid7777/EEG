@@ -5,6 +5,7 @@
 # product can compare with the record (see layer5_reasoning/atlas.py); null = reference text only.
 version: "1"
 review_status: unreviewed
+sources_checked_2026-12-02: ["Cambridge: How to Read an EEG, Maturation (PDR at 3 mo, alpha range 2-3 y; spindles asynchronous <3 mo, synchronous 6 mo)", "Piantoni, Halgren, Cash 2016 PMC4842069 (slow frontal / fast centroparietal spindles, overlapping)", "Cavanagh & Frank 2014 (frontal midline theta, midcingulate)"]
 entries:
   # ---- wake, eyes closed
   - {id: pdr_adult, state: wake_ec, age_min: 18, age_max: 200, region: occipital, checkable: pdr_age_band,
@@ -14,11 +15,11 @@ entries:
      expect_ru: "ЗДР ~8–10 Гц к 6–10 годам, к подростковому возрасту — 10 Гц и выше (взрослый диапазон).",
      pitfall_ru: "Задние медленные волны юности (8–14 лет) — норма: ритмичные дельта/тета затылочно, исчезают при открывании глаз."}
   - {id: pdr_child_early, state: wake_ec, age_min: 3, age_max: 6, region: occipital, checkable: pdr_age_band,
-     expect_ru: "ЗДР ~8 Гц к 3 годам; 6–10 Гц допустимо.", pitfall_ru: "Выраженная тета-доминанта после 5 лет требует оценки вне дремоты."}
+     expect_ru: "ЗДР достигает альфа-диапазона к 2–3 годам; 6–10 Гц допустимо.", pitfall_ru: "Выраженная тета-доминанта после 5 лет требует оценки вне дремоты."}
   - {id: pdr_toddler, state: wake_ec, age_min: 1, age_max: 3, region: occipital, checkable: pdr_age_band,
-     expect_ru: "ЗДР ~5–6 Гц к 12 мес, растёт до ~8 Гц к 3 годам.", pitfall_ru: "У детей этого возраста бодрствование с закрытыми глазами получить трудно: оценивать по всей записи."}
+     expect_ru: "Реактивный ЗДР появляется ~3 мес (3–4 Гц), ускоряется; к 12 мес описывают 5–6 или 6–8 Гц (источники расходятся), альфа-диапазон — к 2–3 годам.", pitfall_ru: "Числа к году в источниках расходятся — полосу возраст-норм считать ориентиром, нужна ревизия. У детей этого возраста бодрствование с закрытыми глазами получить трудно."}
   - {id: pdr_infant, state: wake_ec, age_min: 0, age_max: 1, region: occipital, checkable: pdr_age_band,
-     expect_ru: "ЗДР ~3–4 Гц в 3–4 мес, ~5–6 Гц к 12 мес.", pitfall_ru: "Не оценивать как «замедление» без поправки на возраст."}
+     expect_ru: "Реактивный ЗДР ~3–4 Гц появляется около 3 мес и постепенно ускоряется (6–8 → 7–9 Гц на первом году по ряду источников).", pitfall_ru: "Не оценивать как «замедление» без поправки на возраст."}
   - {id: posterior_dominance, state: wake_ec, age_min: 3, age_max: 200, region: occipital, checkable: posterior_alpha_dominance,
      expect_ru: "Альфа максимальна в затылочных/теменных областях и выше, чем в лобных (передне-задний градиент).",
      pitfall_ru: "Лобная альфа (передняя альфа-вариация), бета при препаратах (бензодиазепины/барбитураты) нарушают градиент."}
@@ -49,10 +50,10 @@ entries:
      pitfall_ru: "Имитирует генерализованную эпилептиформную активность."}
   # ---- N2 / N3 / REM
   - {id: spindles, state: n2, age_min: 0.2, age_max: 200, region: central, checkable: null,
-     expect_ru: "Веретёна сна 11–16 Гц; «медленные» (~12 Гц) — лобно, «быстрые» (~14 Гц) — центрально-теменно; в первые месяцы асинхронны.",
+     expect_ru: "Веретёна сна 11–16 Гц; у взрослых «медленные» (~9–12 Гц) — лобно, «быстрые» (~13–15 Гц) — центрально-теменно (топографии заметно перекрываются); у детей появляются с 6–9 нед–2 мес, до ~3 мес асинхронны, синхронизируются к ~6 мес.",
      pitfall_ru: "Единичная асимметрия веретён малозначима; оценивать при стойкой находке."}
   - {id: kcomplex, state: n2, age_min: 0.5, age_max: 200, region: central, checkable: null,
-     expect_ru: "K-комплексы (фронто-вертексные, с ~5–6 мес) и вертекс-волны в N1–N2.", pitfall_ru: "Острый компонент K-комплекса может имитировать спайк."}
+     expect_ru: "K-комплексы (фронто-вертексные) и вертекс-волны в N1–N2; возраст их появления в этой ревизии источниками не подтверждён.", pitfall_ru: "Острый компонент K-комплекса может имитировать спайк."}
   - {id: n3_frontal, state: n3, age_min: 3, age_max: 200, region: frontal, checkable: sleep_frontal_delta,
      expect_ru: "N3: высокоамплитудная дельта с лобным преобладанием (передне-задний градиент); к подростковому возрасту мощность дельта снижается, у пожилых N3 меньше.",
      pitfall_ru: "Относительную мощность в сне по областям не использовать (инкр. 79–80); использовать абсолютную log10."}
