@@ -70,6 +70,9 @@ def _regional(args) -> int:
 
     patient = PatientInfo(age_years=args.age) if args.age is not None else None
     sig = ingest(args.file, patient=patient) if patient else ingest(args.file)
+    if args.symptoms:
+        from .contracts.signal import ClinicalContext as _CC
+        sig.context = _CC(symptoms=[x.strip() for x in args.symptoms.split(";") if x.strip()], handedness=args.handedness)
     out = Pipeline(provider_pref=args.provider, run_ica=False).analyze_signal(sig)
     mon = json.loads(Path(args.monitor).read_text(encoding="utf-8")) if args.monitor else None
     try:
@@ -815,6 +818,8 @@ def build_parser() -> argparse.ArgumentParser:
     rg.add_argument("--json", default=None, help="Optional compact regional summary (JSON).")
     rg.add_argument("--win", type=float, default=10.0, help="Window length, s (lengthened for very long recordings).")
     rg.add_argument("--monitor", default=None, help="monitor_summary.json of `neurolens monitor --out`: alarms and burden on the same time axis.")
+    rg.add_argument("--symptoms", default=None, help='Symptoms separated by ";" (RU/EN/UZ), e.g. "афазия; слабость в правой руке": clinic<->EEG correlation panel.')
+    rg.add_argument("--handedness", choices=["left", "right"], default=None, help="Handedness (places the language-dominant hemisphere; default right).")
     rg.add_argument("--age", type=float, default=None, help="Age in years.")
     rg.add_argument("--title", default=None)
     rg.add_argument("--provider", default="deterministic", choices=["auto", "anthropic", "deterministic"])

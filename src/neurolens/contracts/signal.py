@@ -51,6 +51,7 @@ class ClinicalContext(BaseModel):
     temperature_c: Optional[float] = Field(default=None, ge=20, le=45)
     clinical_question: Optional[str] = None
     symptoms: list[str] = Field(default_factory=list)
+    handedness: Optional[Literal["left", "right"]] = Field(default=None, description="Used to place the language-dominant hemisphere (clinico-EEG correlation, increment 90).")
     prior_eeg_id: Optional[str] = None
     recording_setting: Optional[Literal["routine", "long_term"]] = Field(
         default=None,

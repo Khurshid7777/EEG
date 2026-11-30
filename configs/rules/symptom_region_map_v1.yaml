@@ -1,0 +1,62 @@
+# Symptom -> expected scalp region map (increment 90). TEXTBOOK-LEVEL, CONSERVATIVE, NOT VALIDATED ON PATIENT DATA.
+# Needs review by a neurologist before any clinical use (docs/clinico_eeg_correlation.md).
+# lateral: contralateral = the cortical region contralateral to the stated body side / visual field;
+#          dominant = language-dominant hemisphere (left if right-handed, which is assumed unless handedness is given);
+#          nondominant = the other hemisphere; none = no lateralising claim.
+# "diffuse" entries are checked against diffuse slowing, not against regions.
+version: "1"
+entries:
+  - id: motor_deficit
+    name_ru: Двигательный дефицит (парез/слабость)
+    stems: [паре, плеги, слабост, hemipar, hemipleg, weakness, paresis, plegia, фалаж, hemiplegi]
+    regions: [central, frontal]
+    lateral: contralateral
+  - id: sensory_deficit
+    name_ru: Чувствительный дефицит (гемигипестезия)
+    stems: [гипестез, онемен, чувствительн, numb, hypesthes, sensory loss, hemisensor]
+    regions: [central, parietal]
+    lateral: contralateral
+  - id: aphasia
+    name_ru: Нарушение речи (афазия)
+    stems: [афази, наруш речи, нарушение речи, aphasi, dysphasi, speech arrest, nutq]
+    regions: [temporal, frontal]
+    lateral: dominant
+  - id: visual_field
+    name_ru: Дефект поля зрения (гемианопсия)
+    stems: [гемианопс, поля зрения, hemianop, visual field, ko'rish maydon]
+    regions: [occipital]
+    lateral: contralateral
+  - id: visual_aura
+    name_ru: Зрительные феномены/аура (фосфены, мерцание)
+    stems: [зрительн аур, зрительная аур, фосфен, мерцан, visual aura, phosphen, scintill]
+    regions: [occipital, parietal]
+    lateral: contralateral
+  - id: neglect
+    name_ru: Игнорирование/пренебрежение (neglect)
+    stems: [игнорир, neglect, пренебрежен]
+    regions: [parietal]
+    lateral: nondominant
+  - id: temporal_aura
+    name_ru: Височные феномены (дежавю, эпигастральная аура, автоматизмы, обонятельные)
+    stems: [дежавю, déjà, deja vu, эпигастр, автоматизм, automatism, обонятельн, olfactory, epigastric, страх, fear aura]
+    regions: [temporal]
+    lateral: none
+  - id: memory
+    name_ru: Нарушение памяти
+    stems: [памят, амнези, memory, amnes, xotira]
+    regions: [temporal]
+    lateral: none
+  - id: focal_motor_seizure
+    name_ru: Фокальные моторные приступы (клонии, подёргивания)
+    stems: [клони, подёргив, подергив, джексон, clonic, jerking, focal motor, jacksonian]
+    regions: [central, frontal]
+    lateral: contralateral
+  - id: frontal_syndrome
+    name_ru: Лобный синдром (абулия, расторможенность, персеверации, гипермоторные приступы)
+    stems: [абули, расторможен, персевер, гипермотор, личност, abulia, disinhib, perseverat, hypermotor, personality]
+    regions: [frontal]
+    lateral: none
+  - id: diffuse_encephalopathy
+    name_ru: Диффузное нарушение сознания / энцефалопатия
+    stems: [спутанн, сопор, кома, оглушен, энцефалопат, delirium, делир, confus, coma, stupor, encephalopath, lethargy, letarg]
+    diffuse: true

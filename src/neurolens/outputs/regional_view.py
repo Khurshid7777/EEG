@@ -230,6 +230,7 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         "procedures": _procedures(result_json.get("procedures")),
         "events": events,
         "monitor": _monitor(monitor, series),
+        "clinical": result_json.get("clinico_eeg"),
         "hypnogram": sleep.get("hypnogram") if isinstance(sleep, dict) else None,
     }
 

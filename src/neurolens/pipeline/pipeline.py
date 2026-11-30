@@ -555,6 +555,11 @@ class Pipeline:
 
             view = build_view(analysis.signal, list(analysis.channel_names), analysis.sampling_rate_hz, result_json)
             result_json["regional"] = regional_summary(view)
+            if analysis.context.symptoms:  # increment 90: clinic <-> EEG correlation, decision support only
+                from ..layer5_reasoning.clinico_eeg import clinico_eeg
+
+                result_json["clinico_eeg"] = clinico_eeg(analysis.context.symptoms, view["events"], view["asymmetry_record"],
+                                                         analysis.context.handedness)
         except Exception as exc:  # noqa: BLE001 - e.g. fewer than 8 standard electrodes (neonatal montage)
             result_json["regional"] = {"available": False, "reason": str(exc)}
         try:  # electrode-label plausibility (increment 86, D125): a warning only, for awake eyes-closed recordings
