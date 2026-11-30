@@ -108,6 +108,13 @@ uz:{ttl:'Bosh miya po‘stlog‘i xaritasi',band:'Diapazon',metric:'Ko‘rsatkic
 };
 const st={minConf:0,w:0,band:(V.hypnogram&&V.hypnogram.length)?'sigma':'alpha',metric:(V.hypnogram&&V.hypnogram.length)?'abs':'rel',view:CH.length<8?'cells':'topo',lang:'ru',pinA:null,all:false,timer:null};
 const $=id=>document.getElementById(id);
+// state in the URL hash: survives the live reload and makes a view shareable (b band, m metric, v view, l lang, w window, f follow, t teach)
+const LV=V.live||null;st.follow=!!LV;
+try{const q=new URLSearchParams(location.hash.slice(1));const bb=q.get('b'),mm=q.get('m'),vv=q.get('v'),ll=q.get('l');
+ if(bb&&BANDS.includes(bb))st.band=bb;if(mm&&['rel','abs','z'].includes(mm))st.metric=mm;if(vv&&['topo','cells'].includes(vv))st.view=vv;if(ll&&['ru','uz'].includes(ll))st.lang=ll;
+ if(q.get('w')!==null&&!isNaN(+q.get('w')))st.w=Math.max(0,Math.min(NW-1,+q.get('w')));if(LV&&q.get('f')==='0')st.follow=false;if(q.get('t')==='1')st.teachInit=true}catch(e){}
+if(LV&&st.follow)st.w=NW-1;
+function saveHash(){try{const q=new URLSearchParams({b:st.band,m:st.metric,v:st.view,l:st.lang,w:String(st.w),f:st.follow?'1':'0',t:st.teach?'1':'0'});history.replaceState(null,'','#'+q.toString())}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmtT(s){const m=Math.floor(s/60),u=st.lang==='uz'?['daq','s']:['мин','с'];return m>=1?`${m} ${u[0]} ${Math.round(s-m*60)} ${u[1]}`:`${Math.round(s)} ${u[1]}`}
 function evLbl(e){return st.lang==='uz'?(SHORT.uz[e.code]||e.label):e.label}
@@ -259,13 +266,14 @@ function ui(){const L=T[st.lang];document.documentElement.lang=st.lang;$('ttl').
  mkbtn($('gmode'),'k_all',L.all,st.all,()=>{st.all=!st.all;refresh()});
  mkbtn($('gmode'),'k_play',st.timer?L.pause:L.play,!!st.timer,()=>{if(st.timer){clearInterval(st.timer);st.timer=null}else{st.all=false;st.timer=setInterval(()=>{setW(st.w+1>=NW?0:st.w+1)},500)}ui()});
  mkbtn($('gmode'),'k_teach',L.teach,st.teach,()=>{st.teach=!st.teach;st.quiz.open=false;refresh()});
+ if(LV){mkbtn($('gmode'),'k_follow',(st.lang==='uz'?'Oxirgisini kuzatish':'Следить за последним'),st.follow,()=>{st.follow=!st.follow;if(st.follow)st.w=NW-1;refresh()})}
  mkbtn($('gmode'),'k_pin',st.pinA===null?L.pinA:L.clearA,st.pinA!==null,()=>{st.pinA=st.pinA===null?st.w:null;refresh()});
  $('lconf').textContent=L.conf+':';$('vconf').textContent=st.minConf.toFixed(2)+' · '+L.shown(visEv().length,V.events.length);
  mkbtn($('glang'),'l_ru','RU',st.lang==='ru',()=>{st.lang='ru';ui();refresh()});mkbtn($('glang'),'l_uz','UZ',st.lang==='uz',()=>{st.lang='uz';ui();refresh()});
  ['h_tl','h_map','h_cap','h_as','h_ev','h_imp'].forEach(k=>$(k).textContent=L[k]);
  const imp=st.lang==='uz'?V.record.impression_uz:V.record.impression_ru;$('imp').textContent=(V.hypnogram&&V.hypnogram.length)?L.noimpsleep:(imp||L.noimp);
  $('foot').textContent=`${L.foot} ${V.norms.version}; ${V.norms.fit}. ${V.norms.checked_on}.`}
-const TE=V.teaching;st.teach=false;st.tReg=null;st.quiz={open:false,answered:false,n:0,ok:0,key:''};
+const TE=V.teaching;st.teach=!!st.teachInit;st.tReg=null;st.quiz={open:false,answered:false,n:0,ok:0,key:''};
 function stateOfWindow(w){const a=w*WS,b=(w+1)*WS,c=(a+b)/2;if(V.hypnogram&&V.hypnogram.length){const s=V.hypnogram[Math.min(V.hypnogram.length-1,Math.floor(c/30))];return{k:{W:'wake_ec',N1:'drowsy',N2:'n2',N3:'n3',REM:'rem'}[s]||'wake_ec',src:'hyp'}}
  const I=V.procedures&&V.procedures.intervals;if(I){const inn=r=>r.some(x=>x[1]>=a&&x[0]<b);if(inn(I.eyes_open)||inn(I.hv)||inn(I.photic))return{k:'wake_eo',src:'mark'};if(inn(I.eyes_closed))return{k:'wake_ec',src:'mark'}}return{k:'wake_ec',src:'assume'}}
 function topRegion(w,b){let bi=0,bv=-1e9;CELLS.forEach((c,ci)=>{const v=metricCell(ci,w,b);if(v>bv){bv=v;bi=ci}});const by={};CELLS.forEach((c,ci)=>{const v=metricCell(ci,w,b);by[c.r]=Math.max(by[c.r]===undefined?-1e9:by[c.r],v)});return{reg:CELLS[bi].r,by}}
@@ -285,7 +293,10 @@ function teachRender(){const sec=$('teachcard');$('map').style.visibility=(st.te
  REG.forEach(r=>{const b=document.createElement('button');b.textContent=L.reg[r];b.disabled=st.quiz.answered;b.onclick=()=>{st.quiz.answered=true;st.quiz.n++;const ok=r===tr.reg;if(ok)st.quiz.ok++;st.quiz.last={ok,ans:tr.reg,by:tr.by};refresh()};$('qb').appendChild(b)});
  if(st.quiz.answered&&st.quiz.last){const l=st.quiz.last;$('qr').innerHTML=`<p><span class="badge${l.ok?'':' w'}">${l.ok?L.tok:L.tno}</span> ${esc(L.reg[l.ans])}. <span class="note">${esc(REG.map(r=>`${L.reg[r]} ${metricFmt(l.by[r])}`).join(' · '))} · ${L.tscore(st.quiz.ok,st.quiz.n)}</span></p>`}}
 const metricFmt=v=>st.metric==='z'?v.toFixed(2)+' z':v.toFixed(2);
-function refresh(){ui();drawTL();drawMap();asym();caption();evTable();teachRender();$('slider').max=NW-1}
+function refresh(){if(LV&&st.follow&&!st.all)st.w=NW-1;ui();drawTL();drawMap();asym();caption();evTable();teachRender();$('slider').max=NW-1;$('slider').value=st.w;saveHash();liveBadge()}
+function liveBadge(){if(!LV)return;let b=$('livebadge');if(!b){b=document.createElement('span');b.id='livebadge';b.className='badge';b.style.marginLeft='10px';$('sub').after(b)}
+ b.className='badge'+(LV.finished?'':' w');b.textContent=(LV.finished?'ЗАПИСЬ ОКОНЧЕНА · ':'LIVE · ')+LV.updated+' · '+(st.lang==='uz'?'bufer ':'буфер ')+Math.round(LV.buffer_s)+' '+T[st.lang].s+(st.follow?'':' · ⏸')}
+if(LV&&!LV.finished)setInterval(()=>{if(st.follow&&!st.timer)location.reload()},Math.max(2,LV.reload_s)*1000);
 $('slider').addEventListener('input',e=>setW(+e.target.value));
 $('conf').addEventListener('input',e=>{st.minConf=+e.target.value;refresh()});
 window.addEventListener('resize',()=>{drawTL();asym()});

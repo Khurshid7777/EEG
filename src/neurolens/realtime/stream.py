@@ -40,7 +40,7 @@ class StreamSource(ABC):
 class EdfReplaySource(StreamSource):
     """Replays an EDF as a stream of fixed-size chunks."""
 
-    def __init__(self, path: str | Path, chunk_s: float = 5.0, realtime: bool = False):
+    def __init__(self, path: str | Path, chunk_s: float = 5.0, realtime: bool = False, speed: float = 1.0):
         sig = ingest(path)
         # keep float32 (as ingested); the window buffer is float64 and the monitor
         # re-casts windows to float32, so values are identical at half the memory
@@ -50,6 +50,7 @@ class EdfReplaySource(StreamSource):
         self.reference = sig.reference
         self.chunk_samples = max(1, int(round(chunk_s * self.sampling_rate_hz)))
         self.realtime = realtime
+        self.speed = max(1e-3, float(speed))   # replay speed multiplier when realtime (demos)
         self.source_name = Path(path).name
 
     def chunks(self) -> Iterator[Chunk]:
@@ -58,5 +59,5 @@ class EdfReplaySource(StreamSource):
         for start in range(0, n, self.chunk_samples):
             stop = min(start + self.chunk_samples, n)
             if self.realtime:
-                time.sleep((stop - start) / fs)  # pace to wall-clock
+                time.sleep((stop - start) / fs / self.speed)  # pace to wall-clock
             yield Chunk(data=self._data[:, start:stop], t_start=start / fs)

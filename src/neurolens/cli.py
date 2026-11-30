@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import time
 import sys
 from pathlib import Path
 
@@ -196,6 +197,49 @@ def _monitor(args) -> int:
     if args.out:
         path = save_json(summary.model_dump(mode="json"), Path(args.out) / "monitor_summary.json")
         print(f"\nСводка/Xulosa: {path}")
+    return 0
+
+
+def _live(args) -> int:
+    """Live regional page for a running monitor (increment 96): replay of a recording (optionally accelerated) or an LSL stream."""
+    from .realtime.live import LiveView, serve
+    from .realtime.monitor import RealtimeMonitor
+    from .realtime.stream import EdfReplaySource
+
+    cfg = _load_cfg(args.overrides)
+    if args.lsl is not None:
+        from .realtime.lsl import LslStreamSource
+
+        source = LslStreamSource(stream_name=args.lsl or None, chunk_s=min(1.0, cfg.realtime.step_s), max_duration_s=args.duration)
+    elif args.file:
+        source = EdfReplaySource(args.file, chunk_s=cfg.realtime.step_s, realtime=True, speed=args.speed)
+    else:
+        raise SystemExit("live: give a recording file or --lsl [STREAM_NAME]")
+    from .contracts.signal import PatientInfo
+
+    patient = PatientInfo(age_years=args.age) if args.age is not None else None
+    live = LiveView(win_s=args.win, max_s=args.buffer_min * 60.0, age_years=args.age, reload_s=args.reload)
+    monitor = RealtimeMonitor(config=cfg, montage_name=args.montage, out_dir=args.out, patient=patient)
+    monitor.observer = live
+    srv = serve(live, port=args.port)
+    print(f"Живая страница / Live page: http://127.0.0.1:{args.port}/  (только локально; Ctrl-C — остановить)")
+    summary = monitor.run(source)
+    live.finished = True
+    live.render(force=True)
+    print(f"Поток окончен: тревог {summary.n_alarms_raised}; страница остаётся доступной" + ("" if args.hold else " (--no-hold: выход)"))
+    if args.out:
+        from .outputs.json_out import save_json
+
+        Path(args.out).mkdir(parents=True, exist_ok=True)
+        (Path(args.out) / "live_final.html").write_text(live.render(force=True), encoding="utf-8")
+        save_json(summary.model_dump(mode="json"), Path(args.out) / "monitor_summary.json")
+    if args.hold:
+        try:
+            while True:
+                time.sleep(3600)
+        except KeyboardInterrupt:
+            pass
+    srv.shutdown()
     return 0
 
 
@@ -846,6 +890,21 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--pma", type=float, default=None,
                    help="Postmenstrual age (weeks) — neonate: neonatal seizure detector (configs/ml.yaml).")
     m.set_defaults(func=_monitor)
+    lv = sub.add_parser("live", help="Live regional page (local HTTP) for a running monitor: replay a recording or read an LSL stream.")
+    lv.add_argument("file", nargs="?", default=None)
+    lv.add_argument("--lsl", nargs="?", const="", default=None, help="Read a live LSL stream (optionally by name).")
+    lv.add_argument("--duration", type=float, default=None, help="Stop an LSL stream after this many seconds.")
+    lv.add_argument("--speed", type=float, default=1.0, help="Replay speed multiplier for a recording (demos).")
+    lv.add_argument("--port", type=int, default=8765)
+    lv.add_argument("--win", type=float, default=10.0, help="Regional window, s.")
+    lv.add_argument("--buffer-min", type=float, default=30.0, help="Minutes of stream kept for the page.")
+    lv.add_argument("--reload", type=float, default=5.0, help="Page refresh period, s.")
+    lv.add_argument("--montage", default="double_banana")
+    lv.add_argument("--age", type=float, default=None)
+    lv.add_argument("--out", default=None, help="Optional folder for live_final.html and monitor_summary.json.")
+    lv.add_argument("--overrides", default=None)
+    lv.add_argument("--hold", action=argparse.BooleanOptionalAction, default=True, help="Keep serving after the stream ends (default).")
+    lv.set_defaults(func=_live)
 
     ls = sub.add_parser("lsl-stream", help="Publish a recording as a live LSL EEG stream (µV), paced to wall-clock.")
     ls.add_argument("file")

@@ -143,6 +143,8 @@ class RealtimeMonitor:
         # optional per-window trace (features + rolling baseline) so evaluation can
         # replay detection/alarm gating under other thresholds without re-filtering
         self.trace: Optional[list[tuple]] = None  # (t0, t1, features, baseline)
+        # increment 96: optional live observer, called after every chunk with (data, channel_names, fs, t_end_s, alarms_so_far)
+        self.observer = None
 
     def run(self, source: StreamSource) -> MonitorSummary:
         rt = self._rt
@@ -190,6 +192,8 @@ class RealtimeMonitor:
                     self._attach_fragment(al, analysis, det, rt.window_s)
                 alarms.extend(fired)
                 n_windows += 1
+            if self.observer is not None:
+                self.observer(chunk.data if keep is None else chunk.data[keep], names, fs, chunk.t_start + chunk.data.shape[1] / fs, alarms)
 
         return self._summary(source, alarms, mgr, latencies, n_windows, last_t1)
 
