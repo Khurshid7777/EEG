@@ -1,0 +1,44 @@
+{
+ "n_used": 105,
+ "excluded": [],
+ "H1": {
+  "k": 87,
+  "share": 0.829,
+  "ci95": [
+   0.743,
+   0.895
+  ],
+  "csd19_share": 0.743,
+  "car_share": 0.838,
+  "top_cells": {
+   "occipital_R": 35,
+   "occipital_L": 33,
+   "temporal_R": 10,
+   "parietal_R": 11,
+   "temporal_L": 5,
+   "parietal_L": 8,
+   "central_L": 2,
+   "central_R": 1
+  },
+  "confirmed": false
+ },
+ "H2": {
+  "mean_pc1_car": 0.656,
+  "mean_pc1_csd64": 0.52,
+  "mean_pc1_csd19": 0.513,
+  "mean_diff_csd64_minus_car": -0.136,
+  "ci95": [
+   -0.149,
+   -0.122
+  ],
+  "confirmed": false
+ },
+ "H3": {
+  "mean_diff_posterior_share_64_minus_19": 0.086,
+  "ci95": [
+   0.019,
+   0.152
+  ],
+  "confirmed": false
+ }
+}
