@@ -1,0 +1,48 @@
+{
+ "n_files": 105,
+ "n_used": 105,
+ "excluded": [],
+ "H1": {
+  "mean_pc1_car": 0.656,
+  "mean_pc1_csd": 0.513,
+  "mean_diff_csd_minus_car": -0.143,
+  "ci95": [
+   -0.158,
+   -0.126
+  ],
+  "confirmed": false
+ },
+ "H2": {
+  "k": 78,
+  "n": 105,
+  "share": 0.743,
+  "ci95": [
+   0.648,
+   0.823
+  ],
+  "car_share_descriptive": 0.838,
+  "top_cells_csd": {
+   "occipital_R": 19,
+   "occipital_L": 21,
+   "temporal_R": 15,
+   "parietal_L": 19,
+   "parietal_R": 19,
+   "temporal_L": 7,
+   "central_L": 2,
+   "central_R": 2,
+   "frontal_L": 1
+  },
+  "confirmed": false
+ },
+ "H3": {
+  "mean_near_minus_far_csd": 0.161,
+  "ci95": [
+   0.136,
+   0.188
+  ],
+  "car_descriptive": -0.076,
+  "mean_near_csd": 0.453,
+  "mean_far_csd": 0.292,
+  "confirmed": true
+ }
+}
