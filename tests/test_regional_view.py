@@ -222,3 +222,22 @@ def test_procedures_intervals_reach_the_page():
     html = render_html(v)
     assert "hasP" in html and "L0.hvl" in html
     assert build_view(x, ch, fs, {})["procedures"] is None
+
+
+def test_monitor_alarms_on_the_page_with_regional_shift():
+    x, ch, fs = _signal(secs=120)
+    rng = np.random.default_rng(5)
+    a, b = int(60 * fs), int(80 * fs)
+    for c in ("T3", "F7"):  # left temporal rhythmic burst during the alarm
+        x[ch.index(c), a:b] += 60 * np.sin(2 * np.pi * 6 * np.arange(b - a) / fs) + rng.standard_normal(b - a)
+    mon = {"alarms": [{"id": "a1", "type": "seizure", "severity": "critical", "t_start": 60.0, "t_end": 80.0, "confidence": 0.9,
+                       "channels": ["T3", "F7"], "message": {"ru": "<b>Тревога</b>", "uz": "Signal"}, "is_critical_finding": True}],
+           "seizure_burden": {"n_seizures": 1, "seizure_fraction": 0.17, "status_epilepticus_suspected": False},
+           "alarms_per_hour": 30.0, "false_alarm_budget_per_hour": 10.0, "within_budget": False, "warnings": ["w<1>"]}
+    v = build_view(x, ch, fs, {}, monitor=mon)
+    al = v["monitor"]["alarms"][0]
+    assert al["where"] and al["shift"][0]["region"] == "temporal" and al["shift"][0]["side"] == "L" and al["shift"][0]["d_log10"] > 0.3
+    html = render_html(v)
+    assert "<b>Тревога</b>" not in html and "MON" in html          # escaped JSON, lane drawn
+    assert build_view(x, ch, fs, {})["monitor"] is None
+    assert build_view(x, ch, fs, {}, monitor={"alarms": []})["monitor"] is None

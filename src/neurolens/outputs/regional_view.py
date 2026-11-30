@@ -80,6 +80,94 @@ def _procedures(p: Mapping | None) -> dict | None:
             "photic": [{k: x.get(k) for k in ("hz", "start_s", "duration_s", "snr", "driving")} for x in (p.get("photic") or [])]}
 
 
+def _alarm_shift(series: Mapping, t0: float, t1: float, base_windows: int = 6) -> list[dict]:
+    """Descriptive: where does broadband log10 power rise in the alarm span vs. the preceding background?
+
+    Per scalp cell (lobe x hemisphere): mean over bands of the change in log10 absolute power,
+    alarm windows minus up to ``base_windows`` windows before. Needs >= 2 baseline windows.
+    Not a localisation of the source - a pointer for the reviewer.
+    """
+    ws = float(series["win_s"]); n = int(series["n_windows"])
+    a = max(0, min(n - 1, int(t0 // ws))); b = max(a, min(n - 1, int(max(t0, t1 - 1e-6) // ws)))
+    base = list(range(max(0, a - base_windows), a))
+    if len(base) < 2:
+        return []
+    names = series["channels"]
+    tot = np.mean([np.asarray(r, float) for r in series["log10_abs"].values()], axis=0)  # ch x win
+    out = []
+    for region, chans in REGIONS.items():
+        for side in ("L", "R"):
+            idx = [names.index(c) for c in chans if c in names and (c.endswith("z") or (int(c[-1]) % 2 == 1) == (side == "L"))
+                   and not (c.endswith("z") and False)]
+            if not idx:
+                continue
+            d = float(np.nanmean(tot[idx][:, a:b + 1]) - np.nanmean(tot[idx][:, base]))
+            if np.isfinite(d):
+                out.append({"region": region, "side": side, "d_log10": round(d, 3)})
+    out.sort(key=lambda x: -x["d_log10"])
+    return out[:3]
+
+
+def _monitor(m: Mapping | None, series: Mapping) -> dict | None:
+    """Alarms and burden of a ``MonitorSummary`` (dict) placed on the page's time axis."""
+    if not m or not m.get("alarms") and not m.get("seizure_burden"):
+        return None
+    al = []
+    for a in (m.get("alarms") or [])[:500]:
+        msg = a.get("message") or {}
+        al.append({"id": str(a.get("id", "")), "type": str(a.get("type", "")), "sev": str(a.get("severity", "")),
+                   "t0": round(float(a["t_start"]), 1), "t1": round(float(a["t_end"]), 1), "conf": round(float(a.get("confidence") or 0), 2),
+                   "channels": a.get("channels") or [], "where": _event_regions(a.get("channels") or []),
+                   "ru": msg.get("ru", ""), "uz": msg.get("uz", ""), "critical": bool(a.get("is_critical_finding")),
+                   "shift": _alarm_shift(series, float(a["t_start"]), float(a["t_end"]))})
+    return {"alarms": al, "burden": m.get("seizure_burden"), "per_hour": m.get("alarms_per_hour"),
+            "budget": m.get("false_alarm_budget_per_hour"), "within_budget": m.get("within_budget"),
+            "warnings": [str(w) for w in (m.get("warnings") or [])][:5]}
+
+
+def _alarm_shift(series: Mapping, t0: float, t1: float, base_windows: int = 6) -> list[dict]:
+    """Descriptive: where does broadband log10 power rise in the alarm span vs. the preceding background?
+
+    Per scalp cell (lobe x hemisphere): change of the band-mean log10 absolute power, alarm windows
+    minus up to ``base_windows`` windows before (needs >= 2). A pointer for the reviewer, not source localisation.
+    """
+    ws = float(series["win_s"]); n = int(series["n_windows"])
+    a = max(0, min(n - 1, int(t0 // ws))); b = max(a, min(n - 1, int(max(t0, t1 - 1e-6) // ws)))
+    base = list(range(max(0, a - base_windows), a))
+    if len(base) < 2:
+        return []
+    names = series["channels"]
+    tot = np.mean([np.asarray(r, float) for r in series["log10_abs"].values()], axis=0)  # ch x win
+    out = []
+    for region, chans in REGIONS.items():
+        for side in ("L", "R"):
+            idx = [names.index(c) for c in chans if c in names and not c.endswith("z") and (int(c[-1]) % 2 == 1) == (side == "L")]
+            if not idx:
+                continue
+            d = float(np.nanmean(tot[idx][:, a:b + 1]) - np.nanmean(tot[idx][:, base]))
+            if np.isfinite(d):
+                out.append({"region": region, "side": side, "d_log10": round(d, 3)})
+    out.sort(key=lambda x: -x["d_log10"])
+    return out[:3]
+
+
+def _monitor(m: Mapping | None, series: Mapping) -> dict | None:
+    """Alarms and burden of a ``MonitorSummary`` (dict) placed on the page's time axis."""
+    if not m or (not m.get("alarms") and not m.get("seizure_burden")):
+        return None
+    al = []
+    for a in (m.get("alarms") or [])[:500]:
+        msg = a.get("message") or {}
+        al.append({"id": str(a.get("id", "")), "type": str(a.get("type", "")), "sev": str(a.get("severity", "")),
+                   "t0": round(float(a["t_start"]), 1), "t1": round(float(a["t_end"]), 1), "conf": round(float(a.get("confidence") or 0), 2),
+                   "channels": a.get("channels") or [], "where": _event_regions(a.get("channels") or []),
+                   "ru": msg.get("ru", ""), "uz": msg.get("uz", ""), "critical": bool(a.get("is_critical_finding")),
+                   "shift": _alarm_shift(series, float(a["t_start"]), float(a["t_end"]))})
+    return {"alarms": al, "burden": m.get("seizure_burden"), "per_hour": m.get("alarms_per_hour"),
+            "budget": m.get("false_alarm_budget_per_hour"), "within_budget": m.get("within_budget"),
+            "warnings": [str(w) for w in (m.get("warnings") or [])][:5]}
+
+
 def _event_regions(channels: list[str]) -> list[dict]:
     out = []
     for c in (canonical(x) for x in channels):
@@ -91,7 +179,7 @@ def _event_regions(channels: list[str]) -> list[dict]:
 
 
 def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: Mapping | None = None,
-               win_s: float = 10.0, norms: Mapping | None = None, title: str = "") -> dict:
+               win_s: float = 10.0, norms: Mapping | None = None, title: str = "", monitor: Mapping | None = None) -> dict:
     result_json = result_json or {}
     norms = norms or load_norms()
     series = regional_series(signal, channels, fs, win_s=win_s)
@@ -120,6 +208,7 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         "montage_check": result_json.get("montage_check"),
         "procedures": _procedures(result_json.get("procedures")),
         "events": events,
+        "monitor": _monitor(monitor, series),
         "hypnogram": sleep.get("hypnogram") if isinstance(sleep, dict) else None,
     }
 

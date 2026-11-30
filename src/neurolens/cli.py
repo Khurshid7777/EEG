@@ -71,9 +71,10 @@ def _regional(args) -> int:
     patient = PatientInfo(age_years=args.age) if args.age is not None else None
     sig = ingest(args.file, patient=patient) if patient else ingest(args.file)
     out = Pipeline(provider_pref=args.provider, run_ica=False).analyze_signal(sig)
+    mon = json.loads(Path(args.monitor).read_text(encoding="utf-8")) if args.monitor else None
     try:
         view = build_view(out.signal.signal, list(out.signal.channel_names), out.signal.sampling_rate_hz, out.result_json,
-                          win_s=args.win, title=args.title or Path(args.file).stem)
+                          win_s=args.win, title=args.title or Path(args.file).stem, monitor=mon)
     except ValueError as exc:
         print(f"Региональная карта недоступна: {exc}", file=sys.stderr)
         return 2
@@ -813,6 +814,7 @@ def build_parser() -> argparse.ArgumentParser:
     rg.add_argument("--html", required=True, help="Output HTML file.")
     rg.add_argument("--json", default=None, help="Optional compact regional summary (JSON).")
     rg.add_argument("--win", type=float, default=10.0, help="Window length, s (lengthened for very long recordings).")
+    rg.add_argument("--monitor", default=None, help="monitor_summary.json of `neurolens monitor --out`: alarms and burden on the same time axis.")
     rg.add_argument("--age", type=float, default=None, help="Age in years.")
     rg.add_argument("--title", default=None)
     rg.add_argument("--provider", default="deterministic", choices=["auto", "anthropic", "deterministic"])
