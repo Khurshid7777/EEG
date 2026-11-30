@@ -1,0 +1,38 @@
+{
+ "non_finite_epochs_dropped": {
+  "hmc": 0,
+  "eesm19": 386
+ },
+ "n_epochs": 10408,
+ "n_N1": 1863,
+ "n_subjects": 171,
+ "auc_pooled": 0.683,
+ "auc_pooled_ci": [
+  0.654,
+  0.713
+ ],
+ "sens": 0.434,
+ "spec": 0.788,
+ "sens_ci": [
+  0.364,
+  0.499
+ ],
+ "spec_ci": [
+  0.747,
+  0.831
+ ],
+ "per_centre": {
+  "hmc": {
+   "auc": 0.723,
+   "n_epochs": 5657,
+   "n_subjects": 151
+  },
+  "eesm19": {
+   "auc": 0.708,
+   "n_epochs": 4751,
+   "n_subjects": 20
+  }
+ },
+ "B_H1": false,
+ "B_H2": false
+}
