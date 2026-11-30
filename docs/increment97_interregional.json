@@ -1,0 +1,202 @@
+{
+ "rest_alpha": {
+  "homologous_LR": {
+   "mean_r": 0.693,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.644,
+    0.736
+   ]
+  },
+  "same_hemi_neighbours": {
+   "mean_r": 0.604,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.551,
+    0.651
+   ]
+  },
+  "cross_hemi_nonhomologous": {
+   "mean_r": 0.626,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.572,
+    0.674
+   ]
+  },
+  "same_hemi_other": {
+   "mean_r": 0.619,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.563,
+    0.669
+   ]
+  },
+  "same_hemi_far_frontal_occipital": {
+   "mean_r": 0.747,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.696,
+    0.791
+   ]
+  },
+  "_pc1_variance_share_mean": 0.664,
+  "_after_global_removed_mean_r": {
+   "homologous_LR": 0.091,
+   "same_hemi_neighbours": -0.099,
+   "cross_hemi_nonhomologous": -0.141,
+   "same_hemi_other": -0.222,
+   "same_hemi_far_frontal_occipital": -0.051
+  }
+ },
+ "rest_theta": {
+  "homologous_LR": {
+   "mean_r": 0.48,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.433,
+    0.524
+   ]
+  },
+  "same_hemi_neighbours": {
+   "mean_r": 0.386,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.338,
+    0.432
+   ]
+  },
+  "cross_hemi_nonhomologous": {
+   "mean_r": 0.4,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.355,
+    0.444
+   ]
+  },
+  "same_hemi_other": {
+   "mean_r": 0.395,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.346,
+    0.442
+   ]
+  },
+  "same_hemi_far_frontal_occipital": {
+   "mean_r": 0.45,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.403,
+    0.495
+   ]
+  },
+  "_pc1_variance_share_mean": 0.476,
+  "_after_global_removed_mean_r": {
+   "homologous_LR": 0.033,
+   "same_hemi_neighbours": -0.098,
+   "cross_hemi_nonhomologous": -0.126,
+   "same_hemi_other": -0.163,
+   "same_hemi_far_frontal_occipital": -0.219
+  }
+ },
+ "counting_alpha": {
+  "homologous_LR": {
+   "mean_r": 0.619,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.544,
+    0.684
+   ]
+  },
+  "same_hemi_neighbours": {
+   "mean_r": 0.535,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.462,
+    0.6
+   ]
+  },
+  "cross_hemi_nonhomologous": {
+   "mean_r": 0.551,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.471,
+    0.622
+   ]
+  },
+  "same_hemi_other": {
+   "mean_r": 0.523,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.434,
+    0.601
+   ]
+  },
+  "same_hemi_far_frontal_occipital": {
+   "mean_r": 0.715,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.628,
+    0.785
+   ]
+  },
+  "_pc1_variance_share_mean": 0.615,
+  "_after_global_removed_mean_r": {
+   "homologous_LR": 0.084,
+   "same_hemi_neighbours": -0.093,
+   "cross_hemi_nonhomologous": -0.142,
+   "same_hemi_other": -0.245,
+   "same_hemi_far_frontal_occipital": -0.083
+  }
+ },
+ "counting_theta": {
+  "homologous_LR": {
+   "mean_r": 0.353,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.299,
+    0.404
+   ]
+  },
+  "same_hemi_neighbours": {
+   "mean_r": 0.275,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.228,
+    0.321
+   ]
+  },
+  "cross_hemi_nonhomologous": {
+   "mean_r": 0.288,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.238,
+    0.337
+   ]
+  },
+  "same_hemi_other": {
+   "mean_r": 0.266,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.213,
+    0.318
+   ]
+  },
+  "same_hemi_far_frontal_occipital": {
+   "mean_r": 0.391,
+   "n_subjects": 36,
+   "ci95_r": [
+    0.328,
+    0.45
+   ]
+  },
+  "_pc1_variance_share_mean": 0.422,
+  "_after_global_removed_mean_r": {
+   "homologous_LR": -0.02,
+   "same_hemi_neighbours": -0.121,
+   "cross_hemi_nonhomologous": -0.118,
+   "same_hemi_other": -0.168,
+   "same_hemi_far_frontal_occipital": -0.08
+  }
+ }
+}

@@ -250,3 +250,9 @@ def test_burden_trend_bins_long_record():
     assert t["bin_s"] == 75.0 and len(t["seizure_fraction"]) == 48 and t["peak_bin"] == 8
     assert t["peak_fraction"] == 0.8 and sum(t["alarm_count"]) == 2
     assert _burden_trend([], 600.0)["peak_bin"] is None and _burden_trend(al, 0) is None
+
+
+def test_global_relative_metric_in_page():
+    x, ch, fs = _signal()
+    html = render_html(build_view(x, ch, fs, {}))
+    assert "gMean" in html and "m_g" in html and "['rel','abs','z','g']" in html
