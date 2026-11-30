@@ -1,0 +1,44 @@
+import numpy as np
+
+from neurolens.layer3_features.laplacian import sphere_xyz, surface_laplacian
+from neurolens.layer3_features.regional import STANDARD_1020, regional_series
+
+NAMES = list(STANDARD_1020)
+
+
+def test_constant_field_has_zero_csd():
+    v = np.full((len(NAMES), 5), 7.0)
+    assert np.abs(surface_laplacian(v, NAMES)).max() < 1e-6
+
+
+def test_dipole_mode_csd_is_about_minus_two_v():
+    # P_1 (cos theta) is an eigenfunction of the surface Laplacian with eigenvalue -2
+    v = sphere_xyz(NAMES)[:, 2][:, None]
+    csd = surface_laplacian(v, NAMES)
+    ratio = (csd[:, 0] @ v[:, 0]) / (v[:, 0] @ v[:, 0])
+    assert -2.7 < ratio < -1.3, ratio       # pre-registered tolerance +-35 % (19 electrodes)
+
+
+def test_local_bump_gives_larger_csd_than_smooth_field():
+    xyz = sphere_xyz(NAMES)
+    smooth = (1.0 + 0.5 * xyz[:, 2])[:, None]                                   # gentle global gradient
+    bump = np.zeros((len(NAMES), 1)); bump[NAMES.index("C3")] = 1.5               # one-electrode local peak
+    assert np.abs(surface_laplacian(bump, NAMES)).max() > 3 * np.abs(surface_laplacian(smooth, NAMES)).max()
+
+
+def test_bad_electrode_is_interpolated_not_used():
+    rng = np.random.default_rng(0)
+    v = rng.standard_normal((len(NAMES), 3))
+    good = np.ones(len(NAMES), bool); good[NAMES.index("T3")] = False
+    a = surface_laplacian(v, NAMES, good)
+    v2 = v.copy(); v2[NAMES.index("T3")] = 1e6                                    # garbage on the bad electrode
+    assert np.allclose(a, surface_laplacian(v2, NAMES, good))
+
+
+def test_regional_series_laplacian_mode():
+    rng = np.random.default_rng(1)
+    fs = 200.0
+    x = 5 * rng.standard_normal((len(NAMES), int(40 * fs)))
+    s = regional_series(x, NAMES, fs, win_s=4.0, spatial="laplacian")
+    assert s["reference"] == "laplacian" and s["n_windows"] == 10 and len(s["log10_abs"]["alpha"]) == len(NAMES)
+    assert regional_series(x, NAMES, fs, win_s=4.0)["reference"] == "car"

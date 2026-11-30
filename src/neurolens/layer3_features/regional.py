@@ -189,18 +189,23 @@ LEFT_OF = {"Fp1": "Fp2", "F3": "F4", "F7": "F8", "C3": "C4", "T3": "T4", "T5": "
 
 
 def regional_series(signal: np.ndarray, channels: Sequence[str], fs: float, win_s: float = 10.0,
-                    max_windows: int = 720, max_sample_s: float = 30.0) -> dict:
+                    max_windows: int = 720, max_sample_s: float = 30.0, spatial: str = "car") -> dict:
     """Non-overlapping windows over the whole recording (window lengthened so that at most ``max_windows`` remain).
 
     Returns relative band power per channel and window (delta/theta/alpha/beta, share of 1-30 Hz), log10 absolute alpha
     power, and an artefact flag per window (fewer than 12 good channels; a channel is good when its peak-to-peak is <= 200 uV, 500 uV for sparse PSG montages; increment 82). Common-average reference
     over the standard 10-20 electrodes when at least 8 are present (otherwise the recorded reference is kept, e.g. PSG with mastoid references), computed per window (memory stays small for 24-hour recordings). When a window is
     longer than ``max_sample_s`` seconds only its first ``max_sample_s`` seconds are analysed (a representative sample).
+    ``spatial="laplacian"`` (increment 99) replaces the common average by the spherical-spline surface Laplacian (CSD) of the good
+    electrodes of each window; artefact flags still come from the raw voltages.
     Scalp mapping only (no source localisation)."""
     idx = usable_channels(signal, channels)
     if len(idx) < 3:
         raise ValueError("fewer than 3 usable standard 10-20 electrodes")
     car = len(idx) >= 8            # sparse (PSG-type) montages keep the recorded reference: no common average
+    lap = spatial == "laplacian"
+    if lap and not car:
+        raise ValueError("surface Laplacian needs at least 8 standard 10-20 electrodes")
     names = [canonical(channels[i]) for i in idx]
     sig = np.asarray(signal)
     total_s = sig.shape[1] / fs
@@ -223,7 +228,10 @@ def regional_series(signal: np.ndarray, channels: Sequence[str], fs: float, win_
         good = np.ptp(x, axis=1) <= max_ptp                       # increment 82: rejection per channel and window
         if not good.any():
             good = np.ones(len(idx), bool)
-        if car:
+        if lap:
+            from .laplacian import surface_laplacian
+            x = surface_laplacian(x, names, good) if good.sum() >= 4 else x - x.mean(axis=0, keepdims=True)
+        elif car:
             x = x - x[good].mean(axis=0, keepdims=True)
         f, p = welch(x, fs=fs, nperseg=int(min(m, 4 * fs)), axis=-1)               # (ch, freq)
         tot = p[:, (f >= TOTAL_BAND[0]) & (f < TOTAL_BAND[1])].sum(axis=1) + 1e-12
@@ -245,7 +253,7 @@ def regional_series(signal: np.ndarray, channels: Sequence[str], fs: float, win_
         artefact.append(bool(nan_win or good.sum() < need))
         bad.append(~good)
     bad_by_channel = {names[c]: [w for w in range(n_win) if bad[w][c]] for c in range(len(idx))}
-    return {"channels": names, "reference": "car" if car else "recorded", "win_s": win_s, "n_windows": int(n_win), "duration_s": float(total_s),
+    return {"channels": names, "reference": "laplacian" if lap else ("car" if car else "recorded"), "win_s": win_s, "n_windows": int(n_win), "duration_s": float(total_s),
             "rel": {b: np.array(v).T.round(4).tolist() for b, v in rel.items()},
             "log10_abs": {b: np.array(v).T.round(3).tolist() for b, v in lab.items()},
             "log10_abs_alpha": np.array(abs_alpha).T.round(3).tolist(), "artefact": artefact,
