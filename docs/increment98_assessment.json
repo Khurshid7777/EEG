@@ -1,0 +1,68 @@
+{
+ "n_files": 111,
+ "n_used": 105,
+ "excluded": [
+  {
+   "file": "sub-014_ses-t1_task-resteyesc_eeg.edf",
+   "excluded": "clean_windows_after_cell_rejection<30:21"
+  },
+  {
+   "file": "sub-018_ses-t1_task-resteyesc_eeg.edf",
+   "excluded": "clean_windows_after_cell_rejection<30:0"
+  },
+  {
+   "file": "sub-031_ses-t1_task-resteyesc_eeg.edf",
+   "excluded": "clean_windows_after_cell_rejection<30:0"
+  },
+  {
+   "file": "sub-091_ses-t1_task-resteyesc_eeg.edf",
+   "excluded": "clean_windows_after_cell_rejection<30:0"
+  },
+  {
+   "file": "sub-097_ses-t1_task-resteyesc_eeg.edf",
+   "excluded": "clean_windows_after_cell_rejection<30:16"
+  },
+  {
+   "file": "sub-110_ses-t1_task-resteyesc_eeg.edf",
+   "excluded": "clean_windows_after_cell_rejection<30:0"
+  }
+ ],
+ "H1": {
+  "mean_pc1": 0.656,
+  "ci95": [
+   0.627,
+   0.682
+  ],
+  "confirmed": true
+ },
+ "H2": {
+  "mean_excess_r_homologous_over_null": 0.176,
+  "ci95": [
+   0.148,
+   0.203
+  ],
+  "mean_obs_r": 0.069,
+  "mean_null_r": -0.108,
+  "confirmed": true
+ },
+ "H3": {
+  "mean_near_minus_far": 0.044,
+  "ci95": [
+   0.009,
+   0.079
+  ],
+  "mean_near": -0.085,
+  "mean_far": -0.129,
+  "confirmed": false
+ },
+ "H4": {
+  "k": 88,
+  "n": 105,
+  "share": 0.838,
+  "ci95": [
+   0.753,
+   0.903
+  ],
+  "confirmed": false
+ }
+}

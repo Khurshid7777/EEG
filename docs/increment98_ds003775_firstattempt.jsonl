@@ -1,0 +1,111 @@
+{"file": "sub-001_ses-t1_task-resteyesc_eeg.edf", "n_clean": 59, "pc1": 0.9004784237709957, "obs": {"homologous": 0.30069521084713197, "near": -0.18208237441944988, "far": 0.11507802259192995}, "null": {"homologous": -0.09924197188530468, "near": -0.0997829096938657, "far": -0.1168728954417681}, "top_g": "occipital_R"}
+{"file": "sub-002_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-003_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-004_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.4412886344239277, "obs": {"homologous": -0.12216894420927998, "near": -0.05380600551314437, "far": -0.16011279420605407}, "null": {"homologous": -0.10877440403276076, "near": -0.11263103205193215, "far": -0.13891990386962771}, "top_g": "occipital_R"}
+{"file": "sub-005_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.54347936692333, "obs": {"homologous": -0.056949166127404326, "near": -0.07189744333312308, "far": -0.014460856140452403}, "null": {"homologous": -0.09945645028567565, "near": -0.1132444553280292, "far": -0.1401352089956378}, "top_g": "occipital_R"}
+{"file": "sub-006_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-007_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-008_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-009_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-010_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.45266649011168875, "obs": {"homologous": 0.18685949887416511, "near": -0.20966644479949084, "far": 0.021009225762353305}, "null": {"homologous": -0.11083204946284617, "near": -0.12007942337616331, "far": -0.0752043534322817}, "top_g": "parietal_R"}
+{"file": "sub-011_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.5926509082784025, "obs": {"homologous": -0.022710671838219464, "near": -0.013238613108842032, "far": -0.4042044638642091}, "null": {"homologous": -0.09656473411151925, "near": -0.11011968933512482, "far": -0.12020804666092935}, "top_g": "temporal_R"}
+{"file": "sub-012_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.8018037818335969, "obs": {"homologous": 0.035524030031837295, "near": -0.0817749726883665, "far": -0.07802701259989535}, "null": {"homologous": -0.12059942478463022, "near": -0.11785321372521534, "far": -0.09222746469380763}, "top_g": "temporal_L"}
+{"file": "sub-013_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-014_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-015_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-016_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.4210047946937461, "obs": {"homologous": 0.19649451062038456, "near": -0.1770598439778404, "far": 0.005354023860873527}, "null": {"homologous": -0.11187683759860471, "near": -0.1116377184281855, "far": -0.11746836908650383}, "top_g": "occipital_R"}
+{"file": "sub-017_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-018_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-019_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-020_ses-t1_task-resteyesc_eeg.edf", "n_clean": 59, "pc1": 0.4271570543455944, "obs": {"homologous": -0.0975286762482044, "near": -0.0792450001642355, "far": -0.26705659630393097}, "null": {"homologous": -0.10672386964542384, "near": -0.11841027444776195, "far": -0.09287971558647769}, "top_g": "occipital_L"}
+{"file": "sub-021_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-022_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.7485346289011018, "obs": {"homologous": -0.12211493376003645, "near": -0.036962183379049544, "far": -0.11324799985730155}, "null": {"homologous": -0.11799815733957185, "near": -0.10659033864361839, "far": -0.08116879342657678}, "top_g": "temporal_R"}
+{"file": "sub-023_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-024_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-025_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.707473142864647, "obs": {"homologous": -0.007895129759123513, "near": -0.1130844421111998, "far": -0.15789693959002013}, "null": {"homologous": -0.12529547021257204, "near": -0.10877319842530586, "far": -0.12000410281271108}, "top_g": "occipital_L"}
+{"file": "sub-026_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.3265390083106347, "obs": {"homologous": -0.10093355506700591, "near": -0.035749538888657, "far": -0.17488091222866378}, "null": {"homologous": -0.10595426329818096, "near": -0.11380276437037352, "far": -0.10728290040054544}, "top_g": "temporal_L"}
+{"file": "sub-027_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.5707591809802487, "obs": {"homologous": 0.033631358116191716, "near": -0.05944245283274215, "far": -0.18381461628482207}, "null": {"homologous": -0.11218571826666804, "near": -0.11365642731248539, "far": -0.10975313229482961}, "top_g": "occipital_L"}
+{"file": "sub-028_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-029_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-030_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.7075717402282791, "obs": {"homologous": 0.18449182230305658, "near": -0.01552694334972746, "far": -0.08612090953291508}, "null": {"homologous": -0.11362868412597317, "near": -0.1087543841979849, "far": -0.12351730810607663}, "top_g": "temporal_L"}
+{"file": "sub-031_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-032_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-033_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-034_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.513932782916893, "obs": {"homologous": 0.02700082636597256, "near": -0.13886566884647544, "far": -0.12637063937134785}, "null": {"homologous": -0.10627508661630436, "near": -0.11491448290182886, "far": -0.09992879193594906}, "top_g": "occipital_L"}
+{"file": "sub-035_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-036_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.6545438028265329, "obs": {"homologous": 0.01359926842097951, "near": -0.012641409736429847, "far": -0.20738670683096672}, "null": {"homologous": -0.12633817723529625, "near": -0.1164085193223102, "far": -0.08628206623016035}, "top_g": "temporal_L"}
+{"file": "sub-037_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-038_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.6468125182860206, "obs": {"homologous": 0.09511411848343096, "near": -0.041385549462965736, "far": 0.04119695724649275}, "null": {"homologous": -0.10619736095280764, "near": -0.12174407085784264, "far": -0.06603570221178921}, "top_g": "occipital_R"}
+{"file": "sub-039_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-040_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-041_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.7684367568780374, "obs": {"homologous": 0.017350965898311033, "near": -0.09010131475738836, "far": -0.13907486958777088}, "null": {"homologous": -0.12131137909563533, "near": -0.11064200786190327, "far": -0.08812421696024547}, "top_g": "occipital_L"}
+{"file": "sub-042_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.6621033588100065, "obs": {"homologous": -0.0998450007660807, "near": -0.08042955323277384, "far": -0.31263187631311257}, "null": {"homologous": -0.10119372558620167, "near": -0.10943541698376485, "far": -0.12964197148469522}, "top_g": "occipital_L"}
+{"file": "sub-043_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-044_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-045_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-046_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-047_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.4857859783372222, "obs": {"homologous": 0.21399287199137224, "near": -0.024648865375716922, "far": 0.14345924139873936}, "null": {"homologous": -0.11180964998128858, "near": -0.11210590059646548, "far": -0.09501355797044855}, "top_g": "temporal_R"}
+{"file": "sub-048_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-049_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.6961876002484781, "obs": {"homologous": 0.17140388275060925, "near": -0.15946630513419974, "far": -0.15978673308482733}, "null": {"homologous": -0.10429872680874873, "near": -0.11423178232069799, "far": -0.0978580545287047}, "top_g": "occipital_L"}
+{"file": "sub-050_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-051_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-052_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-053_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-054_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.44621355997484985, "obs": {"homologous": -0.010261138224188875, "near": -0.09746130569656866, "far": 0.007646924272475454}, "null": {"homologous": -0.11381028194374215, "near": -0.11690712676807205, "far": -0.06078337575542471}, "top_g": "temporal_L"}
+{"file": "sub-055_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.5421961151639555, "obs": {"homologous": 0.04542193986346871, "near": -0.11230896923275108, "far": 0.07686145642565248}, "null": {"homologous": -0.10982807763854446, "near": -0.11339849759048783, "far": -0.10002428306348726}, "top_g": "occipital_R"}
+{"file": "sub-056_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-057_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-058_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.8821453560802467, "obs": {"homologous": 0.2729803708610861, "near": -0.18536315637628312, "far": -0.054942812795943076}, "null": {"homologous": -0.11006130871456136, "near": -0.10517589070832352, "far": -0.10794947082920946}, "top_g": "occipital_R"}
+{"file": "sub-059_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-060_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-061_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-062_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-063_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-064_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-065_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.5106505009038205, "obs": {"homologous": 0.07850823850914046, "near": -0.10453142553120069, "far": 0.08497870856630149}, "null": {"homologous": -0.09636116932874357, "near": -0.1117945152945448, "far": -0.05800489562446903}, "top_g": "occipital_R"}
+{"file": "sub-066_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-067_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.4630254121425432, "obs": {"homologous": -0.01702866730913245, "near": -0.0880631846846366, "far": -0.19381614764354493}, "null": {"homologous": -0.10232577116842012, "near": -0.11320405048439207, "far": -0.08822244693192255}, "top_g": "occipital_L"}
+{"file": "sub-068_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.8598096129043025, "obs": {"homologous": 0.3308830300741779, "near": -0.13269735260687265, "far": 0.21251455205995398}, "null": {"homologous": -0.11509606058496946, "near": -0.10662927276805671, "far": -0.105466836122747}, "top_g": "occipital_R"}
+{"file": "sub-069_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.8416898366812017, "obs": {"homologous": 0.022546869765682893, "near": -0.12621470216342667, "far": -0.1675792504558708}, "null": {"homologous": -0.11541845065246248, "near": -0.10797050364268936, "far": -0.10377274551837001}, "top_g": "parietal_R"}
+{"file": "sub-070_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.6302227298600629, "obs": {"homologous": 0.1998728686749612, "near": -0.1539657087429384, "far": 0.030770919221852686}, "null": {"homologous": -0.11426945186363993, "near": -0.11338061784001281, "far": -0.12317234371263497}, "top_g": "occipital_L"}
+{"file": "sub-071_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-072_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-073_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.6339517677494232, "obs": {"homologous": 0.2328510930657162, "near": -0.12159989864688894, "far": 0.040400942940020855}, "null": {"homologous": -0.11173599706688148, "near": -0.1086454092913379, "far": -0.11721593486054159}, "top_g": "parietal_R"}
+{"file": "sub-074_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-075_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-076_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-077_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-078_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.6972205489772237, "obs": {"homologous": 0.12879359541514826, "near": -0.03298220307656317, "far": -0.16094454127650787}, "null": {"homologous": -0.11584741277002467, "near": -0.10651731426344607, "far": -0.14059625234079548}, "top_g": "occipital_R"}
+{"file": "sub-079_ses-t1_task-resteyesc_eeg.edf", "n_clean": 59, "pc1": 0.6852938951765831, "obs": {"homologous": 0.20251158221615437, "near": -0.18391972903475368, "far": 0.16733886029262723}, "null": {"homologous": -0.10087635857031031, "near": -0.11194165732521918, "far": -0.11412463173706744}, "top_g": "occipital_L"}
+{"file": "sub-080_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.886617601646779, "obs": {"homologous": 0.23530920964313984, "near": -0.029227938810963174, "far": -0.26267895952411907}, "null": {"homologous": -0.1241523860358717, "near": -0.11439303202124286, "far": -0.08199126444321053}, "top_g": "temporal_L"}
+{"file": "sub-081_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.4849416835558432, "obs": {"homologous": 0.36438430073962874, "near": -0.10652719155334629, "far": 0.14231893857497044}, "null": {"homologous": -0.05838404375608707, "near": -0.12196101990263376, "far": -0.034350934728077494}, "top_g": "central_L"}
+{"file": "sub-082_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-083_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-084_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-085_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.46030203666644376, "obs": {"homologous": -0.07846972120890383, "near": -0.09643608358067138, "far": -0.01839616295307826}, "null": {"homologous": -0.11172890085992115, "near": -0.11613038604598414, "far": -0.10291585135735541}, "top_g": "occipital_R"}
+{"file": "sub-086_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.5412111882319175, "obs": {"homologous": 0.00010335040363171887, "near": -0.07182032976470248, "far": -0.12437886411393988}, "null": {"homologous": -0.11154904583928521, "near": -0.11559877195955874, "far": -0.09381809225105205}, "top_g": "occipital_R"}
+{"file": "sub-087_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-088_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-089_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.666037601227294, "obs": {"homologous": 0.02412223509640542, "near": -0.13502154594921442, "far": -0.3259498765488885}, "null": {"homologous": -0.11806448921508977, "near": -0.11030764190147252, "far": -0.08094447317878987}, "top_g": "occipital_R"}
+{"file": "sub-090_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-091_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-092_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.9063713704990655, "obs": {"homologous": 0.20492554046315054, "near": -0.09811232262388682, "far": -0.10896733835177379}, "null": {"homologous": -0.1070696114929709, "near": -0.1022534323030235, "far": -0.11785081239609933}, "top_g": "occipital_R"}
+{"file": "sub-093_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.6544479269360919, "obs": {"homologous": 0.09339040478658697, "near": -0.10935318035632076, "far": -0.07716098435918488}, "null": {"homologous": -0.12499608370553902, "near": -0.10551206978605751, "far": -0.13079036733363023}, "top_g": "occipital_R"}
+{"file": "sub-094_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.6215153182857779, "obs": {"homologous": -0.048648624650405085, "near": -0.020006512102453584, "far": 0.0774028637295143}, "null": {"homologous": -0.11278360933818524, "near": -0.11147528505377928, "far": -0.12337066637342002}, "top_g": "occipital_L"}
+{"file": "sub-095_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.7162155126684939, "obs": {"homologous": 0.13282143771137842, "near": -0.03588061789191088, "far": -0.493557757158722}, "null": {"homologous": -0.12351616850762301, "near": -0.10908144758570393, "far": -0.11405300365812328}, "top_g": "occipital_R"}
+{"file": "sub-096_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-097_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-098_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-099_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-100_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-101_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-102_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-103_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-104_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-105_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.5204451315134254, "obs": {"homologous": 0.04079858493994413, "near": -0.12840172212861395, "far": -0.18848892156156521}, "null": {"homologous": -0.09952597025551946, "near": -0.11028209897695314, "far": -0.1316338333082674}, "top_g": "occipital_L"}
+{"file": "sub-106_ses-t1_task-resteyesc_eeg.edf", "n_clean": 60, "pc1": 0.8858664635488604, "obs": {"homologous": 0.1977733410670898, "near": -0.06228386108998207, "far": -0.03104704486903695}, "null": {"homologous": -0.09815396249528544, "near": -0.1091300539346784, "far": -0.10174680857418003}, "top_g": "occipital_L"}
+{"file": "sub-107_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-108_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-109_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-110_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
+{"file": "sub-111_ses-t1_task-resteyesc_eeg.edf", "excluded": "non_finite_cell_series"}
