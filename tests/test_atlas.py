@@ -67,3 +67,13 @@ def test_asymmetry_outside_corridor_is_only_an_observation():
                                  "C3-C4": {"ai": 0.0, "low": -0.3, "high": 0.3, "flag": None}}}
     r = {x["id"]: x for x in check_record(view, 30.0)["rows"]}["asymmetry_corridor"]
     assert r["status"] == "observation" and "O1-O2: AI +0.90" in r["observed"] and "42 %" in r["note"]
+
+
+def test_teaching_data_and_mode_in_page():
+    v = _view(30)
+    t = v["teaching"]
+    assert set(t["cards"]) == {"frontal", "central", "temporal", "parietal", "occipital"} and t["review_status"] == "unreviewed"
+    assert all(c["function_ru"] and c["traps_ru"] for c in t["cards"].values()) and t["diffuse"]["traps_ru"]
+    assert {"pdr_adult", "n3_frontal", "rem"} <= {e["id"] for e in t["expected_all"]}      # all states for an adult
+    html = render_html(v)
+    assert "teachRender" in html and "stateOfWindow" in html

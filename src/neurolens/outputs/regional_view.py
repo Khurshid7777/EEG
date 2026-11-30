@@ -244,6 +244,11 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
                                       for e in expected_for(age_years, pma_weeks, states)],
                          "review_status": "unreviewed"}
         view.pop("regional_summary_cache")
+        import yaml as _yaml  # teaching mode (increment 94): state-aware expectations + region cards, unreviewed
+        cards = _yaml.safe_load((_ROOT / "configs/atlas/region_cards_v1.yaml").read_text(encoding="utf-8"))
+        view["teaching"] = {"expected_all": [{k: e.get(k) for k in ("id", "state", "region", "expect_ru", "pitfall_ru")}
+                                             for e in expected_for(age_years, pma_weeks, None)],
+                            "cards": cards["regions"], "diffuse": cards["diffuse"], "review_status": "unreviewed"}
     except Exception as exc:  # noqa: BLE001
         view["atlas"] = {"error": str(exc)}
     return view
