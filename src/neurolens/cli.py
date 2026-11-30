@@ -77,7 +77,8 @@ def _regional(args) -> int:
     mon = json.loads(Path(args.monitor).read_text(encoding="utf-8")) if args.monitor else None
     try:
         view = build_view(out.signal.signal, list(out.signal.channel_names), out.signal.sampling_rate_hz, out.result_json,
-                          win_s=args.win, title=args.title or Path(args.file).stem, monitor=mon)
+                          win_s=args.win, title=args.title or Path(args.file).stem, monitor=mon,
+                          age_years=args.age)
     except ValueError as exc:
         print(f"Региональная карта недоступна: {exc}", file=sys.stderr)
         return 2

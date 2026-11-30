@@ -69,10 +69,10 @@ def _record_asymmetry(series: dict, norms: Mapping) -> dict:
 
 def _procedures(p: Mapping | None) -> dict | None:
     """Intervals and the clinician-facing results of the activation procedures (eyes, HV, photic) for the time axis."""
-    if not p or not p.get("intervals_s"):
+    if not p or "intervals_s" not in p:
         return None
-    iv = p["intervals_s"]
-    if not any(iv.values()):
+    iv = {k: list((p["intervals_s"] or {}).get(k) or []) for k in ("eyes_closed", "eyes_open", "hv", "photic")}
+    if not any(iv.values()) and not p.get("ec_pdr_hz"):
         return None
     hv = p.get("hv") or {}
     return {"intervals": iv, "ec_pdr_hz": p.get("ec_pdr_hz"), "reactive": p.get("reactive"), "alpha_attenuation": p.get("alpha_attenuation"),
@@ -200,7 +200,8 @@ def _event_regions(channels: list[str]) -> list[dict]:
 
 
 def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: Mapping | None = None,
-               win_s: float = 10.0, norms: Mapping | None = None, title: str = "", monitor: Mapping | None = None) -> dict:
+               win_s: float = 10.0, norms: Mapping | None = None, title: str = "", monitor: Mapping | None = None,
+               age_years: float | None = None, pma_weeks: float | None = None) -> dict:
     result_json = result_json or {}
     norms = norms or load_norms()
     series = regional_series(signal, channels, fs, win_s=win_s)
@@ -217,7 +218,7 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
     sleep = result_json.get("sleep_staging") or {}
     rep = result_json.get("report") or {}
     imp = (rep.get("impression") or {})
-    return {
+    view = {
         "version": "regional_view_v1", "title": title or "Региональная карта коры", "caveat": CAVEAT,
         "record": {"duration_s": series["duration_s"], "n_channels": len(series["channels"]), "win_s": series["win_s"],
                    "reference": series["reference"],
@@ -233,6 +234,19 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         "clinical": result_json.get("clinico_eeg"),
         "hypnogram": sleep.get("hypnogram") if isinstance(sleep, dict) else None,
     }
+    try:  # increment 91: measured vs age/state expectation (atlas); never breaks the view
+        from ..layer5_reasoning.atlas import check_record, expected_for
+
+        states = {"wake_ec", "wake_eo", "drowsy", "n2", "n3", "rem", "sleep"} if view["hypnogram"] else {"wake_ec", "wake_eo", "drowsy"}
+        view["regional_summary_cache"] = regional_summary(view)
+        view["atlas"] = {"check": check_record(view, age_years, pma_weeks),
+                         "expected": [{k: e.get(k) for k in ("id", "state", "region", "expect_ru", "pitfall_ru")}
+                                      for e in expected_for(age_years, pma_weeks, states)],
+                         "review_status": "unreviewed"}
+        view.pop("regional_summary_cache")
+    except Exception as exc:  # noqa: BLE001
+        view["atlas"] = {"error": str(exc)}
+    return view
 
 
 def render_html(view: Mapping) -> str:

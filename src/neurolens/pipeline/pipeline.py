@@ -553,7 +553,9 @@ class Pipeline:
         try:  # regional (lobe / hemisphere) scalp summary, increments 73-76; never breaks the run
             from ..outputs.regional_view import build_view, regional_summary
 
-            view = build_view(analysis.signal, list(analysis.channel_names), analysis.sampling_rate_hz, result_json)
+            view = build_view(analysis.signal, list(analysis.channel_names), analysis.sampling_rate_hz, result_json,
+                              age_years=analysis.patient.age_years if analysis.patient else None,
+                              pma_weeks=analysis.patient.postmenstrual_age_weeks if analysis.patient else None)
             result_json["regional"] = regional_summary(view)
             if analysis.context.symptoms:  # increment 90: clinic <-> EEG correlation, decision support only
                 from ..layer5_reasoning.clinico_eeg import clinico_eeg
