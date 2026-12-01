@@ -1,0 +1,68 @@
+{
+ "n_files": 67,
+ "n_pairs": 29,
+ "n_pairs_in_EC_main_sample_103": 27,
+ "H1_lapse_prop": {
+  "mean_SD_minus_NS": 0.0803,
+  "ci9833": [
+   0.0373,
+   0.1282
+  ],
+  "confirmed": true,
+  "mean_NS": 0.0522,
+  "mean_SD": 0.1325
+ },
+ "H2_mean_recip_rt": {
+  "mean_SD_minus_NS": -0.3538,
+  "ci9833": [
+   -0.4805,
+   -0.2323
+  ],
+  "confirmed": true,
+  "mean_NS": 3.0625,
+  "mean_SD": 2.7086
+ },
+ "H3_median_rt_ms": {
+  "mean_SD_minus_NS": 40.7759,
+  "ci9833": [
+   24.9641,
+   56.0743
+  ],
+  "confirmed": true,
+  "mean_NS": 322.3276,
+  "mean_SD": 363.1034
+ },
+ "gate_behaviour_passed": true,
+ "H4": {
+  "n": 67,
+  "rho_500": 0.522,
+  "rho_355": 0.347,
+  "confirmed": false
+ },
+ "descriptive": {
+  "false_start_prop_NS": 0.0035,
+  "false_start_prop_SD": 0.0014,
+  "slowest10_mean_NS": 559.2,
+  "slowest10_mean_SD": 847.7,
+  "n_trials_mean_NS": 51.8,
+  "n_trials_mean_SD": 51.6,
+  "rho_median_rt_vs_item2": {
+   "n": 67,
+   "rho": 0.895
+  },
+  "rho_sd_rt_vs_item3": {
+   "n": 67,
+   "rho": 0.528
+  },
+  "lapse_prop_diff_by_order": {
+   "NS->SD": {
+    "n": 11,
+    "mean": 0.1035
+   },
+   "SD->NS": {
+    "n": 18,
+    "mean": 0.0662
+   }
+  }
+ }
+}

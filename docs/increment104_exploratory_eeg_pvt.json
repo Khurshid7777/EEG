@@ -1,0 +1,115 @@
+{
+ "n_pairs_EEG_and_PVT": 22,
+ "rho_dA_common_vs_dlapse_prop": {
+  "rho": -0.363,
+  "ci95": [
+   -0.698,
+   0.14
+  ]
+ },
+ "rho_dA_common_vs_dmean_recip": {
+  "rho": 0.389,
+  "ci95": [
+   -0.117,
+   0.771
+  ]
+ },
+ "rho_dA_common_vs_dmedian_rt": {
+  "rho": -0.457,
+  "ci95": [
+   -0.79,
+   0.082
+  ]
+ },
+ "rho_dA_common_res_vs_dlapse_prop": {
+  "rho": -0.35,
+  "ci95": [
+   -0.707,
+   0.152
+  ]
+ },
+ "rho_dA_common_res_vs_dmean_recip": {
+  "rho": 0.379,
+  "ci95": [
+   -0.057,
+   0.734
+  ]
+ },
+ "rho_dA_common_res_vs_dmedian_rt": {
+  "rho": -0.495,
+  "ci95": [
+   -0.819,
+   0.005
+  ]
+ },
+ "rho_dG_a_vs_dlapse_prop": {
+  "rho": 0.137,
+  "ci95": [
+   -0.3,
+   0.561
+  ]
+ },
+ "rho_dG_a_vs_dmean_recip": {
+  "rho": 0.178,
+  "ci95": [
+   -0.255,
+   0.572
+  ]
+ },
+ "rho_dG_a_vs_dmedian_rt": {
+  "rho": -0.088,
+  "ci95": [
+   -0.486,
+   0.336
+  ]
+ },
+ "rho_dpc1_share_vs_dlapse_prop": {
+  "rho": -0.311,
+  "ci95": [
+   -0.655,
+   0.119
+  ]
+ },
+ "rho_dpc1_share_vs_dmean_recip": {
+  "rho": 0.277,
+  "ci95": [
+   -0.226,
+   0.675
+  ]
+ },
+ "rho_dpc1_share_vs_dmedian_rt": {
+  "rho": -0.349,
+  "ci95": [
+   -0.705,
+   0.135
+  ]
+ },
+ "mean_dA_common": {
+  "mean": -0.1099,
+  "ci95": [
+   -0.2705,
+   0.0438
+  ]
+ },
+ "mean_dA_common_res": {
+  "mean": -0.0788,
+  "ci95": [
+   -0.2159,
+   0.0602
+  ]
+ },
+ "mean_dG_a": {
+  "mean": -0.1902,
+  "ci95": [
+   -0.3498,
+   -0.0437
+  ]
+ },
+ "mean_dpc1_share": {
+  "mean": -0.0421,
+  "ci95": [
+   -0.1162,
+   0.0414
+  ]
+ }
+}
