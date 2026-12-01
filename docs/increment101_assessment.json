@@ -1,0 +1,26 @@
+{
+ "n_used": 105,
+ "excluded": [],
+ "H1": {
+  "mean_pc1_resid": 0.611,
+  "ci95": [
+   0.583,
+   0.638
+  ],
+  "mean_pc1_orig": 0.656,
+  "mean_reduction": 0.045,
+  "confirmed": true
+ },
+ "H2": {
+  "mean_abs_r": 0.416,
+  "ci95": [
+   0.377,
+   0.456
+  ],
+  "share_abs_r_gt_0.8": 0.0,
+  "confirmed": true
+ },
+ "descriptive": {
+  "mean_lag1_autocorr_resid_score": 0.218
+ }
+}

@@ -256,3 +256,22 @@ def test_global_relative_metric_in_page():
     x, ch, fs = _signal()
     html = render_html(build_view(x, ch, fs, {}))
     assert "gMean" in html and "m_g" in html and "['rel','abs','z','g']" in html
+
+
+def test_common_alpha_lane():
+    from neurolens.outputs.regional_view import _common_alpha
+    x, ch, fs = _signal(secs=120)
+    t = np.arange(x.shape[1]) / fs
+    env = 1.0 + 0.8 * np.sin(2 * np.pi * t / 40.0)                    # slow common modulation of the alpha amplitude in every channel
+    ph = np.random.default_rng(9).uniform(0, 2 * np.pi, (x.shape[0], 1))   # independent phases: survives the common-average reference
+    x = x + 15 * env[None, :] * np.sin(2 * np.pi * 10 * t[None, :] + ph)
+    v = build_view(x, ch, fs, {})
+    ca = v["common_alpha"]
+    assert ca is not None and ca["share"] > 0.5 and len(ca["z"]) == v["series"]["n_windows"] and ca["n_cells"] >= 6
+    zs = np.array([z for z in ca["z"] if z is not None])
+    assert abs(zs.mean()) < 0.1 and 0.8 < zs.std() < 1.2
+    html = render_html(v)
+    assert "V.common_alpha" in html and "canote" in html
+    # sleep records and sparse montages do not get the lane
+    assert build_view(x, ch, fs, {"sleep_staging": {"hypnogram": ["W"] * 4}})["common_alpha"] is None
+    assert _common_alpha({"channels": ["O1", "O2", "Fz"], "log10_abs": {"alpha": [[1.0] * 12] * 3}, "artefact": [False] * 12}) is None

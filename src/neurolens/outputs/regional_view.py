@@ -189,6 +189,39 @@ def _monitor(m: Mapping | None, series: Mapping) -> dict | None:
             "warnings": [str(w) for w in (m.get("warnings") or [])][:5]}
 
 
+def _common_alpha(series: Mapping) -> dict | None:
+    """Common alpha-power dynamics across the lobe x hemisphere cells (increments 98, 101): z-scored score of the first principal
+    component per window (positive = alpha above the record's typical level in most areas), and its share of the variance.
+    Not a diagnosis; shown only with >= 6 cells and >= 8 clean windows."""
+    names = series["channels"]
+    A = np.asarray(series["log10_abs"]["alpha"], float).copy()
+    for ch, bad in (series.get("bad_windows_by_channel") or {}).items():
+        if ch in names and bad:
+            A[names.index(ch), list(bad)] = np.nan
+    rows = []
+    for region, chans in REGIONS.items():
+        for odd in (1, 0):
+            idx = [names.index(c) for c in chans if c in names and not c.endswith("z") and int(c[-1]) % 2 == odd]
+            if idx:
+                with np.errstate(all="ignore"):
+                    rows.append(np.nanmean(A[idx], axis=0))
+    if len(rows) < 6:
+        return None
+    X = np.array(rows)
+    ok = np.array([not a for a in series["artefact"]]) & np.isfinite(X).all(axis=0)
+    if ok.sum() < 8:
+        return None
+    Xo = X[:, ok]
+    ev, vec = np.linalg.eigh(np.cov(Xo))
+    v = vec[:, -1] * (1.0 if vec[:, -1].sum() >= 0 else -1.0)       # orientation: positive = alpha up in most cells
+    score = v @ (Xo - Xo.mean(axis=1, keepdims=True))
+    z = (score - score.mean()) / (score.std() + 1e-12)
+    out = [None] * X.shape[1]
+    for i, w in enumerate(np.flatnonzero(ok)):
+        out[int(w)] = round(float(z[i]), 2)
+    return {"share": round(float(ev[-1] / ev.sum()), 3), "z": out, "n_cells": len(rows)}
+
+
 def _event_regions(channels: list[str]) -> list[dict]:
     out = []
     for c in (canonical(x) for x in channels):
@@ -231,6 +264,7 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         "procedures": _procedures(result_json.get("procedures")),
         "events": events,
         "monitor": _monitor(monitor, series),
+        "common_alpha": None if (isinstance(sleep, dict) and sleep.get("hypnogram")) else _common_alpha(series),
         "clinical": result_json.get("clinico_eeg"),
         "hypnogram": sleep.get("hypnogram") if isinstance(sleep, dict) else None,
     }
