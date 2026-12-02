@@ -141,26 +141,35 @@ def null_hmc(recs_data, theta, n=1000, seed=0):
 
 
 # ------------------------------------------------------------------ Siena
+FIX = {"PN01.edf": "PN01-1.edf", "PNO6-1.edf": "PN06-1.edf", "PNO6-2.edf": "PN06-2.edf", "PNO6-4.edf": "PN06-4.edf", "PN11-.edf": "PN11-1.edf"}
+
+
 def siena_excerpts():
+    """Seizure excerpts [onset-30 min, onset+30 min] and up to two seizure-free 60-min control excerpts per patient (>= 2 h from any seizure)."""
     from neurolens.datasets.siena import parse_siena_seizure_list
     exc = []
     for d in sorted(glob.glob("data/physionet/siena/PN*")):
         sub = os.path.basename(d)
-        t = open(glob.glob(d + "/Seizures-list-*.txt")[0]).read()
-        anns = parse_siena_seizure_list(t, sub)
+        anns = parse_siena_seizure_list(open(glob.glob(d + "/Seizures-list-*.txt")[0]).read(), sub)
         by_file = {}
         for a in anns:
             by_file.setdefault(a.file, []).append(a)
+        controls = 0
         for fkey, L in by_file.items():
             name = os.path.basename(fkey)
-            fix = {"PN01.edf": "PN01-1.edf", "PNO6-1.edf": "PN06-1.edf", "PNO6-2.edf": "PN06-2.edf", "PNO6-4.edf": "PN06-4.edf", "PN11-.edf": "PN11-1.edf"}
-            path = Path(d) / fix.get(name, name)
+            path = Path(d) / FIX.get(name, name)
             if not path.exists():
                 continue
-            szs = [(s.onset_s, s.offset_s) for a in L for s in a.seizures]
-            dur = L[0].duration_s
+            szs = sorted((x.onset_s, x.offset_s) for a in L for x in a.seizures)
+            dur = float(L[0].duration_s)
             for on, off in szs:
-                exc.append({"sub": sub, "path": str(path), "t0": max(0.0, on - 1800.0), "t1": on + 1800.0, "sz": szs, "kind": "seizure", "dur": dur})
+                exc.append({"sub": sub, "path": str(path), "t0": max(0.0, on - 1800.0), "t1": min(dur, on + 1800.0), "sz": szs, "kind": "seizure", "onset": on, "offset": off})
+            if controls < 2:
+                for st in (600.0, max(600.0, dur - 4200.0)):
+                    if controls >= 2:
+                        break
+                    if st + 3600.0 <= dur and all(abs(st - e) >= 7200.0 and abs(st + 3600.0 - e) >= 7200.0 for sz in szs for e in sz) and not any(c["path"] == str(path) and abs(c["t0"] - st) < 3600 for c in exc if c["kind"] == "control"):
+                        exc.append({"sub": sub, "path": str(path), "t0": st, "t1": st + 3600.0, "sz": [], "kind": "control", "onset": None, "offset": None}); controls += 1
     return exc
 
 
@@ -171,8 +180,6 @@ def siena_features(ex):
     from neurolens.layer3_features.state_change import features_from_series
     f = pyedflib.EdfReader(ex["path"])
     try:
-        dur = f.getFileDuration()
-        t0, t1 = ex["t0"], min(ex["t1"], dur)
         names, rows, fs = [], [], None
         for i in range(f.signals_in_file):
             lab = f.getLabel(i)
@@ -182,14 +189,12 @@ def siena_features(ex):
             fs = fs or sf
             if sf != fs:
                 continue
-            x = f.readSignal(i, int(t0 * sf), int((t1 - t0) * sf))
-            names.append(normalize_channel_name(lab)); rows.append(x)
+            rows.append(f.readSignal(i, int(ex["t0"] * sf), int((ex["t1"] - ex["t0"]) * sf))); names.append(normalize_channel_name(lab))
     finally:
         f.close()
-    x = np.array(rows)
-    ser = regional_series(x, names, fs, win_s=WIN, max_windows=10 ** 6)
+    ser = regional_series(np.array(rows), names, fs, win_s=WIN, max_windows=10 ** 6)
     F, art, _ = features_from_series(ser)
-    return {"F": F, "art": art, "win_s": ser["win_s"], "t0": t0}
+    return F, art, ser["win_s"], len(names)
 
 
 def eval_siena(theta, cache):
@@ -198,14 +203,16 @@ def eval_siena(theta, cache):
     for ex in cache:
         det = detect_state_changes(ex["F"], ex["art"], theta)
         det_t = [ex["t0"] + b["t"] * ex["win_s"] for b in det["boundaries"]]
-        onsets = [s for s, _ in ex["sz"]]
-        mt, md = match(onsets, det_t, TOL_SZ)
-        # false boundaries: farther than FAR_SZ from every seizure onset/offset
         edges = [e for s in ex["sz"] for e in s]
         far = [t for t in det_t if all(abs(t - e) > FAR_SZ for e in edges)]
-        span = (ex["t1_eff"] - ex["t0"])
-        sz_time = sum(max(0.0, min(off, ex["t1_eff"]) - max(on, ex["t0"])) for on, off in ex["sz"])
-        rows.append({"sub": ex["sub"], "onset": ex["onset"], "dur_sz": ex["onset_dur"], "detected": mt, "n_far": len(far), "hours_nonsz": (span - sz_time) / 3600.0, "valid": det["valid"]})
+        span = ex["F"].shape[1] * ex["win_s"]
+        excl = sum(max(0.0, min(off + FAR_SZ, ex["t0"] + span) - max(on - FAR_SZ, ex["t0"])) for on, off in ex["sz"])
+        row = {"sub": ex["sub"], "kind": ex["kind"], "n_far": len(far), "hours_nonsz": max(span - excl, 0.0) / 3600.0, "valid": det["valid"], "n_ch": ex["n_ch"]}
+        if ex["kind"] == "seizure":
+            mt, _ = match([ex["onset"]], det_t, TOL_SZ)
+            moff, _ = match([ex["offset"]], det_t, TOL_SZ)
+            row.update({"onset": ex["onset"], "dur_sz": ex["offset"] - ex["onset"], "detected_onset": mt, "detected_offset": moff})
+        rows.append(row)
     return rows
 
 
@@ -231,24 +238,33 @@ if __name__ == "__main__":
         Path(sys.argv[3]).write_text(json.dumps(res, indent=1))
         print(json.dumps(res, indent=1))
     else:
+        from neurolens.evaluation.prereg import clopper_pearson
         outdir, theta = sys.argv[2], json.load(open(sys.argv[3]))["theta"]
         data = load_hmc(outdir, split()["test"])
         rows = eval_hmc(data, theta); r, p, f1 = micro(rows); cir, cip = boot_micro(rows); nr, npr = null_hmc(data, theta)
         res = {"theta": theta, "H1": {"n_records": len(rows), "n_true": sum(x["n_true"] for x in rows), "n_det": sum(x["n_det"] for x in rows), "recall": round(r, 3), "recall_ci95": cir,
                                       "precision": round(p, 3), "precision_ci95": cip, "f1": round(f1, 3), "null_recall": round(nr, 3), "null_precision": round(npr, 3),
-                                      "recall_minus_null": round(r - nr, 3)}}
+                                      "recall_minus_null": round(r - nr, 3), "detections_per_hour": round(sum(x["n_det"] for x in rows) / sum(x["dur_h"] for x in rows), 2)}}
         res["H1"]["confirmed"] = bool(r >= 0.70 and p >= 0.50 and cir[0] >= 0.60 and cip[0] >= 0.40 and (r - nr) >= 0.20)
-        # Siena
+        # per transition type (secondary)
         cache = []
         for ex in siena_excerpts():
             try:
-                fe = siena_features(ex)
+                F, art, ws, nch = siena_features(ex)
+                cache.append({**ex, "F": F, "art": art, "win_s": ws, "n_ch": nch})
             except Exception as exc:  # noqa: BLE001
-                print("siena error", ex["sub"], repr(exc)[:100]); continue
-            for on, off in ex["sz"]:
-                if abs(on - (ex["t0"] + 1800.0)) < 1.0 or True:
-                    pass
-            ex_on = ex["t0"] + (1800.0 if ex["t0"] > 0 else ex["t1"] - 1800.0 - ex["t0"] + 0)  # placeholder, replaced below
-            cache.append({**fe, "sub": ex["sub"], "sz": ex["sz"], "t1_eff": fe["t0"] + fe["F"].shape[1] * fe["win_s"], "onset": None, "onset_dur": None})
-        json.dump({"note": "see assessment"}, open("/dev/null", "w"))
-        print(len(cache), "siena excerpts")
+                print("siena error", ex["sub"], ex["kind"], repr(exc)[:120])
+        srows = eval_siena(theta, cache)
+        sz = [x for x in srows if x["kind"] == "seizure" and x["dur_sz"] >= 30.0]
+        k = sum(x["detected_onset"] for x in sz)
+        ci = [round(float(v), 3) for v in clopper_pearson(k, len(sz))]
+        hrs = sum(x["hours_nonsz"] for x in srows); nfar = sum(x["n_far"] for x in srows)
+        res["H2"] = {"n_seizures_ge30s": len(sz), "detected_onsets": k, "recall": round(k / len(sz), 3), "recall_ci95": ci, "false_boundaries_per_hour": round(nfar / hrs, 2), "hours_nonseizure": round(hrs, 2),
+                     "n_excerpts": len(srows), "n_control_excerpts": sum(1 for x in srows if x["kind"] == "control"), "invalid_excerpts": sum(1 for x in srows if not x["valid"]),
+                     "secondary": {"n_short_lt30s": sum(1 for x in srows if x["kind"] == "seizure" and x["dur_sz"] < 30), "short_detected": sum(x["detected_onset"] for x in srows if x["kind"] == "seizure" and x["dur_sz"] < 30),
+                                   "offset_recall_ge30s": round(sum(x["detected_offset"] for x in sz) / len(sz), 3), "by_patient": {s: [sum(x["detected_onset"] for x in sz if x["sub"] == s), sum(1 for x in sz if x["sub"] == s)] for s in sorted({x["sub"] for x in sz})}}}
+        res["H2"]["confirmed"] = bool(k / len(sz) >= 0.80 and ci[0] >= 0.65 and nfar / hrs <= 3.0)
+        h1, h2 = res["H1"]["confirmed"], res["H2"]["confirmed"]
+        res["decision"] = "labelled_episodes_everywhere" if (h1 and h2) else "labelled_episodes_sleep_only" if h1 else "labelled_episodes_monitoring_only" if h2 else "indicator_only"
+        Path(sys.argv[4]).write_text(json.dumps(res, indent=1, ensure_ascii=False))
+        print(json.dumps(res, indent=1, ensure_ascii=False))
