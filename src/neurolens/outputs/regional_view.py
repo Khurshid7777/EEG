@@ -268,6 +268,14 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         "clinical": result_json.get("clinico_eeg"),
         "hypnogram": sleep.get("hypnogram") if isinstance(sleep, dict) else None,
     }
+    try:  # increment 107: raw traces around the cursor and spectrograms (measured views); never break the view
+        from .dynamics import raw_segments, spectrogram_cells
+
+        view["raw"] = raw_segments(signal, channels, fs, events)
+        view["spec"] = spectrogram_cells(signal, channels, fs)
+    except Exception as exc:  # noqa: BLE001
+        view["raw"], view["spec"] = None, None
+        view["dynamics_error"] = str(exc)
     try:  # increment 91: measured vs age/state expectation (atlas); never breaks the view
         from ..layer5_reasoning.atlas import check_record, expected_for
 
