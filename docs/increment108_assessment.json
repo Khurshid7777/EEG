@@ -1,0 +1,67 @@
+{
+ "theta": 1.0,
+ "H1": {
+  "n_records": 25,
+  "n_true": 472,
+  "n_det": 1986,
+  "recall": 0.415,
+  "recall_ci95": [
+   0.359,
+   0.472
+  ],
+  "precision": 0.099,
+  "precision_ci95": [
+   0.082,
+   0.116
+  ],
+  "f1": 0.159,
+  "null_recall": 0.293,
+  "null_precision": 0.07,
+  "recall_minus_null": 0.122,
+  "detections_per_hour": 10.52,
+  "confirmed": false
+ },
+ "H2": {
+  "n_seizures_ge30s": 15,
+  "detected_onsets": 12,
+  "recall": 0.8,
+  "recall_ci95": [
+   0.519,
+   0.957
+  ],
+  "false_boundaries_per_hour": 14.78,
+  "hours_nonseizure": 21.59,
+  "n_excerpts": 25,
+  "n_control_excerpts": 3,
+  "invalid_excerpts": 3,
+  "secondary": {
+   "n_short_lt30s": 7,
+   "short_detected": 5,
+   "offset_recall_ge30s": 0.667,
+   "by_patient": {
+    "PN01": [
+     2,
+     2
+    ],
+    "PN03": [
+     0,
+     2
+    ],
+    "PN06": [
+     4,
+     5
+    ],
+    "PN10": [
+     4,
+     4
+    ],
+    "PN14": [
+     2,
+     2
+    ]
+   }
+  },
+  "confirmed": false
+ },
+ "decision": "indicator_only"
+}

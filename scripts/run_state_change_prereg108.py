@@ -180,6 +180,10 @@ def siena_features(ex):
     from neurolens.layer3_features.state_change import features_from_series
     f = pyedflib.EdfReader(ex["path"])
     try:
+        real_dur = float(f.getFileDuration())              # run 2: annotation durations can exceed the real file length -> never read past the end
+        ex = {**ex, "t1": min(ex["t1"], real_dur)}
+        if ex["t1"] - ex["t0"] < 600.0:
+            raise ValueError(f"excerpt beyond the file end (file {real_dur:.0f} s, t0 {ex['t0']:.0f} s)")
         names, rows, fs = [], [], None
         for i in range(f.signals_in_file):
             lab = f.getLabel(i)
