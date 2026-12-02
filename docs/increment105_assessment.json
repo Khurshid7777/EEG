@@ -1,0 +1,58 @@
+{
+ "n_participants": 29,
+ "n_sessions": 87,
+ "n_rec_eligible": {
+  "beg": 6,
+  "end": 5
+ },
+ "ineligible_reasons": {
+  "n_std=18,cells=10,clean=19": 1,
+  "error:KeyError(\"There is no item named '": 162
+ },
+ "H0_kss": {
+  "n_sessions": 86,
+  "mean_end_minus_beg": 0.942,
+  "ci95": [
+   0.477,
+   1.379
+  ],
+  "confirmed": true
+ },
+ "H2_dAglob_vs_dKSS": {
+  "n_sessions": 5,
+  "rho": 0.205,
+  "ci9833": [
+   0.0,
+   1.0
+  ],
+  "confirmed": false
+ },
+ "H3_Aglob_vs_median_rt": {
+  "n_sessions": 6,
+  "rho": NaN,
+  "ci9833": [
+   NaN,
+   NaN
+  ],
+  "confirmed": false
+ },
+ "H4_Aglob_vs_mean_recip": {
+  "n_sessions": 6,
+  "rho": NaN,
+  "ci9833": [
+   NaN,
+   NaN
+  ],
+  "confirmed": false
+ },
+ "decision": "not_replicated",
+ "descriptive": {
+  "n_sessions_both_rec": 5,
+  "mean_dG_a_end_minus_beg": -0.0588,
+  "mean_dA_glob_end_minus_beg": 0.0142,
+  "mean_A_glob_beg": 0.2766,
+  "rho_dApc1_vs_dKSS": 0.205,
+  "mean_pvt_lapse_prop": 0.0556,
+  "mean_pvt_median_rt": 350.5
+ }
+}

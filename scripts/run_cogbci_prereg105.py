@@ -21,6 +21,16 @@ N_WIN, WIN_S = 20, 2.0
 KSS = Path(__file__).resolve().parents[1] / "docs/cogbci_KSS.txt"
 
 
+def member(zf, sub, ses, folder, fname):
+    """Resolve a zip member by name: some archives have a doubled sub-XX/sub-XX/ prefix and the case of file names varies (technical fix, attempt 2)."""
+    import re
+    pat = re.compile(rf"(^|/)ses-S{ses}/{folder}/{re.escape(fname)}$", re.I)
+    hits = [n for n in zf.namelist() if pat.search(n)]
+    if len(hits) != 1:
+        raise KeyError(f"{sub} S{ses} {folder}/{fname}: {len(hits)} matches")
+    return hits[0]
+
+
 def rec_metrics(zf, sub, ses, name):
     from neurolens.layer1_ingest.registry import ingest
     from neurolens.layer2_preprocess.filters import apply_filters
@@ -28,7 +38,7 @@ def rec_metrics(zf, sub, ses, name):
     from neurolens.pipeline.config_loader import load_configs
     with tempfile.TemporaryDirectory() as d:
         for ext in ("set", "fdt"):
-            Path(d, f"{name}.{ext}").write_bytes(zf.read(f"sub-{sub:02d}/ses-S{ses}/eeg/{name}.{ext}"))
+            Path(d, f"{name}.{ext}").write_bytes(zf.read(member(zf, sub, ses, "eeg", f"{name}.{ext}")))
         sig = ingest(Path(d) / f"{name}.set")
     sig = apply_filters(sig, load_configs().filters)                       # amendment: the data are unfiltered
     ser = regional_series(sig.signal, list(sig.channel_names), sig.sampling_rate_hz, win_s=WIN_S, min_win_s=WIN_S)
@@ -56,7 +66,7 @@ def rec_metrics(zf, sub, ses, name):
 
 
 def pvt_metrics(zf, sub, ses):
-    m = sio.loadmat(io.BytesIO(zf.read(f"sub-{sub:02d}/ses-S{ses}/behavioral/PVT.mat")), squeeze_me=True, struct_as_record=False)["PVT"]
+    m = sio.loadmat(io.BytesIO(zf.read(member(zf, sub, ses, "behavioral", "PVT.mat"))), squeeze_me=True, struct_as_record=False)["PVT"]
     rt = np.asarray(m.reaction_times, float) * 1000.0
     err = np.asarray(m.error_trial).astype(int)
     v = rt[(rt >= 100) & np.isfinite(rt)]
