@@ -183,7 +183,7 @@ def siena_features(ex):
         names, rows, fs = [], [], None
         for i in range(f.signals_in_file):
             lab = f.getLabel(i)
-            if not is_eeg_channel(lab):
+            if not is_eeg_channel(normalize_channel_name(lab)):          # technical fix: raw labels are 'EEG Fp1'
                 continue
             sf = f.getSampleFrequency(i)
             fs = fs or sf
