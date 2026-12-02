@@ -168,8 +168,12 @@ if __name__ == "__main__":
             return out
         base = [r for r in sess if r["beg"].get("eligible") and "median_rt" in r.get("pvt", {})]
         for name, key, thr, sgn in (("H3_Aglob_vs_median_rt", "median_rt", -0.20, -1), ("H4_Aglob_vs_mean_recip", "mean_recip", 0.20, +1)):
+            c0 = centred(base, key); n = len(c0)
+            if n == 0 or float(np.std([t["y"] for t in c0])) == 0.0:       # data defect: PVT.mat identical in every participant/session
+                res[name] = {"n_sessions": n, "rho": None, "ci9833": None, "confirmed": False, "untestable": "PVT behavioural files are identical across participants and sessions"}
+                continue
             f = lambda rr, key=key: (lambda c: rho([t["x"] for t in c], [t["y"] for t in c]))(centred(rr, key))  # noqa: E731
-            ci = clusterboot(base, f); v = f(base); n = len(centred(base, key))
+            ci = clusterboot(base, f); v = f(base)
             res[name] = {"n_sessions": n, "rho": round(v, 3), "ci9833": ci, "confirmed": bool((v <= thr and ci[1] < 0) if sgn < 0 else (v >= thr and ci[0] > 0))}
         h = res
         h["decision"] = ("replicated" if (h["H0_kss"]["confirmed"] and h["H2_dAglob_vs_dKSS"]["confirmed"] and (h["H3_Aglob_vs_median_rt"]["confirmed"] or h["H4_Aglob_vs_mean_recip"]["confirmed"]))

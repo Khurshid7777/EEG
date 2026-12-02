@@ -70,3 +70,12 @@ def test_regional_series_with_dense_geometry():
     x = 5 * rng.standard_normal((64, int(24 * fs)))
     s = regional_series(x, tpl, fs, win_s=4.0, spatial="laplacian", geometry=(tpl, load_template_xyz()))
     assert s["reference"] == "laplacian" and s["n_windows"] == 6 and len(s["channels"]) == 19
+
+
+def test_min_win_s_allows_two_second_windows_and_keeps_default():
+    rng = np.random.default_rng(3)
+    fs = 200.0
+    x = 5 * rng.standard_normal((len(NAMES), int(20 * fs)))
+    assert regional_series(x, NAMES, fs, win_s=2.0)["win_s"] == 4.0                       # default: product behaviour unchanged
+    s2 = regional_series(x, NAMES, fs, win_s=2.0, min_win_s=2.0)
+    assert s2["win_s"] == 2.0 and s2["n_windows"] == 10
