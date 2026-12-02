@@ -190,7 +190,7 @@ LEFT_OF = {"Fp1": "Fp2", "F3": "F4", "F7": "F8", "C3": "C4", "T3": "T4", "T5": "
 
 def regional_series(signal: np.ndarray, channels: Sequence[str], fs: float, win_s: float = 10.0,
                     max_windows: int = 720, max_sample_s: float = 30.0, spatial: str = "car",
-                    geometry: tuple | None = None) -> dict:
+                    geometry: tuple | None = None, min_win_s: float = 4.0) -> dict:
     """Non-overlapping windows over the whole recording (window lengthened so that at most ``max_windows`` remain).
 
     Returns relative band power per channel and window (delta/theta/alpha/beta, share of 1-30 Hz), log10 absolute alpha
@@ -212,7 +212,7 @@ def regional_series(signal: np.ndarray, channels: Sequence[str], fs: float, win_
     names = [canonical(channels[i]) for i in idx]
     sig = np.asarray(signal)
     total_s = sig.shape[1] / fs
-    win_s = max(4.0, float(win_s), float(np.ceil(total_s / max_windows)))
+    win_s = max(float(min_win_s), float(win_s), float(np.ceil(total_s / max_windows)))
     n = int(win_s * fs)
     n_win = sig.shape[1] // n
     if n_win < 1:
