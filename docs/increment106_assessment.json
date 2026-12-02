@@ -1,0 +1,48 @@
+{
+ "n_sessions": 87,
+ "n_errors": 0,
+ "V1_share_sessions_90_triplets": 1.0,
+ "V2_median_share_isi_2_10": 1.0,
+ "V3_share_sessions_fb_median_0.45_0.60": 1.0,
+ "V4_median_share_rt_100_3000": 1.0,
+ "V5_pearson_sub01_S1_vs_mat": -0.1084,
+ "gates_V1_V4_passed": true,
+ "pvt_summary": {
+  "mean_lapse_prop": 0.0261,
+  "mean_median_rt": 320.2,
+  "distinct_median_rt_values": 60
+ },
+ "H3_median_rt": {
+  "n_sessions": 87,
+  "rho": 0.048,
+  "ci9833": [
+   -0.301,
+   0.385
+  ],
+  "confirmed": false
+ },
+ "H4_mean_recip": {
+  "n_sessions": 87,
+  "rho": -0.036,
+  "ci9833": [
+   -0.352,
+   0.282
+  ],
+  "confirmed": false
+ },
+ "H5_lapse_prop": {
+  "n_sessions": 87,
+  "rho": 0.139,
+  "ci9833": [
+   -0.192,
+   0.47
+  ],
+  "confirmed": false
+ },
+ "decision": "no_support",
+ "descriptive": {
+  "rho_KSS_beginning_vs_median_rt": 0.148,
+  "rho_KSS_beginning_vs_lapse_prop": 0.109,
+  "n": 86
+ }
+}
