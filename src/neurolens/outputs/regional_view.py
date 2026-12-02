@@ -268,6 +268,18 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         "clinical": result_json.get("clinico_eeg"),
         "hypnogram": sleep.get("hypnogram") if isinstance(sleep, dict) else None,
     }
+    try:  # increment 108: neutral "sharp change" indicator (pre-registered theta; labelled episodes are NOT enabled: D141)
+        if abs(float(series["win_s"]) - 10.0) < 1e-9:
+            from ..layer3_features.state_change import detect_state_changes, features_from_series
+
+            F, art, _ = features_from_series(series)
+            det = detect_state_changes(F, art, 1.0)
+            view["change"] = {"theta": 1.0, "valid": det["valid"], "D": det["D"], "boundaries": [b["t"] for b in det["boundaries"]]} if det["valid"] else None
+        else:
+            view["change"] = None
+    except Exception as exc:  # noqa: BLE001
+        view["change"] = None
+        view["change_error"] = str(exc)
     try:  # increment 107: raw traces around the cursor and spectrograms (measured views); never break the view
         from .dynamics import raw_segments, spectrogram_cells
 

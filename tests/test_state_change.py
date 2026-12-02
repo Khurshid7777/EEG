@@ -47,3 +47,19 @@ def test_features_from_regional_series_shape():
     s = regional_series(x, list(STANDARD_1020), 200.0, win_s=10.0)
     F, art, names = features_from_series(s)
     assert F.shape == (40, 10) and art.shape == (10,) and names[0].endswith(":delta") and np.isfinite(F).all()
+
+
+def test_view_carries_the_neutral_change_indicator_only_for_10s_windows():
+    from neurolens.layer3_features.regional import STANDARD_1020
+    from neurolens.outputs.regional_view import build_view, render_html
+    rng = np.random.default_rng(5)
+    fs = 200.0
+    x = 5 * rng.standard_normal((len(STANDARD_1020), int(fs * 300)))
+    x[:, int(fs * 150):] *= 3.0                                                               # broadband amplitude step at 150 s
+    v = build_view(x, list(STANDARD_1020), fs, {})
+    ch = v["change"]
+    assert ch and ch["theta"] == 1.0 and len(ch["D"]) == v["series"]["n_windows"] and any(abs(t * 10 - 150) <= 20 for t in ch["boundaries"])
+    html = render_html(v)
+    assert "V.change" in html and "НЕ определение смены состояния" in html
+    long_ = build_view(np.tile(x, (1, 14)), list(STANDARD_1020), fs, {})                      # 70 min -> windows lengthened -> no indicator
+    assert long_["series"]["win_s"] == 10.0 or long_["change"] is None
