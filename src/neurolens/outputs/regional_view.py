@@ -302,7 +302,8 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         cards = _yaml.safe_load((_ROOT / "configs/atlas/region_cards_v1.yaml").read_text(encoding="utf-8"))
         view["teaching"] = {"expected_all": [{k: e.get(k) for k in ("id", "state", "region", "expect_ru", "pitfall_ru")}
                                              for e in expected_for(age_years, pma_weeks, None)],
-                            "cards": cards["regions"], "diffuse": cards["diffuse"], "review_status": "unreviewed"}
+                            "cards": cards["regions"], "diffuse": cards["diffuse"], "review_status": "unreviewed",
+                            "mechanisms": _yaml.safe_load((_ROOT / "configs/atlas/mechanism_cards_v1.yaml").read_text(encoding="utf-8"))["cards"]}
     except Exception as exc:  # noqa: BLE001
         view["atlas"] = {"error": str(exc)}
     return view

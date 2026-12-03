@@ -77,3 +77,17 @@ def test_teaching_data_and_mode_in_page():
     assert {"pdr_adult", "n3_frontal", "rem"} <= {e["id"] for e in t["expected_all"]}      # all states for an adult
     html = render_html(v)
     assert "teachRender" in html and "stateOfWindow" in html
+
+
+def test_mechanism_cards_are_complete_and_label_their_evidence():
+    v = _view(30)
+    cards = v["teaching"]["mechanisms"]
+    ids = [c["id"] for c in cards]
+    assert len(ids) == len(set(ids)) >= 10 and {"alpha_reactivity", "sleep_spindles", "focal_slowing", "common_alpha", "sharp_change"} <= set(ids)
+    for c in cards:
+        assert all(c[k] for k in ("title_ru", "tldr_ru", "mechanism_ru", "see_ru", "not_ru", "ours_ru"))
+        assert c["evidence"] in ("confirmed_by_us", "textbook", "not_established")
+        assert isinstance(c["nodes"], list)
+        if c["evidence"] == "confirmed_by_us":
+            assert "инкр." in c["ours_ru"] and any(ch.isdigit() for ch in c["ours_ru"])           # a confirmed card must cite the measured result
+    assert next(c for c in cards if c["id"] == "focal_slowing")["evidence"] == "not_established"      # side by power was not confirmed
