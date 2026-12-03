@@ -1,0 +1,104 @@
+{
+ "zstar": 2.4909,
+ "k": 4,
+ "integrity": {
+  "ds004148_s60": 0,
+  "ds004148_full": 0
+ },
+ "sd_w_60s_all": {
+  "occipital|L|alpha": 0.1673,
+  "occipital|R|alpha": 0.1706,
+  "parietal|L|alpha": 0.1924,
+  "parietal|R|alpha": 0.2091
+ },
+ "Z1": {
+  "n_participants": 28,
+  "mean": 0.893,
+  "ci95": [
+   0.81,
+   0.964
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "Z2": {
+  "n_participants": 14,
+  "mean": 0.595,
+  "ci95": [
+   0.357,
+   0.81
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "Z3": {
+  "n_participants": 30,
+  "mean": 0.856,
+  "ci95": [
+   0.756,
+   0.944
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "Z4": {
+  "n_participants": 30,
+  "mean": 0.844,
+  "ci95": [
+   0.733,
+   0.933
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "Z5": {
+  "n_participants": 30,
+  "mean": 0.9,
+  "ci95": [
+   0.811,
+   0.978
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "Z6": {
+  "n_participants": 30,
+  "mean": 0.689,
+  "ci95": [
+   0.556,
+   0.811
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "Z7": {
+  "n_participants": 31,
+  "mean": 0.516,
+  "ci95": [
+   0.355,
+   0.71
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "descriptive": {
+  "empirical_p95_Zmax_N_EC_ds004148": 2.723,
+  "z_1.96_no_correction": {
+   "thr": 1.96,
+   "N_EC_cog_flag": 0.202,
+   "C_cog_flag": 0.762
+  },
+  "empirical_p95": {
+   "thr": 2.723,
+   "N_EC_cog_flag": 0.083,
+   "C_cog_flag": 0.548
+  },
+  "decrease_only_max": {
+   "N_EC_cog_flag": 0.024,
+   "C_cog_flag": 0.595
+  },
+  "z_corr_mean_offdiag_N_EC_ds004148": 0.566
+ },
+ "decision_60s": "not_introduced",
+ "decision_300s": "not_introduced"
+}
