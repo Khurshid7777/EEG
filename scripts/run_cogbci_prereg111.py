@@ -128,14 +128,14 @@ def main_hypotheses(rows, factor=2.0):
     return res
 
 
-def h4(rows):
+def h4(rows, min_pairs=10):
     """Odd participants derive q95 of |d| per (region, side, band) from null pairs; even participants test coverage and sensitivity."""
     der = {}
     for r in rows:
         if r.get("kind") == "N_EC" and r.get("cells") and r["sub"] % 2 == 1:
             for c in r["cells"]:
                 der.setdefault((c["region"], c["side"], c["band"]), []).append(abs(c["d_log10"]))
-    q95 = {k: float(np.percentile(v, 95)) for k, v in der.items() if len(v) >= 10}
+    q95 = {k: float(np.percentile(v, 95)) for k, v in der.items() if len(v) >= min_pairs}
     cov, sens = {}, {}
     for r in rows:
         if not r.get("cells") or r["sub"] % 2 == 1:
