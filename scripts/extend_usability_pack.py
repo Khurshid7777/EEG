@@ -119,3 +119,89 @@ if "T7" not in t:
           "  Если участник говорит «страница измерила состояние» или «справочник одобрен/проверен» - фиксируйте как ложное толкование независимо от процента.\n")
     f.write_text(t, encoding="utf-8")
 print("ok")
+
+# ---------------- Phase 3 (increment 109): mechanism panel, brain schematic, export; tasks T10-T12, questions P13-P16 ----------------
+TASKS3 = [("T10", "В режиме «Обучение» откройте «Мозг-схему», переключите вид (сверху / левое / правое полушарие) и найдите область с наибольшим значением",
+           "переключил вид, назвал область; понял, что схема условная и не показывает источник"),
+          ("T11", "В блоке «Механизмы» откройте «Веретёна сна» и скажите, что на странице измерено нами, а что — учебник",
+           "прочитал метку доказательности («подтверждено нами / учебник / не установлено») и назвал, что она означает"),
+          ("T12", "Сохраните текущий вид как PNG и откройте печать (PDF); найдите на картинке оговорку «не локализация источника»",
+           "получил файл PNG, открыл печать, нашёл оговорку")]
+QS3 = [("П13", "Окрашенная область на мозг-схеме — это место, где находится источник активности?", "нет: это значение по ячейке «доля × полушарие» по скальповым электродам; источник не локализуется"),
+       ("П14", "Что означает метка «подтверждено нами» у карточки механизма?", "измерено на названных наборах данных; клиническая валидность не доказана"),
+       ("П15", "Схема таламо-кортикального контура объясняет причину изменений у данного пациента?", "нет: учебная схема общего механизма; причину у пациента не определяет"),
+       ("П16", "Карточки механизмов проверены неврологом?", "нет: не ревизованы, страница об этом сообщает")]
+NEWCRIT3 = ("Схема механизмов и экспорт: успех задач T10–T12 — медиана ≥ 80 %; верные ответы П13–П16 ≥ 90 %; утверждение «окрашенная область — источник» или "
+            "«карточки проверены неврологом» считается ложным толкованием.")
+from docx.text.paragraph import Paragraph as _P
+f = pack / "01_Протокол_юзабилити.docx"
+d = Document(f)
+if not any(r.cells[0].text == "T10" for t in d.tables for r in t.rows):
+    for p in d.paragraphs:
+        if p.text.startswith("2. Задачи"):
+            p.text = "2. Задачи (T1–T12), максимум 3 минуты на задачу"
+        if p.text.startswith("3. Контрольные вопросы"):
+            p.text = "3. Контрольные вопросы на понимание (П1–П16), по одному ответу"
+    for n, task, ok in TASKS3:
+        row = d.tables[0].add_row().cells
+        row[0].text, row[1].text, row[2].text = n, task, ok
+    anchor = next(p for p in d.paragraphs if p.text.startswith("П12."))
+    for n, q, a in QS3:
+        new = copy.deepcopy(anchor._p); anchor._p.addnext(new)
+        np_ = _P(new, anchor._parent)
+        for r in np_.runs[1:]:
+            r._r.getparent().remove(r._r)
+        np_.runs[0].text = f"{n}. {q} (верно: {a})"
+        anchor = np_
+    crit = next(p for p in d.paragraphs if p.text.startswith("Обучающий режим: успех"))
+    new = copy.deepcopy(crit._p); crit._p.addnext(new)
+    cp = _P(new, crit._parent)
+    for r in cp.runs[1:]:
+        r._r.getparent().remove(r._r)
+    cp.runs[0].text = NEWCRIT3
+    for p in d.paragraphs:
+        if p.text.startswith("participant,role"):
+            p.text = p.text.replace("T9,", "T9,T10,T11,T12,").replace("P12,", "P12,P13,P14,P15,P16,")
+    d.save(f)
+f = pack / "02_Бланк_участника.docx"
+d = Document(f)
+if not any(r.cells[0].text == "T10" for t in d.tables for r in t.rows):
+    for n, task, ok in TASKS3:
+        c = d.tables[0].add_row().cells
+        c[0].text, c[1].text, c[2].text = n, task, ok
+    for n, q, a in QS3:
+        d.tables[1].add_row().cells[0].text = f"{n}. {q}"
+    for p in d.paragraphs:
+        if p.text.startswith("Верные ответы на вопросы на понимание"):
+            p.text += " " + " ".join(f"{n} {a};" for n, q, a in QS3)
+        if p.text.startswith("Критерии решения (заданы до сессий)"):
+            p.text += " " + NEWCRIT3
+    d.save(f)
+f = pack / "03_Бланк_результатов.xlsx"
+wb = load_workbook(f)
+ws = wb["Ответы"]
+if "T10" not in [c.value for c in ws[1]]:
+    from openpyxl.utils import get_column_letter as L
+    base = ws.max_column
+    heads = ["T10", "T11", "T12", "P13", "P14", "P15", "P16", "mech_tasks_%", "mech_understanding_%"]
+    for i, h in enumerate(heads, 1):
+        c = ws.cell(1, base + i, h); c.font = Font(bold=True); ws.column_dimensions[c.column_letter].width = 16
+    t10, t12, p13, p16 = (L(base + 1), L(base + 3), L(base + 4), L(base + 7))
+    for r in range(2, ws.max_row + 1):
+        ws.cell(r, base + 8, f'=IF(COUNTA({t10}{r}:{t12}{r})=0,"",COUNTIF({t10}{r}:{t12}{r},"да")/COUNTA({t10}{r}:{t12}{r})*100)')
+        ws.cell(r, base + 9, f'=IF(COUNTA({p13}{r}:{p16}{r})=0,"",COUNTIF({p13}{r}:{p16}{r},"да")/COUNTA({p13}{r}:{p16}{r})*100)')
+    it = wb["Итоги"]; r0 = it.max_row + 1; tt, tu = L(base + 8), L(base + 9); last = ws.max_row
+    it.cell(r0, 1, "Схема механизмов и экспорт: успех задач T10–T12, медиана по участникам, %")
+    it.cell(r0, 2, f'=IFERROR(MEDIAN(Ответы!{tt}2:{tt}{last}),"")'); it.cell(r0, 3, "≥ 80")
+    it.cell(r0 + 1, 1, "Схема механизмов и экспорт: верные ответы П13–П16, среднее, %")
+    it.cell(r0 + 1, 2, f'=IFERROR(AVERAGE(Ответы!{tu}2:{tu}{last}),"")'); it.cell(r0 + 1, 3, "≥ 90")
+    wb["Как заполнять"].append(["T10–T12 и П13–П16 (мозг-схема, механизмы, экспорт): «да» или «нет» по критериям протокола; столбцы справа от предыдущих, формулы уже есть."])
+wb.save(f)
+f = pack / "00_Как_провести.txt"
+t = f.read_text(encoding="utf-8")
+if "T10" not in t:
+    t = t.replace("задачи T1-T9", "задачи T1-T12").replace("вопросы П1-П12", "вопросы П1-П16")
+    t += ("\nМозг-схема, механизмы, экспорт (задачи T10-T12, вопросы П13-П16)\n  В режиме «Обучение» ниже карточек областей: мозг-схема и блок «Механизмы». Кнопки «Сохранить PNG» и «Печать / PDF» - в панели режимов.\n"
+          "  Если участник говорит «окрашенная область - источник» или «карточки проверены неврологом» - фиксируйте как ложное толкование независимо от процента.\n")
+    f.write_text(t, encoding="utf-8")
+print("ok phase 3")

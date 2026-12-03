@@ -275,3 +275,14 @@ def test_common_alpha_lane():
     # sleep records and sparse montages do not get the lane
     assert build_view(x, ch, fs, {"sleep_staging": {"hypnogram": ["W"] * 4}})["common_alpha"] is None
     assert _common_alpha({"channels": ["O1", "O2", "Fz"], "log10_abs": {"alpha": [[1.0] * 12] * 3}, "artefact": [False] * 12}) is None
+
+
+def test_phase3_page_has_brain_mechanisms_and_export(tmp_path):
+    from pathlib import Path
+    tpl = (Path(__file__).resolve().parents[1] / "src/neurolens/outputs/regional_view.html").read_text(encoding="utf-8")
+    for token in ("function buildBrain", "function buildMech", "function exportPNG", "function toggleRecord", "window.print()", "@media print",
+                  "tmevid", "exdisc", "pointer-events:none"):
+        assert token in tpl, token
+    # every UZ key used by the RU block exists
+    for key in ("tbrain", "tmech", "tmevid", "tmdiag", "exdisc", "expng", "exprn"):
+        assert tpl.count(key + ":") >= 2, key
