@@ -351,3 +351,11 @@ def test_page_carries_phase4_blocks_and_monitor_trend_survives():
     m = rv._monitor({"alarms": [{"id": "1", "type": "seizure", "severity": "high", "t_start": 10.0, "t_end": 50.0, "confidence": 0.9,
                                  "channels": ["C3"], "message": {}}], "seizure_burden": 0.1}, _p4_series(n=12, ws=10.0))
     assert m["trend"] is not None
+
+
+def test_compare_page_hides_marker_by_default():
+    from neurolens.outputs.compare_view import render_compare_html
+    from neurolens.outputs.phase4 import compare_series
+    a, b = _p4_series(), _p4_series()
+    c = compare_series(a, b)
+    assert "const SM=false;" in render_compare_html(c) and "const SM=true;" in render_compare_html(c, show_marker=True)

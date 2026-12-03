@@ -109,7 +109,7 @@ def _regional_compare(args) -> int:
         print(f"Сравнение недоступно: {exc}", file=sys.stderr)
         return 2
     Path(args.html).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.html).write_text(render_compare_html(cmp, args.title or ""), encoding="utf-8")
+    Path(args.html).write_text(render_compare_html(cmp, args.title or "", show_marker=args.show_marker), encoding="utf-8")
     print(f"HTML: {args.html}")
     return 0
 
@@ -900,6 +900,7 @@ def build_parser() -> argparse.ArgumentParser:
     rc.add_argument("--label-a", default=None)
     rc.add_argument("--label-b", default=None)
     rc.add_argument("--title", default=None)
+    rc.add_argument("--show-marker", action="store_true", help="Exploratory ▲ marker (not confirmed on COG-BCI, increment 111).")
     rc.set_defaults(func=_regional_compare)
 
     d = sub.add_parser("demo", help="Generate a synthetic EDF and analyze it.")
