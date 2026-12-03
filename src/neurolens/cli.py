@@ -92,6 +92,28 @@ def _regional(args) -> int:
     return 0
 
 
+def _regional_compare(args) -> int:
+    """Visit comparison page (increment 110): two recordings of one patient; difference of regional log10 absolute power."""
+    from .layer1_ingest.registry import ingest
+    from .layer3_features.regional import regional_series
+    from .outputs.compare_view import render_compare_html
+    from .outputs.phase4 import compare_series
+
+    ser = []
+    for f in (args.file_a, args.file_b):
+        sig = ingest(f)
+        ser.append(regional_series(sig.signal, list(sig.channel_names), sig.sampling_rate_hz, win_s=args.win))
+    try:
+        cmp = compare_series(ser[0], ser[1], (args.label_a or Path(args.file_a).stem, args.label_b or Path(args.file_b).stem))
+    except ValueError as exc:
+        print(f"Сравнение недоступно: {exc}", file=sys.stderr)
+        return 2
+    Path(args.html).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.html).write_text(render_compare_html(cmp, args.title or ""), encoding="utf-8")
+    print(f"HTML: {args.html}")
+    return 0
+
+
 def _summary_of(path: str, patient=None) -> dict:
     """Record summary of a prior EEG: its saved ``result.json`` or the recording itself."""
     import json
@@ -869,6 +891,16 @@ def build_parser() -> argparse.ArgumentParser:
     rg.add_argument("--title", default=None)
     rg.add_argument("--provider", default="deterministic", choices=["auto", "anthropic", "deterministic"])
     rg.set_defaults(func=_regional)
+
+    rc = sub.add_parser("regional-compare", help="Visit comparison: difference of regional log10 absolute power between two recordings (HTML).")
+    rc.add_argument("file_a")
+    rc.add_argument("file_b")
+    rc.add_argument("--html", required=True)
+    rc.add_argument("--win", type=float, default=10.0)
+    rc.add_argument("--label-a", default=None)
+    rc.add_argument("--label-b", default=None)
+    rc.add_argument("--title", default=None)
+    rc.set_defaults(func=_regional_compare)
 
     d = sub.add_parser("demo", help="Generate a synthetic EDF and analyze it.")
     d.add_argument("--out", default="out_demo")

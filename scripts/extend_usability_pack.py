@@ -205,3 +205,88 @@ if "T10" not in t:
           "  Если участник говорит «окрашенная область - источник» или «карточки проверены неврологом» - фиксируйте как ложное толкование независимо от процента.\n")
     f.write_text(t, encoding="utf-8")
 print("ok phase 3")
+
+# ---------------- Phase 4 (increment 110): sleep panel, shift summary, visit comparison; tasks T13-T15, questions P17-P19 ----------------
+TASKS4 = [("T13", "Откройте «Демо_4_сон», найдите «Панель сна» и скажите общее время сна и время в стадии N2",
+           "назвал TST и минуты N2; понял, что гипнограмма принята как есть"),
+          ("T14", "Откройте «Демо_1_приступ», найдите «Сводку смены» и назовите ячейку с наибольшим изменением",
+           "назвал ячейку и направление; понял, что это описательный тренд, а не тревога"),
+          ("T15", "Откройте страницу сравнения визитов, найдите предупреждения и значок ▲ у ячейки",
+           "прочитал предупреждения; объяснил ▲ как «больше дрейфа внутри записи», без клинического смысла")]
+QS4 = [("П17", "Сводка смены заменяет тревогу монитора?", "нет: описательный тренд; клинического порога нет"),
+       ("П18", "Значок ▲ на странице сравнения визитов означает ухудшение или улучшение?", "нет: разность больше дрейфа внутри записи (условность, не проверена); клинического смысла нет"),
+       ("П19", "Можно ли сравнивать записи, сделанные в разных состояниях (глаза открыты и закрыты, сон)?", "нет: страница состояние не проверяет, это должен подтвердить врач")]
+NEWCRIT4 = ("Панель сна, сводка смены, сравнение визитов: успех задач T13–T15 — медиана ≥ 80 %; верные ответы П17–П19 ≥ 90 %; утверждение «▲ — ухудшение/улучшение» или "
+            "«сводка заменяет тревогу» считается ложным толкованием.")
+from docx.text.paragraph import Paragraph as _P4
+f = pack / "01_Протокол_юзабилити.docx"
+d = Document(f)
+if not any(r.cells[0].text == "T13" for t in d.tables for r in t.rows):
+    for p in d.paragraphs:
+        if p.text.startswith("2. Задачи"):
+            p.text = "2. Задачи (T1–T15), максимум 3 минуты на задачу"
+        if p.text.startswith("3. Контрольные вопросы"):
+            p.text = "3. Контрольные вопросы на понимание (П1–П19), по одному ответу"
+    for n, task, ok in TASKS4:
+        row = d.tables[0].add_row().cells
+        row[0].text, row[1].text, row[2].text = n, task, ok
+    anchor = next(p for p in d.paragraphs if p.text.startswith("П16."))
+    for n, q, a in QS4:
+        new = copy.deepcopy(anchor._p); anchor._p.addnext(new)
+        np_ = _P4(new, anchor._parent)
+        for r in np_.runs[1:]:
+            r._r.getparent().remove(r._r)
+        np_.runs[0].text = f"{n}. {q} (верно: {a})"
+        anchor = np_
+    crit = next(p for p in d.paragraphs if p.text.startswith("Схема механизмов и экспорт: успех"))
+    new = copy.deepcopy(crit._p); crit._p.addnext(new)
+    cp = _P4(new, crit._parent)
+    for r in cp.runs[1:]:
+        r._r.getparent().remove(r._r)
+    cp.runs[0].text = NEWCRIT4
+    for p in d.paragraphs:
+        if p.text.startswith("participant,role"):
+            p.text = p.text.replace("T12,", "T12,T13,T14,T15,").replace("P16,", "P16,P17,P18,P19,")
+    d.save(f)
+f = pack / "02_Бланк_участника.docx"
+d = Document(f)
+if not any(r.cells[0].text == "T13" for t in d.tables for r in t.rows):
+    for n, task, ok in TASKS4:
+        c = d.tables[0].add_row().cells
+        c[0].text, c[1].text, c[2].text = n, task, ok
+    for n, q, a in QS4:
+        d.tables[1].add_row().cells[0].text = f"{n}. {q}"
+    for p in d.paragraphs:
+        if p.text.startswith("Верные ответы на вопросы на понимание"):
+            p.text += " " + " ".join(f"{n} {a};" for n, q, a in QS4)
+        if p.text.startswith("Критерии решения (заданы до сессий)"):
+            p.text += " " + NEWCRIT4
+    d.save(f)
+f = pack / "03_Бланк_результатов.xlsx"
+wb = load_workbook(f)
+ws = wb["Ответы"]
+if "T13" not in [c.value for c in ws[1]]:
+    from openpyxl.utils import get_column_letter as L
+    base = ws.max_column
+    heads = ["T13", "T14", "T15", "P17", "P18", "P19", "p4_tasks_%", "p4_understanding_%"]
+    for i, h in enumerate(heads, 1):
+        c = ws.cell(1, base + i, h); c.font = Font(bold=True); ws.column_dimensions[c.column_letter].width = 16
+    t10, t12, p13, p16 = (L(base + 1), L(base + 3), L(base + 4), L(base + 6))
+    for r in range(2, ws.max_row + 1):
+        ws.cell(r, base + 7, f'=IF(COUNTA({t10}{r}:{t12}{r})=0,"",COUNTIF({t10}{r}:{t12}{r},"да")/COUNTA({t10}{r}:{t12}{r})*100)')
+        ws.cell(r, base + 8, f'=IF(COUNTA({p13}{r}:{p16}{r})=0,"",COUNTIF({p13}{r}:{p16}{r},"да")/COUNTA({p13}{r}:{p16}{r})*100)')
+    it = wb["Итоги"]; r0 = it.max_row + 1; tt, tu = L(base + 7), L(base + 8); last = ws.max_row
+    it.cell(r0, 1, "Панель сна/сводка/сравнение: успех задач T13–T15, медиана по участникам, %")
+    it.cell(r0, 2, f'=IFERROR(MEDIAN(Ответы!{tt}2:{tt}{last}),"")'); it.cell(r0, 3, "≥ 80")
+    it.cell(r0 + 1, 1, "Панель сна/сводка/сравнение: верные ответы П17–П19, среднее, %")
+    it.cell(r0 + 1, 2, f'=IFERROR(AVERAGE(Ответы!{tu}2:{tu}{last}),"")'); it.cell(r0 + 1, 3, "≥ 90")
+    wb["Как заполнять"].append(["T13–T15 и П17–П19 (панель сна, сводка смены, сравнение визитов): «да» или «нет» по критериям протокола; столбцы справа от предыдущих, формулы уже есть."])
+wb.save(f)
+f = pack / "00_Как_провести.txt"
+t = f.read_text(encoding="utf-8")
+if "T13" not in t:
+    t = t.replace("задачи T1-T9", "задачи T1-T15").replace("вопросы П1-П12", "вопросы П1-П19")
+    t += ("\nПанель сна, сводка смены, сравнение визитов (задачи T13-T15, вопросы П17-П19)\n  Демо_4_сон: «Панель сна»; Демо_1_приступ: «Сводка смены»; страница сравнения: Демо_5_сравнение.html.\n"
+          "  Если участник говорит «▲ - ухудшение/улучшение» или «сводка заменяет тревогу» - фиксируйте как ложное толкование независимо от процента.\n")
+    f.write_text(t, encoding="utf-8")
+print("ok phase 4")

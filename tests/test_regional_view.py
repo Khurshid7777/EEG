@@ -286,3 +286,68 @@ def test_phase3_page_has_brain_mechanisms_and_export(tmp_path):
     # every UZ key used by the RU block exists
     for key in ("tbrain", "tmech", "tmevid", "tmdiag", "exdisc", "expng", "exprn"):
         assert tpl.count(key + ":") >= 2, key
+
+
+def _p4_series(n=60, ws=30.0):
+    ch = ["Fp1", "Fp2", "C3", "C4", "O1", "O2", "T3", "T4"]
+    rng = np.random.default_rng(0)
+    arr = {b: 1.0 + 0.1 * rng.standard_normal((len(ch), n)) for b in ("delta", "theta", "alpha", "beta", "sigma")}
+    return {"channels": ch, "reference": "car", "win_s": ws, "n_windows": n, "duration_s": n * ws, "artefact": [False] * n,
+            "bad_windows_by_channel": {}, "log10_abs": {k: v.tolist() for k, v in arr.items()}, "rel": {}}
+
+
+def test_sleep_panel_architecture_and_stage_power():
+    from neurolens.outputs.phase4 import sleep_panel
+    s = _p4_series()
+    hyp = ["W"] * 10 + ["N1"] * 10 + ["N2"] * 20 + ["N3"] * 10 + ["REM"] * 10
+    for i, row in enumerate(s["log10_abs"]["delta"]):
+        for w in range(40, 50):
+            row[w] += 1.0                       # N3: more delta
+    p = sleep_panel(s, hyp)
+    a = p["architecture"]
+    assert a["tst_min"] == 25.0 and a["sol_min"] == 5.0 and a["n2_latency_min"] == 10.0 and a["rem_latency_min"] == 25.0
+    assert abs(a["sleep_efficiency_percent"] - 100 * 50 / 60) < 0.2
+    assert p["per_stage"]["N3"]["frontal_delta_log10"] > p["per_stage"]["N2"]["frontal_delta_log10"] + 0.8
+    assert sleep_panel(s, None) is None
+
+
+def test_shift_summary_detects_rise_and_needs_enough_windows():
+    from neurolens.outputs.phase4 import shift_summary
+    s = _p4_series(n=120, ws=10.0)
+    for row in s["log10_abs"]["theta"]:
+        for w in range(60, 120):
+            row[w] += 0.5
+    r = shift_summary(s, None, span_s=600.0)
+    top = r["biggest"][0]
+    assert top["band"] == "theta" and 0.4 < top["d_log10"] < 0.6 and r["span_s"] == 600.0
+    assert shift_summary(_p4_series(n=8, ws=10.0), None) is None
+
+
+def test_compare_series_difference_warnings_and_drift():
+    from neurolens.outputs.compare_view import render_compare_html
+    from neurolens.outputs.phase4 import compare_series
+    a, b = _p4_series(), _p4_series()
+    b["log10_abs"]["alpha"] = (np.asarray(b["log10_abs"]["alpha"]) - 0.5).tolist()
+    b["reference"] = "recorded"
+    c = compare_series(a, b, ("v1", "v2"))
+    assert "reference_differs" in c["warnings"] and "state_not_checked" in c["warnings"]
+    al = [x for x in c["cells"] if x["band"] == "alpha"]
+    assert al and all(-0.7 < x["d_log10"] < -0.3 and x["above_drift"] for x in al)
+    assert not any(x["above_drift"] for x in c["cells"] if x["band"] == "delta")
+    html = render_compare_html(c, "<script>alert(1)</script>")
+    assert "<script>alert(1)" not in html and "&lt;script&gt;" in html
+    import pytest
+    with pytest.raises(ValueError):
+        compare_series({**a, "channels": ["Fp1", "Fp2"]}, b)
+
+
+def test_page_carries_phase4_blocks_and_monitor_trend_survives():
+    from pathlib import Path
+    tpl = (Path(__file__).resolve().parents[1] / "src/neurolens/outputs/regional_view.html").read_text(encoding="utf-8")
+    assert "function p4Render" in tpl and 'id="p4card"' in tpl
+    import neurolens.outputs.regional_view as rv
+    src = Path(rv.__file__).read_text(encoding="utf-8")
+    assert src.count("def _monitor(") == 1 and src.count("def _alarm_shift(") == 1
+    m = rv._monitor({"alarms": [{"id": "1", "type": "seizure", "severity": "high", "t_start": 10.0, "t_end": 50.0, "confidence": 0.9,
+                                 "channels": ["C3"], "message": {}}], "seizure_burden": 0.1}, _p4_series(n=12, ws=10.0))
+    assert m["trend"] is not None

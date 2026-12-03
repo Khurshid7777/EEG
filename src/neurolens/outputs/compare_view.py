@@ -1,0 +1,51 @@
+"""Visit-comparison page (increment 110): two recordings of one patient, difference of log10 absolute power per lobe x hemisphere cell.
+
+Self-contained HTML (no external libraries).  Descriptive only: no clinical threshold, drift criterion is a convention, differences in
+montage / reference / state are shown as warnings.  Not source localisation, not a diagnosis.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+from collections.abc import Mapping
+
+WARN_RU = {"monta_differs": "Наборы электродов различаются: сравнение только по общим электродам.",
+           "reference_differs": "Референт различается: разность может отражать референт, а не мозг.",
+           "window_differs": "Длина окна различается.",
+           "short_record": "Запись короче 2 минут: оценка дрейфа ненадёжна.",
+           "state_not_checked": "Страница не проверяет, что записи сделаны в одном состоянии (глаза, сон, препараты): это должен подтвердить врач."}
+WARN_UZ = {"monta_differs": "Elektrodlar to‘plami farq qiladi: faqat umumiy elektrodlar bo‘yicha.",
+           "reference_differs": "Referent farq qiladi: ayirma miya emas, referentni aks ettirishi mumkin.",
+           "window_differs": "Oyna uzunligi farq qiladi.",
+           "short_record": "Yozuv 2 daqiqadan qisqa: drift bahosi ishonchsiz.",
+           "state_not_checked": "Sahifa yozuvlar bir xil holatda (ko‘z, uyqu, dori) olinganini tekshirmaydi: buni shifokor tasdiqlashi kerak."}
+REG_RU = {"frontal": "лобная", "central": "центральная", "temporal": "височная", "parietal": "теменная", "occipital": "затылочная"}
+
+
+def render_compare_html(cmp: Mapping, title: str = "") -> str:
+    data = json.dumps(cmp, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    t = html.escape(title or "Сравнение визитов / Tashriflarni solishtirish")
+    return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title>
+<style>:root{{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--line:#d0d7de}}@media(prefers-color-scheme:dark){{:root{{--bg:#0d1117;--fg:#e6edf3;--mut:#9aa4af;--line:#30363d}}}}
+body{{background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;margin:0 auto;max-width:980px;padding:16px}}h1{{font-size:20px}}table{{border-collapse:collapse;width:100%}}
+th,td{{border:1px solid var(--line);padding:4px 8px;text-align:center}}.note{{color:var(--mut);font-size:12px}}.w{{border-left:4px solid #d29922;padding:2px 10px;margin:6px 0}}button{{font:inherit;padding:3px 10px}}
+@media print{{button{{display:none}}}}</style></head><body>
+<h1 id="h"></h1><div><button id="lg">RU / UZ</button> <button onclick="window.print()">Печать / Bosma</button></div><div id="warn"></div><div id="tbl"></div><p class="note" id="cav"></p>
+<script>
+const C={data};const WR={json.dumps(WARN_RU,ensure_ascii=False)},WU={json.dumps(WARN_UZ,ensure_ascii=False)};
+const RR={json.dumps(REG_RU,ensure_ascii=False)};let uz=false;
+const BANDS=['delta','theta','alpha','beta','sigma'];
+function col(d){{const m=Math.max(-1,Math.min(1,d/0.5));const a=Math.abs(m)*0.75;return m>=0?`rgba(214,39,40,${{a}})`:`rgba(31,119,180,${{a}})`}}
+function esc(s){{return String(s).replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]))}}
+function draw(){{
+ document.documentElement.lang=uz?'uz':'ru';
+ document.getElementById('h').textContent=(uz?'Tashriflarni solishtirish: ':'Сравнение визитов: ')+esc(C.labels[0])+' → '+esc(C.labels[1]);
+ document.getElementById('warn').innerHTML=C.warnings.map(w=>'<div class="w">'+esc((uz?WU:WR)[w]||w)+'</div>').join('');
+ const rows={{}};C.cells.forEach(c=>{{(rows[c.region+c.side]=rows[c.region+c.side]||{{r:c.region,s:c.side}})[c.band]=c}});
+ let h='<table><tr><th>'+(uz?'Hudud':'Область')+'</th>'+BANDS.map(b=>'<th>'+b+'</th>').join('')+'</tr>';
+ Object.values(rows).forEach(r=>{{h+='<tr><td>'+esc(RR[r.r]||r.r)+' '+(r.s==='L'?(uz?'chap':'лев.'):(uz?'o‘ng':'прав.'))+'</td>'+BANDS.map(b=>{{const c=r[b];return c?`<td style="background:${{col(c.d_log10)}}" title="A ${{c.a}} · B ${{c.b}} · drift ${{c.drift}} · n ${{c.n_a}}/${{c.n_b}}">${{c.d_log10>0?'+':''}}${{c.d_log10.toFixed(2)}}${{c.above_drift?' ▲':''}}</td>`:'<td>—</td>'}}).join('')+'</tr>'}});
+ document.getElementById('tbl').innerHTML=h+'</table><p class="note">'+(uz?'Qiymat: B − A, log10 mutlaq quvvat (taxminan ×10^qiymat). ▲ — farq yozuv ichidagi driftdan '+C.floor_factor+' marta katta (shartli, tasdiqlanmagan).':'Значение: B − A, log10 абсолютной мощности (мощность ×10^значение). ▲ — разность больше дрейфа внутри записи в '+C.floor_factor+' раза (условность, не проверена). Красный: B выше, синий: B ниже.')+'</p>';
+ document.getElementById('cav').textContent=uz?'Tavsif: klinik chegara yo‘q; manba lokalizatsiyasi va tashxis emas. Shifokor xulosasini almashtirmaydi.':'Описательно: клинического порога нет; не локализация источника и не диагноз; не заменяет заключение врача.'}}
+document.getElementById('lg').onclick=()=>{{uz=!uz;draw()}};draw();
+</script></body></html>"""

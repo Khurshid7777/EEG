@@ -19,5 +19,9 @@ for f in sys.argv[1:]:
     te = v.get("teaching") if isinstance(v.get("teaching"), dict) else None
     if te is not None and not te.get("mechanisms"):  # older pages: add the mechanism cards (text only, no numbers touched)
         te["mechanisms"] = yaml.safe_load((Path(__file__).resolve().parents[1] / "configs/atlas/mechanism_cards_v1.yaml").read_text(encoding="utf-8"))["cards"]
+    if "sleep_panel" not in v:  # phase 4 blocks are computed from the embedded series (no recomputation of the original numbers)
+        from neurolens.outputs.phase4 import shift_summary, sleep_panel
+        v["sleep_panel"] = sleep_panel(v["series"], v.get("hypnogram"))
+        v["shift"] = None if v.get("hypnogram") else shift_summary(v["series"], v.get("monitor"))
     data = json.dumps(v, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     p.write_text(head + "const V=" + data + ";" + tail, encoding="utf-8"); print("ok", f)
