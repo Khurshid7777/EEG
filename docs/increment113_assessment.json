@@ -1,0 +1,372 @@
+{
+ "integrity": {
+  "inconsistent_session_values_ds004148": 0,
+  "inconsistent_session_values_cogbci": 0
+ },
+ "R1": {
+  "n_participants": 28,
+  "mean": 0.951,
+  "ci95": [
+   0.925,
+   0.971
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "R2": {
+  "n_participants": 14,
+  "mean": 0.577,
+  "ci95": [
+   0.381,
+   0.768
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "R3": {
+  "n_keys_ds004148": 50,
+  "n_keys_cogbci": 50,
+  "sd_ratio_cogbci_over_ds004148": {
+   "median": 0.89,
+   "p10": 0.726,
+   "p90": 1.244
+  },
+  "icc_median_by_band": {
+   "alpha": 0.854,
+   "beta": 0.83,
+   "delta": 0.723,
+   "sigma": 0.874,
+   "theta": 0.886
+  },
+  "sd_w_median_by_band": {
+   "alpha": 0.15,
+   "beta": 0.118,
+   "delta": 0.12,
+   "sigma": 0.125,
+   "theta": 0.082
+  }
+ },
+ "R4": {
+  "n_participants": 30,
+  "mean": 0.928,
+  "ci95": [
+   0.897,
+   0.954
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "R5": {
+  "n_participants": 30,
+  "mean": 0.543,
+  "ci95": [
+   0.433,
+   0.65
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "decision": "variability_band_only",
+ "table_ds004148_60s": {
+  "central|L|alpha": {
+   "sd_w": 0.1453,
+   "icc": 0.8476,
+   "n": 60,
+   "rci": 0.4028
+  },
+  "central|L|beta": {
+   "sd_w": 0.0922,
+   "icc": 0.8694,
+   "n": 60,
+   "rci": 0.2556
+  },
+  "central|L|delta": {
+   "sd_w": 0.0846,
+   "icc": 0.8225,
+   "n": 60,
+   "rci": 0.2344
+  },
+  "central|L|sigma": {
+   "sd_w": 0.107,
+   "icc": 0.8851,
+   "n": 60,
+   "rci": 0.2965
+  },
+  "central|L|theta": {
+   "sd_w": 0.0778,
+   "icc": 0.8934,
+   "n": 60,
+   "rci": 0.2157
+  },
+  "central|R|alpha": {
+   "sd_w": 0.1448,
+   "icc": 0.8545,
+   "n": 60,
+   "rci": 0.4014
+  },
+  "central|R|beta": {
+   "sd_w": 0.0844,
+   "icc": 0.8858,
+   "n": 60,
+   "rci": 0.2341
+  },
+  "central|R|delta": {
+   "sd_w": 0.0922,
+   "icc": 0.7922,
+   "n": 60,
+   "rci": 0.2555
+  },
+  "central|R|sigma": {
+   "sd_w": 0.1002,
+   "icc": 0.8979,
+   "n": 60,
+   "rci": 0.2778
+  },
+  "central|R|theta": {
+   "sd_w": 0.0796,
+   "icc": 0.8895,
+   "n": 60,
+   "rci": 0.2207
+  },
+  "frontal|L|alpha": {
+   "sd_w": 0.1528,
+   "icc": 0.853,
+   "n": 60,
+   "rci": 0.4236
+  },
+  "frontal|L|beta": {
+   "sd_w": 0.089,
+   "icc": 0.8265,
+   "n": 60,
+   "rci": 0.2468
+  },
+  "frontal|L|delta": {
+   "sd_w": 0.1395,
+   "icc": 0.6284,
+   "n": 60,
+   "rci": 0.3866
+  },
+  "frontal|L|sigma": {
+   "sd_w": 0.1034,
+   "icc": 0.8721,
+   "n": 60,
+   "rci": 0.2866
+  },
+  "frontal|L|theta": {
+   "sd_w": 0.0812,
+   "icc": 0.8258,
+   "n": 60,
+   "rci": 0.2251
+  },
+  "frontal|R|alpha": {
+   "sd_w": 0.148,
+   "icc": 0.8591,
+   "n": 60,
+   "rci": 0.4103
+  },
+  "frontal|R|beta": {
+   "sd_w": 0.0837,
+   "icc": 0.8334,
+   "n": 60,
+   "rci": 0.2319
+  },
+  "frontal|R|delta": {
+   "sd_w": 0.1392,
+   "icc": 0.6271,
+   "n": 60,
+   "rci": 0.3858
+  },
+  "frontal|R|sigma": {
+   "sd_w": 0.1011,
+   "icc": 0.8762,
+   "n": 60,
+   "rci": 0.2801
+  },
+  "frontal|R|theta": {
+   "sd_w": 0.0764,
+   "icc": 0.8482,
+   "n": 60,
+   "rci": 0.2116
+  },
+  "occipital|L|alpha": {
+   "sd_w": 0.1673,
+   "icc": 0.828,
+   "n": 60,
+   "rci": 0.4638
+  },
+  "occipital|L|beta": {
+   "sd_w": 0.1857,
+   "icc": 0.6329,
+   "n": 60,
+   "rci": 0.5148
+  },
+  "occipital|L|delta": {
+   "sd_w": 0.1671,
+   "icc": 0.6023,
+   "n": 60,
+   "rci": 0.4633
+  },
+  "occipital|L|sigma": {
+   "sd_w": 0.1697,
+   "icc": 0.7469,
+   "n": 60,
+   "rci": 0.4703
+  },
+  "occipital|L|theta": {
+   "sd_w": 0.0894,
+   "icc": 0.8763,
+   "n": 60,
+   "rci": 0.2477
+  },
+  "occipital|R|alpha": {
+   "sd_w": 0.1706,
+   "icc": 0.8297,
+   "n": 59,
+   "rci": 0.473
+  },
+  "occipital|R|beta": {
+   "sd_w": 0.1703,
+   "icc": 0.7495,
+   "n": 59,
+   "rci": 0.472
+  },
+  "occipital|R|delta": {
+   "sd_w": 0.1574,
+   "icc": 0.6452,
+   "n": 59,
+   "rci": 0.4364
+  },
+  "occipital|R|sigma": {
+   "sd_w": 0.1666,
+   "icc": 0.7693,
+   "n": 59,
+   "rci": 0.4618
+  },
+  "occipital|R|theta": {
+   "sd_w": 0.0887,
+   "icc": 0.8741,
+   "n": 59,
+   "rci": 0.2457
+  },
+  "parietal|L|alpha": {
+   "sd_w": 0.1924,
+   "icc": 0.8582,
+   "n": 60,
+   "rci": 0.5332
+  },
+  "parietal|L|beta": {
+   "sd_w": 0.1123,
+   "icc": 0.8859,
+   "n": 60,
+   "rci": 0.3112
+  },
+  "parietal|L|delta": {
+   "sd_w": 0.1174,
+   "icc": 0.777,
+   "n": 60,
+   "rci": 0.3254
+  },
+  "parietal|L|sigma": {
+   "sd_w": 0.1339,
+   "icc": 0.8879,
+   "n": 60,
+   "rci": 0.3711
+  },
+  "parietal|L|theta": {
+   "sd_w": 0.0886,
+   "icc": 0.9041,
+   "n": 60,
+   "rci": 0.2455
+  },
+  "parietal|R|alpha": {
+   "sd_w": 0.2091,
+   "icc": 0.84,
+   "n": 60,
+   "rci": 0.5795
+  },
+  "parietal|R|beta": {
+   "sd_w": 0.1236,
+   "icc": 0.8773,
+   "n": 60,
+   "rci": 0.3425
+  },
+  "parietal|R|delta": {
+   "sd_w": 0.1156,
+   "icc": 0.8111,
+   "n": 60,
+   "rci": 0.3203
+  },
+  "parietal|R|sigma": {
+   "sd_w": 0.1452,
+   "icc": 0.878,
+   "n": 60,
+   "rci": 0.4024
+  },
+  "parietal|R|theta": {
+   "sd_w": 0.0925,
+   "icc": 0.9054,
+   "n": 60,
+   "rci": 0.2563
+  },
+  "temporal|L|alpha": {
+   "sd_w": 0.1274,
+   "icc": 0.8693,
+   "n": 60,
+   "rci": 0.3531
+  },
+  "temporal|L|beta": {
+   "sd_w": 0.1441,
+   "icc": 0.6161,
+   "n": 60,
+   "rci": 0.3995
+  },
+  "temporal|L|delta": {
+   "sd_w": 0.1158,
+   "icc": 0.715,
+   "n": 60,
+   "rci": 0.3211
+  },
+  "temporal|L|sigma": {
+   "sd_w": 0.1246,
+   "icc": 0.7775,
+   "n": 60,
+   "rci": 0.3453
+  },
+  "temporal|L|theta": {
+   "sd_w": 0.0784,
+   "icc": 0.8882,
+   "n": 60,
+   "rci": 0.2173
+  },
+  "temporal|R|alpha": {
+   "sd_w": 0.1404,
+   "icc": 0.8611,
+   "n": 60,
+   "rci": 0.3893
+  },
+  "temporal|R|beta": {
+   "sd_w": 0.1456,
+   "icc": 0.6796,
+   "n": 60,
+   "rci": 0.4036
+  },
+  "temporal|R|delta": {
+   "sd_w": 0.1227,
+   "icc": 0.7309,
+   "n": 60,
+   "rci": 0.34
+  },
+  "temporal|R|sigma": {
+   "sd_w": 0.1259,
+   "icc": 0.8093,
+   "n": 60,
+   "rci": 0.3489
+  },
+  "temporal|R|theta": {
+   "sd_w": 0.0827,
+   "icc": 0.8835,
+   "n": 60,
+   "rci": 0.2293
+  }
+ }
+}

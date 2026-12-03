@@ -192,5 +192,6 @@ def compare_series(a: Mapping, b: Mapping, labels: tuple[str, str] = ("A", "B"))
             out.append({"region": c["region"], "side": c["side"], "band": band, "a": _r(float(ga.mean())), "b": _r(float(gb.mean())),
                         "d_log10": _r(d), "drift": _r(float(drift)), "above_drift": bool(abs(d) > FLOOR_FACTOR * drift),
                         "n_a": int(ga.size), "n_b": int(gb.size)})
-    return {"labels": list(labels), "shared_channels": common, "warnings": warn, "cells": out, "floor_factor": FLOOR_FACTOR, "min_windows": MIN_WINDOWS,
+    return {"labels": list(labels), "shared_channels": common, "win_s": float(a["win_s"]),
+            "duration_s": [float(a["duration_s"]), float(b["duration_s"])], "warnings": warn, "cells": out, "floor_factor": FLOOR_FACTOR, "min_windows": MIN_WINDOWS,
             "note": "descriptive; difference in log10 absolute power; the drift criterion is a convention, not validated; not a diagnosis"}

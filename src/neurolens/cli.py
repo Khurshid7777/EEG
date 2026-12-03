@@ -896,7 +896,7 @@ def build_parser() -> argparse.ArgumentParser:
     rc.add_argument("file_a")
     rc.add_argument("file_b")
     rc.add_argument("--html", required=True)
-    rc.add_argument("--win", type=float, default=10.0)
+    rc.add_argument("--win", type=float, default=4.0, help="Window, s (the between-session reference applies to 4 s windows).")
     rc.add_argument("--label-a", default=None)
     rc.add_argument("--label-b", default=None)
     rc.add_argument("--title", default=None)

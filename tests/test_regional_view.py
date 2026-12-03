@@ -359,3 +359,20 @@ def test_compare_page_hides_marker_by_default():
     a, b = _p4_series(), _p4_series()
     c = compare_series(a, b)
     assert "const SM=false;" in render_compare_html(c) and "const SM=true;" in render_compare_html(c, show_marker=True)
+
+
+def test_between_session_reference_applies_only_under_its_conditions():
+    from neurolens.outputs.compare_view import load_reference, reference_applies, render_compare_html
+    from neurolens.outputs.phase4 import compare_series
+    ref = load_reference()
+    assert ref and len(ref["table"]) == 50 and all(v["rci"] > 0 for v in ref["table"].values())
+    a = _p4_series(n=15, ws=4.0)
+    ch = a["channels"]
+    c = compare_series(a, _p4_series(n=15, ws=4.0))
+    assert not reference_applies(c, ref)                       # only 8 shared channels (< 18)
+    c["shared_channels"] = [f"E{i}" for i in range(19)]
+    assert reference_applies(c, ref)
+    html = render_compare_html(c)
+    assert "const REFOK=true;" in html and '"occipital|L|alpha"' in html
+    c["duration_s"] = [300.0, 300.0]
+    assert "const REFOK=false;" in render_compare_html(c) and ch

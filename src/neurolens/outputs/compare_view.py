@@ -9,6 +9,7 @@ from __future__ import annotations
 import html
 import json
 from collections.abc import Mapping
+from pathlib import Path
 
 WARN_RU = {"monta_differs": "Наборы электродов различаются: сравнение только по общим электродам.",
            "reference_differs": "Референт различается: разность может отражать референт, а не мозг.",
@@ -23,9 +24,31 @@ WARN_UZ = {"monta_differs": "Elektrodlar to‘plami farq qiladi: faqat umumiy el
 REG_RU = {"frontal": "лобная", "central": "центральная", "temporal": "височная", "parietal": "теменная", "occipital": "затылочная"}
 
 
+def load_reference() -> dict | None:
+    """Between-session variability reference (increment 113): SD_w / RCI / ICC per cell and band of healthy adults; None if the file is missing."""
+    f = Path(__file__).resolve().parents[3] / "configs/norms/between_session_variability_v1.json"
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def reference_applies(cmp: Mapping, ref: Mapping | None) -> bool:
+    """The reference is valid only for the conditions it was derived and checked under (window, record length, electrodes)."""
+    if not ref:
+        return False
+    a = ref["applies_to"]
+    d = cmp.get("duration_s") or [0, 0]
+    return bool(abs(float(cmp.get("win_s", 0)) - a["window_s"]) < 1e-9 and all(a["record_s_min"] <= x <= a["record_s_max"] for x in d)
+                and len(cmp.get("shared_channels", [])) >= a["min_shared_channels"])
+
+
 def render_compare_html(cmp: Mapping, title: str = "", show_marker: bool = False) -> str:
     """``show_marker`` brings back the exploratory ▲ (|d| > 2 x within-record drift). It is OFF by default: the check on COG-BCI (increment 111, D145)
     did not confirm it (false marks 18.8 % in same-state pairs)."""
+    ref = load_reference()
+    ok = reference_applies(cmp, ref)
+    refjs = json.dumps({k: {"rci": v["rci"], "sd": v["sd_w"], "icc": v["icc"]} for k, v in ref["table"].items()} if ok else {}, separators=(",", ":"))
     data = json.dumps(cmp, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     t = html.escape(title or "Сравнение визитов / Tashriflarni solishtirish")
     page = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title>
@@ -35,7 +58,7 @@ th,td{{border:1px solid var(--line);padding:4px 8px;text-align:center}}.note{{co
 @media print{{button{{display:none}}}}</style></head><body>
 <h1 id="h"></h1><div><button id="lg">RU / UZ</button> <button onclick="window.print()">Печать / Bosma</button></div><div id="warn"></div><div id="tbl"></div><p class="note" id="cav"></p>
 <script>
-const C={data};const SM=__SM__;const WR={json.dumps(WARN_RU,ensure_ascii=False)},WU={json.dumps(WARN_UZ,ensure_ascii=False)};
+const C={data};const SM=__SM__;const REF=__REF__;const REFOK=__REFOK__;const WR={json.dumps(WARN_RU,ensure_ascii=False)},WU={json.dumps(WARN_UZ,ensure_ascii=False)};
 const RR={json.dumps(REG_RU,ensure_ascii=False)};let uz=false;
 const BANDS=['delta','theta','alpha','beta','sigma'];
 function col(d){{const m=Math.max(-1,Math.min(1,d/0.5));const a=Math.abs(m)*0.75;return m>=0?`rgba(214,39,40,${{a}})`:`rgba(31,119,180,${{a}})`}}
@@ -46,9 +69,9 @@ function draw(){{
  document.getElementById('warn').innerHTML=C.warnings.map(w=>'<div class="w">'+esc((uz?WU:WR)[w]||w)+'</div>').join('');
  const rows={{}};C.cells.forEach(c=>{{(rows[c.region+c.side]=rows[c.region+c.side]||{{r:c.region,s:c.side}})[c.band]=c}});
  let h='<table><tr><th>'+(uz?'Hudud':'Область')+'</th>'+BANDS.map(b=>'<th>'+b+'</th>').join('')+'</tr>';
- Object.values(rows).forEach(r=>{{h+='<tr><td>'+esc(RR[r.r]||r.r)+' '+(r.s==='L'?(uz?'chap':'лев.'):(uz?'o‘ng':'прав.'))+'</td>'+BANDS.map(b=>{{const c=r[b];return c?`<td style="background:${{col(c.d_log10)}}" title="A ${{c.a}} · B ${{c.b}} · drift ${{c.drift}} · n ${{c.n_a}}/${{c.n_b}}">${{c.d_log10>0?'+':''}}${{c.d_log10.toFixed(2)}}${{SM&&c.above_drift?' ▲':''}}</td>`:'<td>—</td>'}}).join('')+'</tr>'}});
- document.getElementById('tbl').innerHTML=h+'</table><p class="note">'+(uz?'Qiymat: B − A, log10 mutlaq quvvat (taxminan ×10^qiymat). '+(SM?'▲ — farq yozuv ichidagi driftdan '+C.floor_factor+' marta katta (shartli, COG-BCI da tasdiqlanmadi).':'Belgi ▲ COG-BCI tekshiruvida tasdiqlanmagani uchun o‘chirilgan (111-bosqich).')+' ':'Значение: B − A, log10 абсолютной мощности (мощность ×10^значение). '+(SM?'▲ — разность больше дрейфа внутри записи в '+C.floor_factor+' раза (условность, на COG-BCI не подтверждена). ':'Отметка ▲ снята: проверка на COG-BCI её не подтвердила (инкр. 111). Типичной межднёвой разницы здоровых нет: сравнивайте величины с осторожностью. ')+'Красный: B выше, синий: B ниже.')+'</p>';
+ Object.values(rows).forEach(r=>{{h+='<tr><td>'+esc(RR[r.r]||r.r)+' '+(r.s==='L'?(uz?'chap':'лев.'):(uz?'o‘ng':'прав.'))+'</td>'+BANDS.map(b=>{{const c=r[b];return c?`<td style="background:${{col(c.d_log10)}}" title="A ${{c.a}} · B ${{c.b}} · drift ${{c.drift}} · n ${{c.n_a}}/${{c.n_b}}">${{c.d_log10>0?'+':''}}${{c.d_log10.toFixed(2)}}${{SM&&c.above_drift?' ▲':''}}${{REFOK&&REF[c.region+'|'+c.side+'|'+c.band]?'<br><span class="note">±'+REF[c.region+'|'+c.side+'|'+c.band].rci.toFixed(2)+'</span>':''}}</td>`:'<td>—</td>'}}).join('')+'</tr>'}});
+ document.getElementById('tbl').innerHTML=h+'</table><p class="note">'+(uz?'Qiymat: B − A, log10 mutlaq quvvat (taxminan ×10^qiymat). '+(SM?'▲ — farq yozuv ichidagi driftdan '+C.floor_factor+' marta katta (shartli, COG-BCI da tasdiqlanmadi).':'Belgi ▲ COG-BCI tekshiruvida tasdiqlanmagani uchun o‘chirilgan (111-bosqich). '+(REFOK?'Kichik qator ±: sog‘lom odamlarda seanslar orasidagi odatiy tarqoqlik (RCI), me’yor chegarasi ham, o‘zgarish belgisi ham emas.':'Seanslar orasidagi tarqoqlik ma’lumoti bu yozuvlarga mos emas.'))+' ':'Значение: B − A, log10 абсолютной мощности (мощность ×10^значение). '+(SM?'▲ — разность больше дрейфа внутри записи в '+C.floor_factor+' раза (условность, на COG-BCI не подтверждена). ':'Отметка ▲ снята: проверка на COG-BCI её не подтвердила (инкр. 111). '+(REFOK?'':'Порога нормы разницы нет: сравнивайте величины с осторожностью. ')+(REFOK?'Малая строка ±: обычный разброс между сессиями у здоровых (RCI = 1,96·√2·SD, ds004148, проверен на COG-BCI; не порог нормы, не отметка изменения, только для 4-с окон и ~60 с записей в одном состоянии). ':'Референс разброса между сессиями неприменим к этим записям (нужны окна 4 с, 45–120 с покоя, ≥ 18 общих электродов). '))+'Красный: B выше, синий: B ниже.')+'</p>';
  document.getElementById('cav').textContent=uz?'Tavsif: klinik chegara yo‘q; manba lokalizatsiyasi va tashxis emas. Shifokor xulosasini almashtirmaydi.':'Описательно: клинического порога нет; не локализация источника и не диагноз; не заменяет заключение врача.'}}
 document.getElementById('lg').onclick=()=>{{uz=!uz;draw()}};draw();
 </script></body></html>"""
-    return page.replace("__SM__", "true" if show_marker else "false")
+    return page.replace("__SM__", "true" if show_marker else "false").replace("__REF__", refjs).replace("__REFOK__", "true" if ok else "false")
