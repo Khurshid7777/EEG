@@ -1,0 +1,143 @@
+{
+ "A_full": {
+  "primary": {
+   "H1": {
+    "n_participants": 60,
+    "mean_up_all_null": 0.239,
+    "ci95": [
+     0.214,
+     0.266
+    ],
+    "ok": false
+   },
+   "H2": {
+    "n_participants": 60,
+    "mean_hit_C": 0.77,
+    "ci95": [
+     0.706,
+     0.833
+    ],
+    "ok": false
+   },
+   "H3": {
+    "n_participants": 60,
+    "mean_diff": 0.52,
+    "ci95": [
+     0.452,
+     0.589
+    ],
+    "ok": true
+   },
+   "decision": "not_confirmed"
+  },
+  "H4": {
+   "n_keys": 50,
+   "n_derivation_pairs": 90,
+   "H4a": {
+    "n_participants": 30,
+    "mean_coverage": 0.924,
+    "ci95": [
+     0.893,
+     0.952
+    ],
+    "ok": true
+   },
+   "H4b": {
+    "n_participants": 30,
+    "mean_sensitivity": 0.538,
+    "ci95": [
+     0.431,
+     0.643
+    ],
+    "ok": false
+   },
+   "q95_corridor_ok": false
+  },
+  "N_EC_up_all_by_session_pair": {
+   "1-2": 0.146,
+   "1-3": 0.27,
+   "2-3": 0.3
+  }
+ },
+ "A_s60": {
+  "descriptive": {
+   "H1": {
+    "n_participants": 60,
+    "mean_up_all_null": 0.142,
+    "ci95": [
+     0.126,
+     0.159
+    ],
+    "ok": false
+   },
+   "H2": {
+    "n_participants": 60,
+    "mean_hit_C": 0.759,
+    "ci95": [
+     0.699,
+     0.815
+    ],
+    "ok": false
+   },
+   "H3": {
+    "n_participants": 60,
+    "mean_diff": 0.581,
+    "ci95": [
+     0.508,
+     0.647
+    ],
+    "ok": true
+   },
+   "decision": "not_confirmed"
+  },
+  "H4": {
+   "n_keys": 50,
+   "n_derivation_pairs": 90,
+   "H4a": {
+    "n_participants": 30,
+    "mean_coverage": 0.914,
+    "ci95": [
+     0.886,
+     0.938
+    ],
+    "ok": true
+   },
+   "H4b": {
+    "n_participants": 30,
+    "mean_sensitivity": 0.776,
+    "ci95": [
+     0.674,
+     0.863
+    ],
+    "ok": false
+   },
+   "q95_corridor_ok": false
+  },
+  "N_EC_up_all_by_session_pair": {
+   "1-2": 0.095,
+   "1-3": 0.177,
+   "2-3": 0.155
+  }
+ },
+ "B_full": {
+  "n_participants": 34,
+  "mean_hit_C_NS": 0.517,
+  "ci95": [
+   0.37,
+   0.669
+  ],
+  "ok": false,
+  "mean_hit_C_SD": 0.287
+ },
+ "B_s60": {
+  "n_participants": 36,
+  "mean_hit_C_NS": 0.516,
+  "ci95": [
+   0.363,
+   0.662
+  ],
+  "ok": false,
+  "mean_hit_C_SD": 0.336
+ },
+ "decision": "marker_stays_withdrawn"
+}
