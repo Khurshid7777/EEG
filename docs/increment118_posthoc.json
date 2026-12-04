@@ -1,0 +1,5 @@
+{"note": "post hoc, not pre-registered; Sidak thresholds for k cells with SD_w from configs/norms/between_session_variability_v1.json; participants-mean of per-participant flag rate",
+ "SED": {"n": 18, "delta_10_cells_k10_thr2.8": 0.926, "frontal_alpha_2_cells_k2_thr2.236": 0.574, "delta_plus_frontal_alpha_12_cells_thr2.858": 0.926,
+         "mean_d_by_band": {"delta": 0.764, "theta": 0.333, "alpha": 0.238, "beta": 0.683, "sigma": 1.005}},
+ "SEDR": {"n": 20, "delta_10_cells_k10_thr2.8": 0.967, "frontal_alpha_2_cells_k2_thr2.236": 0.55, "delta_plus_frontal_alpha_12_cells_thr2.858": 0.967,
+          "mean_d_by_band": {"delta": 0.455, "theta": 0.109, "alpha": 0.061, "beta": 0.592, "sigma": 0.919}}}
