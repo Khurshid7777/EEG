@@ -374,5 +374,6 @@ def test_between_session_reference_applies_only_under_its_conditions():
     assert reference_applies(c, ref)
     html = render_compare_html(c)
     assert "const REFOK=true;" in html and '"occipital|L|alpha"' in html
+    assert 'id="lim"' in html and "не означает отсутствия изменения" in html and "bildirmaydi" in html   # limitation shown regardless of reference applicability
     c["duration_s"] = [300.0, 300.0]
     assert "const REFOK=false;" in render_compare_html(c) and ch
