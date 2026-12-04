@@ -1,0 +1,232 @@
+{
+ "COG-BCI": {
+  "n_cal_5": {
+   "n_pool": 27,
+   "integrity": 0,
+   "coverage": {
+    "n_draws": 1000,
+    "mean": 0.891,
+    "p2.5": 0.725,
+    "p97.5": 1.0,
+    "evaluable": true,
+    "ok": false
+   },
+   "sensitivity": {
+    "n_draws": 1000,
+    "mean": 0.563,
+    "p2.5": 0.208,
+    "p97.5": 0.861,
+    "evaluable": true,
+    "ok": false
+   }
+  },
+  "n_cal_10": {
+   "n_pool": 27,
+   "integrity": 0,
+   "coverage": {
+    "n_draws": 1000,
+    "mean": 0.907,
+    "p2.5": 0.722,
+    "p97.5": 1.0,
+    "evaluable": true,
+    "ok": false
+   },
+   "sensitivity": {
+    "n_draws": 912,
+    "mean": 0.529,
+    "p2.5": 0.259,
+    "p97.5": 0.815,
+    "evaluable": true,
+    "ok": false
+   }
+  },
+  "n_cal_20": {
+   "n_pool": 27,
+   "integrity": 0,
+   "coverage": {
+    "n_draws": 1000,
+    "mean": 0.923,
+    "p2.5": 0.708,
+    "p97.5": 1.0,
+    "evaluable": true,
+    "ok": false
+   },
+   "sensitivity": {
+    "n_draws": 4,
+    "evaluable": false
+   }
+  },
+  "n_cal_10_no_t_correction": {
+   "n_pool": 27,
+   "integrity": 0,
+   "coverage": {
+    "n_draws": 1000,
+    "mean": 0.885,
+    "p2.5": 0.685,
+    "p97.5": 1.0,
+    "evaluable": true,
+    "ok": false
+   },
+   "sensitivity": {
+    "n_draws": 912,
+    "mean": 0.569,
+    "p2.5": 0.333,
+    "p97.5": 0.838,
+    "evaluable": true,
+    "ok": false
+   }
+  },
+  "leave_one_out": {
+   "coverage": {
+    "n_participants": 27,
+    "mean": 0.914,
+    "ci95": [
+     0.84,
+     0.975
+    ]
+   },
+   "sensitivity": {
+    "n_participants": 14,
+    "mean": 0.5,
+    "ci95": [
+     0.286,
+     0.714
+    ]
+   }
+  }
+ },
+ "ds004148": {
+  "n_cal_5": {
+   "n_pool": 59,
+   "integrity": 0,
+   "coverage": {
+    "n_draws": 1000,
+    "mean": 0.918,
+    "p2.5": 0.77,
+    "p97.5": 1.0,
+    "evaluable": true,
+    "ok": false
+   },
+   "sensitivity": {
+    "n_draws": 1000,
+    "mean": 0.782,
+    "p2.5": 0.4,
+    "p97.5": 0.927,
+    "evaluable": true,
+    "ok": false
+   }
+  },
+  "n_cal_10": {
+   "n_pool": 59,
+   "integrity": 0,
+   "coverage": {
+    "n_draws": 1000,
+    "mean": 0.919,
+    "p2.5": 0.82,
+    "p97.5": 0.993,
+    "evaluable": true,
+    "ok": false
+   },
+   "sensitivity": {
+    "n_draws": 1000,
+    "mean": 0.816,
+    "p2.5": 0.64,
+    "p97.5": 0.917,
+    "evaluable": true,
+    "ok": true
+   }
+  },
+  "n_cal_20": {
+   "n_pool": 59,
+   "integrity": 0,
+   "coverage": {
+    "n_draws": 1000,
+    "mean": 0.921,
+    "p2.5": 0.833,
+    "p97.5": 0.992,
+    "evaluable": true,
+    "ok": false
+   },
+   "sensitivity": {
+    "n_draws": 1000,
+    "mean": 0.825,
+    "p2.5": 0.737,
+    "p97.5": 0.896,
+    "evaluable": true,
+    "ok": true
+   }
+  },
+  "n_cal_10_no_t_correction": {
+   "n_pool": 59,
+   "integrity": 0,
+   "coverage": {
+    "n_draws": 1000,
+    "mean": 0.897,
+    "p2.5": 0.773,
+    "p97.5": 0.987,
+    "evaluable": true,
+    "ok": false
+   },
+   "sensitivity": {
+    "n_draws": 1000,
+    "mean": 0.848,
+    "p2.5": 0.713,
+    "p97.5": 0.93,
+    "evaluable": true,
+    "ok": true
+   }
+  },
+  "leave_one_out": {
+   "coverage": {
+    "n_participants": 59,
+    "mean": 0.932,
+    "ci95": [
+     0.881,
+     0.972
+    ]
+   },
+   "sensitivity": {
+    "n_participants": 60,
+    "mean": 0.825,
+    "ci95": [
+     0.75,
+     0.892
+    ]
+   }
+  }
+ },
+ "K1": {
+  "n_draws": 1000,
+  "mean": 0.907,
+  "p2.5": 0.722,
+  "p97.5": 1.0,
+  "evaluable": true,
+  "ok": false
+ },
+ "K2": {
+  "n_draws": 912,
+  "mean": 0.529,
+  "p2.5": 0.259,
+  "p97.5": 0.815,
+  "evaluable": true,
+  "ok": false
+ },
+ "K3": {
+  "n_draws": 1000,
+  "mean": 0.919,
+  "p2.5": 0.82,
+  "p97.5": 0.993,
+  "evaluable": true,
+  "ok": false
+ },
+ "K4": {
+  "n_draws": 1000,
+  "mean": 0.816,
+  "p2.5": 0.64,
+  "p97.5": 0.917,
+  "evaluable": true,
+  "ok": true
+ },
+ "decision": "not_introduced",
+ "min_n_cal_meeting_all": null
+}
