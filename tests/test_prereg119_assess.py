@@ -26,6 +26,13 @@ def test_stage_parsing_and_block_selection():
     assert r.pick_pair({"task-sleep_run-1": {0: "W", 30: "W"}}) is None  # no later N2 block
 
 
+def test_stage_layouts_three_columns_and_space_separator():
+    st = r.parse_stages("session\tepoch_start_time_sec\t30-sec_epoch_sleep_stage\r\ntask-rest_run-1\t0\tW\r\ntask-rest_run-1\t30\tW\r\n"
+                        "task-sleep_run-7\t810 2\r\ntask-sleep_run-7\t840\t2\r\n")
+    assert st["task-rest_run-1"] == {0: "W", 30: "W"} and st["task-sleep_run-7"] == {810: "2", 840: "2"}
+    assert "task-sleep_run-8" in r.RUNS
+
+
 def test_assessment_synthetic():
     keys = r.DELTA
     def rows_delta(n, shift, kind):
@@ -40,3 +47,13 @@ def test_assessment_synthetic():
     res = r.assess(cog, d148, rows_delta(15, 0.9, "SED"), rows_delta(15, 0.9, "SLEEP"))
     assert res["T3"]["ok"] and res["T4"]["ok"] and res["integrity_ds004148_s60"] == 0
     assert res["decision"] in {"delta_line_allowed", "coverage_only", "not_introduced"}
+
+
+def test_brainvision_header_with_recorder_comment_section_parses(tmp_path):
+    from neurolens.layer1_ingest.brainvision import parse_header
+    p = tmp_path / "a.vhdr"
+    p.write_text("Brain Vision Data Exchange Header File Version 1.0\n[Common Infos]\nDataFile=a.eeg\nDataFormat=BINARY\nDataOrientation=MULTIPLEXED\n"
+                 "NumberOfChannels=2\nSamplingInterval=200\n[Binary Infos]\nBinaryFormat=INT_16\n[Channel Infos]\nCh1=Fp1,,0.5,µV\nCh2=Fp2,,0.5,µV\n\n"
+                 "[Comment]\n\nBrainVision Recorder\n#     Name      Phys. Chn.\n1     Fp1         1\n", encoding="utf-8")
+    h = parse_header(p)
+    assert h["n_channels"] == 2 and abs(h["fs"] - 5000) < 1e-6

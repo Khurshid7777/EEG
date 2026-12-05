@@ -8,6 +8,7 @@ Markers (:func:`read_markers`) are carried as :attr:`UnifiedSignal.markers`.
 from __future__ import annotations
 
 import configparser
+import re
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,7 @@ _UNIT_TO_UV = {"nv": 1e-3, "µv": 1.0, "μv": 1.0, "uv": 1.0, "mv": 1e3, "v": 1e
 def _ini(path: Path) -> configparser.ConfigParser:
     text = path.read_bytes().decode("utf-8", errors="replace")
     body = text[text.index("["):] if "[" in text else text     # drop the identification line
+    body = re.split(r"(?im)^\[Comment\]", body, maxsplit=1)[0]          # free-text recorder log (not INI) breaks the parser
     cp = configparser.ConfigParser(interpolation=None, comment_prefixes=(";",), strict=False)
     cp.optionxform = str
     cp.read_string(body)

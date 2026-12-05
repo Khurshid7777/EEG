@@ -4,6 +4,7 @@
     PYTHONPATH=src:scripts python scripts/run_prereg119_delta_target.py assess COG.jsonl D148.jsonl D5620.jsonl D3768.jsonl OUT.json
 """
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,19 +25,21 @@ DELTA = [(g, s, "delta") for g in REG for s in "LR"]
 K = len(DELTA)
 ZSTAR = float(norm.ppf((1 + 0.95 ** (1.0 / K)) / 2))
 R2 = float(np.sqrt(2.0))
-RUNS = ["task-rest_run-1", "task-rest_run-2", "task-sleep_run-1", "task-sleep_run-2", "task-sleep_run-3"]
+RUNS = ["task-rest_run-1", "task-rest_run-2"] + [f"task-sleep_run-{i}" for i in range(1, 9)]
 NCH, FS_TARGET, BLOCK_S = 32, 500, 60.0
 DROP = {"EOG", "ECG"}
 
 
 # ----------------------------------------------------------------------------------- selection of blocks (pure, testable)
 def parse_stages(text):
-    """-> {run: {epoch_start_s: label}} from the tab-separated sleep-stage file (labels kept verbatim, e.g. 'W', '2', '1 (uncertain)')."""
+    """-> {run: {epoch_start_s: label}} from the sleep-stage file. Two layouts occur: sub-01 has 4 columns (subject, session, epoch, stage),
+    sub-02..33 have 3 (session, epoch, stage); a separator before the label can be a space instead of a tab (one line, sub-32).
+    Labels are kept verbatim, e.g. 'W', '2', '1 (uncertain)'."""
     out = {}
     for ln in text.replace("\r", "\n").split("\n"):
-        f = ln.split("\t")
-        if len(f) >= 4 and f[2].strip().isdigit():
-            out.setdefault(f[1].strip(), {})[int(f[2])] = f[3].strip()
+        m = re.match(r"^(?:\d+\t)?(task-[^\t ]+)\t(\d+)[\t ](.+)$", ln.strip("\n"))
+        if m:
+            out.setdefault(m.group(1), {})[int(m.group(2))] = m.group(3).strip()
     return out
 
 
