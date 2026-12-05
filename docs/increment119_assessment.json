@@ -1,0 +1,64 @@
+{
+ "zstar": 2.7996,
+ "k": 10,
+ "T1": {
+  "n_participants": 28,
+  "mean": 1.0,
+  "ci95": [
+   1.0,
+   1.0
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "integrity_ds004148_s60": 0,
+ "T2": {
+  "n_participants": 30,
+  "mean": 0.9,
+  "ci95": [
+   0.811,
+   0.967
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "T3": {
+  "n_participants": 18,
+  "mean": 0.926,
+  "ci95": [
+   0.833,
+   1.0
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "T4": {
+  "n_participants": 6,
+  "evaluable": false
+ },
+ "descriptive": {
+  "ds003768_pairs": {
+   "n_rows": 33,
+   "n_with_cells": 6,
+   "errors": [
+    "no W block followed by an N2 block in any run"
+   ]
+  },
+  "COG_N_EC": {
+   "up_only_flag": 0.0,
+   "two_sided_flag": 0.0
+  },
+  "ds005620_SED": {
+   "up_only_flag": 0.926,
+   "two_sided_flag": 0.926
+  },
+  "ds003768_SLEEP": {
+   "up_only_flag": 0.167,
+   "two_sided_flag": 0.167
+  },
+  "ds003768_delta_mean_d": 0.029,
+  "ds003768_frac_delta_up": 0.667,
+  "ds003768_E_delta": 0.158
+ },
+ "decision": "not_introduced"
+}
