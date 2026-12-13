@@ -2,64 +2,62 @@
  "zstar": 2.7996,
  "k": 10,
  "A1": {
-  "n_participants": 26,
-  "mean": 0.962,
+  "n_participants": 28,
+  "mean": 0.964,
   "ci95": [
-   0.885,
+   0.893,
    1.0
   ],
   "evaluable": true,
   "ok": true
  },
  "A2": {
-  "n_participants": 26,
-  "mean": 0.846,
+  "n_participants": 28,
+  "mean": 0.857,
   "ci95": [
-   0.692,
-   0.962
+   0.714,
+   0.964
   ],
   "evaluable": true,
   "ok": true
  },
  "A3": {
-  "n_participants": 25,
-  "mean": 0.84,
+  "n_participants": 27,
+  "mean": 0.852,
   "ci95": [
-   0.68,
-   0.96
+   0.704,
+   0.963
   ],
   "evaluable": true,
   "ok": false
  },
  "descriptive": {
   "n_subjects": 29,
-  "errors": [
-   "ValueError('fewer than 3 usable standard 10-20 electrodes')"
-  ],
-  "n_subjects_with_pairs": 27,
+  "errors": [],
+  "n_subjects_with_pairs": 29,
   "W_N3": {
-   "n_pairs": 26,
-   "up_only_flag": 0.962,
-   "two_sided_flag": 0.962,
-   "delta_mean_d": 0.965,
-   "frac_delta_up": 0.962,
-   "E_delta": 5.348
+   "n_pairs": 28,
+   "up_only_flag": 0.964,
+   "two_sided_flag": 0.964,
+   "delta_mean_d": 1.053,
+   "frac_delta_up": 0.964,
+   "E_delta": 5.837
   },
   "W_N2": {
-   "n_pairs": 26,
-   "up_only_flag": 0.808,
-   "two_sided_flag": 0.846,
-   "delta_mean_d": 0.508,
-   "frac_delta_up": 0.808,
-   "E_delta": 2.814
+   "n_pairs": 28,
+   "up_only_flag": 0.821,
+   "two_sided_flag": 0.857,
+   "delta_mean_d": 0.589,
+   "frac_delta_up": 0.821,
+   "E_delta": 3.263
   },
   "N2_N2": {
-   "n_pairs": 25,
-   "up_only_flag": 0.16,
-   "two_sided_flag": 0.16,
-   "delta_mean_d": 0.189,
-   "frac_delta_up": 0.8,
-   "E_delta": 1.048
+   "n_pairs": 27,
+   "up_only_flag": 0.148,
+   "two_sided_flag": 0.148,
+   "delta_mean_d": 0.188,
+   "frac_delta_up": 0.815,
+   "E_delta": 1.042
   },
   "unfit_pairs": 3
  },

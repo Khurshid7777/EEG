@@ -102,3 +102,10 @@ def test_standard_electrodes_recognised_after_name_fix():
     lab = "Fp1 Fp2 F3 F4 C3 C4 P3 P4 O1 O2 F7 F8 T3 T4 T5 T6 FZ CZ PZ SO1 SO2 F9 TP9 CP5".split()
     names = [r.MIDLINE.get(n, n) for n in lab if not r.EXCLUDE.match(n)]
     assert len(usable_channels(np.random.randn(len(names), 100), names)) == 19
+
+
+def test_ref_suffix_names_are_normalised():
+    import numpy as np
+    names = [n + "-Ref" for n in "Fp1 Fp2 F3 F4 C3 C4 P3 P4 O1 O2 F7 F8 T3 T4 T5 T6 FZ CZ PZ".split()]
+    ser, info = r.series_block(names, np.random.randn(19, 60000) * 10, 1000.0)
+    assert info["eligible"] and info["n_std"] == 19

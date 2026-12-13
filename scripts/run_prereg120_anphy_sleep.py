@@ -219,6 +219,7 @@ def series_block(names, x, fs):
     from neurolens.layer2_preprocess.filters import apply_filters
     from neurolens.pipeline.config_loader import load_configs
     from run_prereg112_retest import series_of
+    names = [re.sub(r"-Ref$", "", n) for n in names]   # amendment A1: sub-21/25 label channels "Fp1-Ref"
     names = [MIDLINE.get(n, n) for n in names]
     q = max(1, int(round(fs / FS_TARGET)))
     if q > 1:
