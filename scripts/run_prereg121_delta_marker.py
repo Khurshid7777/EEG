@@ -44,6 +44,7 @@ def rates(rows, kind, theta=THETA):
 
 
 def assess(cog, d148, d5620, anphy):
+    d148 = [r for r in d148 if r.get("variant", "s60") == "s60"]   # amendment A1: only 60-s pairs (the file also holds full-length pairs)
     res = {"theta": THETA}
     res["B1"] = r115.block(rates(cog, "N_EC"), "coverage", 0.90, 0.95)
     res["B2"] = r115.block(rates(d148, "N_EC"), "coverage", 0.90, 0.95)

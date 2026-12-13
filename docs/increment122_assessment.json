@@ -14,9 +14,9 @@
    },
    "C2": {
     "n_participants": 60,
-    "mean": 0.994,
+    "mean": 1.0,
     "ci95": [
-     0.986,
+     1.0,
      1.0
     ],
     "evaluable": true,
@@ -53,10 +53,10 @@
    },
    "C2": {
     "n_participants": 60,
-    "mean": 0.914,
+    "mean": 0.906,
     "ci95": [
-     0.872,
-     0.95
+     0.85,
+     0.956
     ],
     "evaluable": true,
     "ok": false
@@ -92,10 +92,10 @@
    },
    "C2": {
     "n_participants": 60,
-    "mean": 0.981,
+    "mean": 0.989,
     "ci95": [
-     0.961,
-     0.994
+     0.972,
+     1.0
     ],
     "evaluable": true,
     "ok": true
@@ -131,10 +131,10 @@
    },
    "C2": {
     "n_participants": 60,
-    "mean": 0.819,
+    "mean": 0.8,
     "ci95": [
-     0.761,
-     0.878
+     0.722,
+     0.872
     ],
     "evaluable": true,
     "ok": false
@@ -170,10 +170,10 @@
    },
    "C2": {
     "n_participants": 60,
-    "mean": 0.969,
+    "mean": 0.961,
     "ci95": [
-     0.947,
-     0.989
+     0.933,
+     0.983
     ],
     "evaluable": true,
     "ok": true
@@ -209,10 +209,10 @@
    },
    "C2": {
     "n_participants": 60,
-    "mean": 0.947,
+    "mean": 0.933,
     "ci95": [
-     0.911,
-     0.978
+     0.889,
+     0.972
     ],
     "evaluable": true,
     "ok": false
@@ -248,10 +248,10 @@
    },
    "C2": {
     "n_participants": 60,
-    "mean": 0.801,
+    "mean": 0.756,
     "ci95": [
-     0.739,
-     0.858
+     0.672,
+     0.828
     ],
     "evaluable": true,
     "ok": false

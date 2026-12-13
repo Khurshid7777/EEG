@@ -50,6 +50,7 @@ def rates(rows, kind, thr):
 
 
 def assess(cog, d148, d5620, anphy, thr=None):
+    d148 = [r for r in d148 if r.get("variant", "s60") == "s60"]   # amendment A1: only 60-s pairs (the file also holds full-length pairs)
     thr = THETA_FIXED if thr is None else thr
     res = {"threshold": thr}
     res["C1"] = r115.block(rates(cog, "N_EC", thr), "coverage", 0.90, 0.95)

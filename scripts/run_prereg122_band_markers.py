@@ -49,6 +49,7 @@ def rates(rows, kind, band, direction, thr):
 
 
 def assess(cog, d148, d5620, anphy):
+    d148 = [r for r in d148 if r.get("variant", "s60") == "s60"]   # amendment A1: only 60-s pairs (the file also holds full-length pairs)
     res, flat = {"markers": {}}, lambda kind: [{"sub": r["sub"], "kind": kind, "cells": p["cells"]} for r in anphy for p in r.get("pairs", []) if p["kind"] == kind and p.get("cells")]  # noqa: E731
     for (band, d), thr in MARKERS.items():
         key = f"{band}|{d}"
