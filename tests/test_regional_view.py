@@ -325,6 +325,7 @@ def test_shift_summary_detects_rise_and_needs_enough_windows():
 
 def test_compare_series_difference_warnings_and_drift():
     from neurolens.outputs.compare_view import render_compare_html
+    from neurolens.outputs.compare_view import render_compare_html
     from neurolens.outputs.phase4 import compare_series
     a, b = _p4_series(), _p4_series()
     b["log10_abs"]["alpha"] = (np.asarray(b["log10_abs"]["alpha"]) - 0.5).tolist()
@@ -355,6 +356,7 @@ def test_page_carries_phase4_blocks_and_monitor_trend_survives():
 
 def test_compare_page_hides_marker_by_default():
     from neurolens.outputs.compare_view import render_compare_html
+    from neurolens.outputs.compare_view import render_compare_html
     from neurolens.outputs.phase4 import compare_series
     a, b = _p4_series(), _p4_series()
     c = compare_series(a, b)
@@ -363,6 +365,7 @@ def test_compare_page_hides_marker_by_default():
 
 def test_between_session_reference_applies_only_under_its_conditions():
     from neurolens.outputs.compare_view import load_reference, reference_applies, render_compare_html
+    from neurolens.outputs.compare_view import render_compare_html
     from neurolens.outputs.phase4 import compare_series
     ref = load_reference()
     assert ref and len(ref["table"]) == 50 and all(v["rci"] > 0 for v in ref["table"].values())
@@ -377,3 +380,11 @@ def test_between_session_reference_applies_only_under_its_conditions():
     assert 'id="lim"' in html and "не означает отсутствия изменения" in html and "bildirmaydi" in html   # limitation shown regardless of reference applicability
     c["duration_s"] = [300.0, 300.0]
     assert "const REFOK=false;" in render_compare_html(c) and ch
+
+
+def test_delta_rise_note_is_wired_and_gated():
+    from neurolens.outputs.compare_view import render_compare_html
+    from neurolens.outputs.phase4 import compare_series
+    c = compare_series(_p4_series(n=15, ws=4.0), _p4_series(n=15, ws=4.0))
+    html = render_compare_html(c)
+    assert 'id="dlt"' in html and "m>=0.415" in html and "ожидает клинической оценки" in html and "REFOK&&D.length===10" in html
