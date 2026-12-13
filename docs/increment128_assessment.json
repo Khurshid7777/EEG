@@ -1,0 +1,74 @@
+{
+ "metric": "AP",
+ "threshold": 0.251,
+ "C1": {
+  "n_participants": 28,
+  "mean": 0.94,
+  "ci95": [
+   0.881,
+   0.988
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "C2": {
+  "n_participants": 30,
+  "mean": 0.922,
+  "ci95": [
+   0.844,
+   0.989
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "S2": {
+  "n_participants": 28,
+  "mean": 0.107,
+  "ci95": [
+   0.0,
+   0.215
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "descriptive": {
+  "COG": {
+   "n": 82,
+   "median": 0.092,
+   "p95": 0.255,
+   "flag_rate": 0.061
+  },
+  "ds004148_even": {
+   "n": 88,
+   "median": 0.075,
+   "p95": 0.291,
+   "flag_rate": 0.08
+  },
+  "SED": {
+   "n": 44,
+   "median": 0.076,
+   "p95": 0.44,
+   "flag_rate": 0.136
+  },
+  "W_N3": {
+   "n": 28,
+   "median": 0.123,
+   "p95": 0.266,
+   "flag_rate": 0.107
+  },
+  "W_N2": {
+   "n": 28,
+   "median": 0.182,
+   "p95": 0.325,
+   "flag_rate": 0.214
+  },
+  "N2_N2": {
+   "n": 27,
+   "median": 0.057,
+   "p95": 0.11,
+   "flag_rate": 0.0
+  },
+  "W_N3_frontal_minus_occipital_median": -0.098
+ },
+ "usable": false
+}
