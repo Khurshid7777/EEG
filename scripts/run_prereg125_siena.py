@@ -24,6 +24,7 @@ LAT = {"PN00": "R", "PN01": "L", "PN03": "R", "PN05": "L", "PN06": "L", "PN07": 
 BASE_OFF, CTL_OFF, BLOCK = 1200, 1800, 60
 STD = {n.upper(): n for n in ("Fp1", "Fp2", "F3", "F4", "C3", "C4", "P3", "P4", "O1", "O2", "F7", "F8", "T3", "T4", "T5", "T6", "Fz", "Cz", "Pz")}
 DUR_MIN, DUR_MAX = 30, 600
+MIN_CLEAN_I = 12                     # clean 4-s windows required in the ictal block (inc 126 lowers it)
 
 
 def _t(s):
@@ -129,7 +130,7 @@ def one(pid):
                 row["pairs"].append({"seizure": si, "skipped": "no plan (duration or position)"})
                 continue
             blocks = read_blocks(url, hdr, pl)
-            ser = {k: r120.series_block(*v) for k, v in blocks.items()}
+            ser = {k: r120.series_block(*v, min_clean=MIN_CLEAN_I if k == "I" else 12) for k, v in blocks.items()}
             for kind, a, b in (("SZ", "B", "I"), ("CTL", "C", "B")):
                 p = _pair(0, kind, ser[a], ser[b], 0)
                 row["pairs"].append({**p, "seizure": si, "kind": kind, "onset_s": sz["onset_s"], "dur_s": sz["dur_s"]})
@@ -181,7 +182,7 @@ def assess(rows):
     return res
 
 
-if __name__ == "__main__":
+def main():
     if sys.argv[1] == "run":
         workers = int(sys.argv[sys.argv.index("--workers") + 1]) if "--workers" in sys.argv else 3
         with ProcessPoolExecutor(workers) as ex, open(sys.argv[2], "w") as f:
@@ -193,3 +194,7 @@ if __name__ == "__main__":
         res = assess(rows)
         Path(sys.argv[3]).write_text(json.dumps(res, indent=1, ensure_ascii=False))
         print(json.dumps(res, indent=1, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

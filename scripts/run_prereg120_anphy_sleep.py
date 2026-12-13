@@ -211,7 +211,7 @@ def decode_block(hdr, recs, idx):
     return [hdr["labels"][i] for i in keep], x, fs, tal_ok
 
 
-def series_block(names, x, fs):
+def series_block(names, x, fs, min_clean=12):
     from scipy.signal import decimate
 
     from neurolens.contracts.signal import UnifiedSignal
@@ -227,7 +227,7 @@ def series_block(names, x, fs):
     sig = UnifiedSignal(signal=x.astype(np.float32), sampling_rate_hz=fs / q, channel_names=names, electrode_system=detect_electrode_system(names),
                         reference="unknown", source="anphy")
     sig = apply_filters(sig, load_configs().filters)
-    return series_of(sig, 4.0, t_max=BLOCK_S, min_clean=12)
+    return series_of(sig, 4.0, t_max=BLOCK_S, min_clean=min_clean)
 
 
 def one(args):
