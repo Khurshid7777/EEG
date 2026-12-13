@@ -232,7 +232,7 @@ def series_block(names, x, fs):
 def one(args):
     from run_prereg118_sedation import _pair
     name, url = args
-    sid = int(re.findall(r"\d+", name)[-1])
+    sid = int(re.findall(r"\d+", name)[0])
     row = {"sub": sid, "name": name}
     try:
         ents = zip_entries(url)

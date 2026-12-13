@@ -1,0 +1,67 @@
+{
+ "zstar": 2.7996,
+ "k": 10,
+ "A1": {
+  "n_participants": 26,
+  "mean": 0.962,
+  "ci95": [
+   0.885,
+   1.0
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "A2": {
+  "n_participants": 26,
+  "mean": 0.846,
+  "ci95": [
+   0.692,
+   0.962
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "A3": {
+  "n_participants": 25,
+  "mean": 0.84,
+  "ci95": [
+   0.68,
+   0.96
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "descriptive": {
+  "n_subjects": 29,
+  "errors": [
+   "ValueError('fewer than 3 usable standard 10-20 electrodes')"
+  ],
+  "n_subjects_with_pairs": 27,
+  "W_N3": {
+   "n_pairs": 26,
+   "up_only_flag": 0.962,
+   "two_sided_flag": 0.962,
+   "delta_mean_d": 0.965,
+   "frac_delta_up": 0.962,
+   "E_delta": 5.348
+  },
+  "W_N2": {
+   "n_pairs": 26,
+   "up_only_flag": 0.808,
+   "two_sided_flag": 0.846,
+   "delta_mean_d": 0.508,
+   "frac_delta_up": 0.808,
+   "E_delta": 2.814
+  },
+  "N2_N2": {
+   "n_pairs": 25,
+   "up_only_flag": 0.16,
+   "two_sided_flag": 0.16,
+   "delta_mean_d": 0.189,
+   "frac_delta_up": 0.8,
+   "E_delta": 1.048
+  },
+  "unfit_pairs": 3
+ },
+ "decision": "sensitivity_confirmed_stability_not"
+}
