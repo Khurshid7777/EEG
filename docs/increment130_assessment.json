@@ -1,0 +1,70 @@
+{
+ "threshold": 0.292,
+ "C1": {
+  "n_participants": 28,
+  "mean": 0.952,
+  "ci95": [
+   0.893,
+   1.0
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "C2": {
+  "n_participants": 30,
+  "mean": 0.856,
+  "ci95": [
+   0.756,
+   0.944
+  ],
+  "evaluable": true,
+  "ok": false
+ },
+ "S1": {
+  "n_participants": 14,
+  "mean": 0.833,
+  "ci95": [
+   0.619,
+   1.0
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "S2": {
+  "n_participants": 30,
+  "mean": 0.911,
+  "ci95": [
+   0.822,
+   0.978
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "descriptive": {
+  "COG_N_EC": {
+   "n": 82,
+   "median_drop": 0.005,
+   "p5": -0.368,
+   "flag_rate": 0.049
+  },
+  "COG_EC_to_EO": {
+   "n": 34,
+   "median_drop": 0.533,
+   "p5": 0.09,
+   "flag_rate": 0.853
+  },
+  "ds004148_even_N_EC": {
+   "n": 88,
+   "median_drop": 0.029,
+   "p5": -0.24,
+   "flag_rate": 0.148
+  },
+  "ds004148_even_EC_to_EO": {
+   "n": 87,
+   "median_drop": 0.777,
+   "p5": 0.135,
+   "flag_rate": 0.908
+  }
+ },
+ "usable": false
+}
