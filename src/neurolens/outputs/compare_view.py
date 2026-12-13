@@ -56,7 +56,7 @@ def render_compare_html(cmp: Mapping, title: str = "", show_marker: bool = False
 body{{background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;margin:0 auto;max-width:980px;padding:16px}}h1{{font-size:20px}}table{{border-collapse:collapse;width:100%}}
 th,td{{border:1px solid var(--line);padding:4px 8px;text-align:center}}.note{{color:var(--mut);font-size:12px}}.w{{border-left:4px solid #d29922;padding:2px 10px;margin:6px 0}}button{{font:inherit;padding:3px 10px}}
 @media print{{button{{display:none}}}}</style></head><body>
-<h1 id="h"></h1><div><button id="lg">RU / UZ</button> <button onclick="window.print()">Печать / Bosma</button></div><div id="warn"></div><div id="tbl"></div><p class="note" id="cav"></p><p class="w" id="lim"></p><p class="w" id="dlt" style="display:none"></p>
+<h1 id="h"></h1><div><button id="lg">RU / UZ</button> <button onclick="window.print()">Печать / Bosma</button></div><div id="warn"></div><div id="tbl"></div><p class="note" id="cav"></p><p class="w" id="lim"></p><p class="w" id="dlt" style="display:none"></p><p class="w" id="prf" style="display:none"></p>
 <script>
 const C={data};const SM=__SM__;const REF=__REF__;const REFOK=__REFOK__;const WR={json.dumps(WARN_RU,ensure_ascii=False)},WU={json.dumps(WARN_UZ,ensure_ascii=False)};
 const RR={json.dumps(REG_RU,ensure_ascii=False)};let uz=false;
@@ -75,6 +75,10 @@ function draw(){{
  {{const D=C.cells.filter(c=>c.band==='delta');const dl=document.getElementById('dlt');
  if(REFOK&&D.length===10){{const m=D.reduce((a,c)=>a+c.d_log10,0)/10;if(m>=0.415){{dl.style.display='';
  dl.textContent=uz?'Delta: B yozuvda 10 hudud bo‘yicha o‘rtacha o‘sish +'+m.toFixed(2)+' (log10, taxminan ×'+Math.pow(10,m).toFixed(1)+') — tinch holatdagi takroriy yozuvlarda kuzatilmaydigan ko‘rsatkich. Mumkin sabablar: chuqurroq holat (uyqu, sedatsiya), artefakt, sekinlashuv. Tashxis mezoni emas. [Loyiha: klinik baholashni kutmoqda]':'Delta: в записи B средний рост по 10 областям +'+m.toFixed(2)+' (log10, ≈ ×'+Math.pow(10,m).toFixed(1)+') — выше, чем наблюдалось при повторах у здоровых в покое. Возможные причины: более глубокое состояние (сон, седация), артефакт, замедление. Не диагностический критерий. [Черновик: ожидает клинической оценки формулировки]'}}else{{dl.style.display='none'}}}}else{{dl.style.display='none'}}}}
+ {{const pf=document.getElementById('prf');const out=[];
+ [['theta',0.252,'Theta','Teta','возможные причины: более глубокое состояние (сон, седация), замедление, артефакт','mumkin sabablar: chuqurroq holat (uyqu, sedatsiya), sekinlashuv, artefakt'],['beta',0.193,'Beta','Beta','возможные причины: седативные препараты, мышечный артефакт (не читать как «седация»)','mumkin sabablar: sedativ preparatlar, mushak artefakti («sedatsiya» deb o‘qimang»)']].forEach(x=>{{const Q=C.cells.filter(c=>c.band===x[0]);
+ if(REFOK&&Q.length===10){{const m=Q.reduce((a,c)=>a+c.d_log10,0)/10;if(m>=x[1])out.push((uz?x[3]+': o‘rtacha o‘sish +'+m.toFixed(2)+' (log10); '+x[5]:x[2]+': средний рост +'+m.toFixed(2)+' (log10); '+x[4]))}}}});
+ pf.style.display=out.length?'':'none';pf.textContent=out.length?out.join(' | ')+(uz?'. Tashxis mezoni emas. [Loyiha: klinik baholashni kutmoqda]':'. Не диагностический критерий. [Черновик: ожидает клинической оценки формулировки]'):''}}
  document.getElementById('cav').textContent=uz?'Tavsif: klinik chegara yo‘q; manba lokalizatsiyasi va tashxis emas. Shifokor xulosasini almashtirmaydi.':'Описательно: клинического порога нет; не локализация источника и не диагноз; не заменяет заключение врача.'}}
 document.getElementById('lg').onclick=()=>{{uz=!uz;draw()}};draw();
 </script></body></html>"""

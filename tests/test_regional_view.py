@@ -388,3 +388,11 @@ def test_delta_rise_note_is_wired_and_gated():
     c = compare_series(_p4_series(n=15, ws=4.0), _p4_series(n=15, ws=4.0))
     html = render_compare_html(c)
     assert 'id="dlt"' in html and "m>=0.415" in html and "ожидает клинической оценки" in html and "REFOK&&D.length===10" in html
+
+
+def test_theta_beta_profile_note_is_wired_and_gated():
+    from neurolens.outputs.compare_view import render_compare_html
+    from neurolens.outputs.phase4 import compare_series
+    html = render_compare_html(compare_series(_p4_series(n=15, ws=4.0), _p4_series(n=15, ws=4.0)))
+    assert 'id="prf"' in html and "[0.252" in html.replace("'theta',0.252", "[0.252") or "0.252" in html
+    assert "0.193" in html and "REFOK&&Q.length===10" in html and "мышечный артефакт" in html and "ожидает клинической оценки" in html
