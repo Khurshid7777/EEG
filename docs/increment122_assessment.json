@@ -1,0 +1,281 @@
+{
+ "markers": {
+  "theta|up": {
+   "threshold": 0.252,
+   "C1": {
+    "n_participants": 28,
+    "mean": 0.988,
+    "ci95": [
+     0.964,
+     1.0
+    ],
+    "evaluable": true,
+    "ok": true
+   },
+   "C2": {
+    "n_participants": 60,
+    "mean": 0.994,
+    "ci95": [
+     0.986,
+     1.0
+    ],
+    "evaluable": true,
+    "ok": true
+   },
+   "S": {
+    "n_participants": 18,
+    "mean": 0.546,
+    "ci95": [
+     0.333,
+     0.75
+    ],
+    "evaluable": true,
+    "ok": true
+   },
+   "anphy_in_sample": {
+    "W_N3": 0.929,
+    "W_N2": 0.821,
+    "N2_N2": 0.074
+   },
+   "usable": true
+  },
+  "theta|down": {
+   "threshold": -0.121,
+   "C1": {
+    "n_participants": 28,
+    "mean": 0.857,
+    "ci95": [
+     0.774,
+     0.94
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "C2": {
+    "n_participants": 60,
+    "mean": 0.914,
+    "ci95": [
+     0.872,
+     0.95
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "S": {
+    "n_participants": 18,
+    "mean": 0.083,
+    "ci95": [
+     0.0,
+     0.185
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "anphy_in_sample": {
+    "W_N3": 0.0,
+    "W_N2": 0.0,
+    "N2_N2": 0.074
+   },
+   "usable": false
+  },
+  "alpha|up": {
+   "threshold": 0.332,
+   "C1": {
+    "n_participants": 28,
+    "mean": 0.964,
+    "ci95": [
+     0.929,
+     1.0
+    ],
+    "evaluable": true,
+    "ok": true
+   },
+   "C2": {
+    "n_participants": 60,
+    "mean": 0.981,
+    "ci95": [
+     0.961,
+     0.994
+    ],
+    "evaluable": true,
+    "ok": true
+   },
+   "S": {
+    "n_participants": 18,
+    "mean": 0.444,
+    "ci95": [
+     0.222,
+     0.667
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "anphy_in_sample": {
+    "W_N3": 0.25,
+    "W_N2": 0.107,
+    "N2_N2": 0.074
+   },
+   "usable": false
+  },
+  "alpha|down": {
+   "threshold": -0.175,
+   "C1": {
+    "n_participants": 28,
+    "mean": 0.893,
+    "ci95": [
+     0.81,
+     0.964
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "C2": {
+    "n_participants": 60,
+    "mean": 0.819,
+    "ci95": [
+     0.761,
+     0.878
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "S": {
+    "n_participants": 18,
+    "mean": 0.194,
+    "ci95": [
+     0.028,
+     0.389
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "anphy_in_sample": {
+    "W_N3": 0.357,
+    "W_N2": 0.5,
+    "N2_N2": 0.074
+   },
+   "usable": false
+  },
+  "beta|up": {
+   "threshold": 0.193,
+   "C1": {
+    "n_participants": 28,
+    "mean": 0.988,
+    "ci95": [
+     0.964,
+     1.0
+    ],
+    "evaluable": true,
+    "ok": true
+   },
+   "C2": {
+    "n_participants": 60,
+    "mean": 0.969,
+    "ci95": [
+     0.947,
+     0.989
+    ],
+    "evaluable": true,
+    "ok": true
+   },
+   "S": {
+    "n_participants": 18,
+    "mean": 0.944,
+    "ci95": [
+     0.833,
+     1.0
+    ],
+    "evaluable": true,
+    "ok": true
+   },
+   "anphy_in_sample": {
+    "W_N3": 0.107,
+    "W_N2": 0.107,
+    "N2_N2": 0.074
+   },
+   "usable": true
+  },
+  "beta|down": {
+   "threshold": -0.216,
+   "C1": {
+    "n_participants": 28,
+    "mean": 0.952,
+    "ci95": [
+     0.905,
+     0.988
+    ],
+    "evaluable": true,
+    "ok": true
+   },
+   "C2": {
+    "n_participants": 60,
+    "mean": 0.947,
+    "ci95": [
+     0.911,
+     0.978
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "S": {
+    "n_participants": 18,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "anphy_in_sample": {
+    "W_N3": 0.393,
+    "W_N2": 0.357,
+    "N2_N2": 0.074
+   },
+   "usable": false
+  },
+  "delta|down": {
+   "threshold": -0.086,
+   "C1": {
+    "n_participants": 28,
+    "mean": 0.75,
+    "ci95": [
+     0.655,
+     0.857
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "C2": {
+    "n_participants": 60,
+    "mean": 0.801,
+    "ci95": [
+     0.739,
+     0.858
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "S": {
+    "n_participants": 18,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "evaluable": true,
+    "ok": false
+   },
+   "anphy_in_sample": {
+    "W_N3": 0.0,
+    "W_N2": 0.143,
+    "N2_N2": 0.074
+   },
+   "usable": false
+  }
+ },
+ "usable": [
+  "beta|up",
+  "theta|up"
+ ]
+}
