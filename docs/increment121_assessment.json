@@ -1,0 +1,56 @@
+{
+ "theta": 0.415,
+ "B1": {
+  "n_participants": 28,
+  "mean": 1.0,
+  "ci95": [
+   1.0,
+   1.0
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "B2": {
+  "n_participants": 60,
+  "mean": 0.992,
+  "ci95": [
+   0.975,
+   1.0
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "B3": {
+  "n_participants": 18,
+  "mean": 0.861,
+  "ci95": [
+   0.759,
+   0.944
+  ],
+  "evaluable": true,
+  "ok": true
+ },
+ "descriptive": {
+  "anphy_in_sample": {
+   "W_N3": 0.893,
+   "W_N2": 0.429,
+   "N2_N2": 0.074
+  },
+  "COG_N_EC": {
+   "n_pairs": 82,
+   "mean_d": -0.014,
+   "p95_d": 0.163
+  },
+  "ds004148_N_EC": {
+   "n_pairs": 354,
+   "mean_d": 0.005,
+   "p95_d": 0.213
+  },
+  "ds005620_SED": {
+   "n_pairs": 44,
+   "mean_d": 0.765,
+   "p95_d": 1.275
+  }
+ },
+ "decision": "marker_allowed_after_clinical_review"
+}
