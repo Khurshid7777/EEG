@@ -93,3 +93,15 @@ def test_read_blocks_local_edf(tmp_path):
     assert names == ["Fp1", "O1", "F3", "Cz"] and fs == 64 and x.shape == (4, 60 * 64)
     want = data[100:160, 1, :].reshape(-1).astype(float) * (6400 / 65535)
     assert abs(np.corrcoef(x[1], want)[0, 1]) > 0.999
+
+
+def test_parse_short_layout():
+    t = "PN01\n\nFile name: PN01.edf\nRegistration start time: 19.00.44\nRegistration end time: 08.29.41\n\nSeizure n 1 \nStart time: 21:51:02\nEnd time: 21.51.56\n\nSeizure n 2 \nStart time: 07.53.17\nEnd time: 07.54.31\n"
+    s = r.parse_seizures(t)
+    assert [(x["file"], x["onset_s"], x["dur_s"]) for x in s] == [("PN01.edf", 2 * 3600 + 50 * 60 + 18, 54), ("PN01.edf", 12 * 3600 + 52 * 60 + 33, 74)]
+
+
+def test_parse_registration_carried_over():
+    t = "PN12\n\nSeizure n 1:\nFile name: PN12-1.2.edf\nRegistration start time: 15.51.31\nSeizure start time: 16:13.23\nSeizure end time: 16.14.26\n\nSeizure n 2:\nFile name: PN12-1.2.edf\nSeizure start time: 18.31.01\nSeizure end time: 18.32.09\n"
+    s = r.parse_seizures(t)
+    assert len(s) == 2 and s[1]["onset_s"] == 2 * 3600 + 39 * 60 + 30 and s[0]["onset_s"] == 21 * 60 + 52

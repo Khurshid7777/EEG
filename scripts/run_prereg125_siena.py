@@ -32,13 +32,20 @@ def _t(s):
 
 
 def parse_seizures(text):
-    """-> [{file, onset_s, dur_s}] ; times are clock times, differences taken modulo 24 h; file-name typo PNO6 -> PN06."""
-    out = []
-    for blk in re.split(r"(?im)^\s*Seizure n", text)[1:]:
-        f = re.search(r"File name:\s*(\S+)", blk)
-        rs = re.search(r"Registration start time:\s*([^\n]+)", blk)
-        ss = re.search(r"Seizure start time:\s*([^\n]+)", blk)
-        se = re.search(r"Seizure end time:\s*([^\n]+)", blk)
+    """-> [{file, onset_s, dur_s}] ; clock times, differences modulo 24 h; file-name typo PNO6 -> PN06.
+    Amendment A1: also accepts the shorter layout ("Start time"/"End time", file name and registration times given once before the seizure blocks)."""
+    parts = re.split(r"(?im)^\s*Seizure n", text)
+    head, blocks = parts[0], parts[1:]
+    g_f = re.search(r"File name:\s*(\S+)", head)
+    g_rs = re.search(r"Registration start time:\s*([^\n]+)", head)
+    out, seen = [], {}
+    for blk in blocks:
+        f = re.search(r"File name:\s*(\S+)", blk) or g_f
+        rs = re.search(r"Registration start time:\s*([^\n]+)", blk) or g_rs or (seen.get(f.group(1)) if f else None)   # A1: later seizures of the same file may omit it
+        if f and hasattr(rs, "group"):
+            seen[f.group(1)] = rs
+        ss = re.search(r"^\s*(?:Seizure\s+)?start time:\s*([^\n]+)", blk, re.I | re.M)
+        se = re.search(r"^\s*(?:Seizure\s+)?end time:\s*([^\n]+)", blk, re.I | re.M)
         if not (f and rs and ss and se):
             continue
         t_rs, t_ss, t_se = _t(rs.group(1)), _t(ss.group(1)), _t(se.group(1))
@@ -103,11 +110,19 @@ def one(pid):
     try:
         txt = r120._curl(f"{BASE}/{pid}/Seizures-list-{pid}.txt").decode("utf-8", "replace")
         for si, sz in enumerate(parse_seizures(txt)):
-            url = f"{BASE}/{pid}/{sz['file']}"
-            try:
-                hdr = get_header(url)
-            except Exception as exc:  # noqa: BLE001
-                row["pairs"].append({"seizure": si, "error": "header: " + repr(exc)[:80]})
+            url, hdr, last = f"{BASE}/{pid}/{sz['file']}", None, None
+            for cand in dict.fromkeys([sz["file"], sz["file"].replace(".edf", "-1.edf"), sz["file"].replace("-.edf", "-1.edf")]):   # A1: PN01.edf is stored as PN01-1.edf
+                url = f"{BASE}/{pid}/{cand}"
+                for _ in range(3):                                                         # A1: transient network errors
+                    try:
+                        hdr = get_header(url)
+                        break
+                    except Exception as exc:  # noqa: BLE001
+                        last = exc
+                if hdr is not None:
+                    break
+            if hdr is None:
+                row["pairs"].append({"seizure": si, "error": "header: " + repr(last)[:80]})
                 continue
             pl = plan(sz, hdr["n_rec"])
             if pl is None:
