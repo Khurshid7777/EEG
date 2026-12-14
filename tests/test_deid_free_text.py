@@ -56,3 +56,47 @@ def test_anthropic_payload_has_no_free_text(monkeypatch):
     except RuntimeError:
         pass
     assert "Иванов" in seen["content"] and "998901234567" not in seen["content"]      # opt-in: text goes, machine identifiers still masked
+
+
+def test_default_salt_warning(monkeypatch):
+    import pytest
+
+    monkeypatch.delenv("NEUROLENS_DEID_SALT", raising=False)
+    with pytest.warns(RuntimeWarning, match="NEUROLENS_DEID_SALT"):
+        assert deid.warn_if_default_salt() is True
+    monkeypatch.setenv("NEUROLENS_DEID_SALT", "secret")
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert deid.warn_if_default_salt() is False
+
+
+def test_create_app_warns_on_default_salt(monkeypatch):
+    import pytest
+
+    from neurolens.api.app import create_app
+
+    monkeypatch.delenv("NEUROLENS_DEID_SALT", raising=False)
+    with pytest.warns(RuntimeWarning, match="NEUROLENS_DEID_SALT"):
+        create_app(allow_no_auth=True)
+
+
+def test_cli_deidentify_flag_removes_source_and_free_text(demo_edf, tmp_path, monkeypatch):
+    import json
+    import shutil
+
+    from neurolens import cli
+
+    src = tmp_path / "Ivanov_Ivan_1980.edf"
+    shutil.copy(demo_edf, src)
+    monkeypatch.setenv("NEUROLENS_DEID_SALT", "t")
+    plain, deid_out = tmp_path / "plain", tmp_path / "deid"
+    args = ["analyze", str(src), "--provider", "deterministic", "--question", "Иванов тел 998901234567"]
+    assert cli.main(args + ["--out", str(plain)]) == 0
+    assert cli.main(args + ["--out", str(deid_out), "--deidentify"]) == 0
+    t_plain = (plain / "result.json").read_text(encoding="utf-8")
+    t = (deid_out / "result.json").read_text(encoding="utf-8")
+    assert "Ivanov" in t_plain                                   # without the flag the file name stays (documented)
+    assert "Ivanov" not in t and "998901234567" not in t
+    assert json.loads(t).get("subject_id")

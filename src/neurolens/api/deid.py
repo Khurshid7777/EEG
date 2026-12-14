@@ -76,6 +76,21 @@ def salt_is_default() -> bool:
     return "NEUROLENS_DEID_SALT" not in os.environ
 
 
+SALT_WARNING = ("NEUROLENS_DEID_SALT не задан: используется соль по умолчанию, псевдонимы subject_id предсказуемы и "
+                "могут быть подобраны перебором. Задайте собственную секретную соль. / NEUROLENS_DEID_SALT o'rnatilmagan: "
+                "standart tuz ishlatilmoqda.")
+
+
+def warn_if_default_salt(stacklevel: int = 2) -> bool:
+    """Emit a warning (once per call site) when the default salt is in use; returns True if it was default."""
+    if salt_is_default():
+        import warnings
+
+        warnings.warn(SALT_WARNING, RuntimeWarning, stacklevel=stacklevel)
+        return True
+    return False
+
+
 def scrub_context(ctx: dict[str, Any] | None, for_cloud: bool = False) -> dict[str, Any] | None:
     """Copy of a clinical-context dict with free text masked; for a cloud service the free text is dropped unless the operator opted in."""
     if ctx is None:

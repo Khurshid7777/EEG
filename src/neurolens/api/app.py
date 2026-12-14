@@ -77,6 +77,9 @@ def create_app(config=None, audit_path=None, feedback_path=None, *, api_keys: li
                allow_no_auth: bool | None = None, data_root: str | Path | None = None,
                max_upload_bytes: int | None = None) -> FastAPI:
     cfg = config or load_configs()
+    from .deid import warn_if_default_salt
+
+    warn_if_default_salt()
     keys = _keys(api_keys)
     if allow_no_auth is None:
         allow_no_auth = os.environ.get("NEUROLENS_ALLOW_NO_AUTH") == "1"

@@ -54,6 +54,13 @@ def _analyze(args) -> int:
                                                        out.result_json["record_summary"], load_limits())
     print(out.protocol_text)
     if args.out:
+        if getattr(args, "deidentify", False):
+            from .api.deid import deidentify_result, warn_if_default_salt
+
+            warn_if_default_salt()
+            out.result_json, sid = deidentify_result(out.result_json)
+            print(f"\nДеидентификация применена к сохраняемым файлам (subject_id={sid}); "
+                  "имя файла-источника удалено, свободный текст маскирован. Протокол/графики не содержат имени файла.")
         paths = pipe.save_outputs(out, args.out)
         print("\nСохранено / Saqlangan:")
         for k, p in paths.items():
@@ -859,6 +866,8 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--mode", default="A", choices=["A", "B", "a", "b"])
     a.add_argument("--montage", default="double_banana")
     a.add_argument("--out", default=None, help="Output directory for JSON/protocol/plots.")
+    a.add_argument("--deidentify", action="store_true",
+                   help="Apply API-style de-identification (no source file name, masked free text, subject_id) to saved result.json.")
     a.add_argument("--provider", default="auto", choices=["auto", "anthropic", "deterministic"])
     a.add_argument("--age", type=float, default=None, help="Age in years.")
     a.add_argument("--pma", type=float, default=None, help="Postmenstrual age (weeks) — enables neonatal analysis.")
