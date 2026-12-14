@@ -25,6 +25,7 @@ class Chunk:
 
     data: np.ndarray          # [channels][samples]
     t_start: float            # stream time of the first sample (seconds)
+    wall_s: float | None = None   # optional monotonic arrival time (live sources; used by the stream self-check for stalls / clock drift)
 
 
 class StreamSource(ABC):

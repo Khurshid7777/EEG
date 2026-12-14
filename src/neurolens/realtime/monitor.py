@@ -145,6 +145,9 @@ class RealtimeMonitor:
         self.trace: Optional[list[tuple]] = None  # (t0, t1, features, baseline)
         # increment 96: optional live observer, called after every chunk with (data, channel_names, fs, t_end_s, alarms_so_far)
         self.observer = None
+        # increment 131: optional stream self-diagnosis (neurolens.realtime.selfcheck); set ``selfcheck_enabled = False`` to switch off
+        self.selfcheck_enabled = True
+        self.selfcheck_status: Optional[dict] = None
 
     def run(self, source: StreamSource) -> MonitorSummary:
         rt = self._rt
@@ -173,7 +176,13 @@ class RealtimeMonitor:
         n_windows = 0
         last_t1 = 0.0
 
+        from .selfcheck import StreamSelfCheck
+        sc = StreamSelfCheck(names, fs) if self.selfcheck_enabled else None
+        self.selfcheck_status = None
+
         for chunk in source.chunks():
+            if sc is not None:
+                sc.update(chunk.data if keep is None else chunk.data[keep], chunk.t_start, getattr(chunk, "wall_s", None))
             for window_data, start_sample in buf.push(chunk.data if keep is None else chunk.data[keep]):
                 t0 = start_sample / fs
                 t1 = t0 + rt.window_s
@@ -195,6 +204,8 @@ class RealtimeMonitor:
             if self.observer is not None:
                 self.observer(chunk.data if keep is None else chunk.data[keep], names, fs, chunk.t_start + chunk.data.shape[1] / fs, alarms)
 
+        if sc is not None:
+            self.selfcheck_status = sc.status()
         return self._summary(source, alarms, mgr, latencies, n_windows, last_t1)
 
     # -- per-window analysis ---------------------------------------------
@@ -317,6 +328,10 @@ class RealtimeMonitor:
         n_eeg = sum(is_eeg_channel(n) for n in (self._names if self._names is not None else source.channel_names))
         warnings = [self._set_warning] if self._set_warning else []
         warnings += source.warnings() if hasattr(source, "warnings") else []
+        sc = getattr(self, "selfcheck_status", None)
+        if sc and sc["status"] != "ok":
+            warnings.append(f"stream_{sc['status']}:{','.join(sc['kinds'])}" + (f"; channels: {','.join(sc['bad_channels'])}" if sc["bad_channels"] else "")
+                            + ("; " + sc["note_ru"] if sc["note_ru"] else ""))
         if n_eeg < MIN_EEG_CHANNELS:
             warnings.append(f"insufficient_eeg_channels:{n_eeg}<{MIN_EEG_CHANNELS}: seizure/background "
                             "analysis not performed - absence of alarms does not mean absence of seizures")

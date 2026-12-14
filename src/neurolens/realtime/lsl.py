@@ -92,7 +92,7 @@ class LslStreamSource(StreamSource):
             data = np.asarray(samples, dtype=np.float64).T * self._scale
             if self.max_duration_s is not None:
                 data = data[:, : int(self.max_duration_s * fs) - self.n_samples]
-            yield Chunk(data=data, t_start=self.n_samples / fs)
+            yield Chunk(data=data, t_start=self.n_samples / fs, wall_s=time.monotonic())
             self.n_samples += data.shape[1]
 
     def warnings(self) -> list[str]:
