@@ -8,6 +8,7 @@ Nothing leaves the machine: the server binds to 127.0.0.1.
 """
 from __future__ import annotations
 
+import html
 import json
 import threading
 import time
@@ -19,6 +20,19 @@ import numpy as np
 SHELL = """<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NeuroLens live</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style></head>
 <body><iframe id="f" src="/frame" title="live"></iframe></body></html>"""
+
+
+def stream_banner(st: dict) -> str:
+    """Banner shown above the live page when the input stream is degraded / unreliable (RU/UZ; colour is not the only carrier: text + sign)."""
+    bad = st["status"] == "unreliable"
+    head = ("⚠ Данные потока ненадёжны / Oqim ma'lumotlari ishonchsiz" if bad else "△ Проблемы входного потока / Kirish oqimi muammolari")
+    rs = "; ".join(st["reasons_ru"])
+    ru = html.escape(rs) + (f" · каналы: {html.escape(', '.join(st['bad_channels']))}" if st["bad_channels"] else "")
+    uz = html.escape("; ".join(st["reasons_uz"]))
+    note = html.escape(st["note_ru"] + " / " + st["note_uz"]) if bad else ""
+    col = "#c62828" if bad else "#b26a00"
+    return (f'<div id="streambar" role="alert" style="position:sticky;top:0;z-index:99;background:{col};color:#fff;padding:6px 12px;font:14px system-ui,sans-serif">'
+            f"<b>{head}</b><br>{ru}<br><span style='opacity:.9'>{uz}</span>" + (f"<br><b>{note}</b>" if note else "") + "</div>")
 
 
 class LiveView:
@@ -37,6 +51,7 @@ class LiveView:
         self._html_tend = -1.0
         self.error: Optional[str] = None
         self.finished = False
+        self._sc = None                 # increment 132: own stream self-check (neurolens.realtime.selfcheck) fed from the observer calls
 
     # observer for RealtimeMonitor
     def __call__(self, data, names, fs, t_end, alarms) -> None:
@@ -52,10 +67,20 @@ class LiveView:
             n = sum(c.shape[1] for c in self._chunks)
             self._t_buf0 = self._t_end - n / fs
             self._alarms = [a.model_dump(mode="json") if hasattr(a, "model_dump") else dict(a) for a in alarms]
+            try:
+                from .selfcheck import StreamSelfCheck
+
+                if self._sc is None or self._sc.channel_names != self._names or self._sc.fs != self._fs:
+                    self._sc = StreamSelfCheck(list(self._names), float(fs))
+                x = np.asarray(data, dtype=np.float64)
+                self._sc.update(x, self._t_end - x.shape[1] / fs, time.monotonic())
+            except Exception as exc:      # noqa: BLE001  the diagnosis must never break the live page
+                self.error = f"selfcheck: {exc}"[:120]
 
     def state(self) -> dict:
         with self._lock:
-            return {"t_end_s": round(self._t_end, 1), "n_alarms": len(self._alarms), "finished": self.finished, "channels": len(self._names or [])}
+            return {"t_end_s": round(self._t_end, 1), "n_alarms": len(self._alarms), "finished": self.finished, "channels": len(self._names or []),
+                    "stream": self._sc.status() if self._sc is not None else None}
 
     def _snapshot(self):
         with self._lock:
@@ -91,7 +116,11 @@ class LiveView:
             return f"<!doctype html><meta charset=utf-8><body style='font-family:system-ui;padding:2em'>Региональная карта недоступна: {json.dumps(str(exc), ensure_ascii=False)[1:-1]}"
         view["live"] = {"updated": time.strftime("%H:%M:%S"), "t_end_s": round(t_end, 1), "buffer_s": round(x.shape[1] / fs, 1),
                         "offset_s": round(t0, 1), "reload_s": self.reload_s, "finished": self.finished}
-        self._html, self._html_t, self._html_tend = render_html(view), now, self._t_end
+        page = render_html(view)
+        st = self.state()["stream"]
+        if st and st["status"] != "ok" and "<body>" in page:
+            page = page.replace("<body>", "<body>" + stream_banner(st), 1)
+        self._html, self._html_t, self._html_tend = page, now, self._t_end
         return self._html
 
 

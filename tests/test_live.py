@@ -76,3 +76,31 @@ def test_cli_exposes_live():
     from neurolens.cli import build_parser
     a = build_parser().parse_args(["live", "x.edf", "--speed", "20", "--port", "9000", "--no-hold"])
     assert a.speed == 20 and a.port == 9000 and a.hold is False and a.file == "x.edf"
+
+
+def test_live_page_shows_banner_when_stream_unreliable():
+    import numpy as np
+
+    from neurolens.realtime.live import LiveView, stream_banner
+    names = ["Fp1", "Fp2", "F3", "F4", "C3", "C4", "P3", "P4", "O1", "O2"]
+    fs = 100.0
+    rng = np.random.default_rng(0)
+    live = LiveView(min_interval_s=0.0)
+    t = 0.0
+    for k in range(25):          # healthy stream, then a 5 s gap and a flat channel
+        x = rng.normal(0, 20, (10, 200))
+        if k >= 12:
+            x[1] = 0.0
+        t += 2.0 + (5.0 if k == 20 else 0.0)
+        live(x, names, fs, t, [])
+    st = live.state()["stream"]
+    assert st["status"] == "unreliable" and "data_gap" in st["kinds"] and "Fp2" in st["bad_channels"]
+    page = live.render(force=True)
+    assert 'id="streambar"' in page and "ненадёжны" in page and "Fp2" in page
+    clean = LiveView(min_interval_s=0.0)
+    t = 0.0
+    for k in range(25):
+        t += 2.0
+        clean(rng.normal(0, 20, (10, 200)), names, fs, t, [])
+    assert clean.state()["stream"]["status"] == "ok" and 'id="streambar"' not in clean.render(force=True)
+    assert "streambar" in stream_banner({"status": "degraded", "reasons_ru": ["x"], "reasons_uz": ["y"], "bad_channels": [], "note_ru": "", "note_uz": ""})
