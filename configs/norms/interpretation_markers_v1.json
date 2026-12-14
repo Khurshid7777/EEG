@@ -1,0 +1,13 @@
+{
+  "version": "interpretation_markers_v1",
+  "date": "2026-12-14",
+  "status": "draft: wording awaits clinical review (docs/clinician_review_pack.md)",
+  "unit": "mean d (log10 B/A absolute power) over the 10 cells (5 regions x 2 sides) of the band",
+  "rule": "flag when mean d >= threshold; shown only when the between-session reference applies (REFOK) and all 10 cells exist",
+  "markers": {
+    "delta_rise": {"band": "delta", "threshold": 0.415, "derived_from": "ANPHY-Sleep N2->late N2, 95th percentile (inc 120)", "evaluated": "inc 121 (D158): coverage COG 1.000, ds004148 s60 0.994; sedation sensitivity 0.861", "decision": "D158"},
+    "theta_rise": {"band": "theta", "threshold": 0.252, "derived_from": "ANPHY-Sleep N2->late N2, 95th percentile (inc 122)", "evaluated": "inc 122 (D159): coverage 0.988 / 1.000; sedation 0.546", "decision": "D159"},
+    "beta_rise": {"band": "beta", "threshold": 0.193, "derived_from": "ANPHY-Sleep N2->late N2, 95th percentile (inc 122)", "evaluated": "inc 122 (D159): coverage 0.988 / 0.961; sedation 0.944; often muscle artefact", "decision": "D159"}
+  },
+  "rejected": ["delta Z_max statistic (D157)", "alpha up, beta down, theta down, alpha down, delta down (D159)", "asymmetry A 0.257 / 0.561 (D160, D162)", "Siena lateralisation (D163-D165)", "slowing index (D166)", "AP gradient (D167)", "focality (D168)", "posterior alpha reactivity as a flag (D169)"]
+}

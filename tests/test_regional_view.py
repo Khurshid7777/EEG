@@ -403,3 +403,15 @@ def test_compare_print_stylesheet_light_and_disclaimer():
     cmp = {"cells": [], "warnings": [], "shared_channels": [], "labels": ["A", "B"]}
     h = render_compare_html(cmp, "t")
     assert "@page" in h and "--bg:#fff" in h.split("@media print")[1] and 'id="pf"' in h and "не диагноз" in h
+
+
+def test_compare_thresholds_come_from_registry():
+    import json as _j
+    from pathlib import Path as _P
+
+    from neurolens.outputs.compare_view import load_markers, render_compare_html
+    reg = _j.loads((_P(__file__).resolve().parents[1] / "configs/norms/interpretation_markers_v1.json").read_text(encoding="utf-8"))
+    mk = load_markers()
+    assert mk["version"] == reg["version"] and (mk["delta_rise"], mk["theta_rise"], mk["beta_rise"]) == (0.415, 0.252, 0.193)
+    h = render_compare_html({"cells": [], "warnings": [], "shared_channels": [], "labels": ["A", "B"]}, "t")
+    assert "m>=0.415" in h and "['theta',0.252," in h and "['beta',0.193," in h and "interpretation_markers_v1" in h and "__TH_" not in h and "__MKV__" not in h
