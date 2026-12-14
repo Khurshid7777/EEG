@@ -55,8 +55,8 @@ def render_compare_html(cmp: Mapping, title: str = "", show_marker: bool = False
 <style>:root{{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--line:#d0d7de}}@media(prefers-color-scheme:dark){{:root{{--bg:#0d1117;--fg:#e6edf3;--mut:#9aa4af;--line:#30363d}}}}
 body{{background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;margin:0 auto;max-width:980px;padding:16px}}h1{{font-size:20px}}table{{border-collapse:collapse;width:100%}}
 th,td{{border:1px solid var(--line);padding:4px 8px;text-align:center}}.note{{color:var(--mut);font-size:12px}}.w{{border-left:4px solid #d29922;padding:2px 10px;margin:6px 0}}button{{font:inherit;padding:3px 10px}}
-@media print{{button{{display:none}}}}</style></head><body>
-<h1 id="h"></h1><div><button id="lg">RU / UZ</button> <button onclick="window.print()">Печать / Bosma</button></div><div id="warn"></div><div id="tbl"></div><p class="note" id="cav"></p><p class="w" id="lim"></p><p class="w" id="dlt" style="display:none"></p><p class="w" id="prf" style="display:none"></p>
+@media print{{:root{{--bg:#fff;--fg:#000;--mut:#333;--line:#888}}@page{{margin:12mm}}button{{display:none}}table,.w{{break-inside:avoid}}body{{max-width:none;padding:0}}#pf::after{{content:"Справочный материал, не диагноз / Ma’lumot uchun, tashxis emas";display:block;margin-top:10px;font-size:11px;color:#333}}}}</style></head><body>
+<h1 id="h"></h1><div><button id="lg">RU / UZ</button> <button onclick="window.print()">Печать / Bosma</button></div><div id="warn"></div><div id="tbl"></div><p class="note" id="cav"></p><p class="w" id="lim"></p><p class="w" id="dlt" style="display:none"></p><p class="w" id="prf" style="display:none"></p><div id="pf"></div>
 <script>
 const C={data};const SM=__SM__;const REF=__REF__;const REFOK=__REFOK__;const WR={json.dumps(WARN_RU,ensure_ascii=False)},WU={json.dumps(WARN_UZ,ensure_ascii=False)};
 const RR={json.dumps(REG_RU,ensure_ascii=False)};let uz=false;
