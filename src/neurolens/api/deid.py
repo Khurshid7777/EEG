@@ -13,6 +13,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import os
+import re
 from typing import Any
 
 _SALT = os.environ.get("NEUROLENS_DEID_SALT", "neurolens")
@@ -41,4 +42,52 @@ def deidentify_result(result: dict[str, Any]) -> tuple[dict[str, Any], str]:
     rec["subject_id"] = subject_id
     out["recording"] = rec
     out["subject_id"] = subject_id
+    for holder in (rec.get("context"), (out.get("report") or {}).get("context")):
+        if isinstance(holder, dict):
+            holder.update(scrub_context(holder) or {})
     return out, subject_id
+
+
+# -- free text (increment 133) ------------------------------------------------------------------------------------------
+# Free-text fields of the clinical context may carry identifiers typed by a user.  Names cannot be removed reliably by pattern, so the
+# defence is two-fold: (1) obvious machine-readable identifiers are masked here (phones / long digit strings, e-mails, dates);
+# (2) free text is NOT sent to an external language-model service unless the operator opts in (NEUROLENS_LLM_FREE_TEXT=1).
+FREE_TEXT_FIELDS = ("clinical_question",)
+FREE_TEXT_LISTS = ("symptoms",)
+_PATTERNS = [(re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "[e-mail]"),
+             (re.compile(r"\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b"), "[дата]"),
+             (re.compile(r"(?<!\d)\+?\d[\d\s().-]{6,}\d(?!\d)"), "[номер]")]
+
+
+def scrub_text(text: str | None) -> str | None:
+    """Mask e-mails, dates and phone-like / long digit strings in a free-text field (names are NOT removed: see the module note)."""
+    if not text:
+        return text
+    for rx, rep in _PATTERNS:
+        text = rx.sub(rep, text)
+    return text
+
+
+def free_text_to_cloud_allowed() -> bool:
+    return os.environ.get("NEUROLENS_LLM_FREE_TEXT", "0") == "1"
+
+
+def salt_is_default() -> bool:
+    return "NEUROLENS_DEID_SALT" not in os.environ
+
+
+def scrub_context(ctx: dict[str, Any] | None, for_cloud: bool = False) -> dict[str, Any] | None:
+    """Copy of a clinical-context dict with free text masked; for a cloud service the free text is dropped unless the operator opted in."""
+    if ctx is None:
+        return None
+    out = dict(ctx)
+    drop = for_cloud and not free_text_to_cloud_allowed()
+    for k in FREE_TEXT_FIELDS:
+        if out.get(k):
+            out[k] = "[свободный текст не передаётся во внешний сервис]" if drop else scrub_text(out[k])
+    for k in FREE_TEXT_LISTS:
+        if out.get(k):
+            out[k] = [] if drop else [scrub_text(x) if isinstance(x, str) else x for x in out[k]]
+    if out.get("prior_eeg_id"):
+        out["prior_eeg_id"] = hash_identifier(str(out["prior_eeg_id"]))   # an external identifier -> stable pseudonym
+    return out

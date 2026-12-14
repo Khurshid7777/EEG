@@ -89,11 +89,13 @@ class AnthropicProvider(LLMProvider):
     def _generate_api(self, data: LLMInput) -> LLMReport:
         import anthropic
 
+        from ..api.deid import scrub_context
+
         client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
         payload = {
             "mode": data.mode.value,
             "patient": data.patient,
-            "context": data.context,
+            "context": scrub_context(data.context, for_cloud=True),
             "background": data.background,
             "events": data.events,
             "causal_nodes": data.causal_nodes,
