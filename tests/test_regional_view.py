@@ -403,6 +403,7 @@ def test_compare_print_stylesheet_light_and_disclaimer():
     cmp = {"cells": [], "warnings": [], "shared_channels": [], "labels": ["A", "B"]}
     h = render_compare_html(cmp, "t")
     assert "@page" in h and "--bg:#fff" in h.split("@media print")[1] and 'id="pf"' in h and "не диагноз" in h
+    assert "print-color-adjust:exact" in h.split("@media print")[1]      # heat-map colours must survive "background graphics: off"
 
 
 def test_compare_thresholds_come_from_registry():
