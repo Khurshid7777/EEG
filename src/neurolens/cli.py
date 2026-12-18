@@ -68,6 +68,19 @@ def _analyze(args) -> int:
     return 0
 
 
+def _digitize(args) -> int:
+    """Experimental, view-only: image of an EEG page -> EDF (increment 135).  No markers or conclusions are computed."""
+    from .layer1_ingest import paper_digitize as pdz
+
+    names = [x.strip() for x in args.channels.split(",")]
+    d = pdz.digitize_image(args.image, len(names), args.speed, args.sens, args.px_per_mm, names, deskew=not args.no_deskew)
+    out = pdz.save_edf(d, args.out)
+    print(f"{out}: {d.data_uv.shape[0]} каналов, {d.data_uv.shape[1]} отсчётов, fs={d.fs:.1f} Гц, поворот {d.skew_deg:+.2f}°")
+    for w in d.warnings:
+        print("!", w)
+    return 0
+
+
 def _regional(args) -> int:
     """Interactive regional view (HTML) + optional JSON summary for one recording (increments 73-81)."""
     import json
@@ -887,6 +900,16 @@ def build_parser() -> argparse.ArgumentParser:
     cm.add_argument("--age", type=float, default=None, help="Age in years (when recordings are given).")
     cm.add_argument("--out", help="Write the comparison as JSON.")
     cm.set_defaults(func=_compare)
+
+    dg = sub.add_parser("digitize", help="EXPERIMENTAL, view only: digitise an image of an EEG page (photo/scan/screenshot) into EDF.")
+    dg.add_argument("image")
+    dg.add_argument("--channels", required=True, help="Comma-separated channel names, top to bottom (image cropped to the plot area).")
+    dg.add_argument("--speed", type=float, default=30.0, help="Paper speed, mm/s.")
+    dg.add_argument("--sens", type=float, default=7.0, help="Sensitivity, uV/mm.")
+    dg.add_argument("--px-per-mm", type=float, default=None, help="Pixels per mm (estimated from a 1 mm grid if omitted).")
+    dg.add_argument("--no-deskew", action="store_true")
+    dg.add_argument("--out", required=True, help="Output .edf path.")
+    dg.set_defaults(func=_digitize)
 
     rg = sub.add_parser("regional", help="Interactive regional (lobe / hemisphere) scalp view of one recording (HTML).")
     rg.add_argument("file")
