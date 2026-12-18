@@ -334,7 +334,10 @@ class Pipeline:
         patient: PatientInfo | None = None,
         context: ClinicalContext | None = None,
     ) -> PipelineOutput:
+        from ..layer1_ingest.base import require_digital
+
         signal = ingest(path, patient=patient, context=context)
+        require_digital(signal)          # a FILE digitised by `neurolens digitize` is view-only (D175)
         return self.analyze_signal(signal, mode=mode, montage_name=montage_name)
 
     def analyze_signal(
@@ -344,9 +347,6 @@ class Pipeline:
         mode: OperatingMode = OperatingMode.A_DECISION_SUPPORT,
         montage_name: str = "double_banana",
     ) -> PipelineOutput:
-        from ..layer1_ingest.base import require_digital
-
-        require_digital(signal)          # image-digitised recordings are view-only (D175)
         cfg = self.cfg
 
         # --- Layer 2: preprocess / quality / artifacts ---
