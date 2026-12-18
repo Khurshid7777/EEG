@@ -7,7 +7,7 @@ VENV ?= .venv
 install:
 	$(PY) -m venv $(VENV)
 	$(VENV)/bin/pip install -r requirements.lock
-	$(VENV)/bin/pip install -e ".[dev]"
+	$(VENV)/bin/pip install -e ".[dev,ml,mne]"
 
 test: install
 	$(VENV)/bin/python -m pytest

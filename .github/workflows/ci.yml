@@ -17,7 +17,7 @@ jobs:
       - name: Install pinned dependencies
         run: |
           pip install -r requirements.lock
-          pip install -e ".[dev]"
+          pip install -e ".[dev,ml,mne]"
       - name: Tests
         run: python -m pytest
 
