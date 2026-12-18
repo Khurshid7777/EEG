@@ -1,0 +1,12 @@
+.git
+.github
+.pytest_cache
+__pycache__
+*.pyc
+*.whl
+docs
+tests
+data
+examples
+out_*
+*.edf
