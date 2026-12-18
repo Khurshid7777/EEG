@@ -32,3 +32,15 @@ class Ingestor(ABC):
 
     def can_read(self, path: str | Path) -> bool:
         return Path(path).suffix.lower() in self.extensions
+
+
+class DigitizedInputError(ValueError):
+    """A recording digitised from an image is for viewing only: markers and conclusions are blocked (increment 135, D175)."""
+
+
+def require_digital(sig) -> None:
+    """Raise :class:`DigitizedInputError` if ``sig`` was digitised from an image (provenance.digitized)."""
+    if getattr(getattr(sig, "provenance", None), "digitized", False):
+        raise DigitizedInputError(
+            "Запись оцифрована с изображения: только для просмотра; анализ, пометки и заключение заблокированы "
+            "(пороги подобраны на цифровых записях). / Tasvirdan raqamlashtirilgan yozuv: faqat ko'rish uchun, tahlil bloklangan.")

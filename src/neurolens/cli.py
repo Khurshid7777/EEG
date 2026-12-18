@@ -91,6 +91,9 @@ def _regional(args) -> int:
 
     patient = PatientInfo(age_years=args.age) if args.age is not None else None
     sig = ingest(args.file, patient=patient) if patient else ingest(args.file)
+    from .layer1_ingest.base import require_digital
+
+    require_digital(sig)
     if args.symptoms:
         from .contracts.signal import ClinicalContext as _CC
         sig.context = _CC(symptoms=[x.strip() for x in args.symptoms.split(";") if x.strip()], handedness=args.handedness)
@@ -122,6 +125,9 @@ def _regional_compare(args) -> int:
     ser = []
     for f in (args.file_a, args.file_b):
         sig = ingest(f)
+        from .layer1_ingest.base import require_digital
+
+        require_digital(sig)
         ser.append(regional_series(sig.signal, list(sig.channel_names), sig.sampling_rate_hz, win_s=args.win))
     try:
         cmp = compare_series(ser[0], ser[1], (args.label_a or Path(args.file_a).stem, args.label_b or Path(args.file_b).stem))

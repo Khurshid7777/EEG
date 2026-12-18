@@ -226,3 +226,21 @@ def test_security_auth_paths_and_limits(configs, tmp_path, demo_edf):
     assert TestClient(noroot, headers={"X-API-Key": KEY}).post(
         "/analyze", json={"path": str(demo_edf)}).status_code == 403
 
+
+
+def test_analyze_upload_blocks_digitized_edf(client_and_paths, tmp_path):
+    import sys
+    from pathlib import Path
+
+    import numpy as np
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+    from neurolens.layer1_ingest import paper_digitize as pdz
+
+    client, _, _ = client_and_paths
+    d = pdz.Digitized(np.random.default_rng(0).standard_normal((3, 1800)) * 20, 180.0, ["Fp1", "Fp2", "F3"], 6.0, 0.0)
+    edf = pdz.save_edf(d, tmp_path / "dig.edf")
+    with open(edf, "rb") as fh:
+        r = client.post("/analyze/upload", files={"file": ("rec.edf", fh, "application/octet-stream")},
+                        data={"provider": "deterministic", "mode": "A"})
+    assert r.status_code == 400 and "оцифрована" in r.json()["detail"]

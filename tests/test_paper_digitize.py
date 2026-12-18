@@ -48,3 +48,29 @@ def test_cli_digitize_writes_flagged_edf(tmp_path, capsys):
     f = pyedflib.EdfReader(str(out))
     assert f.getSignalLabels() == ["Fp1", "Fp2", "F3"] and "digitized" in f.getEquipment().lower()
     f.close()
+
+
+def test_digitized_edf_is_blocked_everywhere(tmp_path):
+    import pytest
+
+    from neurolens.layer1_ingest.base import DigitizedInputError
+    from neurolens.layer1_ingest.registry import ingest
+    from neurolens.pipeline.pipeline import Pipeline
+
+    im, _ = _page()
+    d = pdz.digitize_array(np.asarray(im, dtype=float), 3, r.SPEED, r.SENS, r.PXMM, ["Fp1", "Fp2", "F3"])
+    edf = pdz.save_edf(d, tmp_path / "dig.edf")
+    sig = ingest(edf)
+    assert sig.provenance.digitized is True
+    with pytest.raises(DigitizedInputError):
+        Pipeline(provider_pref="deterministic").analyze_file(edf)
+    with pytest.raises(DigitizedInputError):
+        cli.main(["regional", str(edf), "--html", str(tmp_path / "x.html")])
+    with pytest.raises(DigitizedInputError):
+        cli.main(["regional-compare", str(edf), str(edf), "--html", str(tmp_path / "y.html")])
+
+
+def test_ordinary_edf_is_not_flagged(demo_edf):
+    from neurolens.layer1_ingest.registry import ingest
+
+    assert ingest(demo_edf).provenance.digitized is False

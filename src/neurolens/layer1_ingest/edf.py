@@ -94,6 +94,7 @@ class EdfIngestor(Ingestor):
 
             electrode_system = detect_electrode_system(channel_names)
             markers = _markers(reader)
+            digitized = _is_digitized(reader)
         finally:
             reader.close()
 
@@ -107,13 +108,26 @@ class EdfIngestor(Ingestor):
             patient=patient or PatientInfo(),
             context=context or ClinicalContext(),
             provenance=Provenance(
-                digitized=False, confidence=1.0, source_file=path.name,
+                digitized=digitized, confidence=0.5 if digitized else 1.0, source_file=path.name,
                 pipeline_version="0.1.0",
             ),
             markers=markers,
         )
         out.quality.flags.extend(flags)
         return out
+
+
+def _is_digitized(reader) -> bool:
+    """True for files written by ``neurolens digitize`` (equipment / prefilter tag, increment 135)."""
+    try:
+        if "digitized-from-image" in str(reader.getEquipment()).lower():
+            return True
+    except Exception:  # noqa: BLE001 - the fallback reader has no equipment field
+        pass
+    try:
+        return any("digitized" in str(reader.getPrefilter(i)).lower() for i in range(reader.signals_in_file))
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _markers(reader) -> list[Marker]:

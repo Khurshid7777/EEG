@@ -344,6 +344,9 @@ class Pipeline:
         mode: OperatingMode = OperatingMode.A_DECISION_SUPPORT,
         montage_name: str = "double_banana",
     ) -> PipelineOutput:
+        from ..layer1_ingest.base import require_digital
+
+        require_digital(signal)          # image-digitised recordings are view-only (D175)
         cfg = self.cfg
 
         # --- Layer 2: preprocess / quality / artifacts ---
