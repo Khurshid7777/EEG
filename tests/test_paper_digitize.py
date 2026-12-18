@@ -50,9 +50,10 @@ def test_cli_digitize_writes_flagged_edf(tmp_path, capsys):
     f.close()
 
 
-def test_digitized_edf_is_blocked_everywhere(tmp_path):
+def test_digitized_edf_mode_a_with_warning_and_quantitative_views_blocked(tmp_path):
     import pytest
 
+    from neurolens.contracts.report import OperatingMode
     from neurolens.layer1_ingest.base import DigitizedInputError
     from neurolens.layer1_ingest.registry import ingest
     from neurolens.pipeline.pipeline import Pipeline
@@ -60,11 +61,13 @@ def test_digitized_edf_is_blocked_everywhere(tmp_path):
     im, _ = _page()
     d = pdz.digitize_array(np.asarray(im, dtype=float), 3, r.SPEED, r.SENS, r.PXMM, ["Fp1", "Fp2", "F3"])
     edf = pdz.save_edf(d, tmp_path / "dig.edf")
-    sig = ingest(edf)
-    assert sig.provenance.digitized is True
-    with pytest.raises(DigitizedInputError):
-        Pipeline(provider_pref="deterministic").analyze_file(edf)
-    with pytest.raises(DigitizedInputError):
+    assert ingest(edf).provenance.digitized is True
+    pipe = Pipeline(provider_pref="deterministic")
+    out = pipe.analyze_file(edf, mode=OperatingMode.A_DECISION_SUPPORT)             # D175: mode A allowed ...
+    assert "digitized_from_image" in str(out.result_json)                           # ... with a visible flag
+    outb = pipe.analyze_file(edf, mode=OperatingMode.B_AUTONOMOUS)                  # ... mode B closed (D65)
+    assert outb.gate.passed is False
+    with pytest.raises(DigitizedInputError):                                        # quantitative regional views stay blocked
         cli.main(["regional", str(edf), "--html", str(tmp_path / "x.html")])
     with pytest.raises(DigitizedInputError):
         cli.main(["regional-compare", str(edf), str(edf), "--html", str(tmp_path / "y.html")])

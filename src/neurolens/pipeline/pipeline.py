@@ -334,10 +334,7 @@ class Pipeline:
         patient: PatientInfo | None = None,
         context: ClinicalContext | None = None,
     ) -> PipelineOutput:
-        from ..layer1_ingest.base import require_digital
-
         signal = ingest(path, patient=patient, context=context)
-        require_digital(signal)          # a FILE digitised by `neurolens digitize` is view-only (D175)
         return self.analyze_signal(signal, mode=mode, montage_name=montage_name)
 
     def analyze_signal(
@@ -353,6 +350,8 @@ class Pipeline:
         filtered = apply_filters(signal, cfg.filters)
         filtered.quality.per_channel_sqi = compute_sqi(filtered, mains_hz=cfg.filters.notch_hz)
         amp_flag = amplitude_flag(filtered)
+        if signal.provenance and signal.provenance.digitized:   # D175: allowed in mode A with a visible warning; mode B is closed (D65)
+            filtered.quality.flags.append("digitized_from_image")
         if amp_flag:  # unit/gain error in the file: amplitude criteria are unreliable
             filtered.quality.flags.append(amp_flag)
         bad = detect_bad_channels(filtered)

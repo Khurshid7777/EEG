@@ -228,7 +228,7 @@ def test_security_auth_paths_and_limits(configs, tmp_path, demo_edf):
 
 
 
-def test_analyze_upload_blocks_digitized_edf(client_and_paths, tmp_path):
+def test_analyze_upload_digitized_edf_runs_with_flag(client_and_paths, tmp_path):
     import sys
     from pathlib import Path
 
@@ -243,4 +243,4 @@ def test_analyze_upload_blocks_digitized_edf(client_and_paths, tmp_path):
     with open(edf, "rb") as fh:
         r = client.post("/analyze/upload", files={"file": ("rec.edf", fh, "application/octet-stream")},
                         data={"provider": "deterministic", "mode": "A"})
-    assert r.status_code == 400 and "оцифрована" in r.json()["detail"]
+    assert r.status_code == 200 and "digitized_from_image" in str(r.json())
