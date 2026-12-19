@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 from scipy.signal import butter, resample_poly, sosfiltfilt
 
-from ..layer3_features.regional import REGIONS, canonical, usable_channels
+from ..layer3_features.regional import MAX_PTP_UV, REGIONS, canonical, usable_channels
 
 RAW_FS = 64.0                       # embedded trace sampling rate (low-pass 30 Hz)
 RAW_BAND = (0.5, 30.0)
@@ -111,16 +111,35 @@ def spectrogram_cells(signal: np.ndarray, channels: Sequence[str], fs: float) ->
             if ci:
                 cells[(lobe, side)] = ci
     P = np.zeros((len(names), ncol, len(grid)))
+    good = np.ones((len(names), ncol), bool)
+    lobes_lr = [lb for lb in REGIONS if (lb, "L") in cells and (lb, "R") in cells]
+    in_lobe = {lb: {i for i in cells[(lb, "L")] + cells[(lb, "R")]} for lb in lobes_lr}
+    LR = {lb: np.full((2, ncol, len(grid)), np.nan) for lb in lobes_lr}      # increment 139: left/right power, leave-lobe-out reference
+    scl = 2.0 / (fs * np.sum(hann ** 2))
     for c in range(ncol):
         tc = (c + 0.5) * dur / ncol
         a = int(max(0, min(signal.shape[1] - nwin, tc * fs - nwin / 2)))
         x = np.asarray(signal[idx, a:a + nwin], float)
         x = np.nan_to_num(x, nan=0.0)
-        x = x - x.mean(axis=0, keepdims=True)                     # common-average reference over the standard electrodes
-        x = (x - x.mean(axis=1, keepdims=True)) * hann
-        p = np.abs(np.fft.rfft(x, axis=1)[:, band]) ** 2 * (2.0 / (fs * np.sum(hann ** 2)))
+        good[:, c] = np.ptp(x, axis=1) <= MAX_PTP_UV                # increment 139: good channels for the symmetry index
+        xc = x - x.mean(axis=0, keepdims=True)                    # common-average reference over the standard electrodes
+        xc = (xc - xc.mean(axis=1, keepdims=True)) * hann
+        p = np.abs(np.fft.rfft(xc, axis=1)[:, band]) ** 2 * scl
         for ch in range(len(names)):
             P[ch, c] = np.interp(grid, fb, p[ch])
+        if lobes_lr:
+            F = np.fft.rfft((x - x.mean(axis=1, keepdims=True)) * hann, axis=1)[:, band]       # un-referenced spectra (linear)
+            gi = np.flatnonzero(good[:, c])
+            for lb in lobes_lr:
+                ref = [i for i in gi if i not in in_lobe[lb]]
+                if len(ref) < 4:
+                    continue
+                Fr = F - F[ref].mean(axis=0, keepdims=True)                 # leave-lobe-out average reference: the lobe's own activity does not leak into it
+                pw = np.abs(Fr) ** 2 * scl
+                for k, sd in enumerate(("L", "R")):
+                    ci = [i for i in cells[(lb, sd)] if good[i, c]]
+                    if ci:
+                        LR[lb][k, c] = np.interp(grid, fb, pw[ci].mean(axis=0))
     out, keys = [], []
     for k, ci in cells.items():
         out.append(np.log10(P[ci].mean(axis=0) + 1e-12))
@@ -128,8 +147,88 @@ def spectrogram_cells(signal: np.ndarray, channels: Sequence[str], fs: float) ->
     L = np.array(out)                                              # cell x time x freq
     lo, hi = float(np.percentile(L, 2)), float(np.percentile(L, 98))
     q = np.clip(np.round((L - lo) / max(hi - lo, 1e-6) * 255), 0, 255).astype("uint8")
-    return {"cells": keys, "ncol": int(ncol), "nf": int(len(grid)), "f0": SPEC_FMIN, "df": SPEC_DF, "lo": round(lo, 3), "hi": round(hi, 3), "data": _b64(q), "duration_s": round(dur, 2),
-            "bytes": int(q.size * 4 / 3)}
+    out_d = {"cells": keys, "ncol": int(ncol), "nf": int(len(grid)), "f0": SPEC_FMIN, "df": SPEC_DF, "lo": round(lo, 3), "hi": round(hi, 3), "data": _b64(q), "duration_s": round(dur, 2),
+             "bytes": int(q.size * 4 / 3)}
+    out_d["asym"] = symmetry_index(LR, grid, good, names, step_s=dur / ncol)
+    if out_d["asym"]:
+        out_d["asym"].update(asymmetry_map(LR, grid, out_d["asym"]["lobes"], step_s=dur / ncol))
+    return out_d
+
+
+ASYM_SMOOTH_S = 30.0
+ASYM_RANGE = 0.6   # log10 units mapped to +-127 (saturates beyond: x4 in power)
+
+
+def asymmetry_map(LR: Mapping, grid: np.ndarray, lobes: Sequence[str], step_s: float = 2.0) -> dict:
+    """log10(L) - log10(R) per lobe pair, column and integer frequency (1-30 Hz), int8 in units of ``ASYM_RANGE``/127 (-128 = missing).
+
+    From unquantised power with a leave-lobe-out average reference (the display spectrogram is clipped at its 98th percentile, which
+    would erase differences exactly at spectral peaks; the full common average lets a strong focal rhythm leak into the reference)."""
+    w = max(1, int(round(ASYM_SMOOTH_S / max(step_s, 1e-6))))
+    LR = {lb: _nan_moving_mean(LR[lb], w) for lb in LR}              # Amendment A1: ~30 s averaging (single 4 s spectra are speckle)
+    fsel = np.isclose(grid % 1.0, 0.0)
+    ncol = next(iter(LR.values())).shape[1]
+    q = np.full((len(lobes), ncol, int(fsel.sum())), -128, dtype=np.int8)
+    for k, lb in enumerate(lobes):
+        pl, pr = LR[lb][0][:, fsel], LR[lb][1][:, fsel]
+        ok = np.isfinite(pl).all(axis=1) & np.isfinite(pr).all(axis=1)
+        d = np.log10(pl[ok] + 1e-12) - np.log10(pr[ok] + 1e-12)
+        q[k, ok] = np.clip(np.round(d / ASYM_RANGE * 127), -127, 127).astype(np.int8)
+    return {"map": _b64(q), "map_nf": int(q.shape[2]), "map_f0": float(grid[fsel][0]), "map_df": 1.0, "map_range": ASYM_RANGE}
+
+
+BSI_FMAX = 25.0
+BSI_SMOOTH_S = 60.0   # Amendment A1 (increment 139): power is averaged over ~60 s before the index; single 4 s spectra give a noise floor of BSI ~0.44
+
+
+def _nan_moving_mean(a: np.ndarray, w: int) -> np.ndarray:
+    """NaN-aware centred moving mean over the column axis (axis 1) of (2, column, frequency)."""
+    if w <= 1:
+        return a
+    ok = np.isfinite(a)
+    z = np.where(ok, a, 0.0)
+    cs = np.concatenate([np.zeros_like(z[:, :1]), np.cumsum(z, axis=1)], axis=1)
+    cn = np.concatenate([np.zeros_like(z[:, :1]), np.cumsum(ok, axis=1)], axis=1)
+    n = a.shape[1]
+    lo = np.clip(np.arange(n) - w // 2, 0, n)
+    hi = np.clip(np.arange(n) + w // 2 + 1, 0, n)
+    cnt = cn[:, hi] - cn[:, lo]
+    return np.where(cnt > 0, (cs[:, hi] - cs[:, lo]) / np.maximum(cnt, 1), np.nan)
+
+
+def symmetry_index(LR: Mapping, grid: np.ndarray, good: np.ndarray, names: Sequence[str], step_s: float = 2.0) -> dict | None:
+    """Signed symmetry index (R-L)/(R+L) per lobe and column, and the brain symmetry index (increment 139; descriptive).
+
+    ``LR[lobe]`` holds mean linear power of the good channels of each side (2 x column x frequency; NaN where a side has no good channel;
+    leave-lobe-out average reference).  Signed index averaged over 1-25 Hz (positive: right stronger).  BSI = mean over lobes of the mean
+    absolute index.  A column with fewer good channels than ``min(MIN_GOOD_CHANNELS, n)`` gives ``None``.  No normative limits."""
+    from ..layer3_features.regional import MIN_GOOD_CHANNELS
+
+    lobes = list(LR)
+    if not lobes:
+        return None
+    fsel = grid <= BSI_FMAX
+    ncol = good.shape[1]
+    need = min(MIN_GOOD_CHANNELS, len(names))
+    w = max(1, int(round(BSI_SMOOTH_S / max(step_s, 1e-6))))
+    LR = {lb: _nan_moving_mean(LR[lb], w) for lb in LR}              # long-window spectral averaging (as in the BSI literature)
+    si = {lb: [] for lb in lobes}
+    bsi = []
+    for c in range(ncol):
+        col_ok = int(good[:, c].sum()) >= need
+        vals = []
+        for lb in lobes:
+            v = None
+            pl, pr = LR[lb][0][c][fsel], LR[lb][1][c][fsel]
+            if col_ok and np.isfinite(pl).all() and np.isfinite(pr).all():
+                ind = (pr - pl) / (pr + pl + 1e-12)
+                v = (float(ind.mean()), float(np.abs(ind).mean()))
+            si[lb].append(None if v is None else round(v[0], 2))
+            if v is not None:
+                vals.append(v[1])
+        bsi.append(round(float(np.mean(vals)), 2) if vals else None)
+    return {"lobes": lobes, "fmax": BSI_FMAX, "si": si, "bsi": bsi,
+            "note": "descriptive; positive = right stronger; no normative limits; electrode artefact causes asymmetry"}
 
 
 AMP_BAND = (2.0, 15.0)
