@@ -130,3 +130,45 @@ def spectrogram_cells(signal: np.ndarray, channels: Sequence[str], fs: float) ->
     q = np.clip(np.round((L - lo) / max(hi - lo, 1e-6) * 255), 0, 255).astype("uint8")
     return {"cells": keys, "ncol": int(ncol), "nf": int(len(grid)), "f0": SPEC_FMIN, "df": SPEC_DF, "lo": round(lo, 3), "hi": round(hi, 3), "data": _b64(q), "duration_s": round(dur, 2),
             "bytes": int(q.size * 4 / 3)}
+
+
+AMP_BAND = (2.0, 15.0)
+AMP_SMOOTH_S = 0.5
+
+
+def amplitude_lane(signal: np.ndarray, channels: Sequence[str], fs: float, series: Mapping, max_sample_s: float = 30.0) -> dict | None:
+    """aEEG-like amplitude margins per window of ``series`` (increment 138; measured, not inferred).
+
+    Per window: 2-15 Hz band-pass, rectification, 0.5 s smoothing; 5th / 95th percentile of the envelope per good channel,
+    then the median over channels -> ``lo`` / ``hi`` in uV.  Windows flagged as artefact in ``series`` give ``None``.
+    Not a replacement for an aEEG device (different filter and compression)."""
+    from scipy.ndimage import uniform_filter1d
+    from scipy.signal import sosfiltfilt as _sff
+
+    from ..layer3_features.regional import MAX_PTP_UV, MAX_PTP_UV_SPARSE
+
+    idx = usable_channels(signal, channels)
+    if len(idx) < 3 or fs < 2 * AMP_BAND[1] + 1:
+        return None
+    win_s = float(series["win_s"])
+    n, nw = int(win_s * fs), int(series["n_windows"])
+    m = int(min(win_s, max_sample_s) * fs)
+    max_ptp = MAX_PTP_UV if len(idx) >= 8 else MAX_PTP_UV_SPARSE
+    sos = butter(4, AMP_BAND, btype="band", fs=fs, output="sos")
+    k = max(1, int(round(AMP_SMOOTH_S * fs)))
+    skip = int(min(1.0, 0.25 * m / fs) * fs)
+    art = series.get("artefact") or [0] * nw
+    lo, hi = [], []
+    for w in range(nw):
+        x = np.nan_to_num(np.asarray(signal[idx, w * n:w * n + m], dtype=float), nan=0.0, posinf=0.0, neginf=0.0)
+        good = np.ptp(x, axis=1) <= max_ptp
+        if art[w] or not good.any() or x.shape[1] < 3 * k:
+            lo.append(None)
+            hi.append(None)
+            continue
+        y = _sff(sos, x[good] - x[good].mean(axis=1, keepdims=True), axis=-1)
+        env = uniform_filter1d(np.abs(y), size=k, axis=-1)[:, skip:-skip or None]
+        lo.append(round(float(np.median(np.percentile(env, 5, axis=1))), 2))
+        hi.append(round(float(np.median(np.percentile(env, 95, axis=1))), 2))
+    return {"band": list(AMP_BAND), "win_s": win_s, "lo": lo, "hi": hi,
+            "note": "aEEG-like amplitude (2-15 Hz), uV; not a replacement for an aEEG device"}

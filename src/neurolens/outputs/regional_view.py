@@ -243,8 +243,12 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         view["change"] = None
         view["change_error"] = str(exc)
     try:  # increment 107: raw traces around the cursor and spectrograms (measured views); never break the view
-        from .dynamics import raw_segments, spectrogram_cells
+        from .dynamics import amplitude_lane, raw_segments, spectrogram_cells
 
+        try:  # increment 138: amplitude lane; a failure leaves only this lane out
+            view["amp"] = amplitude_lane(signal, channels, fs, series)
+        except Exception as exc:  # noqa: BLE001
+            view["amp"], view["amp_error"] = None, str(exc)
         view["raw"] = raw_segments(signal, channels, fs, events)
         view["spec"] = spectrogram_cells(signal, channels, fs)
     except Exception as exc:  # noqa: BLE001
