@@ -1,4 +1,4 @@
-"""Increment 137 (docs/preregistration_increment137.md): fetch the 28 pre-registered records of increment 11 and replay each through the
+"""Increment 137 (docs/preregistration_increment137.md): fetch the pre-registered records (<=500 MB, amendment A1) of increment 11 and replay each through the
 monitor once, caching the epoch streams (resumable).
 
     PYTHONPATH=src python scripts/run_prereg137_streams.py [CACHE_DIR]     # default out_streams/
@@ -15,6 +15,9 @@ from neurolens.evaluation import ml_eval  # noqa: E402
 from neurolens.evaluation.runner import default_config, run_memory_bounded  # noqa: E402
 
 
+MAX_BYTES = 500_000_000  # Поправка A1: только записи <= 500 МБ
+
+
 def items():
     files = json.loads((ROOT / "docs/increment11_metrics.json").read_text(encoding="utf-8"))["test_records"]
     out = []
@@ -22,6 +25,9 @@ def items():
         db = "chbmit" if f.startswith("chb") else "siena"
         c = client_for(db, "data/physionet")
         ann = next(a for a in c.annotations(f.split("/")[0]) if a.file == f)
+        p = c.local_path(ann.file)
+        if p.exists() and p.stat().st_size > MAX_BYTES:
+            continue
         out.append((db, ann, c))
     return out
 
