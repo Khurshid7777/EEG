@@ -51,6 +51,23 @@
           "title": "Symptoms",
           "type": "array"
         },
+        "handedness": {
+          "anyOf": [
+            {
+              "enum": [
+                "left",
+                "right"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Used to place the language-dominant hemisphere (clinico-EEG correlation, increment 90).",
+          "title": "Handedness"
+        },
         "prior_eeg_id": {
           "anyOf": [
             {

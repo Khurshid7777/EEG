@@ -134,6 +134,76 @@
       "title": "Bilingual",
       "type": "object"
     },
+    "ProbabilityTrace": {
+      "additionalProperties": false,
+      "description": "Smoothed output of the learned seizure model per time bin (increment 142): a review aid, not a calibrated risk.",
+      "properties": {
+        "detector": {
+          "title": "Detector",
+          "type": "string"
+        },
+        "threshold": {
+          "title": "Threshold",
+          "type": "number"
+        },
+        "min_epochs": {
+          "title": "Min Epochs",
+          "type": "integer"
+        },
+        "smooth_epochs": {
+          "title": "Smooth Epochs",
+          "type": "integer"
+        },
+        "n_epochs": {
+          "description": "Epochs scored by the model.",
+          "minimum": 0,
+          "title": "N Epochs",
+          "type": "integer"
+        },
+        "bin_s": {
+          "exclusiveMinimum": 0,
+          "title": "Bin S",
+          "type": "number"
+        },
+        "t0": {
+          "description": "Stream time (s) of the first bin start.",
+          "minimum": 0,
+          "title": "T0",
+          "type": "number"
+        },
+        "p_max": {
+          "description": "Maximum smoothed probability per bin.",
+          "items": {
+            "type": "number"
+          },
+          "title": "P Max",
+          "type": "array"
+        },
+        "p_mean": {
+          "items": {
+            "type": "number"
+          },
+          "title": "P Mean",
+          "type": "array"
+        },
+        "note": {
+          "default": "uncalibrated smoothed model output; not a seizure risk",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "detector",
+        "threshold",
+        "min_epochs",
+        "smooth_epochs",
+        "n_epochs",
+        "bin_s",
+        "t0"
+      ],
+      "title": "ProbabilityTrace",
+      "type": "object"
+    },
     "SeizureBurden": {
       "additionalProperties": false,
       "description": "Seizure-burden accounting for cEEG (TZ §7.3).",
@@ -269,6 +339,17 @@
       "default": true,
       "title": "Realtime Feasible",
       "type": "boolean"
+    },
+    "probability": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProbabilityTrace"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "seizure_detector": {
       "default": "threshold",

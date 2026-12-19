@@ -54,6 +54,23 @@ class Alarm(BaseModel):
     )
 
 
+class ProbabilityTrace(BaseModel):
+    """Smoothed output of the learned seizure model per time bin (increment 142): a review aid, not a calibrated risk."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    detector: str
+    threshold: float
+    min_epochs: int
+    smooth_epochs: int
+    n_epochs: int = Field(ge=0, description="Epochs scored by the model.")
+    bin_s: float = Field(gt=0)
+    t0: float = Field(ge=0, description="Stream time (s) of the first bin start.")
+    p_max: list[float] = Field(default_factory=list, description="Maximum smoothed probability per bin.")
+    p_mean: list[float] = Field(default_factory=list)
+    note: str = "uncalibrated smoothed model output; not a seizure risk"
+
+
 class MonitorSummary(BaseModel):
     """Session summary of a streaming cEEG run (TZ §16 budgets)."""
 
@@ -75,6 +92,7 @@ class MonitorSummary(BaseModel):
     latency_ms_mean: float = 0.0
     latency_ms_p95: float = 0.0
     realtime_feasible: bool = True  # per-window latency << step
+    probability: Optional[ProbabilityTrace] = None  # increment 142 (learned detector only)
     seizure_detector: str = "threshold"  # "threshold" or the learned model file used
     warnings: list[str] = Field(default_factory=list)  # e.g. too few EEG channels analysed
     notes: list[Bilingual] = Field(default_factory=list)  # standing limits, e.g. of the status alarm (D89)

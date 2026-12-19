@@ -335,7 +335,9 @@ class RealtimeMonitor:
         if n_eeg < MIN_EEG_CHANNELS:
             warnings.append(f"insufficient_eeg_channels:{n_eeg}<{MIN_EEG_CHANNELS}: seizure/background "
                             "analysis not performed - absence of alarms does not mean absence of seizures")
+        prob = self._ml.probability_trace(getattr(self, "_ml_name", "learned")) if self._ml is not None else None
         return MonitorSummary(
+            probability=prob,
             seizure_detector=getattr(self, "_ml_name", None) or "threshold",
             warnings=warnings,
             notes=[STATUS_ALARM_NOTE] if n_eeg >= MIN_EEG_CHANNELS and not self._neonate else [],  # adult/child criteria

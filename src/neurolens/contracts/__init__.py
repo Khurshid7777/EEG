@@ -49,7 +49,7 @@ from .config import (
     RealtimeConfig,
     AlarmRule,
 )
-from .alarms import Alarm, AlarmType, AlarmSeverity, MonitorSummary
+from .alarms import Alarm, AlarmType, AlarmSeverity, MonitorSummary, ProbabilityTrace
 
 __all__ = [
     # signal
@@ -95,4 +95,5 @@ __all__ = [
     "AlarmType",
     "AlarmSeverity",
     "MonitorSummary",
+    "ProbabilityTrace",
 ]

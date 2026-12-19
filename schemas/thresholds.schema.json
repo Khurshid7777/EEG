@@ -254,6 +254,21 @@
       "title": "Ictal Ml Routine Uncertain",
       "type": "boolean"
     },
+    "ictal_candidate_critical_min_probability": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Increment 63: review-candidate seizure events with mean model probability below this stay in the event list but are left out of the critical finding (None: all candidates, the previous behaviour). Pre-registered check at 0.6 did not confirm (D103).",
+      "title": "Ictal Candidate Critical Min Probability"
+    },
     "routine_max_duration_s": {
       "default": 2700.0,
       "description": "Recordings shorter than this (45 min) are routine EEG.",

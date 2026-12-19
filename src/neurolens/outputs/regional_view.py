@@ -103,8 +103,14 @@ def _burden_trend(alarms: list[dict], duration_s: float, max_bins: int = 48) -> 
 
 def _monitor(m: Mapping | None, series: Mapping) -> dict | None:
     """Alarms and burden of a ``MonitorSummary`` (dict) placed on the page's time axis."""
-    if not m or not m.get("alarms") and not m.get("seizure_burden"):
+    if not m or (not m.get("alarms") and not m.get("seizure_burden") and not m.get("probability")):
         return None
+    pr = m.get("probability") or None
+    prob = None
+    if pr and pr.get("p_max"):
+        prob = {"bin_s": float(pr["bin_s"]), "t0": float(pr.get("t0") or 0.0), "p_max": [round(float(v), 3) for v in pr["p_max"]][:720],
+                "thr": float(pr["threshold"]), "min_epochs": int(pr["min_epochs"]), "smooth": int(pr.get("smooth_epochs") or 1),
+                "n_epochs": int(pr.get("n_epochs") or 0), "detector": str(pr.get("detector", ""))}
     al = []
     for a in (m.get("alarms") or [])[:500]:
         msg = a.get("message") or {}
@@ -112,10 +118,23 @@ def _monitor(m: Mapping | None, series: Mapping) -> dict | None:
                    "t0": round(float(a["t_start"]), 1), "t1": round(float(a["t_end"]), 1), "conf": round(float(a.get("confidence") or 0), 2),
                    "channels": a.get("channels") or [], "where": _event_regions(a.get("channels") or []),
                    "ru": msg.get("ru", ""), "uz": msg.get("uz", ""), "critical": bool(a.get("is_critical_finding")),
-                   "shift": _alarm_shift(series, float(a["t_start"]), float(a["t_end"]))})
-    return {"alarms": al, "trend": _burden_trend(al, float(series["duration_s"])), "burden": m.get("seizure_burden"), "per_hour": m.get("alarms_per_hour"),
+                   "shift": _alarm_shift(series, float(a["t_start"]), float(a["t_end"])),
+                   "pmax": _alarm_pmax(prob, float(a["t_start"]), float(a["t_end"]))})
+    return {"alarms": al, "prob": prob, "trend": _burden_trend(al, float(series["duration_s"])), "burden": m.get("seizure_burden"), "per_hour": m.get("alarms_per_hour"),
             "budget": m.get("false_alarm_budget_per_hour"), "within_budget": m.get("within_budget"),
             "warnings": [str(w) for w in (m.get("warnings") or [])][:5]}
+
+
+def _alarm_pmax(prob: Mapping | None, t0: float, t1: float) -> float | None:
+    """Largest binned smoothed probability over the bins that overlap the alarm span (None without a probability trace)."""
+    if not prob or not prob["p_max"]:
+        return None
+    b0, w = prob["t0"], prob["bin_s"]
+    lo = max(0, int(np.floor((t0 - b0) / w)))
+    hi = min(len(prob["p_max"]) - 1, int(np.floor((t1 - b0) / w)))
+    if hi < lo:
+        return None
+    return round(float(max(prob["p_max"][lo:hi + 1])), 3)
 
 
 def _alarm_shift(series: Mapping, t0: float, t1: float, base_windows: int = 6) -> list[dict]:
