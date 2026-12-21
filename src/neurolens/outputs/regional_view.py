@@ -276,6 +276,12 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
             view["conn"] = cell_connectivity(signal, channels, fs)
         except Exception as exc:  # noqa: BLE001
             view["conn"], view["conn_error"] = None, str(exc)
+        try:  # increment 144: recording-quality map; a failure leaves only this card out
+            from .quality import quality_map
+
+            view["qual"] = quality_map(signal, channels, fs)
+        except Exception as exc:  # noqa: BLE001
+            view["qual"], view["qual_error"] = None, str(exc)
     except Exception as exc:  # noqa: BLE001
         view["raw"], view["spec"] = None, None
         view["dynamics_error"] = str(exc)
