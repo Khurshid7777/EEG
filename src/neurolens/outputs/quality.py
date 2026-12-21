@@ -72,8 +72,13 @@ def quality_map(signal: np.ndarray, channels: Sequence[str], fs: float, adaptive
     f0 = None
     mains_checked = bool(cand)
     if cand:
-        tot = {c: np.nansum(psd[:, :, (f >= c - 1) & (f <= c + 1)]) for c in cand}
-        f0 = max(tot, key=tot.get)
+        cnt = {}
+        for c in cand:          # increment 147: f0 only if at least one cell shows a mains peak
+            pk = np.nanmean(psd[:, :, (f >= c - 0.5) & (f <= c + 0.5)], axis=2)
+            fl = np.nanmedian(psd[:, :, ((f >= c - 5) & (f <= c - 2)) | ((f >= c + 2) & (f <= c + 5))], axis=2)
+            cnt[c] = int(np.sum((status == 0) & (pk >= MAINS_RATIO * np.maximum(fl, 1e-30))))
+        best = max(cnt, key=cnt.get)
+        f0 = best if cnt[best] > 0 else None
     for ci in range(nch):
         for b in range(nb):
             if status[ci, b] != 0 or np.isnan(psd[ci, b]).all():

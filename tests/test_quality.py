@@ -113,3 +113,14 @@ def test_high_amplitude_record_ok_and_burst_still_flagged():           # criteri
     others = [i for i, c in enumerate(r["channels"]) if c != "C4"]
     assert np.mean(st[others] == 0) >= 0.90
     assert quality_map(x, CH, fs, adaptive=False)["share"]["artefact"][0] > 0.9      # the old rule would flag everything
+
+
+# ---- increment 147: f0 only when mains is detected (docs/preregistration_increment147.md) ----
+def test_no_mains_gives_null_f0_and_50hz_is_found():
+    x, _ = _eeg(seed=31)
+    r = quality_map(x, CH, 250.0)
+    assert r["f0"] is None and r["mains_checked"]
+    assert CODES.index("mains") not in np.unique(np.frombuffer(base64_decode(r["map"]), np.uint8))
+    y, t = _eeg(seed=32)
+    y[CH.index("T4")] += 6 * np.sin(2 * np.pi * 50 * t)
+    assert quality_map(y, CH, 250.0)["f0"] == 50.0
