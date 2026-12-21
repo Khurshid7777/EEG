@@ -14,6 +14,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
 from ..layer3_features.regional import MAX_PTP_UV, REGIONS, canonical, usable_channels
+from .artefact_threshold import adaptive_threshold
 
 CONN_BANDS = {"delta": (1.0, 4.0), "theta": (4.0, 8.0), "alpha": (8.0, 13.0), "beta": (13.0, 30.0)}
 SEG_S, MAX_BINS, MIN_SEG, MIN_BIN_S = 2.0, 240, 3, 10.0
@@ -39,7 +40,7 @@ def _metrics(S: np.ndarray, fmask: dict[str, np.ndarray], iu) -> np.ndarray:
     return out
 
 
-def cell_connectivity(signal: np.ndarray, channels: Sequence[str], fs: float) -> dict | None:
+def cell_connectivity(signal: np.ndarray, channels: Sequence[str], fs: float, adaptive: bool = True) -> dict | None:
     idx = usable_channels(signal, channels)
     if len(idx) < 8:
         return None
@@ -53,6 +54,7 @@ def cell_connectivity(signal: np.ndarray, channels: Sequence[str], fs: float) ->
     if len(cells) < 4:
         return None
     fs = float(fs)
+    thr_art = adaptive_threshold(signal, fs, idx)[0] if adaptive else MAX_PTP_UV
     n = signal.shape[1]
     seg = int(SEG_S * fs)
     if n < seg * MIN_SEG:
@@ -74,7 +76,7 @@ def cell_connectivity(signal: np.ndarray, channels: Sequence[str], fs: float) ->
         if x.shape[1] < seg:
             continue
         sw = sliding_window_view(x, seg, axis=1)[:, :: seg // 2, :]          # ch x K x seg
-        good = np.ptp(sw, axis=2).max(axis=0) <= MAX_PTP_UV                  # drop a segment if any channel is an artefact
+        good = np.ptp(sw, axis=2).max(axis=0) <= thr_art                  # drop a segment if any channel is an artefact
         sw = sw[:, good, :]
         K = sw.shape[1]
         nseg[b] = K
@@ -98,5 +100,6 @@ def cell_connectivity(signal: np.ndarray, channels: Sequence[str], fs: float) ->
         "n_bins": nb, "seg_s": SEG_S, "n_seg_whole": int(kw), "n_seg": nseg.tolist(),
         "whole": _q(whole).ravel().tolist(),
         "win": base64.b64encode(np.ascontiguousarray(_q(win)).tobytes()).decode("ascii"),
+        "art_thr_uv": thr_art,
         "note": "scalp-level lagged coherence |Im coherency| and MSC; not source connectivity",
     }

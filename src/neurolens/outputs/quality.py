@@ -11,6 +11,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
 from ..layer3_features.regional import MAX_PTP_UV, STANDARD_1020, canonical
+from .artefact_threshold import HIGH_AMP_UV, adaptive_threshold
 from .dynamics import DISPLAY_ORDER
 
 CODES = ["ok", "missing", "flat", "artefact", "mains", "hf"]
@@ -19,7 +20,7 @@ MISSING_FRAC, FLAT_PTP_UV, FLAT_SEG_FRAC, ART_SEG_FRAC = 0.2, 1.0, 0.5, 0.3
 MAINS_RATIO, HF_RATIO = 8.0, 0.25
 
 
-def quality_map(signal: np.ndarray, channels: Sequence[str], fs: float) -> dict | None:
+def quality_map(signal: np.ndarray, channels: Sequence[str], fs: float, adaptive: bool = True) -> dict | None:
     fs = float(fs)
     first: dict[str, int] = {}
     for i, c in enumerate(channels):
@@ -33,6 +34,7 @@ def quality_map(signal: np.ndarray, channels: Sequence[str], fs: float) -> dict 
     n = signal.shape[1]
     if n < 3 * seg:
         return None
+    thr_art, typ = adaptive_threshold(signal, fs, [first[c] for c in names]) if adaptive else (MAX_PTP_UV, None)
     nb = int(min(MAX_BINS, max(1, np.floor(n / fs / MIN_BIN_S))))
     edges = np.linspace(0, n, nb + 1).astype(int)
     f = np.fft.rfftfreq(seg, 1.0 / fs)
@@ -52,7 +54,7 @@ def quality_map(signal: np.ndarray, channels: Sequence[str], fs: float) -> dict 
         sw = sliding_window_view(x, seg, axis=1)[:, :: seg // 2, :]
         ptp = np.ptp(sw, axis=2)                                           # ch x K
         flat = (ptp <= FLAT_PTP_UV).mean(axis=1) >= FLAT_SEG_FRAC
-        art_seg = ptp > MAX_PTP_UV
+        art_seg = ptp > thr_art
         art = art_seg.mean(axis=1) >= ART_SEG_FRAC
         for ci in range(nch):
             if miss[ci] > MISSING_FRAC:
@@ -93,7 +95,8 @@ def quality_map(signal: np.ndarray, channels: Sequence[str], fs: float) -> dict 
     share = {k: [round(float(np.mean(status[ci] == i)), 3) for ci in range(nch)] for i, k in enumerate(CODES)}
     return {
         "channels": names, "codes": CODES, "n_bins": nb, "bin_s": float(n / fs / nb), "f0": f0, "mains_checked": mains_checked,
-        "hf_checked": do_hf, "share": share, "ok_share": round(float(np.mean(status == 0)), 3),
+        "hf_checked": do_hf, "art_thr_uv": thr_art, "typical_ptp_uv": None if typ is None else round(typ, 1),
+        "high_amplitude": bool(typ is not None and typ > HIGH_AMP_UV), "share": share, "ok_share": round(float(np.mean(status == 0)), 3),
         "map": base64.b64encode(np.ascontiguousarray(status).tobytes()).decode("ascii"),
         "note": "heuristic scalp-signal quality categories; not an impedance measurement",
     }

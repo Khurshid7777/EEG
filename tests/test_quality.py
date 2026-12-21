@@ -89,3 +89,27 @@ def test_size_and_speed():                                           # criterion
 def test_few_channels_none():
     x, _ = _eeg(60)
     assert quality_map(x[:6], CH[:6], 250.0) is None
+
+
+# ---- increment 146: adaptive artefact threshold (docs/preregistration_increment146.md) ----
+def test_ordinary_record_is_identical_to_fixed_threshold():             # criterion 1 (synthetic)
+    from neurolens.outputs.connectivity import cell_connectivity
+    x, _ = _eeg(seed=21)
+    a, b = quality_map(x, CH, 250.0), quality_map(x, CH, 250.0, adaptive=False)
+    assert a["art_thr_uv"] == 200.0 and not a["high_amplitude"] and a["map"] == b["map"]
+    assert cell_connectivity(x, CH, 250.0)["whole"] == cell_connectivity(x, CH, 250.0, adaptive=False)["whole"]
+
+
+def test_high_amplitude_record_ok_and_burst_still_flagged():           # criterion 4
+    x, _ = _eeg(seed=22)
+    x = x * 6
+    fs = 250.0
+    t = np.arange(int(100 * fs)) / fs
+    x[CH.index("C4"), int(100 * fs):int(200 * fs)] += 3000 * np.sin(2 * np.pi * 2 * t)
+    r = quality_map(x, CH, fs)
+    assert r["high_amplitude"] and r["art_thr_uv"] > 200
+    st = np.frombuffer(base64_decode(r["map"]), np.uint8).reshape(len(r["channels"]), r["n_bins"])
+    assert _frac(r, "C4", 100, 200, "artefact") >= 0.95
+    others = [i for i, c in enumerate(r["channels"]) if c != "C4"]
+    assert np.mean(st[others] == 0) >= 0.90
+    assert quality_map(x, CH, fs, adaptive=False)["share"]["artefact"][0] > 0.9      # the old rule would flag everything
