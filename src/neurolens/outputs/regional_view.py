@@ -270,6 +270,12 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
             view["amp"], view["amp_error"] = None, str(exc)
         view["raw"] = raw_segments(signal, channels, fs, events)
         view["spec"] = spectrogram_cells(signal, channels, fs)
+        try:  # increment 143: connectivity matrix; a failure leaves only this card out
+            from .connectivity import cell_connectivity
+
+            view["conn"] = cell_connectivity(signal, channels, fs)
+        except Exception as exc:  # noqa: BLE001
+            view["conn"], view["conn_error"] = None, str(exc)
     except Exception as exc:  # noqa: BLE001
         view["raw"], view["spec"] = None, None
         view["dynamics_error"] = str(exc)
