@@ -62,3 +62,12 @@ def test_page_panel_escapes_and_cli_flag(tmp_path):
     html = render_html(build_view(x, ch, 200.0, {"clinico_eeg": res}))
     assert "<img src=x" not in html and "V.clinical" in html
     from neurolens.cli import build_parser  # noqa: F401  (parser exposes the flags)
+
+
+def test_focal_codes_are_codes_the_detectors_emit():
+    """A periodic or ictal finding must reach the correlation (the old list had 'lpd' and 'ictal', which no detector emits)."""
+    from neurolens.layer4_detect.base import LABELS
+    from neurolens.layer5_reasoning.clinico_eeg import FOCAL_CODES
+
+    assert set(FOCAL_CODES) <= set(LABELS)
+    assert row(clinico_eeg(["афазия"], [ev("lpds", "temporal", "L")], handedness="right"))["verdict"] == "supports"

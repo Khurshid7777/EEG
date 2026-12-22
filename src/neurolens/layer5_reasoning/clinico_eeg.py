@@ -15,7 +15,7 @@ import yaml
 
 _ROOT = Path(__file__).resolve().parents[3]
 KB_VERSION = "symptom_region_map_v1"
-FOCAL_CODES = ("spike", "focal_slowing", "lpd", "ictal", "ictal_ml", "periodic")
+FOCAL_CODES = ("spike", "focal_slowing", "lpds", "lrda", "bipds", "ictal_rhythm", "ictal_ml")   # codes of layer4_detect.base.LABELS
 _LEFT = ("лев", "left", "chap", "слева")
 _RIGHT = ("прав", "right", "o'ng", "ong ", "справа")
 _REG_RU = {"frontal": "лобная", "central": "центральная", "temporal": "височная", "parietal": "теменная", "occipital": "затылочная"}
