@@ -16,6 +16,8 @@ from pathlib import Path
 
 import numpy as np
 
+from ..contracts.events import event_channels
+
 from ..layer3_features.regional import REGIONS, canonical
 
 FIELDS = ("onset", "duration", "trial_type", "channels", "regions", "confidence", "learned_probability")
@@ -34,7 +36,7 @@ def event_rows(result_json: Mapping) -> list[dict]:
     rows = []
     for e in sorted(result_json.get("events") or [], key=lambda x: x["t_start"]):
         ev = e.get("evidence") or {}
-        ch = e.get("channels") or []
+        ch = event_channels(e)
         rows.append({"onset": f"{float(e['t_start']):.3f}", "duration": f"{max(0.0, float(e['t_end']) - float(e['t_start'])):.3f}",
                      "trial_type": e["code"], "channels": ",".join(ch) if ch else "n/a", "regions": _regions(ch) or "n/a",
                      "confidence": f"{float(e.get('confidence') or 0):.3f}",

@@ -29,6 +29,12 @@ class Localization(BaseModel):
     )
 
 
+def event_channels(e) -> list[str]:
+    """Channels of a serialised event: ``localization.channels`` (the contract); a top-level
+    ``channels`` list is accepted too."""
+    return list(e.get("channels") or (e.get("localization") or {}).get("channels") or [])
+
+
 class EventEvidence(BaseModel):
     """A quantitative fact supporting an event — the grounding unit.
 
