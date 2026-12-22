@@ -67,7 +67,8 @@ def collect(results, ref_rows):
     unmatched = sorted(set(results) - {r["id"] for r in ref_rows})
     ev = [r for r in rows if r["abnormal"] is not None]
     unassessed = [r["id"] for r in rows if r["abnormal"] is None]
-    out = {"n_reference": len(ref_rows), "n_processed": len(rows), "failed_or_missing": failed, "results_without_reference": unmatched, "not_assessed_by_system": unassessed}
+    out = {"n_reference": len(ref_rows), "n_processed": len(rows), "failed_or_missing": failed, "results_without_reference": unmatched, "not_assessed_by_system": unassessed,
+           "unreadable_by_doctor": [r["id"] for r in rows if r["conclusion"] not in ("normal", "abnormal")]}
 
     def block(sub):
         n_norm = [r for r in sub if r["conclusion"] == "normal"]
@@ -112,7 +113,7 @@ def render(o):
           f"- Врач нашёл разряды, система «норма»: {o['review_lists']['doctor_found_discharges_system_normal']}", "", "## Безопасность",
           f"- Критическая пометка приступа при заключении без приступов: {o['safety']['critical_seizure_but_no_seizure_in_conclusion']}",
           f"- Приступ в заключении без критической пометки: {o['safety']['seizure_in_conclusion_no_critical_seizure']}",
-          f"- Нет результата по записям: {o['failed_or_missing']}", "", "Порог успеха и состав когорт — по протоколу, подлежат утверждению клиницистами; отчёт описательный, не клиническое решение."]
+          f"- Нет результата по записям: {o['failed_or_missing']}", f"- Врач не смог оценить (исключены из первичной точки): {o['unreadable_by_doctor']}", "", "Порог успеха и состав когорт — по протоколу, подлежат утверждению клиницистами; отчёт описательный, не клиническое решение."]
     return "\n".join(L) + "\n"
 
 

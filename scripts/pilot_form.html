@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пилот: заключения врача</title>
+<style>body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:860px;padding:12px 16px;color:#16202a;background:#fff}
+.r{border:1px solid #d6dce3;border-radius:8px;padding:8px 12px;margin:8px 0}.r.done{border-color:#146c34;background:#f2faf4}
+label{display:inline-block;margin:4px 14px 4px 0}select,input{font:inherit;padding:4px}button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid #b8c0ca;cursor:pointer}
+.n{color:#56626f;font-size:13px;overflow-wrap:anywhere}textarea{width:100%;height:120px}</style></head><body>
+<h2>Заключения врача (слепая часть пилота)</h2>
+<p class="n">Заполняйте по своему обычному заключению. Результаты системы здесь не показываются и не должны быть известны вам до конца исследования. Имена файлов видны только здесь: эту страницу не пересылайте. В выгрузку (CSV) попадают только номера P…</p>
+<p id="pos"></p><div id="list"></div><p><button id="exp">Сохранить CSV</button></p><textarea id="out" hidden readonly></textarea>
+<script>
+const D=/*DATA*/null, KEY='pilot_form_'+D.study;
+let A={};try{A=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}};
+const F=[['conclusion','Заключение',[['','—'],['normal','норма'],['abnormal','отклонения'],['unreadable','оценить нельзя']]],['epileptiform','Эпилептиформные разряды',[['','—'],['0','нет'],['1','есть']]],['seizure','Приступ в записи',[['','—'],['0','нет'],['1','есть']]]];
+const done=id=>{const a=A[id]||{};return a.conclusion==='unreadable'||(!!a.conclusion&&!!a.epileptiform&&!!a.seizure)};
+const count=()=>{document.getElementById('pos').textContent='Заполнено '+D.records.filter(r=>done(r.id)).length+' из '+D.records.length};
+for(const r of D.records){const box=document.createElement('div');box.className='r';box.dataset.id=r.id;
+ const h=document.createElement('div');const b=document.createElement('b');b.textContent=r.id;const s=document.createElement('span');s.className='n';s.textContent='  '+r.file;h.append(b,s);box.append(h);
+ const mark=()=>{box.classList.toggle('done',done(r.id));count()};
+ for(const [k,t,opts] of F){const l=document.createElement('label');l.textContent=t+': ';const q=document.createElement('select');q.name=k;for(const [v,x] of opts){const o=document.createElement('option');o.value=v;o.textContent=x;q.append(o)}q.value=(A[r.id]||{})[k]||'';q.onchange=()=>{(A[r.id]=A[r.id]||{})[k]=q.value;save();mark()};l.append(q);box.append(l)}
+ for(const [k,t,type] of [['age_years','Возраст, лет','number'],['device','Прибор','text']]){const l=document.createElement('label');l.textContent=t+': ';const i=document.createElement('input');i.type=type;i.name=k;i.size=8;i.value=(A[r.id]||{})[k]??r[k]??'';if(i.value)(A[r.id]=A[r.id]||{})[k]=i.value;i.oninput=()=>{(A[r.id]=A[r.id]||{})[k]=i.value;save()};l.append(i);box.append(l)}
+ document.getElementById('list').append(box);box.classList.toggle('done',done(r.id))}
+count();
+document.getElementById('exp').onclick=()=>{const cols=['id','conclusion','age_years','device','epileptiform','seizure'],esc=v=>/[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+ const rows=D.records.filter(r=>(A[r.id]||{}).conclusion).map(r=>cols.map(c=>esc(String(c==='id'?r.id:(A[r.id][c]??'')))).join(','));
+ const txt=[cols.join(','),...rows].join('\n')+'\n';const o=document.getElementById('out');o.hidden=false;o.value=txt;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download='conclusions.csv';document.body.append(a);a.click();a.remove()};
+</script></body></html>
