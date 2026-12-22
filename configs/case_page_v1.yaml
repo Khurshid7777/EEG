@@ -1,0 +1,363 @@
+# Plain-language texts of the case page. NOT reviewed by a doctor; Uzbek not reviewed by a speaker.
+# Reliability: partial = docs/increment11_report.md (seizure detectors); failed = docs/increment15_report.md (discharges).
+version: case_page_v1
+reviewed_by_doctor: false
+uz_reviewed: false
+entries:
+  diffuse_slowing:
+    title:
+      ru: Замедление всей коры
+      uz: Butun po‘stloqda sekinlashuv
+    plain:
+      ru: Весь мозг работает медленнее, чем ожидается у бодрствующего взрослого.
+      uz: Butun miya uyg‘oq kattalarda kutilganidan sekinroq ishlayapti.
+    not_means:
+      ru: Не указывает причину. Так бывает и при сонливости, и от лекарств.
+      uz: Sababni ko‘rsatmaydi. Uyquchanlik va dorilarda ham shunday bo‘ladi.
+    ask_neurologist:
+      ru: Уточните уровень бодрствования во время записи, лекарства, обменные нарушения.
+      uz: Yozuv vaqtidagi uyg‘oqlik darajasi, dorilar va modda almashinuvi buzilishlarini aniqlang.
+    term:
+      ru: Замедление
+      uz: Sekinlashuv
+    principle:
+      ru: ЭЭГ состоит из волн разной частоты. У бодрого взрослого с закрытыми глазами преобладают волны 8–13 в секунду. Когда медленных волн много, это называют замедлением.
+      uz: EEG turli chastotali to‘lqinlardan iborat. Ko‘zi yumuq uyg‘oq kattada soniyasiga 8–13 to‘lqin ustun bo‘ladi. Sekin to‘lqinlar ko‘paysa, bu sekinlashuv deyiladi.
+    reliability: not_checked
+    evidence: null
+  focal_slowing:
+    title:
+      ru: Замедление в одном участке
+      uz: Bitta sohada sekinlashuv
+    plain:
+      ru: Этот участок мозга работает медленнее соседних или противоположной стороны.
+      uz: Miyaning bu sohasi qo‘shni yoki qarama-qarshi tomondan sekinroq ishlayapti.
+    not_means:
+      ru: Не диагноз эпилепсии и не доказательство опухоли.
+      uz: Epilepsiya tashxisi emas va o‘smaning isboti emas.
+    ask_neurologist:
+      ru: Сравните с неврологическим осмотром и нейровизуализацией этой области.
+      uz: Shu sohani nevrologik ko‘rik va neyrovizualizatsiya bilan solishtiring.
+    term:
+      ru: Очаг на ЭЭГ
+      uz: EEGdagi o‘choq
+    principle:
+      ru: Электроды на голове видят участки коры под ними. Если отличие есть только под несколькими электродами, говорят об очаговом изменении. Глубину и точные границы по коже головы определить нельзя.
+      uz: Boshdagi elektrodlar ostidagi po‘stloq sohalarini ko‘radi. Farq faqat bir necha elektrod ostida bo‘lsa, o‘choqli o‘zgarish deyiladi. Bosh terisidan chuqurlik va aniq chegarani aniqlab bo‘lmaydi.
+    reliability: not_checked
+    evidence: null
+  ictal_rhythm:
+    title:
+      ru: Ритм, похожий на приступ
+      uz: Xurujga o‘xshash ritm
+    plain:
+      ru: 'Участок записи похож на эпилептический приступ: ритм нарастает и меняется.'
+      uz: 'Yozuvning bu qismi epileptik xurujga o‘xshaydi: ritm kuchayadi va o‘zgaradi.'
+    not_means:
+      ru: Не подтверждённый приступ. Движения и артефакты могут выглядеть так же.
+      uz: Tasdiqlangan xuruj emas. Harakat va artefaktlar ham shunday ko‘rinishi mumkin.
+    ask_neurologist:
+      ru: Уточните, что происходило с пациентом в это время; посмотрите видео, если есть.
+      uz: Shu vaqtda bemor bilan nima bo‘lganini aniqlang; video bo‘lsa ko‘ring.
+    term:
+      ru: Приступ на ЭЭГ
+      uz: EEGdagi xuruj
+    principle:
+      ru: 'Во время приступа группы нейронов начинают работать слишком согласованно: появляется ритм, который меняет частоту и распространяется.'
+      uz: 'Xuruj paytida neyronlar guruhi haddan tashqari bir vaqtda ishlaydi: chastotasi o‘zgarib, tarqaladigan ritm paydo bo‘ladi.'
+    reliability: partial
+    evidence: docs/increment11_report.md
+  ictal_ml:
+    title:
+      ru: Возможный приступ (по обученной программе)
+      uz: Ehtimoliy xuruj (o‘qitilgan dastur bo‘yicha)
+    plain:
+      ru: Программа считает этот участок похожим на приступ.
+      uz: Dastur bu qismni xurujga o‘xshash deb hisoblaydi.
+    not_means:
+      ru: 'Не подтверждённый приступ: ложных срабатываний много, часть приступов пропускается.'
+      uz: 'Tasdiqlangan xuruj emas: yolg‘on signallar ko‘p, ayrim xurujlar o‘tkazib yuboriladi.'
+    ask_neurologist:
+      ru: Попросите специалиста по ЭЭГ посмотреть этот участок; уточните поведение пациента.
+      uz: EEG mutaxassisidan shu qismni ko‘rishni so‘rang; bemor xulqini aniqlang.
+    term:
+      ru: Обученный детектор
+      uz: O‘qitilgan detektor
+    principle:
+      ru: Программа училась на записях с отмеченными приступами и ищет похожие участки. Она не видит пациента.
+      uz: Dastur xurujlar belgilangan yozuvlarda o‘rgatilgan va o‘xshash qismlarni izlaydi. U bemorni ko‘rmaydi.
+    reliability: partial
+    evidence: docs/increment11_report.md
+  spike:
+    title:
+      ru: Возможный острый разряд
+      uz: Ehtimoliy o‘tkir razryad
+    plain:
+      ru: Есть короткие острые волны, которые могут быть эпилептиформными.
+      uz: Epileptiform bo‘lishi mumkin bo‘lgan qisqa o‘tkir to‘lqinlar bor.
+    not_means:
+      ru: 'Не доказательство эпилепсии. Этот поиск нашу проверку не прошёл: большинство таких отметок ложные.'
+      uz: 'Epilepsiya isboti emas. Bu qidiruv tekshiruvimizdan o‘tmagan: belgilarning aksariyati yolg‘on.'
+    ask_neurologist:
+      ru: Не меняйте лечение по этим отметкам; разряды должен подтвердить специалист по ЭЭГ.
+      uz: Bu belgilar asosida davolashni o‘zgartirmang; razryadni EEG mutaxassisi tasdiqlashi kerak.
+    term:
+      ru: Эпилептиформный разряд
+      uz: Epileptiform razryad
+    principle:
+      ru: Острая волна длительностью доли секунды, которая выделяется из фона. Похожие волны бывают у здоровых людей и от помех.
+      uz: Fondan ajralib turadigan, soniyaning ulushicha davom etadigan o‘tkir to‘lqin. O‘xshash to‘lqinlar sog‘lom odamlarda va shovqinda ham bo‘ladi.
+    reliability: failed
+    evidence: docs/increment15_report.md
+  ecg_artifact:
+    title:
+      ru: Помеха от сердца
+      uz: Yurak shovqini
+    plain:
+      ru: Часть сигнала — это удары сердца, а не мозг.
+      uz: Signalning bir qismi miya emas, yurak urishi.
+    not_means:
+      ru: Не болезнь мозга и не оценка сердца.
+      uz: Miya kasalligi emas va yurakni baholash emas.
+    ask_neurologist:
+      ru: Действий не требуется; учитывайте при чтении соседних находок.
+      uz: Harakat talab qilinmaydi; boshqa topilmalarni o‘qishda hisobga oling.
+    term:
+      ru: Артефакт
+      uz: Artefakt
+    principle:
+      ru: 'Всё, что записано электродами, но создано не мозгом: сердце, глаза, мышцы, провода.'
+      uz: 'Elektrodlar yozgan, lekin miya hosil qilmagan hamma narsa: yurak, ko‘z, mushak, simlar.'
+    reliability: not_checked
+    evidence: null
+  burst_suppression:
+    title:
+      ru: Вспышки и тишина
+      uz: Portlash va sukunat
+    plain:
+      ru: Активность идёт вспышками, между которыми мозг почти «молчит».
+      uz: Faollik portlashlar bilan keladi, ular orasida miya deyarli «jim».
+    not_means:
+      ru: 'Само по себе не говорит о прогнозе: так действует и глубокий наркоз.'
+      uz: 'O‘z-o‘zidan prognozni bildirmaydi: chuqur narkoz ham shunday ta’sir qiladi.'
+    ask_neurologist:
+      ru: Срочно уточните седацию, температуру и клиническое состояние.
+      uz: Sedatsiya, harorat va klinik holatni zudlik bilan aniqlang.
+    term:
+      ru: Вспышка-подавление
+      uz: Portlash-bostirish
+    principle:
+      ru: Чередование всплесков активности и почти ровной линии. Бывает при тяжёлом поражении мозга, наркозе и охлаждении.
+      uz: Faollik portlashlari va deyarli tekis chiziqning almashinuvi. Og‘ir miya shikastlanishi, narkoz va sovitishda uchraydi.
+    reliability: not_checked
+    evidence: null
+  triphasic_waves:
+    title:
+      ru: Трёхфазные волны
+      uz: Uch fazali to‘lqinlar
+    plain:
+      ru: Повторяются волны особой трёхфазной формы.
+      uz: Maxsus uch fazali shakldagi to‘lqinlar takrorlanadi.
+    not_means:
+      ru: Не доказывает конкретную причину и не исключает приступную активность.
+      uz: Aniq sababni isbotlamaydi va xuruj faolligini inkor etmaydi.
+    ask_neurologist:
+      ru: Проверьте функцию печени и почек, электролиты, лекарства.
+      uz: Jigar va buyrak faoliyati, elektrolitlar va dorilarni tekshiring.
+    term:
+      ru: Трёхфазные волны
+      uz: Uch fazali to‘lqinlar
+    principle:
+      ru: Волна из трёх отклонений, часто при обменных нарушениях. Отличить её от разрядов бывает трудно.
+      uz: Uch og‘ishdan iborat to‘lqin, ko‘pincha modda almashinuvi buzilishida. Uni razryaddan ajratish qiyin bo‘lishi mumkin.
+    reliability: not_checked
+    evidence: null
+  drowsiness_slowing:
+    title:
+      ru: Замедление от сонливости
+      uz: Uyquchanlikdan sekinlashuv
+    plain:
+      ru: Замедление похоже на обычную дремоту.
+      uz: Sekinlashuv oddiy mudrashga o‘xshaydi.
+    not_means:
+      ru: Не признак болезни сам по себе, но и не исключает других нарушений.
+      uz: O‘z-o‘zidan kasallik belgisi emas, lekin boshqa buzilishlarni ham inkor etmaydi.
+    ask_neurologist:
+      ru: Уточните, дремал ли пациент; при сомнении повторите запись в бодрствовании.
+      uz: Bemor mudraganmi, aniqlang; shubha bo‘lsa, uyg‘oq holatda qayta yozing.
+    term:
+      ru: Дремота на ЭЭГ
+      uz: EEGda mudrash
+    principle:
+      ru: При засыпании обычный ритм покоя исчезает и появляются более медленные волны. Это нормально.
+      uz: Uyquga ketishda tinchlik ritmi yo‘qolib, sekinroq to‘lqinlar paydo bo‘ladi. Bu me’yor.
+    reliability: not_checked
+    evidence: null
+  gpds:
+    title:
+      ru: Повторяющиеся разряды с обеих сторон
+      uz: Ikki tomonda takrorlanuvchi razryadlar
+    plain:
+      ru: Одинаковые разряды повторяются через равные промежутки по всей голове.
+      uz: Bir xil razryadlar butun bosh bo‘ylab teng oraliqda takrorlanadi.
+    not_means:
+      ru: Не равно приступу и не называет причину.
+      uz: Xurujga teng emas va sababni aytmaydi.
+    ask_neurologist:
+      ru: Срочно обсудите со специалистом по ЭЭГ; уточните сознание, обменные нарушения, гипоксию.
+      uz: EEG mutaxassisi bilan zudlik bilan muhokama qiling; hush, modda almashinuvi va gipoksiyani aniqlang.
+    term:
+      ru: Периодические разряды
+      uz: Davriy razryadlar
+    principle:
+      ru: Разряды одной формы, повторяющиеся почти как метроном. Чаще встречаются у тяжёлых пациентов.
+      uz: Deyarli metronomdek takrorlanadigan bir shakldagi razryadlar. Ko‘proq og‘ir bemorlarda uchraydi.
+    reliability: not_checked
+    evidence: null
+  lpds:
+    title:
+      ru: Повторяющиеся разряды с одной стороны
+      uz: Bir tomonda takrorlanuvchi razryadlar
+    plain:
+      ru: Разряды повторяются через равные промежутки в одной половине головы.
+      uz: Razryadlar boshning bir yarmida teng oraliqda takrorlanadi.
+    not_means:
+      ru: Не равно приступу и не доказывает инсульт или энцефалит.
+      uz: Xurujga teng emas va insult yoki ensefalitni isbotlamaydi.
+    ask_neurologist:
+      ru: 'Срочно: осмотр, нейровизуализация этой стороны, оценка риска приступов.'
+      uz: 'Zudlik bilan: ko‘rik, shu tomonning neyrovizualizatsiyasi, xuruj xavfini baholash.'
+    term:
+      ru: Латерализованные разряды
+      uz: Lateralizatsiyalangan razryadlar
+    principle:
+      ru: Периодические разряды только с одной стороны обычно говорят об остром поражении этой стороны и повышенном риске приступов.
+      uz: Faqat bir tomondagi davriy razryadlar odatda shu tomonning o‘tkir shikastlanishi va xuruj xavfi yuqoriligini bildiradi.
+    reliability: not_checked
+    evidence: null
+  bipds:
+    title:
+      ru: Разряды с двух сторон, независимые
+      uz: Ikki tomonda mustaqil razryadlar
+    plain:
+      ru: Слева и справа идут свои повторяющиеся разряды, не связанные друг с другом.
+      uz: Chapda va o‘ngda o‘zaro bog‘liq bo‘lmagan takrorlanuvchi razryadlar bor.
+    not_means:
+      ru: Не равно приступу и не называет причину.
+      uz: Xurujga teng emas va sababni aytmaydi.
+    ask_neurologist:
+      ru: Срочно обсудите со специалистом по ЭЭГ и проведите осмотр.
+      uz: EEG mutaxassisi bilan zudlik bilan muhokama qiling va ko‘rik o‘tkazing.
+    term:
+      ru: Независимые разряды
+      uz: Mustaqil razryadlar
+    principle:
+      ru: Два источника повторяющихся разрядов, по одному с каждой стороны, со своим ритмом.
+      uz: Har tomonda bittadan, o‘z ritmiga ega ikki takrorlanuvchi razryad manbai.
+    reliability: not_checked
+    evidence: null
+  grda:
+    title:
+      ru: Ритмичные медленные волны с обеих сторон
+      uz: Ikki tomonda ritmik sekin to‘lqinlar
+    plain:
+      ru: Медленные волны идут ровным ритмом по всей голове.
+      uz: Sekin to‘lqinlar butun bosh bo‘ylab bir tekis ritmda keladi.
+    not_means:
+      ru: Не равно приступу и не называет причину.
+      uz: Xurujga teng emas va sababni aytmaydi.
+    ask_neurologist:
+      ru: Уточните сознание, обменные нарушения, лекарства.
+      uz: Hush, modda almashinuvi va dorilarni aniqlang.
+    term:
+      ru: Ритмическая дельта
+      uz: Ritmik delta
+    principle:
+      ru: Дельта — самые медленные волны (меньше 4 в секунду). Ритмическая — значит повторяющаяся равномерно.
+      uz: Delta — eng sekin to‘lqinlar (soniyasiga 4 tadan kam). Ritmik — bir tekis takrorlanuvchi degani.
+    reliability: not_checked
+    evidence: null
+  lrda:
+    title:
+      ru: Ритмичные медленные волны с одной стороны
+      uz: Bir tomonda ritmik sekin to‘lqinlar
+    plain:
+      ru: Медленные волны идут ровным ритмом в одной половине головы.
+      uz: Sekin to‘lqinlar boshning bir yarmida bir tekis ritmda keladi.
+    not_means:
+      ru: Не равно приступу и не называет причину.
+      uz: Xurujga teng emas va sababni aytmaydi.
+    ask_neurologist:
+      ru: Осмотр и нейровизуализация этой стороны; учтите риск приступов.
+      uz: Shu tomonni ko‘rik va neyrovizualizatsiya qiling; xuruj xavfini hisobga oling.
+    term:
+      ru: Ритмическая дельта
+      uz: Ritmik delta
+    principle:
+      ru: Дельта — самые медленные волны (меньше 4 в секунду). С одной стороны такой ритм связывают с поражением этой стороны.
+      uz: Delta — eng sekin to‘lqinlar (soniyasiga 4 tadan kam). Bir tomondagi bunday ritm shu tomon shikastlanishi bilan bog‘lanadi.
+    reliability: not_checked
+    evidence: null
+  firda:
+    title:
+      ru: Медленный ритм во лбу
+      uz: Peshonada sekin ritm
+    plain:
+      ru: В лобных отделах временами идут ровные медленные волны.
+      uz: Peshona sohalarida vaqti-vaqti bilan bir tekis sekin to‘lqinlar keladi.
+    not_means:
+      ru: Не означает поражения именно лобной доли.
+      uz: Aynan peshona bo‘lagi shikastlanganini bildirmaydi.
+    ask_neurologist:
+      ru: 'Ищите общие причины: обменные нарушения, повышенное внутричерепное давление, лекарства.'
+      uz: 'Umumiy sabablarni qidiring: modda almashinuvi buzilishi, kalla ichi bosimi oshishi, dorilar.'
+    term:
+      ru: FIRDA
+      uz: FIRDA
+    principle:
+      ru: Лобная прерывистая ритмическая дельта. Это неспецифический признак нарушения работы мозга в целом.
+      uz: Peshonadagi uzuq-uzuq ritmik delta. Bu miyaning umumiy faoliyati buzilishining nospetsifik belgisi.
+    reliability: not_checked
+    evidence: null
+  extreme_delta_brush:
+    title:
+      ru: Медленные волны с быстрыми поверх
+      uz: Ustida tez to‘lqinli sekin to‘lqinlar
+    plain:
+      ru: На медленных волнах «сидят» быстрые — редкий рисунок.
+      uz: Sekin to‘lqinlar ustida tez to‘lqinlar bor — kam uchraydigan naqsh.
+    not_means:
+      ru: Не ставит диагноз энцефалита сам по себе.
+      uz: O‘z-o‘zidan ensefalit tashxisini qo‘ymaydi.
+    ask_neurologist:
+      ru: Обсудите анализ на аутоиммунный (анти-NMDA) энцефалит.
+      uz: Autoimmun (anti-NMDA) ensefalitga tahlilni muhokama qiling.
+    term:
+      ru: Extreme delta brush
+      uz: Extreme delta brush
+    principle:
+      ru: Сочетание медленной дельта-волны и быстрой активности на ней; описано при анти-NMDA энцефалите.
+      uz: Sekin delta to‘lqin va uning ustidagi tez faollik; anti-NMDA ensefalitda tasvirlangan.
+    reliability: not_checked
+    evidence: null
+  wicket:
+    title:
+      ru: Безвредный вариант (викет)
+      uz: Zararsiz variant (wicket)
+    plain:
+      ru: Волны похожи на разряды, но считаются вариантом нормы.
+      uz: To‘lqinlar razryadga o‘xshaydi, lekin me’yor varianti hisoblanadi.
+    not_means:
+      ru: Не признак эпилепсии.
+      uz: Epilepsiya belgisi emas.
+    ask_neurologist:
+      ru: Действий не требуется, если специалист по ЭЭГ согласен.
+      uz: EEG mutaxassisi rozi bo‘lsa, harakat talab qilinmaydi.
+    term:
+      ru: Вариант нормы
+      uz: Me’yor varianti
+    principle:
+      ru: Некоторые волны выглядят необычно, но встречаются у здоровых и не требуют лечения.
+      uz: Ayrim to‘lqinlar g‘ayrioddiy ko‘rinadi, lekin sog‘lom odamlarda uchraydi va davolashni talab qilmaydi.
+    reliability: not_checked
+    evidence: null
