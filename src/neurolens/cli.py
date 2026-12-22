@@ -39,6 +39,8 @@ def _analyze(args) -> int:
         sedatives=args.sedative or [],
         clinical_question=args.question,
         recording_setting=getattr(args, "setting", None),
+        symptoms=[x.strip() for x in (getattr(args, "symptoms", None) or "").split(";") if x.strip()],
+        handedness=getattr(args, "handedness", None),
     )
     pipe = Pipeline(
         config=_load_cfg(getattr(args, "overrides", None)),
@@ -898,6 +900,8 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--overrides", default=None, help="Threshold override YAML (e.g. configs/thresholds.physionet.yaml).")
     a.add_argument("--prior", default=None,
                    help="Prior EEG of the same patient (its result.json or the recording): adds a serial comparison.")
+    a.add_argument("--symptoms", default=None, help='Symptoms separated by ";" (RU/EN/UZ): clinic<->EEG correlation.')
+    a.add_argument("--handedness", choices=["left", "right"], default=None, help="Places the language-dominant hemisphere (default right).")
     a.set_defaults(func=_analyze)
 
     cm = sub.add_parser("compare", help="Compare two EEGs of the same patient (serial comparison).")
