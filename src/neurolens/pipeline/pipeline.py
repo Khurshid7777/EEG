@@ -77,6 +77,12 @@ def mark_routine_ictal_candidates(detection, duration_s: float, patient, thr,
     return n
 
 
+def _rule_findings(imp) -> tuple[str, str]:
+    """Rule-based impression text without its own "conclusion" heading, so that the final
+    text carries exactly one conclusion (increment 151)."""
+    return imp.ru.removeprefix("Заключение: "), imp.uz.removeprefix("Xulosa: ")
+
+
 def apply_record_score(report, summary: dict, p: float, icfg, reasons: list | None = None,
                        noage_model: bool | None = None) -> dict:
     """Attach the record-level score; when the pre-registered decision enabled it
@@ -99,37 +105,39 @@ def apply_record_score(report, summary: dict, p: float, icfg, reasons: list | No
                      kept_rule_findings=kept)
         if report.impression is not None:
             imp = report.impression
+            rules_ru, rules_uz = _rule_findings(imp)
             report.impression = Bilingual(
                 ru=f"Заключение: отклонения — находка правил ({', '.join(kept)}) не может быть отменена "
                    f"совокупной оценкой записи ({p:.2f} при пороге {thr:.2f}), обученной на рутинной ЭЭГ "
-                   f"бодрствования. {imp.ru}",
+                   f"бодрствования. Находки по правилам: {rules_ru}",
                 uz=f"Xulosa: og‘ishlar — qoidalar topilmasi ({', '.join(kept)}) uyg‘oqlikdagi oddiy EEG’da "
-                   f"o‘rgatilgan umumiy baho ({p:.2f}, chegara {thr:.2f}) bilan bekor qilinmaydi. {imp.uz}")
+                   f"o‘rgatilgan umumiy baho ({p:.2f}, chegara {thr:.2f}) bilan bekor qilinmaydi. "
+                   f"Qoidalar bo‘yicha topilmalar: {rules_uz}")
         return score
     if icfg.record_model_decides and borderline and report.impression is not None:
-        imp = report.impression
+        rules_ru, rules_uz = _rule_findings(report.impression)
         report.impression = Bilingual(
             ru=f"Заключение: пограничная совокупная оценка записи ({p:.2f} при пороге {thr:.2f}) — "
-               f"вывод «норма/отклонения» неустойчив и требует решения врача. {imp.ru}",
+               f"вывод «норма/отклонения» неустойчив и требует решения врача. Находки по правилам: {rules_ru}",
             uz=f"Xulosa: yozuvning chegaraviy umumiy bahosi ({p:.2f}, chegara {thr:.2f}) — "
-               f"«norma/og‘ish» xulosasi beqaror, shifokor qarori zarur. {imp.uz}")
+               f"«norma/og‘ish» xulosasi beqaror, shifokor qarori zarur. Qoidalar bo‘yicha topilmalar: {rules_uz}")
         return score
     if icfg.record_model_decides and report.impression is not None and abnormal != summary["impression_abnormal"]:
-        imp = report.impression
+        rules_ru, rules_uz = _rule_findings(report.impression)
         why_ru = ("; главные доводы оценки: " + ", ".join(r["label_ru"] for r in reasons)) if reasons else ""
         why_uz = ("; bahoning asosiy dalillari: " + ", ".join(r["label_uz"] for r in reasons)) if reasons else ""
         if abnormal:
             report.impression = Bilingual(
                 ru=f"Заключение: признаки отклонений по совокупной оценке записи ({p:.2f} ≥ {thr:.2f}{why_ru}); "
-                   f"отдельные находки не достигают критериев — требуется просмотр врачом. {imp.ru}",
+                   f"отдельные находки не достигают критериев — требуется просмотр врачом. По правилам: {rules_ru}",
                 uz=f"Xulosa: yozuvning umumiy bahosi bo‘yicha og‘ish belgilari ({p:.2f} ≥ {thr:.2f}{why_uz}); "
-                   f"alohida topilmalar mezonlarga yetmaydi — shifokor ko‘rigi zarur. {imp.uz}")
+                   f"alohida topilmalar mezonlarga yetmaydi — shifokor ko‘rigi zarur. Qoidalar bo‘yicha: {rules_uz}")
         else:
             report.impression = Bilingual(
-                ru=f"Заключение: по совокупной оценке записи ({p:.2f} < {thr:.2f}) вероятнее норма; "
-                   f"находки, требующие просмотра врачом: {imp.ru}",
-                uz=f"Xulosa: yozuvning umumiy bahosi bo‘yicha ({p:.2f} < {thr:.2f}) norma ehtimoli yuqori; "
-                   f"shifokor ko‘rib chiqishi kerak bo‘lgan topilmalar: {imp.uz}")
+                ru=f"Заключение: по совокупной оценке записи ({p:.2f} < {thr:.2f}) вероятнее норма. "
+                   f"Правила с этой оценкой расходятся и отмечают возможные отклонения — проверьте их: {rules_ru}",
+                uz=f"Xulosa: yozuvning umumiy bahosi bo‘yicha ({p:.2f} < {thr:.2f}) norma ehtimoli yuqori. "
+                   f"Qoidalar bu bahoga mos kelmaydi va ehtimoliy og‘ishlarni ko‘rsatadi — tekshiring: {rules_uz}")
     return score
 
 

@@ -622,3 +622,25 @@ def test_candidate_probability_threshold_is_off_by_default_and_filters_critical_
     assert "(1," in one.text.ru and "Ещё 1 событий" in one.text.ru
     assert not [f for f in scan_critical_findings(DetectionResult(events=[cand(0.35, 0)]), candidate_min_probability=0.6)
                 if f.code == "seizure_candidate"]
+
+
+def test_impression_has_one_conclusion(configs):
+    """Increment 151: the score and the rule findings never read as two competing conclusions."""
+    from neurolens.contracts.report import Bilingual
+    from neurolens.pipeline.pipeline import apply_record_score
+
+    icfg = configs.impression.model_copy(update={"record_model_decides": True, "record_threshold_by_age": [],
+                                                 "record_threshold": 0.3, "record_borderline_logit": 0.85})
+    cases = [(0.02, {"impression_abnormal": True}, "расходятся"),
+             (0.90, {"impression_abnormal": False}, "По правилам"),
+             (0.35, {"impression_abnormal": True}, "Находки по правилам"),
+             (0.02, {"impression_abnormal": True, "pathologic_nodes": ["burst_suppression"]}, "Находки по правилам")]
+    for p, summary, marker in cases:
+        class Rep:
+            impression = Bilingual(ru="Заключение: картина отклонений — находка.", uz="Xulosa: og‘ishlar — topilma.")
+
+        r = Rep()
+        apply_record_score(r, {**summary, "age_years": 30}, p, icfg)
+        assert r.impression.ru.count("Заключение") == 1 and r.impression.uz.count("Xulosa") == 1
+        assert marker in r.impression.ru and "картина отклонений — находка." in r.impression.ru
+        assert "og‘ishlar — topilma." in r.impression.uz
