@@ -1,0 +1,77 @@
+from neurolens.outputs.case_dictionary import load_dictionary
+from neurolens.outputs.case_model import build_case
+
+
+def event(code="spike", ch=("C3",), conf=0.8, t=10.0, group="ied", artefact=False, lat=None):
+    return {"code": code, "group": group, "confidence": conf, "t_start": t, "t_end": t + 1, "is_artifact_hypothesis": artefact,
+            "localization": {"channels": list(ch), "lateralization": lat}}
+
+
+def result(events=(), age=40, duration=1200.0, setting=None, flags=(), critical=(), symptoms=None, pma=None):
+    r = {"recording": {"patient": {"age_years": age, "postmenstrual_age_weeks": pma}, "duration_s": duration,
+                       "context": {"recording_setting": setting}, "quality": {"flags": list(flags)}},
+         "events": list(events), "critical_findings": [{"code": c, "text": {"ru": c, "uz": c}} for c in critical],
+         "report": {"impression": {"ru": "Заключение: x.", "uz": "Xulosa: x."}}}
+    if symptoms is not None:
+        r["clinico_eeg"] = symptoms
+    return r
+
+
+def case(configs, **kw):
+    return build_case(result(**kw), load_dictionary(), configs.thresholds)
+
+
+def test_child_is_unsupported_but_keeps_critical_findings(configs):
+    c = case(configs, age=9, critical=["seizure_candidate"])
+    assert not c["supported"] and c["critical"][0]["code"] == "seizure_candidate" and c["verdict"] is None and c["findings"] == []
+
+
+def test_long_unknown_age_and_neonate_are_unsupported(configs):
+    assert not case(configs, duration=4200.0)["supported"]
+    assert case(configs, duration=4200.0, setting="routine")["supported"]
+    assert not case(configs, age=None)["supported"]
+    assert not case(configs, pma=38)["supported"]
+
+
+def test_no_events_keeps_the_verdict(configs):
+    c = case(configs)
+    assert c["supported"] and c["findings"] == [] and c["verdict"]["ru"] == "Заключение: x."
+
+
+def test_implausible_amplitude_blocks_the_verdict(configs):
+    c = case(configs, flags=["amplitude_implausible:0.1uV"])
+    assert c["verdict"] is None and c["blocked_reason"]
+
+
+def test_generalized_event_gets_no_side(configs):
+    c = case(configs, events=[event("diffuse_slowing", ch=(), group="background", lat="generalized")])
+    assert c["findings"][0]["side"] == "none"
+
+
+def test_many_events_group_into_one(configs):
+    c = case(configs, events=[event(t=i) for i in range(300)])
+    assert len(c["findings"]) == 1 and c["findings"][0]["n"] == 300 and c["findings"][0]["side"] == "L"
+    assert c["findings"][0]["reliability"] == "failed"
+
+
+def test_weak_and_benign_go_to_minor_but_periodic_stays(configs):
+    c = case(configs, events=[event(conf=0.2), event("wicket", group="variant"), event("lpds", conf=0.2, group="periodic")])
+    assert [f["code"] for f in c["findings"]] == ["lpds"]
+    assert sorted(f["code"] for f in c["minor"]) == ["spike", "wicket"]
+
+
+def test_unknown_code_is_listed_without_entry(configs):
+    f = case(configs, events=[event("new_thing")])["findings"][0]
+    assert f["entry"] is None and f["reliability"] == "not_checked" and f["title"]["ru"] == "new_thing"
+
+
+def test_artefacts_and_montage_are_warnings(configs):
+    r = result(events=[event(artefact=True)], flags=["digitized_from_image"])
+    r["montage_check"] = {"suspect": True}
+    c = build_case(r, load_dictionary(), configs.thresholds)
+    assert c["findings"] == [] and len(c["warnings"]) == 3
+
+
+def test_unexplained_symptoms(configs):
+    cl = {"rows": [{"symptom": "a", "verdict": "supports"}, {"symptom": "b", "verdict": "no_eeg_correlate"}]}
+    assert case(configs, symptoms=cl)["unexplained_symptoms"] == ["b"]
