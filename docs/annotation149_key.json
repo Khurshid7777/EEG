@@ -1,0 +1,2020 @@
+{
+"pack": "hf149",
+"stratum_edges_uv": [
+0,
+3,
+5,
+8,
+15
+],
+"stratum_share": [
+0.17213,
+0.32611,
+0.2399,
+0.17876,
+0.0831
+],
+"n_eligible": 100935,
+"items": [
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "F4",
+"t0": 5000,
+"rms": 6.586,
+"old_rule": false,
+"stratum": 2,
+"id": "w000"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "T5",
+"t0": 6850,
+"rms": 13.339,
+"old_rule": false,
+"stratum": 3,
+"id": "w001"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "O2",
+"t0": 1410,
+"rms": 5.652,
+"old_rule": false,
+"stratum": 2,
+"id": "w002"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "Fp1",
+"t0": 8030,
+"rms": 11.612,
+"old_rule": true,
+"stratum": 3,
+"id": "w003"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "T3",
+"t0": 6650,
+"rms": 19.548,
+"old_rule": true,
+"stratum": 4,
+"id": "w004"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "O1",
+"t0": 2630,
+"rms": 8.696,
+"old_rule": true,
+"stratum": 3,
+"id": "w005"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "T6",
+"t0": 180,
+"rms": 1.736,
+"old_rule": false,
+"stratum": 0,
+"id": "w006"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "T3",
+"t0": 1100,
+"rms": 6.536,
+"old_rule": true,
+"stratum": 2,
+"id": "w007"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "Fp1",
+"t0": 3200,
+"rms": 4.775,
+"old_rule": false,
+"stratum": 1,
+"id": "w008"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "Cz",
+"t0": 1200,
+"rms": 2.251,
+"old_rule": true,
+"stratum": 0,
+"id": "w009"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "T4",
+"t0": 2190,
+"rms": 4.613,
+"old_rule": true,
+"stratum": 1,
+"id": "w010"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "F4",
+"t0": 8460,
+"rms": 3.423,
+"old_rule": false,
+"stratum": 1,
+"id": "w011"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "O1",
+"t0": 6610,
+"rms": 3.509,
+"old_rule": false,
+"stratum": 1,
+"id": "w012"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "T5",
+"t0": 1170,
+"rms": 11.434,
+"old_rule": false,
+"stratum": 3,
+"id": "w013"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "T3",
+"t0": 1200,
+"rms": 15.224,
+"old_rule": true,
+"stratum": 4,
+"id": "w014"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "Fp1",
+"t0": 2400,
+"rms": 8.831,
+"old_rule": false,
+"stratum": 3,
+"id": "w015"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "P4",
+"t0": 420,
+"rms": 2.468,
+"old_rule": false,
+"stratum": 0,
+"id": "w016"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "T4",
+"t0": 2640,
+"rms": 17.849,
+"old_rule": true,
+"stratum": 4,
+"id": "w017"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "P4",
+"t0": 520,
+"rms": 2.796,
+"old_rule": false,
+"stratum": 0,
+"id": "w018"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "T6",
+"t0": 3480,
+"rms": 8.677,
+"old_rule": true,
+"stratum": 3,
+"id": "w019"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "T4",
+"t0": 50,
+"rms": 3.658,
+"old_rule": false,
+"stratum": 1,
+"id": "w020"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "T3",
+"t0": 1960,
+"rms": 15.253,
+"old_rule": true,
+"stratum": 4,
+"id": "w021"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "T4",
+"t0": 2720,
+"rms": 19.221,
+"old_rule": true,
+"stratum": 4,
+"id": "w022"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "T6",
+"t0": 330,
+"rms": 15.521,
+"old_rule": true,
+"stratum": 4,
+"id": "w023"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "O2",
+"t0": 910,
+"rms": 1.826,
+"old_rule": false,
+"stratum": 0,
+"id": "w024"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "F4",
+"t0": 2990,
+"rms": 5.135,
+"old_rule": false,
+"stratum": 2,
+"id": "w025"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "T5",
+"t0": 1530,
+"rms": 10.654,
+"old_rule": false,
+"stratum": 3,
+"id": "w026"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "Fp2",
+"t0": 1200,
+"rms": 19.213,
+"old_rule": true,
+"stratum": 4,
+"id": "w027"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "Cz",
+"t0": 3300,
+"rms": 0.479,
+"old_rule": false,
+"stratum": 0,
+"id": "w028"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "T4",
+"t0": 1060,
+"rms": 25.413,
+"old_rule": true,
+"stratum": 4,
+"id": "w029"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "T4",
+"t0": 6490,
+"rms": 21.242,
+"old_rule": true,
+"stratum": 4,
+"id": "w030"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "C4",
+"t0": 830,
+"rms": 9.735,
+"old_rule": true,
+"stratum": 3,
+"id": "w031"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "T4",
+"t0": 6490,
+"rms": 21.242,
+"old_rule": true,
+"stratum": 4,
+"repeat_of": "w030",
+"id": "w032"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "F3",
+"t0": 950,
+"rms": 5.267,
+"old_rule": true,
+"stratum": 2,
+"id": "w033"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "F3",
+"t0": 10550,
+"rms": 5.426,
+"old_rule": false,
+"stratum": 2,
+"id": "w034"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "F3",
+"t0": 4140,
+"rms": 2.979,
+"old_rule": false,
+"stratum": 0,
+"id": "w035"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "T4",
+"t0": 13680,
+"rms": 3.693,
+"old_rule": false,
+"stratum": 1,
+"id": "w036"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "F7",
+"t0": 2020,
+"rms": 2.714,
+"old_rule": false,
+"stratum": 0,
+"repeat_of": "w218",
+"id": "w037"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "T6",
+"t0": 3400,
+"rms": 25.988,
+"old_rule": true,
+"stratum": 4,
+"id": "w038"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "Pz",
+"t0": 1980,
+"rms": 0.802,
+"old_rule": false,
+"stratum": 0,
+"id": "w039"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "F8",
+"t0": 220,
+"rms": 5.532,
+"old_rule": false,
+"stratum": 2,
+"repeat_of": "w116",
+"id": "w040"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "Fp2",
+"t0": 9080,
+"rms": 2.556,
+"old_rule": false,
+"stratum": 0,
+"id": "w041"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "F4",
+"t0": 380,
+"rms": 22.986,
+"old_rule": true,
+"stratum": 4,
+"id": "w042"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "T4",
+"t0": 2360,
+"rms": 21.685,
+"old_rule": true,
+"stratum": 4,
+"id": "w043"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "T4",
+"t0": 1060,
+"rms": 25.413,
+"old_rule": true,
+"stratum": 4,
+"repeat_of": "w029",
+"id": "w044"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "F4",
+"t0": 8730,
+"rms": 4.452,
+"old_rule": false,
+"stratum": 1,
+"id": "w045"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "T3",
+"t0": 1960,
+"rms": 15.253,
+"old_rule": true,
+"stratum": 4,
+"repeat_of": "w021",
+"id": "w046"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "Fp2",
+"t0": 1420,
+"rms": 8.566,
+"old_rule": true,
+"stratum": 3,
+"id": "w047"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "T4",
+"t0": 1530,
+"rms": 22.215,
+"old_rule": true,
+"stratum": 4,
+"id": "w048"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "Fp2",
+"t0": 1270,
+"rms": 6.877,
+"old_rule": true,
+"stratum": 2,
+"id": "w049"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "F8",
+"t0": 2840,
+"rms": 4.113,
+"old_rule": false,
+"stratum": 1,
+"id": "w050"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "F8",
+"t0": 2530,
+"rms": 4.222,
+"old_rule": true,
+"stratum": 1,
+"id": "w051"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "P4",
+"t0": 1110,
+"rms": 3.11,
+"old_rule": false,
+"stratum": 1,
+"id": "w052"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "F7",
+"t0": 1030,
+"rms": 5.923,
+"old_rule": true,
+"stratum": 2,
+"id": "w053"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "T6",
+"t0": 70,
+"rms": 2.572,
+"old_rule": false,
+"stratum": 0,
+"id": "w054"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "F3",
+"t0": 13150,
+"rms": 5.587,
+"old_rule": false,
+"stratum": 2,
+"id": "w055"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "Fp1",
+"t0": 400,
+"rms": 13.5,
+"old_rule": true,
+"stratum": 3,
+"id": "w056"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "T3",
+"t0": 980,
+"rms": 13.174,
+"old_rule": true,
+"stratum": 3,
+"id": "w057"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "O2",
+"t0": 13620,
+"rms": 2.893,
+"old_rule": false,
+"stratum": 0,
+"id": "w058"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "F7",
+"t0": 13700,
+"rms": 2.846,
+"old_rule": false,
+"stratum": 0,
+"id": "w059"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "C3",
+"t0": 1770,
+"rms": 4.878,
+"old_rule": true,
+"stratum": 1,
+"id": "w060"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "F7",
+"t0": 2830,
+"rms": 7.376,
+"old_rule": true,
+"stratum": 2,
+"id": "w061"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "C3",
+"t0": 3250,
+"rms": 1.247,
+"old_rule": false,
+"stratum": 0,
+"id": "w062"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "Fp2",
+"t0": 3380,
+"rms": 15.894,
+"old_rule": true,
+"stratum": 4,
+"id": "w063"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "T3",
+"t0": 2170,
+"rms": 8.131,
+"old_rule": true,
+"stratum": 3,
+"id": "w064"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "F3",
+"t0": 830,
+"rms": 8.797,
+"old_rule": true,
+"stratum": 3,
+"id": "w065"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "F3",
+"t0": 10050,
+"rms": 10.289,
+"old_rule": false,
+"stratum": 3,
+"id": "w066"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "Fp2",
+"t0": 3260,
+"rms": 6.252,
+"old_rule": false,
+"stratum": 2,
+"id": "w067"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "O2",
+"t0": 2070,
+"rms": 3.299,
+"old_rule": false,
+"stratum": 1,
+"id": "w068"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "F8",
+"t0": 100,
+"rms": 6.037,
+"old_rule": true,
+"stratum": 2,
+"id": "w069"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "P4",
+"t0": 10790,
+"rms": 6.835,
+"old_rule": false,
+"stratum": 2,
+"id": "w070"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "O1",
+"t0": 14190,
+"rms": 2.958,
+"old_rule": false,
+"stratum": 0,
+"id": "w071"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "F4",
+"t0": 640,
+"rms": 8.39,
+"old_rule": true,
+"stratum": 3,
+"id": "w072"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "C4",
+"t0": 50,
+"rms": 6.084,
+"old_rule": false,
+"stratum": 2,
+"id": "w073"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "F3",
+"t0": 1750,
+"rms": 5.175,
+"old_rule": true,
+"stratum": 2,
+"id": "w074"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "P3",
+"t0": 3600,
+"rms": 5.757,
+"old_rule": false,
+"stratum": 2,
+"id": "w075"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "T3",
+"t0": 13410,
+"rms": 15.941,
+"old_rule": false,
+"stratum": 4,
+"id": "w076"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "C3",
+"t0": 2800,
+"rms": 9.548,
+"old_rule": true,
+"stratum": 3,
+"id": "w077"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "Fp1",
+"t0": 2460,
+"rms": 17.105,
+"old_rule": true,
+"stratum": 4,
+"id": "w078"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "F7",
+"t0": 1430,
+"rms": 4.454,
+"old_rule": true,
+"stratum": 1,
+"id": "w079"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "F4",
+"t0": 1370,
+"rms": 2.975,
+"old_rule": true,
+"stratum": 0,
+"id": "w080"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "Fp2",
+"t0": 14140,
+"rms": 2.328,
+"old_rule": false,
+"stratum": 0,
+"id": "w081"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "C4",
+"t0": 1530,
+"rms": 2.937,
+"old_rule": false,
+"stratum": 0,
+"id": "w082"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "T3",
+"t0": 2940,
+"rms": 15.786,
+"old_rule": false,
+"stratum": 4,
+"id": "w083"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "F8",
+"t0": 1010,
+"rms": 3.034,
+"old_rule": true,
+"stratum": 1,
+"id": "w084"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "Cz",
+"t0": 1910,
+"rms": 0.341,
+"old_rule": false,
+"stratum": 0,
+"id": "w085"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "T6",
+"t0": 3450,
+"rms": 3.727,
+"old_rule": true,
+"stratum": 1,
+"id": "w086"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "T3",
+"t0": 130,
+"rms": 8.436,
+"old_rule": true,
+"stratum": 3,
+"id": "w087"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "F4",
+"t0": 890,
+"rms": 5.15,
+"old_rule": false,
+"stratum": 2,
+"id": "w088"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "O2",
+"t0": 12150,
+"rms": 5.455,
+"old_rule": false,
+"stratum": 2,
+"id": "w089"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "F8",
+"t0": 2450,
+"rms": 1.475,
+"old_rule": false,
+"stratum": 0,
+"id": "w090"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "T3",
+"t0": 5650,
+"rms": 17.416,
+"old_rule": false,
+"stratum": 4,
+"id": "w091"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "C4",
+"t0": 10190,
+"rms": 7.307,
+"old_rule": false,
+"stratum": 2,
+"id": "w092"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "P4",
+"t0": 1720,
+"rms": 2.789,
+"old_rule": false,
+"stratum": 0,
+"id": "w093"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "Pz",
+"t0": 2860,
+"rms": 0.802,
+"old_rule": false,
+"stratum": 0,
+"id": "w094"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "Cz",
+"t0": 1380,
+"rms": 0.326,
+"old_rule": false,
+"stratum": 0,
+"id": "w095"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "Fp1",
+"t0": 640,
+"rms": 7.961,
+"old_rule": false,
+"stratum": 2,
+"id": "w096"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "P3",
+"t0": 2500,
+"rms": 17.43,
+"old_rule": true,
+"stratum": 4,
+"id": "w097"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "C3",
+"t0": 2090,
+"rms": 4.253,
+"old_rule": true,
+"stratum": 1,
+"id": "w098"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "P4",
+"t0": 490,
+"rms": 4.599,
+"old_rule": true,
+"stratum": 1,
+"id": "w099"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "F7",
+"t0": 200,
+"rms": 16.29,
+"old_rule": true,
+"stratum": 4,
+"id": "w100"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "F4",
+"t0": 7470,
+"rms": 7.823,
+"old_rule": false,
+"stratum": 2,
+"id": "w101"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "T4",
+"t0": 7250,
+"rms": 30.232,
+"old_rule": true,
+"stratum": 4,
+"id": "w102"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "F8",
+"t0": 2890,
+"rms": 7.79,
+"old_rule": true,
+"stratum": 2,
+"repeat_of": "w149",
+"id": "w103"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "F7",
+"t0": 2120,
+"rms": 10.707,
+"old_rule": true,
+"stratum": 3,
+"repeat_of": "w129",
+"id": "w104"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "T3",
+"t0": 560,
+"rms": 11.08,
+"old_rule": true,
+"stratum": 3,
+"repeat_of": "w194",
+"id": "w105"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "Fp2",
+"t0": 7730,
+"rms": 7.251,
+"old_rule": false,
+"stratum": 2,
+"id": "w106"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "Fp2",
+"t0": 8980,
+"rms": 27.722,
+"old_rule": true,
+"stratum": 4,
+"id": "w107"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "T4",
+"t0": 4590,
+"rms": 18.008,
+"old_rule": true,
+"stratum": 4,
+"id": "w108"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "C3",
+"t0": 2160,
+"rms": 5.164,
+"old_rule": false,
+"stratum": 2,
+"id": "w109"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "T3",
+"t0": 3090,
+"rms": 15.515,
+"old_rule": true,
+"stratum": 4,
+"id": "w110"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "Fp2",
+"t0": 1570,
+"rms": 3.571,
+"old_rule": false,
+"stratum": 1,
+"id": "w111"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "C4",
+"t0": 3580,
+"rms": 3.145,
+"old_rule": false,
+"stratum": 1,
+"id": "w112"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "F8",
+"t0": 10160,
+"rms": 2.495,
+"old_rule": false,
+"stratum": 0,
+"id": "w113"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "T3",
+"t0": 510,
+"rms": 10.552,
+"old_rule": true,
+"stratum": 3,
+"repeat_of": "w128",
+"id": "w114"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "F8",
+"t0": 1090,
+"rms": 3.758,
+"old_rule": true,
+"stratum": 1,
+"repeat_of": "w176",
+"id": "w115"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "F8",
+"t0": 220,
+"rms": 5.532,
+"old_rule": false,
+"stratum": 2,
+"id": "w116"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "F3",
+"t0": 4620,
+"rms": 2.509,
+"old_rule": false,
+"stratum": 0,
+"id": "w117"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "C4",
+"t0": 2720,
+"rms": 8.342,
+"old_rule": true,
+"stratum": 3,
+"id": "w118"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "Fp2",
+"t0": 12370,
+"rms": 11.692,
+"old_rule": false,
+"stratum": 3,
+"id": "w119"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "F7",
+"t0": 7730,
+"rms": 4.339,
+"old_rule": false,
+"stratum": 1,
+"id": "w120"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "F7",
+"t0": 4990,
+"rms": 4.304,
+"old_rule": false,
+"stratum": 1,
+"id": "w121"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "T5",
+"t0": 3420,
+"rms": 11.291,
+"old_rule": false,
+"stratum": 3,
+"id": "w122"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "T3",
+"t0": 2040,
+"rms": 12.05,
+"old_rule": true,
+"stratum": 3,
+"id": "w123"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "F4",
+"t0": 2400,
+"rms": 3.576,
+"old_rule": true,
+"stratum": 1,
+"id": "w124"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "T3",
+"t0": 10980,
+"rms": 15.46,
+"old_rule": true,
+"stratum": 4,
+"id": "w125"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "Fp2",
+"t0": 12190,
+"rms": 9.575,
+"old_rule": false,
+"stratum": 3,
+"id": "w126"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "F8",
+"t0": 2390,
+"rms": 6.819,
+"old_rule": true,
+"stratum": 2,
+"id": "w127"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "T3",
+"t0": 510,
+"rms": 10.552,
+"old_rule": true,
+"stratum": 3,
+"id": "w128"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "F7",
+"t0": 2120,
+"rms": 10.707,
+"old_rule": true,
+"stratum": 3,
+"id": "w129"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "Fp2",
+"t0": 540,
+"rms": 10.871,
+"old_rule": true,
+"stratum": 3,
+"id": "w130"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "T3",
+"t0": 2990,
+"rms": 18.39,
+"old_rule": true,
+"stratum": 4,
+"id": "w131"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "P3",
+"t0": 1330,
+"rms": 3.468,
+"old_rule": true,
+"stratum": 1,
+"id": "w132"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "T5",
+"t0": 700,
+"rms": 37.228,
+"old_rule": true,
+"stratum": 4,
+"id": "w133"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "F7",
+"t0": 2400,
+"rms": 3.124,
+"old_rule": false,
+"stratum": 1,
+"id": "w134"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "T3",
+"t0": 2300,
+"rms": 3.577,
+"old_rule": false,
+"stratum": 1,
+"id": "w135"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "C3",
+"t0": 3210,
+"rms": 1.465,
+"old_rule": false,
+"stratum": 0,
+"id": "w136"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "O2",
+"t0": 3130,
+"rms": 2.771,
+"old_rule": false,
+"stratum": 0,
+"id": "w137"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "T5",
+"t0": 4190,
+"rms": 18.167,
+"old_rule": true,
+"stratum": 4,
+"repeat_of": "w148",
+"id": "w138"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "Fp1",
+"t0": 8270,
+"rms": 11.798,
+"old_rule": false,
+"stratum": 3,
+"id": "w139"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "F4",
+"t0": 3290,
+"rms": 4.472,
+"old_rule": false,
+"stratum": 1,
+"id": "w140"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "Fp2",
+"t0": 1060,
+"rms": 5.594,
+"old_rule": true,
+"stratum": 2,
+"id": "w141"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "T6",
+"t0": 1050,
+"rms": 1.653,
+"old_rule": false,
+"stratum": 0,
+"id": "w142"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "F7",
+"t0": 13750,
+"rms": 2.997,
+"old_rule": false,
+"stratum": 0,
+"id": "w143"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "T5",
+"t0": 2050,
+"rms": 12.79,
+"old_rule": true,
+"stratum": 3,
+"id": "w144"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "P3",
+"t0": 2570,
+"rms": 5.765,
+"old_rule": true,
+"stratum": 2,
+"id": "w145"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "F4",
+"t0": 2070,
+"rms": 2.631,
+"old_rule": true,
+"stratum": 0,
+"id": "w146"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "T3",
+"t0": 690,
+"rms": 9.172,
+"old_rule": true,
+"stratum": 3,
+"id": "w147"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "T5",
+"t0": 4190,
+"rms": 18.167,
+"old_rule": true,
+"stratum": 4,
+"id": "w148"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "F8",
+"t0": 2890,
+"rms": 7.79,
+"old_rule": true,
+"stratum": 2,
+"id": "w149"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "Pz",
+"t0": 2090,
+"rms": 0.811,
+"old_rule": false,
+"stratum": 0,
+"id": "w150"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "F7",
+"t0": 460,
+"rms": 15.883,
+"old_rule": true,
+"stratum": 4,
+"id": "w151"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "P4",
+"t0": 2780,
+"rms": 20.593,
+"old_rule": true,
+"stratum": 4,
+"repeat_of": "w186",
+"id": "w152"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "F3",
+"t0": 6610,
+"rms": 9.651,
+"old_rule": false,
+"stratum": 3,
+"id": "w153"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "T4",
+"t0": 1300,
+"rms": 8.258,
+"old_rule": true,
+"stratum": 3,
+"id": "w154"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "Fp2",
+"t0": 10380,
+"rms": 2.326,
+"old_rule": false,
+"stratum": 0,
+"id": "w155"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "Pz",
+"t0": 2090,
+"rms": 0.811,
+"old_rule": false,
+"stratum": 0,
+"repeat_of": "w150",
+"id": "w156"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "Pz",
+"t0": 710,
+"rms": 8.153,
+"old_rule": true,
+"stratum": 3,
+"repeat_of": "w216",
+"id": "w157"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "F8",
+"t0": 750,
+"rms": 5.453,
+"old_rule": false,
+"stratum": 2,
+"id": "w158"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "T5",
+"t0": 1430,
+"rms": 5.346,
+"old_rule": true,
+"stratum": 2,
+"id": "w159"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "T5",
+"t0": 1530,
+"rms": 6.735,
+"old_rule": false,
+"stratum": 2,
+"id": "w160"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "F8",
+"t0": 2160,
+"rms": 2.779,
+"old_rule": false,
+"stratum": 0,
+"id": "w161"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "C3",
+"t0": 2260,
+"rms": 2.629,
+"old_rule": false,
+"stratum": 0,
+"id": "w162"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "T4",
+"t0": 3030,
+"rms": 9.39,
+"old_rule": true,
+"stratum": 3,
+"id": "w163"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "C3",
+"t0": 460,
+"rms": 6.41,
+"old_rule": true,
+"stratum": 2,
+"id": "w164"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "T3",
+"t0": 470,
+"rms": 7.094,
+"old_rule": true,
+"stratum": 2,
+"id": "w165"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "O1",
+"t0": 6520,
+"rms": 5.278,
+"old_rule": false,
+"stratum": 2,
+"id": "w166"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "F4",
+"t0": 3130,
+"rms": 5.439,
+"old_rule": false,
+"stratum": 2,
+"id": "w167"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "F3",
+"t0": 980,
+"rms": 5.822,
+"old_rule": true,
+"stratum": 2,
+"id": "w168"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "F3",
+"t0": 1370,
+"rms": 15.119,
+"old_rule": true,
+"stratum": 4,
+"id": "w169"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "T6",
+"t0": 3000,
+"rms": 6.29,
+"old_rule": false,
+"stratum": 2,
+"id": "w170"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "Fp2",
+"t0": 1490,
+"rms": 15.92,
+"old_rule": true,
+"stratum": 4,
+"id": "w171"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "T4",
+"t0": 870,
+"rms": 12.729,
+"old_rule": true,
+"stratum": 3,
+"id": "w172"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "F4",
+"t0": 13270,
+"rms": 4.639,
+"old_rule": false,
+"stratum": 1,
+"id": "w173"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "C4",
+"t0": 1880,
+"rms": 4.229,
+"old_rule": false,
+"stratum": 1,
+"id": "w174"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "F7",
+"t0": 2260,
+"rms": 4.125,
+"old_rule": false,
+"stratum": 1,
+"id": "w175"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "F8",
+"t0": 1090,
+"rms": 3.758,
+"old_rule": true,
+"stratum": 1,
+"id": "w176"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "C3",
+"t0": 11580,
+"rms": 3.425,
+"old_rule": false,
+"stratum": 1,
+"id": "w177"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "F8",
+"t0": 5650,
+"rms": 8.408,
+"old_rule": false,
+"stratum": 3,
+"id": "w178"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "T6",
+"t0": 950,
+"rms": 15.037,
+"old_rule": true,
+"stratum": 4,
+"id": "w179"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "F7",
+"t0": 1370,
+"rms": 4.304,
+"old_rule": false,
+"stratum": 1,
+"id": "w180"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "O2",
+"t0": 1450,
+"rms": 3.346,
+"old_rule": false,
+"stratum": 1,
+"id": "w181"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "T6",
+"t0": 3580,
+"rms": 3.653,
+"old_rule": false,
+"stratum": 1,
+"id": "w182"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "F7",
+"t0": 2500,
+"rms": 0.883,
+"old_rule": false,
+"stratum": 0,
+"id": "w183"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "O2",
+"t0": 3130,
+"rms": 2.771,
+"old_rule": false,
+"stratum": 0,
+"repeat_of": "w137",
+"id": "w184"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "O2",
+"t0": 140,
+"rms": 4.552,
+"old_rule": false,
+"stratum": 1,
+"id": "w185"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "P4",
+"t0": 2780,
+"rms": 20.593,
+"old_rule": true,
+"stratum": 4,
+"id": "w186"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "O1",
+"t0": 1450,
+"rms": 5.269,
+"old_rule": false,
+"stratum": 2,
+"id": "w187"
+},
+{
+"record": "chbmit/chb01/chb01_01.edf",
+"channel": "T3",
+"t0": 1210,
+"rms": 17.587,
+"old_rule": true,
+"stratum": 4,
+"id": "w188"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "Fp1",
+"t0": 1480,
+"rms": 8.696,
+"old_rule": true,
+"stratum": 3,
+"id": "w189"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "T3",
+"t0": 2080,
+"rms": 13.549,
+"old_rule": true,
+"stratum": 3,
+"id": "w190"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "T4",
+"t0": 2510,
+"rms": 4.057,
+"old_rule": false,
+"stratum": 1,
+"id": "w191"
+},
+{
+"record": "siena/PN03/PN03-2.edf",
+"channel": "Fp2",
+"t0": 460,
+"rms": 6.207,
+"old_rule": true,
+"stratum": 2,
+"id": "w192"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "Fp1",
+"t0": 1740,
+"rms": 20.726,
+"old_rule": true,
+"stratum": 4,
+"id": "w193"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "T3",
+"t0": 560,
+"rms": 11.08,
+"old_rule": true,
+"stratum": 3,
+"id": "w194"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "F8",
+"t0": 3240,
+"rms": 18.814,
+"old_rule": true,
+"stratum": 4,
+"id": "w195"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "T6",
+"t0": 950,
+"rms": 22.871,
+"old_rule": true,
+"stratum": 4,
+"id": "w196"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "Fz",
+"t0": 2280,
+"rms": 1.813,
+"old_rule": false,
+"stratum": 0,
+"id": "w197"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "C3",
+"t0": 480,
+"rms": 1.855,
+"old_rule": false,
+"stratum": 0,
+"id": "w198"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "P4",
+"t0": 2500,
+"rms": 19.433,
+"old_rule": true,
+"stratum": 4,
+"id": "w199"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "O1",
+"t0": 9010,
+"rms": 4.345,
+"old_rule": false,
+"stratum": 1,
+"id": "w200"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "C3",
+"t0": 3150,
+"rms": 6.274,
+"old_rule": true,
+"stratum": 2,
+"id": "w201"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "P3",
+"t0": 3200,
+"rms": 4.824,
+"old_rule": false,
+"stratum": 1,
+"id": "w202"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "F3",
+"t0": 950,
+"rms": 5.267,
+"old_rule": true,
+"stratum": 2,
+"repeat_of": "w033",
+"id": "w203"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "F3",
+"t0": 2550,
+"rms": 13.439,
+"old_rule": true,
+"stratum": 3,
+"id": "w204"
+},
+{
+"record": "chbmit/chb02/chb02_01.edf",
+"channel": "C3",
+"t0": 2150,
+"rms": 3.44,
+"old_rule": false,
+"stratum": 1,
+"id": "w205"
+},
+{
+"record": "chbmit/chb06/chb06_01.edf",
+"channel": "Fp1",
+"t0": 250,
+"rms": 2.971,
+"old_rule": false,
+"stratum": 0,
+"id": "w206"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "C3",
+"t0": 3250,
+"rms": 1.247,
+"old_rule": false,
+"stratum": 0,
+"repeat_of": "w062",
+"id": "w207"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "P4",
+"t0": 2180,
+"rms": 2.764,
+"old_rule": false,
+"stratum": 0,
+"id": "w208"
+},
+{
+"record": "chbmit/chb08/chb08_02.edf",
+"channel": "T6",
+"t0": 1890,
+"rms": 14.187,
+"old_rule": true,
+"stratum": 3,
+"id": "w209"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "Fp2",
+"t0": 8780,
+"rms": 16.353,
+"old_rule": true,
+"stratum": 4,
+"id": "w210"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "T4",
+"t0": 4900,
+"rms": 13.2,
+"old_rule": false,
+"stratum": 3,
+"id": "w211"
+},
+{
+"record": "siena/PN01/PN01-1.edf",
+"channel": "Fp2",
+"t0": 1200,
+"rms": 19.213,
+"old_rule": true,
+"stratum": 4,
+"repeat_of": "w027",
+"id": "w212"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "F8",
+"t0": 1010,
+"rms": 3.034,
+"old_rule": true,
+"stratum": 1,
+"repeat_of": "w084",
+"id": "w213"
+},
+{
+"record": "chbmit/chb06/chb06_05.edf",
+"channel": "O1",
+"t0": 11010,
+"rms": 3.706,
+"old_rule": false,
+"stratum": 1,
+"id": "w214"
+},
+{
+"record": "chbmit/chb06/chb06_13.edf",
+"channel": "T4",
+"t0": 12070,
+"rms": 25.511,
+"old_rule": true,
+"stratum": 4,
+"id": "w215"
+},
+{
+"record": "siena/PN03/PN03-1.edf",
+"channel": "Pz",
+"t0": 710,
+"rms": 8.153,
+"old_rule": true,
+"stratum": 3,
+"id": "w216"
+},
+{
+"record": "chbmit/chb05/chb05_01.edf",
+"channel": "O1",
+"t0": 3050,
+"rms": 2.69,
+"old_rule": false,
+"stratum": 0,
+"id": "w217"
+},
+{
+"record": "chbmit/chb06/chb06_18.edf",
+"channel": "F7",
+"t0": 2020,
+"rms": 2.714,
+"old_rule": false,
+"stratum": 0,
+"id": "w218"
+},
+{
+"record": "chbmit/chb03/chb03_01.edf",
+"channel": "F4",
+"t0": 2990,
+"rms": 5.135,
+"old_rule": false,
+"stratum": 2,
+"repeat_of": "w025",
+"id": "w219"
+}
+]
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Разметка мышечного шума</title>
+<style>body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1000px;padding:12px 16px;background:#fff;color:#16202a}
+button{font:inherit;padding:10px 16px;border:1px solid #b8c0ca;border-radius:8px;background:#eef1f4;cursor:pointer;margin:4px 6px 4px 0}
+button[aria-pressed=true]{background:#1b5fd1;color:#fff}canvas{width:100%;display:block;border:1px solid #d6dce3;border-radius:6px}
+textarea{width:100%;height:120px}.n{color:#56626f;font-size:13px}input{font:inherit;padding:6px}</style></head><body>
+<h2 id="h"></h2><p class="n" id="help"></p><p><button id="lru">RU</button><button id="luz">UZ</button> <span id="rl"></span> <input id="rater" size="8" maxlength="12"></p>
+<p id="pos"></p><canvas id="c"></canvas>
+<p><button id="a1"></button><button id="a0"></button><button id="au"></button></p>
+<p><button id="prev"></button><button id="next"></button><button id="exp"></button></p><textarea id="out" hidden readonly></textarea>
+<p class="n">Data: CHB-MIT Scalp EEG Database (PhysioNet, ODC-BY 1.0); Siena Scalp EEG Database (PhysioNet, CC BY 4.0). Filtered for display (1–70 Hz, mains notch).</p>
+<script>
+const D=/*DATA*/null;
+const T={ru:{h:'Разметка мышечного шума',help:'Оцените только выделенный (красный) канал за показанные 10 с: есть ли в нём заметный мышечный шум (частые нерегулярные острые колебания, «мохнатая» линия)? Остальные каналы — для контекста. Клавиши: 1 — да, 2 — нет, 3 — не уверен, ← → — переход. Отвечайте на всё, затем нажмите «Сохранить ответы» и отправьте файл.',rl:'Ваши инициалы:',a1:'1 · Мышечный шум',a0:'2 · Нет',au:'3 · Не уверен',prev:'← Назад',next:'Вперёд →',exp:'Сохранить ответы',pos:(i,n,k)=>`Фрагмент ${i} из ${n} · отмечено ${k}`,sec:'с'},
+uz:{h:'Mushak shovqinini belgilash',help:'Faqat ajratilgan (qizil) kanalni 10 s davomida baholang: unda sezilarli mushak shovqini (tez-tez, tartibsiz o‘tkir tebranishlar, «paxmoq» chiziq) bormi? Qolgan kanallar kontekst uchun. Tugmalar: 1 — ha, 2 — yo‘q, 3 — ishonchim komil emas, ← → — o‘tish. Hammasiga javob bering, so‘ng «Javoblarni saqlash» tugmasini bosing va faylni yuboring.',rl:'Ism bosh harflari:',a1:'1 · Mushak shovqini',a0:'2 · Yo‘q',au:'3 · Ishonchim komil emas',prev:'← Orqaga',next:'Oldinga →',exp:'Javoblarni saqlash',pos:(i,n,k)=>`Parcha ${i} / ${n} · belgilandi ${k}`,sec:'s'}};
+const $=id=>document.getElementById(id);let lang='ru',i=0,ans={},rater='';
+try{const s=JSON.parse(localStorage.getItem('ann149_'+D.pack)||'{}');ans=s.ans||{};rater=s.rater||'';i=Math.min(s.i||0,D.items.length-1)}catch(e){}
+const save=()=>{try{localStorage.setItem('ann149_'+D.pack,JSON.stringify({ans,rater,i}))}catch(e){}};
+const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);return new Int16Array(u.buffer)};
+function draw(){const L=T[lang],it=D.items[i],n=it.ch.length,cv=$('c'),W=cv.clientWidth||900,row=Math.max(70,Math.min(110,W/9)),H=n*row+22,d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+ const lab=44,X=W-lab-4;c.font='11px system-ui';c.fillStyle='#56626f';for(let s=0;s<=10;s++){const x=lab+X*s/10;c.fillStyle='#e6e9ed';c.fillRect(x,0,1,H-18);c.fillStyle='#56626f';c.fillText(s+' '+L.sec,Math.min(x-6,W-22),H-6)}
+ it.ch.forEach((name,k)=>{const y=dec(it.x[k]),mid=k*row+row/2,sc=row/(2*it.half),t=name===it.target;c.fillStyle=t?'#d62728':'#56626f';c.fillText(name,4,mid+4);c.strokeStyle=t?'#d62728':'#33414f';c.lineWidth=t?1.1:.7;c.beginPath();for(let j=0;j<y.length;j++){const px=lab+X*j/(y.length-1),py=mid-Math.max(-it.half,Math.min(it.half,y[j]/10))*sc;j?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()});
+ c.fillStyle='#16202a';c.fillRect(W-12,4,2,row/2);c.textAlign='right';c.fillText(Math.round(it.half/2)+' µV',W-16,14);c.textAlign='left'}
+function show(){const L=T[lang];document.documentElement.lang=lang;$('h').textContent=L.h;$('help').textContent=L.help;$('rl').textContent=L.rl;$('rater').value=rater;['a1','a0','au','prev','next','exp'].forEach(k=>$(k).textContent=L[k]);
+ $('lru').setAttribute('aria-pressed',lang==='ru');$('luz').setAttribute('aria-pressed',lang==='uz');const id=D.items[i].id;[['a1','yes'],['a0','no'],['au','unsure']].forEach(([b,v])=>$(b).setAttribute('aria-pressed',ans[id]===v));$('pos').textContent=L.pos(i+1,D.items.length,Object.keys(ans).length);draw()}
+const go=k=>{i=Math.max(0,Math.min(D.items.length-1,k));save();show()};const mark=v=>{ans[D.items[i].id]=v;save();if(i<D.items.length-1)go(i+1);else show()};
+$('a1').onclick=()=>mark('yes');$('a0').onclick=()=>mark('no');$('au').onclick=()=>mark('unsure');$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('lru').onclick=()=>{lang='ru';show()};$('luz').onclick=()=>{lang='uz';show()};$('rater').oninput=e=>{rater=e.target.value;save()};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;({1:()=>mark('yes'),2:()=>mark('no'),3:()=>mark('unsure'),ArrowLeft:()=>go(i-1),ArrowRight:()=>go(i+1)})[e.key]?.()});
+$('exp').onclick=()=>{const txt=JSON.stringify({pack:D.pack,rater,answers:ans});$('out').hidden=false;$('out').value=txt;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='hf_answers_'+(rater||'x')+'.json';document.body.appendChild(a);a.click();a.remove()};
+addEventListener('resize',draw);show();
+</script></body></html>
