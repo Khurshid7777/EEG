@@ -75,3 +75,18 @@ def test_artefacts_and_montage_are_warnings(configs):
 def test_unexplained_symptoms(configs):
     cl = {"rows": [{"symptom": "a", "verdict": "supports"}, {"symptom": "b", "verdict": "no_eeg_correlate"}]}
     assert case(configs, symptoms=cl)["unexplained_symptoms"] == ["b"]
+
+
+def test_symptom_match_resting_only_on_discharge_marks_is_flagged(configs):
+    cl = {"rows": [{"symptom": "a", "verdict": "supports", "evidence": ["центральная L: spike×8"]},
+                   {"symptom": "b", "verdict": "supports", "evidence": ["височная L: lpds×2, spike×1"]}]}
+    rows = case(configs, symptoms=cl)["clinic"]["rows"]
+    assert rows[0]["only_failed"] is True and rows[1]["only_failed"] is False
+
+
+def test_verdict_statistics_are_kept_apart_from_the_verdict(configs):
+    r = result()
+    r["report"]["impression"] = {"ru": "Заключение: y. (Разделение «норма/отклонения»: 0.72.)", "uz": "Xulosa: y. (Rutin EEGda 0.72.)"}
+    c = build_case(r, load_dictionary(), configs.thresholds)
+    assert c["verdict"] == {"ru": "Заключение: y.", "uz": "Xulosa: y."}
+    assert c["verdict_basis"]["ru"].startswith("(Разделение") and c["verdict_basis"]["uz"].startswith("(Rutin")

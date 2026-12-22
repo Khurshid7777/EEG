@@ -33,14 +33,18 @@ def _decimate(x: np.ndarray, fs: float) -> np.ndarray:
     return resample_poly(y, up // g, down // g, axis=-1)
 
 
-def _segments_plan(duration_s: float, events: Sequence[Mapping], per_s_bytes: float, budget: int, seg_s: float = 30.0) -> list[tuple[float, float]]:
+def _segments_plan(duration_s: float, events: Sequence[Mapping], per_s_bytes: float, budget: int, seg_s: float = 30.0,
+                   must: Sequence[float] = ()) -> list[tuple[float, float]]:
     """Whole record if it fits the budget; otherwise segments around events (by confidence) plus evenly spaced coverage."""
     if duration_s * per_s_bytes <= budget:
         return [(0.0, duration_s)]
     n_total = max(1, int(budget // (seg_s * per_s_bytes)))
     segs: list[tuple[float, float]] = []
+    for t in list(must)[:n_total]:                                      # moments another view links to
+        a = max(0.0, min(duration_s - seg_s, float(t) - seg_s / 2))
+        segs.append((a, a + seg_s))
     ev = sorted((e for e in events if e.get("t0") is not None), key=lambda e: -float(e.get("conf", 0)))
-    for e in ev[: n_total // 2]:
+    for e in ev[: max(0, min(n_total // 2, n_total - len(segs)))]:
         a = max(0.0, min(duration_s - seg_s, float(e["t0"]) - seg_s / 2))
         segs.append((a, a + seg_s))
     rest = n_total - len(segs)
@@ -59,7 +63,8 @@ def _segments_plan(duration_s: float, events: Sequence[Mapping], per_s_bytes: fl
     return [(a, b) for a, b in merged]
 
 
-def raw_segments(signal: np.ndarray, channels: Sequence[str], fs: float, events: Sequence[Mapping] = (), budget_bytes: int = 2_000_000) -> dict | None:
+def raw_segments(signal: np.ndarray, channels: Sequence[str], fs: float, events: Sequence[Mapping] = (), budget_bytes: int = 2_000_000,
+                 must: Sequence[float] = ()) -> dict | None:
     """Decimated int16 traces of the standard electrodes (recorded reference) for the segments that fit ``budget_bytes``."""
     idx = usable_channels(signal, channels)
     if len(idx) < 3:
@@ -70,7 +75,7 @@ def raw_segments(signal: np.ndarray, channels: Sequence[str], fs: float, events:
     per_s = len(order) * RAW_FS * 2.0 * 4.0 / 3.0                       # int16 bytes -> base64 bytes
     fs = float(fs)
     dur = float(signal.shape[1] / fs)
-    plan = _segments_plan(dur, events, per_s, budget_bytes)
+    plan = _segments_plan(dur, events, per_s, budget_bytes, must=must)
     segs = []
     margin = 2.0
     for a, b in plan:

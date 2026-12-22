@@ -11,21 +11,22 @@ from .regional_view import _event_regions
 MIN_AGE_YEARS = 18
 MINOR_CONF = 0.5                      # display grouping only, not a detection threshold
 NEVER_MINOR = ("periodic", "ictal", "suppression")
-SURGEON_MISSING = ["МРТ", "видео приступов", "нейропсихологическое обследование"]
+SURGEON_MISSING = [{"ru": "МРТ", "uz": "MRT"}, {"ru": "видео приступов", "uz": "xurujlar videosi"},
+                   {"ru": "нейропсихологическое обследование", "uz": "neyropsixologik tekshiruv"}]
 _SIDE = {"left": "L", "right": "R", "bilateral": "both"}
 
 
-def _unsupported(rec: Mapping, thresholds) -> str | None:
+def _unsupported(rec: Mapping, thresholds) -> dict | None:
     p, ctx = rec.get("patient") or {}, rec.get("context") or {}
     age = p.get("age_years")
     if p.get("postmenstrual_age_weeks") is not None:
-        return "новорождённые не поддерживаются"
+        return {"ru": "новорождённые не поддерживаются", "uz": "yangi tug‘ilganlar qo‘llab-quvvatlanmaydi"}
     if age is None:
-        return "возраст не указан"
+        return {"ru": "возраст не указан", "uz": "yosh ko‘rsatilmagan"}
     if age < MIN_AGE_YEARS:
-        return "пациент младше 18 лет"
+        return {"ru": "пациент младше 18 лет", "uz": "bemor 18 yoshdan kichik"}
     if not is_routine_recording(rec.get("duration_s") or 0, thresholds, ctx.get("recording_setting")):
-        return "это не рутинная ЭЭГ"
+        return {"ru": "это не рутинная ЭЭГ", "uz": "bu rutin EEG emas"}
     return None
 
 
@@ -36,10 +37,31 @@ def _side(e: Mapping) -> str:
     return _SIDE.get((e.get("localization") or {}).get("lateralization"), "none")
 
 
+_BASIS = {"ru": (" (Разделение", " (Заключение сформировано"), "uz": (" (Rutin EEG", " (Xulosa qoidalar")}
+
+
+def _split_verdict(imp: Mapping | None) -> tuple[dict | None, dict | None]:
+    """The protocol text = conclusion + how well such conclusions were checked; both are kept."""
+    if not imp:
+        return None, None
+    main, basis = {}, {}
+    for lang, marks in _BASIS.items():
+        text = imp.get(lang) or ""
+        cut = min((i for i in (text.find(m) for m in marks) if i >= 0), default=len(text))
+        main[lang], basis[lang] = text[:cut], text[cut:].strip()
+    return main, basis if any(basis.values()) else None
+
+
+def _only_failed(row: Mapping, failed: set) -> bool:
+    """True when every piece of EEG evidence of a symptom row is a detector that failed validation."""
+    codes = [c.split("×")[0].strip() for ev in row.get("evidence") or [] for c in ev.split(":", 1)[-1].split(",")]
+    return bool(codes) and all(c in failed for c in codes)
+
+
 def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     rec = result_json.get("recording") or {}
     reason = _unsupported(rec, thresholds)
-    case = {"supported": reason is None, "unsupported_reason": reason, "blocked_reason": None,
+    case = {"supported": reason is None, "unsupported_reason": reason, "blocked_reason": None, "verdict_basis": None,
             "critical": list(result_json.get("critical_findings") or []), "verdict": None, "warnings": [],
             "findings": [], "minor": [], "unexplained_symptoms": [], "clinic": None, "surgeon_missing": list(SURGEON_MISSING),
             "asymmetry": (result_json.get("features") or {}).get("asymmetry_by_pair"),
@@ -48,22 +70,22 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
         return case
     flags = (rec.get("quality") or {}).get("flags") or []
     if any(f.startswith("insufficient_eeg_channels:") for f in flags):
-        case["blocked_reason"] = "мало ЭЭГ-отведений"
+        case["blocked_reason"] = {"ru": "мало ЭЭГ-отведений", "uz": "EEG kanallari kam"}
     elif any(f.startswith("amplitude_implausible:") for f in flags):
-        case["blocked_reason"] = "неправдоподобная амплитуда сигнала (ошибка файла или крайнее подавление)"
+        case["blocked_reason"] = {"ru": "неправдоподобная амплитуда сигнала (ошибка файла или крайнее подавление)", "uz": "signal amplitudasi haqiqatga to‘g‘ri kelmaydi (fayl xatosi yoki o‘ta bostirilish)"}
     else:
-        case["verdict"] = (result_json.get("report") or {}).get("impression")
+        case["verdict"], case["verdict_basis"] = _split_verdict((result_json.get("report") or {}).get("impression"))
 
     events = result_json.get("events") or []
     if (result_json.get("montage_check") or {}).get("suspect"):
-        case["warnings"].append("Возможно, перепутаны подписи электродов (монтаж).")
+        case["warnings"].append({"ru": "Возможно, перепутаны подписи электродов (монтаж).", "uz": "Elektrod nomlari chalkashgan bo‘lishi mumkin (montaj)."})
     if "digitized_from_image" in flags:
-        case["warnings"].append("Сигнал восстановлен из изображения: только для просмотра.")
+        case["warnings"].append({"ru": "Сигнал восстановлен из изображения: только для просмотра.", "uz": "Signal rasmdan tiklangan: faqat ko‘rish uchun."})
     if ((result_json.get("regional") or {}).get("artefact_window_fraction") or 0) > 0.5:
-        case["warnings"].append("Больше половины записи занято артефактами.")
+        case["warnings"].append({"ru": "Больше половины записи занято артефактами.", "uz": "Yozuvning yarmidan ko‘pi artefakt."})
     n_art = sum(bool(e.get("is_artifact_hypothesis")) or e.get("code") == "ecg_artifact" for e in events)
     if n_art:
-        case["warnings"].append(f"Отметки, похожие на артефакт: {n_art}.")
+        case["warnings"].append({"ru": f"Отметки, похожие на артефакт: {n_art}.", "uz": f"Artefaktga o‘xshash belgilar: {n_art}."})
 
     groups: dict[tuple[str, str], list] = {}
     for e in events:
@@ -84,7 +106,8 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
 
     clinic = result_json.get("clinico_eeg")
     if clinic:
-        case["clinic"] = clinic
+        failed = {c for c, e in (dictionary.get("entries") or {}).items() if e["reliability"] == "failed"}
+        case["clinic"] = {**clinic, "rows": [{**r, "only_failed": _only_failed(r, failed)} for r in clinic.get("rows", [])]}
         case["unexplained_symptoms"] = [r["symptom"] for r in clinic.get("rows", [])
                                         if r.get("verdict") in ("unrecognised", "no_eeg_correlate")]
     return case

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница случая</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:760px;padding:12px 16px;color:#16202a;background:#fff;overflow-wrap:anywhere}
+h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:20px 0 6px}
+.box{border:1px solid #d6dce3;border-radius:10px;padding:10px 14px;margin:10px 0}
+.crit{border:2px solid #b00020;background:#fff1f3}.warn{background:#fff8e1;border-color:#e0b200}
+.k{color:#56626f;font-size:13px;margin-top:6px;text-transform:uppercase;letter-spacing:.03em}
+.n{color:#56626f;font-size:14px}a{color:#0a58ca}button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid #b8c0ca;background:#f4f6f8;cursor:pointer}
+summary{cursor:pointer;font-weight:600}
+</style></head><body>
+<div id="app"></div>
+<script>
+const C=/*__DATA__*/null;
+const T={ru:{h:'Страница случая',other:'O‘zbekcha',crit:'Критические находки — действуйте сразу',uns:'Страница не поддерживается для этой записи',blk:'Запись оценить нельзя',main:'Главное',
+ basis:'Насколько надёжен этот вывод (проверен ограниченно)',weakev:'Опирается только на отметки разрядов, а этот поиск проверку не прошёл.',unrev:'объяснения не проверены врачом',uzun:'узбекский текст не проверен',warn:'Внимание к качеству',find:'Что найдено',empty:'Система ничего не отметила. Это не то же самое, что «здоров».',
+ plain:'Простыми словами',not:'Чего это не значит',rel:'Насколько надёжно',ask:'Что уточнить неврологу',term:'Принцип',show:'Показать на кривых',nocurve:'кривая этого момента не вложена',noentry:'объяснение не написано',
+ sym:'С клиникой',symnote:'Сопоставление не проверено на пациентах; пояснения только на русском.',unex:'Симптомы без ЭЭГ-объяснения',noeeg:'ЭЭГ-находки без клинического объяснения',minor:'Слабые отметки и варианты нормы',
+ nph:'Нейрофизиологу: цифры',surg:'Хирургу: что известно и чего не хватает',focal:'Стороны и области находок',none:'очаговых находок не отмечено',miss:'Не хватает',limit:'Скальповая ЭЭГ не определяет границы очага.',gloss:'Словарь',
+ foot:'Это поддержка врача, не диагноз. Решения принимает врач.',n:'отметок всего',conf:'уверенность детектора',asym:'асимметрия альфа по парам',
+ rl:{checked:'проверено',partial:'проверено частично',not_checked:'не проверено',failed:'проверку не прошло'},side:{L:'слева',R:'справа',both:'с обеих сторон',none:'без указания стороны'},
+ reg:{frontal:'лоб',central:'центр',temporal:'висок',parietal:'темя',occipital:'затылок'},verdict:{supports:'согласуется',weak:'слабое совпадение',discordant:'не согласуется',side_unknown:'сторона не указана',no_eeg_correlate:'на ЭЭГ соответствия нет',unrecognised:'симптом не распознан'}},
+uz:{h:'Holat sahifasi',other:'Русский',crit:'Kritik topilmalar — darhol harakat qiling',uns:'Bu yozuv uchun sahifa qo‘llab-quvvatlanmaydi',blk:'Yozuvni baholab bo‘lmaydi',main:'Asosiy',
+ basis:'Bu xulosa qanchalik ishonchli (cheklangan tekshirilgan)',weakev:'Faqat razryad belgilariga tayanadi, bu qidiruv esa tekshiruvdan o‘tmagan.',unrev:'tushuntirishlar shifokor tomonidan tekshirilmagan',uzun:'o‘zbekcha matn tekshirilmagan',warn:'Sifatga e’tibor',find:'Nima topildi',empty:'Tizim hech narsa belgilamadi. Bu «sog‘lom» degani emas.',
+ plain:'Oddiy so‘zlar bilan',not:'Bu nimani anglatmaydi',rel:'Qanchalik ishonchli',ask:'Nevrolog nimani aniqlashi kerak',term:'Tamoyil',show:'Egri chiziqlarda ko‘rsatish',nocurve:'bu lahzaning egri chizig‘i kiritilmagan',noentry:'tushuntirish yozilmagan',
+ sym:'Klinika bilan',symnote:'Solishtirish bemorlarda tekshirilmagan; izohlar faqat rus tilida.',unex:'EEG tushuntirmagan simptomlar',noeeg:'Klinik izohsiz EEG topilmalari',minor:'Zaif belgilar va me’yor variantlari',
+ nph:'Neyrofiziologga: raqamlar',surg:'Jarrohga: nima ma’lum va nima yetishmaydi',focal:'Topilmalar tomoni va sohasi',none:'o‘choqli topilma belgilanmagan',miss:'Yetishmaydi',limit:'Bosh terisi EEGsi o‘choq chegarasini aniqlamaydi.',gloss:'Lug‘at',
+ foot:'Bu shifokorga yordam, tashxis emas. Qarorni shifokor qabul qiladi.',n:'jami belgi',conf:'detektor ishonchi',asym:'juftliklar bo‘yicha alfa assimetriyasi',
+ rl:{checked:'tekshirilgan',partial:'qisman tekshirilgan',not_checked:'tekshirilmagan',failed:'tekshiruvdan o‘tmagan'},side:{L:'chapda',R:'o‘ngda',both:'ikki tomonda',none:'tomoni ko‘rsatilmagan'},
+ reg:{frontal:'peshona',central:'markaz',temporal:'chakka',parietal:'tepa',occipital:'ensa'},verdict:{supports:'mos keladi',weak:'zaif moslik',discordant:'mos kelmaydi',side_unknown:'tomoni ko‘rsatilmagan',no_eeg_correlate:'EEGda moslik yo‘q',unrecognised:'simptom tanilmadi'}}};
+let lang='ru';
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+function render(){
+ const L=T[lang],t=x=>x?x[lang]:'',app=document.getElementById('app');app.textContent='';document.documentElement.lang=lang;document.title=L.h;
+ const add=(p,...a)=>{p.append(...a);return a[0]};
+ const b=el('button',L.other);b.id='lang';b.onclick=()=>{lang=lang==='ru'?'uz':'ru';render()};add(app,el('h1',L.h),b);
+ if(C.critical.length){const d=add(app,el('div',null,'box crit'));d.id='critical';d.append(el('b',L.crit));for(const c of C.critical)d.append(el('p',t(c.text)||c.code))}
+ if(!C.supported){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.uns),el('p',t(C.unsupported_reason)));add(app,el('p',L.foot,'n'));return}
+ const m=add(app,el('div',null,'box'));
+ if(C.verdict){m.append(el('div',L.main,'k'),el('div',t(C.verdict)));if(C.verdict_basis){const x=el('details');x.append(el('summary',L.basis),el('p',t(C.verdict_basis)));m.append(x)}}else{m.append(el('b',L.blk),el('p',t(C.blocked_reason)))}
+ if(!C.reviewed_by_doctor||!C.uz_reviewed){const r=[];if(!C.reviewed_by_doctor)r.push(L.unrev);if(!C.uz_reviewed)r.push(L.uzun);add(app,el('div',r.join(' · '),'box warn'))}
+ if(C.warnings.length){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.warn));for(const w of C.warnings)d.append(el('div',t(w)))}
+ const head=f=>`${t(f.title)} — ${L.side[f.side]}${f.regions.length?' ('+f.regions.map(r=>L.reg[r]).join(', ')+')':''}`;
+ const card=f=>{const d=el('div',null,'box');d.append(el('b',head(f)));const e=f.entry,row=(k,v)=>d.append(el('div',k,'k'),el('div',v));
+  if(e){row(L.plain,t(e.plain));row(L.not,t(e.not_means))}else d.append(el('p',L.noentry));
+  row(L.rel,L.rl[f.reliability]+` · ${L.n}: ${f.n}`);
+  if(e)row(L.ask,t(e.ask_neurologist));
+  if(f.curve){const p=el('p');const a=el('a',L.show);a.href=f.curve.href;a.className='show';p.append(a);if(!f.curve.embedded)p.append(el('span',' — '+L.nocurve,'n'));d.append(p)}
+  if(e){const x=el('details');x.append(el('summary',L.term+': '+t(e.term)),el('p',t(e.principle)));d.append(x)}return d};
+ add(app,el('h2',L.find));
+ if(!C.findings.length)add(app,el('p',L.empty));for(const f of C.findings)app.append(card(f));
+ if(C.clinic){add(app,el('h2',L.sym));const d=add(app,el('div',null,'box'));d.append(el('div',L.symnote,'n'));
+  for(const r of C.clinic.rows||[]){d.append(el('p',`${r.symptom}: ${L.verdict[r.verdict]||r.verdict}${r.note?' — '+r.note:''}`));if(r.only_failed)d.append(el('div',L.weakev,'box warn'))}
+  if(C.unexplained_symptoms.length)d.append(el('p',L.unex+': '+C.unexplained_symptoms.join('; ')));
+  const u=C.clinic.unexplained||[];if(u.length)d.append(el('p',L.noeeg+': '+u.map(x=>`${L.reg[x.region]} ${L.side[x.side]||''}`).join('; ')))}
+ const fold=(title,build)=>{const x=add(app,el('details',null,'box'));x.append(el('summary',title));build(x)};
+ if(C.minor.length)fold(`${L.minor} (${C.minor.length})`,x=>{for(const f of C.minor)x.append(card(f))});
+ const all=C.findings.concat(C.minor);
+ fold(L.nph,x=>{for(const f of all)x.append(el('p',`${f.code} · ${L.side[f.side]} · ${L.n}: ${f.n} · ${L.conf} ${f.conf_best.toFixed(2)}`));
+  if(C.asymmetry)x.append(el('p',L.asym+': '+Object.entries(C.asymmetry).map(([k,v])=>`${k} ${typeof v==='number'?v.toFixed(2):''}`).join('; '),'n'))});
+ fold(L.surg,x=>{const foc=C.findings.filter(f=>f.side==='L'||f.side==='R');x.append(el('div',L.focal,'k'));
+  if(!foc.length)x.append(el('p',L.none));for(const f of foc)x.append(el('p',head(f)+' · '+L.rl[f.reliability]));
+  x.append(el('div',L.miss,'k'),el('p',C.surgeon_missing.map(t).join(', ')),el('p',L.limit,'n'))});
+ const seen=new Map(all.filter(f=>f.entry).map(f=>[f.code,f.entry]));
+ if(seen.size)fold(L.gloss,x=>{for(const e of seen.values())x.append(el('p',`${t(e.term)}: ${t(e.principle)}`))});
+ add(app,el('p',L.foot,'n'))
+}
+render();
+</script></body></html>

@@ -207,6 +207,16 @@ def _event_regions(channels: list[str]) -> list[dict]:
     return out
 
 
+def _best_event_times(events: list[dict]) -> list[float]:
+    """Start of the most confident event per (code, side) - the moments the case page links to."""
+    best: dict[tuple, dict] = {}
+    for e in events:
+        k = (e["code"], tuple(sorted({w["side"] for w in e["where"]})))
+        if k not in best or e["conf"] > best[k]["conf"]:
+            best[k] = e
+    return [e["t0"] for e in sorted(best.values(), key=lambda e: -e["conf"])]
+
+
 def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: Mapping | None = None,
                win_s: float = 10.0, norms: Mapping | None = None, title: str = "", monitor: Mapping | None = None,
                age_years: float | None = None, pma_weeks: float | None = None) -> dict:
@@ -269,7 +279,7 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
             view["amp"] = amplitude_lane(signal, channels, fs, series)
         except Exception as exc:  # noqa: BLE001
             view["amp"], view["amp_error"] = None, str(exc)
-        view["raw"] = raw_segments(signal, channels, fs, events)
+        view["raw"] = raw_segments(signal, channels, fs, events, must=_best_event_times(events))
         view["spec"] = spectrogram_cells(signal, channels, fs)
         try:  # increment 143: connectivity matrix; a failure leaves only this card out
             from .connectivity import cell_connectivity

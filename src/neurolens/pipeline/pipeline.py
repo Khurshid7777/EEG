@@ -634,14 +634,21 @@ class Pipeline:
                     output.features, self.cfg.electrode_coords, out_dir / "topomap.png"
                 )
             if output.result_json.get("regional", {}).get("version"):
-                from ..outputs.regional_view import build_view, plot_regional_static, write_regional_html
+                from ..outputs.regional_view import build_view, plot_regional_static, render_html
 
                 a = output.signal
-                paths["regional_view"] = write_regional_html(out_dir / "regional_view.html", a.signal, list(a.channel_names),
-                                                              a.sampling_rate_hz, output.result_json)
-                paths["regional_static"] = plot_regional_static(
-                    build_view(a.signal, list(a.channel_names), a.sampling_rate_hz, output.result_json),
-                    out_dir / "regional_static.png")
+                view = build_view(a.signal, list(a.channel_names), a.sampling_rate_hz, output.result_json)
+                (out_dir / "regional_view.html").write_text(render_html(view), encoding="utf-8")
+                paths["regional_view"] = out_dir / "regional_view.html"
+                paths["regional_static"] = plot_regional_static(view, out_dir / "regional_static.png")
+            else:
+                view = None
+            try:  # case page (plain-language explanation); never breaks the run
+                from ..outputs import case_page
+
+                paths["case"] = case_page.write_case(out_dir, output.result_json, view, self.cfg.thresholds)
+            except Exception as exc:  # noqa: BLE001
+                (out_dir / "case_error.txt").write_text(str(exc), encoding="utf-8")
             paths["causal_graph"] = plot_causal_graph(
                 output.graph, out_dir / "causal_graph.png"
             )
