@@ -17,7 +17,7 @@ from .dynamics import DISPLAY_ORDER
 CODES = ["ok", "missing", "flat", "artefact", "mains", "hf"]
 SEG_S, MAX_BINS, MIN_BIN_S = 2.0, 240, 10.0
 MISSING_FRAC, FLAT_PTP_UV, FLAT_SEG_FRAC, ART_SEG_FRAC = 0.2, 1.0, 0.5, 0.3
-MAINS_RATIO, HF_RATIO = 8.0, 0.25
+MAINS_RATIO, HF_RMS_UV = 8.0, 5.0
 
 
 def quality_map(signal: np.ndarray, channels: Sequence[str], fs: float, adaptive: bool = True) -> dict | None:
@@ -94,8 +94,8 @@ def quality_map(signal: np.ndarray, channels: Sequence[str], fs: float, adaptive
                 hm = (f >= 30) & (f <= 45)
                 if f0 is not None:
                     hm &= np.abs(f - f0) > 2
-                am = (f >= 8) & (f <= 13)
-                if hm.any() and p[hm].mean() >= HF_RATIO * max(p[am].mean(), 1e-30):
+                # increment 148: absolute 30-45 Hz RMS (uV), independent of the alpha amplitude
+                if hm.any() and np.sqrt(2.0 * p[hm].sum() / (seg * np.sum(hann ** 2))) >= HF_RMS_UV:
                     status[ci, b] = 5
     share = {k: [round(float(np.mean(status[ci] == i)), 3) for ci in range(nch)] for i, k in enumerate(CODES)}
     return {

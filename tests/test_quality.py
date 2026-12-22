@@ -101,8 +101,7 @@ def test_ordinary_record_is_identical_to_fixed_threshold():             # criter
 
 
 def test_high_amplitude_record_ok_and_burst_still_flagged():           # criterion 4
-    x, _ = _eeg(seed=22)
-    x = x * 6
+    x = _slow_high(seed=22, gain=9)      # typical 2-s ptp about 300 uV, as in 146
     fs = 250.0
     t = np.arange(int(100 * fs)) / fs
     x[CH.index("C4"), int(100 * fs):int(200 * fs)] += 3000 * np.sin(2 * np.pi * 2 * t)
@@ -124,3 +123,36 @@ def test_no_mains_gives_null_f0_and_50hz_is_found():
     y, t = _eeg(seed=32)
     y[CH.index("T4")] += 6 * np.sin(2 * np.pi * 50 * t)
     assert quality_map(y, CH, 250.0)["f0"] == 50.0
+
+
+def _slow_high(seed, secs=600, fs=250.0, gain=6):
+    """High-amplitude background: only slow and alpha activity scaled, broadband part unchanged (increment 148)."""
+    rng = np.random.default_rng(seed)
+    n = int(secs * fs)
+    t = np.arange(n) / fs
+    slow = sosfiltfilt(butter(4, 8, "low", fs=fs, output="sos"), rng.standard_normal((len(CH), n)), axis=1) * 12
+    x, _ = _eeg(secs, fs, seed)
+    return x + gain * (slow + 8 * np.sin(2 * np.pi * 10 * t + rng.uniform(0, 6, (len(CH), 1))))
+
+
+def _hf_noise(n, fs, rms, seed):
+    z = sosfiltfilt(butter(4, [30, 45], "band", fs=fs, output="sos"), np.random.default_rng(seed).standard_normal(n))
+    return z * rms / z.std()
+
+
+def test_hf_absolute_rule():                                          # increment 148, criterion 1
+    fs = 250.0
+    rng = np.random.default_rng(41)
+    n = int(600 * fs)
+    x = sosfiltfilt(butter(4, 20, "low", fs=fs, output="sos"), rng.standard_normal((len(CH), n)), axis=1) * 12   # no alpha
+    assert quality_map(x, CH, fs)["share"]["hf"] == [0.0] * len(CH)
+    y = _slow_high(seed=42)
+    a, b = int(100 * fs), int(200 * fs)
+    y[CH.index("O1"), a:b] += _hf_noise(b - a, fs, 8.0, 1)
+    y[CH.index("P3"), a:b] += _hf_noise(b - a, fs, 2.5, 2)
+    r = quality_map(y, CH, fs)
+    assert _frac(r, "O1", 100, 200, "hf") >= 0.95
+    assert _frac(r, "P3", 100, 200, "hf") <= 0.02
+    st = np.frombuffer(base64_decode(r["map"]), np.uint8).reshape(len(r["channels"]), r["n_bins"])
+    others = [i for i, c in enumerate(r["channels"]) if c != "O1"]
+    assert np.mean(st[others] == CODES.index("hf")) <= 0.02
