@@ -67,8 +67,10 @@ def write_events_edf(result_json: Mapping, duration_s: float, path: str | Path, 
                               "physical_max": 1.0, "digital_min": -32768, "digital_max": 32767, "transducer": "", "prefilter": ""})
         w.writeSamples([np.zeros(int(n * fs))])
         for r in event_rows(result_json):
-            w.writeAnnotation(float(r["onset"]), float(r["duration"]),
-                              f"{r['trial_type']}; ch={r['channels']}; conf={r['confidence']}")
+            text = f"{r['trial_type']}; ch={r['channels']}; conf={r['confidence']}"
+            if len(text) > 40:                       # EDF+ writer cuts at 40 bytes: a cut channel list would look complete
+                text = f"{r['trial_type']}; conf={r['confidence']}; ch={r['channels'].count(',') + 1} channels"
+            w.writeAnnotation(float(r["onset"]), float(r["duration"]), text)
     finally:
         w.close()
     return p

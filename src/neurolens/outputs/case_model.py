@@ -13,6 +13,10 @@ MINOR_CONF = 0.5                      # display grouping only, not a detection t
 NEVER_MINOR = ("periodic", "ictal", "suppression")
 SURGEON_MISSING = [{"ru": "МРТ", "uz": "MRT"}, {"ru": "видео приступов", "uz": "xurujlar videosi"},
                    {"ru": "нейропсихологическое обследование", "uz": "neyropsixologik tekshiruv"}]
+EMPTY = {"ru": "Система не отметила отдельных событий. Это не то же самое, что «здоров».",
+         "uz": "Tizim alohida hodisalarni belgilamadi. Bu «sog‘lom» degani emas."}
+EMPTY_WEAK = {"ru": "Основных находок нет, есть слабые отметки и варианты (ниже). Это не то же самое, что «здоров».",
+              "uz": "Asosiy topilmalar yo‘q, zaif belgilar va variantlar bor (pastda). Bu «sog‘lom» degani emas."}
 _SIDE = {"left": "L", "right": "R", "bilateral": "both"}
 
 
@@ -52,16 +56,10 @@ def _split_verdict(imp: Mapping | None) -> tuple[dict | None, dict | None]:
     return main, basis if any(basis.values()) else None
 
 
-def _only_failed(row: Mapping, failed: set) -> bool:
-    """True when every piece of EEG evidence of a symptom row is a detector that failed validation."""
-    codes = [c.split("×")[0].strip() for ev in row.get("evidence") or [] for c in ev.split(":", 1)[-1].split(",")]
-    return bool(codes) and all(c in failed for c in codes)
-
-
 def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     rec = result_json.get("recording") or {}
     reason = _unsupported(rec, thresholds)
-    case = {"supported": reason is None, "unsupported_reason": reason, "blocked_reason": None, "verdict_basis": None,
+    case = {"supported": reason is None, "unsupported_reason": reason, "blocked_reason": None, "verdict_basis": None, "empty_note": None,
             "critical": list(result_json.get("critical_findings") or []), "verdict": None, "warnings": [],
             "findings": [], "minor": [], "unexplained_symptoms": [], "clinic": None, "surgeon_missing": list(SURGEON_MISSING),
             "asymmetry": (result_json.get("features") or {}).get("asymmetry_by_pair"),
@@ -98,16 +96,18 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
         regions = sorted({w["region"] for e in es for w in _event_regions(event_channels(e))})
         f = {"code": code, "side": side, "regions": regions, "n": len(es), "t0_best": float(best.get("t_start") or 0),
              "conf_best": float(best.get("confidence") or 0), "entry": entry,
+             "whole_record": float(best.get("t_end") or 0) - float(best.get("t_start") or 0) >= 0.5 * (rec.get("duration_s") or float("inf")),
              "title": entry["title"] if entry else {"ru": ru, "uz": uz},
              "reliability": entry["reliability"] if entry else "not_checked"}
         weak = code == "wicket" or (f["conf_best"] < MINOR_CONF and best.get("group") not in NEVER_MINOR)
         case["minor" if weak else "findings"].append(f)
     case["findings"].sort(key=lambda f: -f["conf_best"])
+    if not case["findings"]:
+        case["empty_note"] = EMPTY_WEAK if case["minor"] else EMPTY
 
     clinic = result_json.get("clinico_eeg")
     if clinic:
-        failed = {c for c, e in (dictionary.get("entries") or {}).items() if e["reliability"] == "failed"}
-        case["clinic"] = {**clinic, "rows": [{**r, "only_failed": _only_failed(r, failed)} for r in clinic.get("rows", [])]}
+        case["clinic"] = clinic
         case["unexplained_symptoms"] = [r["symptom"] for r in clinic.get("rows", [])
                                         if r.get("verdict") in ("unrecognised", "no_eeg_correlate")]
     return case

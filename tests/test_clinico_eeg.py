@@ -24,8 +24,8 @@ def test_mirror_symmetry_for_every_lateralised_entry():
             continue
         reg = k["regions"][0]
         word = k["stems"][0]
-        a = clinico_eeg([f"{word} справа"], [ev("spike", reg, "L")])["rows"][0]["verdict"]
-        b = clinico_eeg([f"{word} слева"], [ev("spike", reg, "R")])["rows"][0]["verdict"]
+        a = clinico_eeg([f"{word} справа"], [ev("focal_slowing", reg, "L")])["rows"][0]["verdict"]
+        b = clinico_eeg([f"{word} слева"], [ev("focal_slowing", reg, "R")])["rows"][0]["verdict"]
         assert a == b == "supports", k["id"]
 
 

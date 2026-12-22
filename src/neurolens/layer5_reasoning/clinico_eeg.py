@@ -56,15 +56,24 @@ def _expected_sides(entry: Mapping, symptom: str, handedness: str) -> tuple[list
     return (["R"] if s == "L" else ["L"]), f"контралатерально стороне симптома ({'левой' if s == 'L' else 'правой'})"
 
 
+# A symptom must not look confirmed by marks that are not trustworthy: the discharge detector failed
+# validation, and other low-confidence marks are candidates.  Periodic patterns are kept at any confidence.
+UNVALIDATED_CODES = ("spike",)
+PERIODIC_CODES = ("lpds", "lrda", "bipds")
+MIN_EVIDENCE_CONF = 0.5
+
+
 def eeg_findings(events: Sequence[Mapping], asymmetry: Mapping | None = None, min_conf: float = 0.0) -> list[dict]:
     """Focal findings per (region, side): events with located electrodes + flagged alpha asymmetry (weak)."""
     out: dict[tuple, dict] = {}
     for e in events:
         if e.get("code") not in FOCAL_CODES or float(e.get("conf", e.get("confidence", 0)) or 0) < min_conf:
             continue
+        conf = float(e.get("conf", e.get("confidence", 0)) or 0)
+        kind = "unreliable" if e["code"] in UNVALIDATED_CODES or (conf < MIN_EVIDENCE_CONF and e["code"] not in PERIODIC_CODES) else "event"
         for w in e.get("where") or []:
-            key = (w["region"], w["side"], "event")
-            d = out.setdefault(key, {"region": w["region"], "side": w["side"], "kind": "event", "codes": {}, "n": 0})
+            key = (w["region"], w["side"], kind)
+            d = out.setdefault(key, {"region": w["region"], "side": w["side"], "kind": kind, "codes": {}, "n": 0})
             d["codes"][e["code"]] = d["codes"].get(e["code"], 0) + 1
             d["n"] += 1
     for pair, a in (asymmetry or {}).items():
@@ -106,7 +115,7 @@ def correlate(symptoms: Sequence[str], findings: Sequence[Mapping], events: Sequ
         needs_side = entry.get("lateral") == "contralateral" and sides is None
         strong = [] if needs_side else [f for f in in_reg if f["kind"] == "event" and ok(f)]
         weak = [] if needs_side else [f for f in in_reg if f["kind"] != "event" and ok(f)]
-        opposite = [f for f in in_reg if sides is not None and f["side"] not in sides and f["side"] != "mid"]
+        opposite = [f for f in in_reg if f["kind"] != "unreliable" and sides is not None and f["side"] not in sides and f["side"] != "mid"]
         used.update(id(f) for f in strong + weak)
         if strong:
             v = "supports"
@@ -126,7 +135,7 @@ def correlate(symptoms: Sequence[str], findings: Sequence[Mapping], events: Sequ
         elif v == "discordant":
             note = "Находки есть в ожидаемой области, но с противоположной стороны — проверить сторону симптома, монтаж и возможную двустороннюю/распространённую патологию."
         elif v == "weak":
-            note = "Только асимметрия альфа (слабый признак, возможна нормальная вариация)."
+            note = "Только ненадёжные отметки (разряды, проверку не прошедшие; слабые кандидаты) или асимметрия альфа. Это не подтверждение."
         elif v == "supports":
             note = "Фокальная ЭЭГ-находка в ожидаемой области и с ожидаемой стороны."
         else:
@@ -135,7 +144,7 @@ def correlate(symptoms: Sequence[str], findings: Sequence[Mapping], events: Sequ
                      "expected": f"{', '.join(_REG_RU[r] for r in regs)}; {basis}" if basis else ", ".join(_REG_RU[r] for r in regs),
                      "expected_sides": sides, "expected_regions": regs, "verdict": v, "note": note,
                      "evidence": [f"{_REG_RU[f['region']]} {f['side']}: " + ", ".join(f"{c}×{n}" for c, n in f["codes"].items()) for f in (strong + weak + opposite)[:6]]})
-    unexplained = [f for f in findings if f["kind"] == "event" and id(f) not in used]
+    unexplained = [f for f in findings if f["kind"] != "alpha_asymmetry" and id(f) not in used]
     return {"version": KB_VERSION, "handedness_assumed": handedness, "rows": rows,
             "unexplained": [{"region": f["region"], "side": f["side"], "codes": f["codes"]} for f in unexplained],
             "limits": LIMITS}

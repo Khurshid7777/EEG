@@ -13,7 +13,7 @@ def test_page_has_banners_empty_text_and_escapes(configs):
          "clinico_eeg": {"rows": [{"symptom": "<script>alert(1)</script>", "verdict": "unrecognised"}]}}
     html = render_case(build_case(r, load_dictionary(), configs.thresholds))
     assert "объяснения не проверены врачом" in html and "узбекский текст не проверен" in html
-    assert "Это не то же самое, что «здоров»" in html
+    assert '"empty_note": {"ru": "Система не отметила' in html
     assert "<script>alert(1)" not in html
 
 

@@ -45,6 +45,9 @@ def deidentify_result(result: dict[str, Any]) -> tuple[dict[str, Any], str]:
     for holder in (rec.get("context"), (out.get("report") or {}).get("context")):
         if isinstance(holder, dict):
             holder.update(scrub_context(holder) or {})
+    for row in (out.get("clinico_eeg") or {}).get("rows") or []:     # copies of the symptom text
+        if row.get("symptom"):
+            row["symptom"] = scrub_text(row["symptom"])
     return out, subject_id
 
 

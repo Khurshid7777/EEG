@@ -77,13 +77,6 @@ def test_unexplained_symptoms(configs):
     assert case(configs, symptoms=cl)["unexplained_symptoms"] == ["b"]
 
 
-def test_symptom_match_resting_only_on_discharge_marks_is_flagged(configs):
-    cl = {"rows": [{"symptom": "a", "verdict": "supports", "evidence": ["центральная L: spike×8"]},
-                   {"symptom": "b", "verdict": "supports", "evidence": ["височная L: lpds×2, spike×1"]}]}
-    rows = case(configs, symptoms=cl)["clinic"]["rows"]
-    assert rows[0]["only_failed"] is True and rows[1]["only_failed"] is False
-
-
 def test_verdict_statistics_are_kept_apart_from_the_verdict(configs):
     r = result()
     r["report"]["impression"] = {"ru": "Заключение: y. (Разделение «норма/отклонения»: 0.72.)", "uz": "Xulosa: y. (Rutin EEGda 0.72.)"}
