@@ -1,5 +1,5 @@
 # Plain-language texts of the case page. NOT reviewed by a doctor; Uzbek not reviewed by a speaker.
-# Reliability: partial = docs/increment11_report.md (seizure detectors); failed = docs/increment15_report.md (discharges).
+# Reliability: seizure detectors = not_checked on routine EEG (checked on long-term only, docs/increment11_report.md); failed = docs/increment15_report.md (discharges).
 version: case_page_v1
 reviewed_by_doctor: false
 uz_reviewed: false
@@ -54,8 +54,8 @@ entries:
       ru: 'Участок записи похож на эпилептический приступ: ритм нарастает и меняется.'
       uz: 'Yozuvning bu qismi epileptik xurujga o‘xshaydi: ritm kuchayadi va o‘zgaradi.'
     not_means:
-      ru: Не подтверждённый приступ. Движения и артефакты могут выглядеть так же.
-      uz: Tasdiqlangan xuruj emas. Harakat va artefaktlar ham shunday ko‘rinishi mumkin.
+      ru: Не подтверждённый приступ. Движения и артефакты выглядят так же. Поиск проверяли только на длительных записях, не на рутинных.
+      uz: Tasdiqlangan xuruj emas. Harakat va artefaktlar ham shunday ko‘rinadi. Qidiruv faqat uzoq yozuvlarda tekshirilgan, rutinda emas.
     ask_neurologist:
       ru: Уточните, что происходило с пациентом в это время; посмотрите видео, если есть.
       uz: Shu vaqtda bemor bilan nima bo‘lganini aniqlang; video bo‘lsa ko‘ring.
@@ -65,8 +65,8 @@ entries:
     principle:
       ru: 'Во время приступа группы нейронов начинают работать слишком согласованно: появляется ритм, который меняет частоту и распространяется.'
       uz: 'Xuruj paytida neyronlar guruhi haddan tashqari bir vaqtda ishlaydi: chastotasi o‘zgarib, tarqaladigan ritm paydo bo‘ladi.'
-    reliability: partial
-    evidence: docs/increment11_report.md
+    reliability: not_checked
+    evidence: null
   ictal_ml:
     title:
       ru: Возможный приступ (по обученной программе)
@@ -75,8 +75,8 @@ entries:
       ru: Программа считает этот участок похожим на приступ.
       uz: Dastur bu qismni xurujga o‘xshash deb hisoblaydi.
     not_means:
-      ru: 'Не подтверждённый приступ: ложных срабатываний много, часть приступов пропускается.'
-      uz: 'Tasdiqlangan xuruj emas: yolg‘on signallar ko‘p, ayrim xurujlar o‘tkazib yuboriladi.'
+      ru: 'Не подтверждённый приступ: ложных срабатываний много, часть приступов пропускается. Проверяли только на длительных записях, не на рутинных.'
+      uz: 'Tasdiqlangan xuruj emas: yolg‘on signallar ko‘p, ayrim xurujlar o‘tkazib yuboriladi. Faqat uzoq yozuvlarda tekshirilgan, rutinda emas.'
     ask_neurologist:
       ru: Попросите специалиста по ЭЭГ посмотреть этот участок; уточните поведение пациента.
       uz: EEG mutaxassisidan shu qismni ko‘rishni so‘rang; bemor xulqini aniqlang.
@@ -86,8 +86,8 @@ entries:
     principle:
       ru: Программа училась на записях с отмеченными приступами и ищет похожие участки. Она не видит пациента.
       uz: Dastur xurujlar belgilangan yozuvlarda o‘rgatilgan va o‘xshash qismlarni izlaydi. U bemorni ko‘rmaydi.
-    reliability: partial
-    evidence: docs/increment11_report.md
+    reliability: not_checked
+    evidence: null
   spike:
     title:
       ru: Возможный острый разряд

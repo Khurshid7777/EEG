@@ -20,3 +20,10 @@ def test_every_adult_code_is_explained_in_both_languages():
         else:
             assert (Path(__file__).resolve().parents[1] / e["evidence"]).exists(), code
     assert d["entries"]["spike"]["reliability"] == "failed"
+
+
+def test_seizure_detectors_are_not_checked_on_routine_eeg():
+    """The page is shown for routine EEG only; the seizure check (increment 11) was on long-term recordings."""
+    d = load_dictionary()["entries"]
+    for code in ("ictal_ml", "ictal_rhythm"):
+        assert d[code]["reliability"] == "not_checked" and "длительных" in d[code]["not_means"]["ru"]
