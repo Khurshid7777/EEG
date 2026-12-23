@@ -1,0 +1,61 @@
+"""Model of the head map on the case page: ten zones, what was marked there and what could not be judged.
+
+A pure function of the case, the result and the regional view (spec docs/superpowers/specs/2026-12-23-findings-map-design.md)."""
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+from ..layer3_features.regional import REGIONS, canonical
+
+LEVELS = ("failed", "not_checked", "partial", "checked")       # least to most reliable
+# Mains interference is not counted: the detectors run after the notch filter.
+UNUSABLE = ("missing", "flat", "artefact", "hf")
+UNUSABLE_SHARE = 0.5
+
+
+def _side_of(channel: str) -> str:
+    return "mid" if channel.endswith("z") else ("L" if int(channel[-1]) % 2 else "R")
+
+
+def _electrodes(view: Mapping | None) -> tuple[set | None, dict]:
+    """(recorded electrodes or None when unknown, electrode -> share of the record unusable for reading)."""
+    if not view:
+        return None, {}
+    recorded = {canonical(c) for c in (view.get("series") or {}).get("channels", [])}
+    q = view.get("qual") or {}
+    share = q.get("share") or {}
+    bad = {canonical(c): sum(share[k][i] for k in UNUSABLE if k in share) for i, c in enumerate(q.get("channels") or [])}
+    return recorded or None, bad
+
+
+def build_map(case: Mapping, result_json: Mapping, view: Mapping | None, zones: Mapping) -> dict | None:
+    if not case["supported"] or case["blocked_reason"]:
+        return None
+    items = [{**f, "minor": False} for f in case["findings"]] + [{**f, "minor": True} for f in case["minor"]]
+    recorded, bad = _electrodes(view)
+    rows = (result_json.get("clinico_eeg") or {}).get("rows") or []
+    out = []
+    for region, chans in REGIONS.items():
+        for side in ("L", "R"):
+            zid = f"{region}_{side}"
+            own = [c for c in chans if _side_of(c) == side]
+            here = [i for i, f in enumerate(items) if zid in f["zones"] or region in f["midline"]]
+            levels = [items[i]["reliability"] for i in here if not items[i]["minor"] and zid in items[i]["zones"]]
+            present = own if recorded is None else [c for c in own if c in recorded]
+            if not present and not here:
+                state = "no_electrodes"
+            elif here:
+                state = "found"
+            elif all(bad.get(c, 0.0) > UNUSABLE_SHARE for c in present):
+                state = "unjudged"
+            else:
+                state = "empty"
+            expected = [r["symptom"] for r in rows if region in (r.get("expected_regions") or [])
+                        and side in (r.get("expected_sides") or ("L", "R"))]
+            out.append({"id": zid, **zones["zones"][zid], "state": state, "findings": here, "expected": expected,
+                        "level": max(levels, key=LEVELS.index) if levels else None})
+    return {"zones": out, "items": items,
+            "whole_head": [i for i, f in enumerate(items) if f["whole_head"]],
+            "unplaced": [i for i, f in enumerate(items) if not (f["whole_head"] or f["zones"] or f["midline"])],
+            "duration_s": (result_json.get("recording") or {}).get("duration_s"),
+            "reviewed_by_doctor": bool(zones.get("reviewed_by_doctor"))}
