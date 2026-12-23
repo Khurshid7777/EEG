@@ -11,7 +11,7 @@ const [A, B] = [2, 3].map(i => 'file://' + require('path').resolve(process.argv[
   const c = await b.newContext({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce' }), p = await open(c, A);
   const says = async (z, t, m, text) => { const got = await mark(p, z, t, m); want(got.includes(text), `${z} ${t} ${m}: expected "${text}"`); };
   want((await p.textContent('#exam-summary')).includes('ещё не отмечены'), 'empty summary');
-  await says('occipital_L', 'count_fingers', 'impaired', 'Совпадает по зоне. Диагноз это не подтверждает. Надёжность отметки: не проверено');
+  await says('occipital_L', 'count_fingers', 'impaired', 'Совпадает по зоне. Диагноз это не подтверждает. Надёжность отметки: не проверено. Проверено место (затылок), а не сторона');
   await says('occipital_L', 'both_sides_at_once', 'preserved', 'Это не подтверждает и не отменяет отметку');
   await says('occipital_R', 'count_fingers', 'impaired', 'Отметка ненадёжна, совпадением не считать');
   await says('central_L', 'arm_drift', 'impaired', 'Связь с ЭЭГ не доказана, сопоставление не делаем');

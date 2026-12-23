@@ -13,7 +13,7 @@ summary{cursor:pointer;font-weight:600}
 [data-level=checked]{fill:#4a7fc1}[data-level=partial]{fill:#8fb3e0}[data-level=not_checked]{fill:#d3e2f5}[data-state=unjudged]{fill:url(#hatch)}
 [data-state=no_electrodes]{fill:#eef0f2;stroke-dasharray:4 3}[data-zone].on,[data-zone]:focus{outline:none;filter:drop-shadow(0 0 3px #e07a00) drop-shadow(0 0 2px #e07a00)}
 .head text{font:12px system-ui,sans-serif;pointer-events:none;fill:#16202a;text-anchor:middle}#times{width:100%;height:auto;margin-top:8px}
-#stage{flex:1 1 320px;min-width:0;max-width:460px;margin:0 auto}#brain{position:relative;background:radial-gradient(circle at 50% 42%,#fff,#e4e9ef);border-radius:12px;overflow:hidden}
+#map .col{flex:1 1 320px;min-width:0;max-width:460px;margin:0 auto}#map svg.head{display:block}#map svg.head.off{display:none}#brain{position:relative;background:radial-gradient(circle at 50% 42%,#fff,#e4e9ef);border-radius:12px;overflow:hidden}
 #brain canvas{width:100%;aspect-ratio:1/1;display:block;cursor:grab;touch-action:pan-y}#brain .over{position:absolute;inset:0;pointer-events:none}
 #brain .over span{position:absolute;left:0;top:0;white-space:nowrap;visibility:hidden;font-size:12px;line-height:1.35;padding:0 6px;border-radius:8px;background:#ffffffe6;border:1px solid #9aa5b1}
 #brain .over .elec{font-size:10px;padding:0 3px;border-color:#d6dce3;color:#56626f}#brain .over .glyph{font-size:14px;color:#1d3557;font-weight:700}#brain .over .confirmed{border-color:#1b7a3d}
@@ -92,8 +92,8 @@ function drawMap(app,L,t){
   r.onclick=()=>{zsel=z.id;fsel=null;show()};const over=z.poor&&z.state==='found'?svg('rect',{x,y,width:w,height:hh,rx:14,fill:'url(#hatch)',opacity:.55,'pointer-events':'none'}):null;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.onclick()}};shapes[z.id]=r;g.append(r,...(over?[over]:[]),svg('text',{x:x+w/2,y:y+16},L.reg[z.id.split('_')[0]]));
   const sided=z.findings.length-z.midline_only.length;if(z.findings.length)g.append(svg('text',{x:x+w/2,y:y+hh/2+12},'●'.repeat(Math.min(3,sided))+(z.midline_only.length?'┆':'')));if(z.expected.length)g.append(svg('text',{x:x+w-12,y:y+hh-7},'○'))}
  if(!zsel){const first=M.zones.find(z=>z.state==='found');zsel=first?first.id:null}
- const cap=el('div',L.cap,'n'),leg=el('div',L.legend,'n');wrap.append(g,panel);box.append(wrap,cap,leg);
- if(C.cortex){brain=mountBrain(wrap,g,cap,leg,L,t,i=>{zsel=M.zones[i].id;fsel=null;show()});if(!brain)box.insertBefore(el('div',L.lost,'n'),wrap)}if(!M.quality_known)box.append(el('div',L.noq,'box warn'));if(!M.coverage_known)box.append(el('div',L.nocov,'box warn'));if(!M.reviewed_by_doctor)box.append(el('div',L.unrevz,'n'));
+ const cap=el('div',L.cap,'n'),leg=el('div',L.legend,'n');const col=el('div',null,'col');col.append(g,cap,leg);wrap.append(col,panel);box.append(wrap);
+ if(C.cortex){brain=mountBrain(col,g,cap,leg,L,t,i=>{zsel=M.zones[i].id;fsel=null;show()});if(!brain)box.insertBefore(el('div',L.lost,'n'),wrap)}if(!M.quality_known)box.append(el('div',L.noq,'box warn'));if(!M.coverage_known)box.append(el('div',L.nocov,'box warn'));if(!M.reviewed_by_doctor)box.append(el('div',L.unrevz,'n'));
  const timed=M.items.filter(f=>f.times.length);
  if(timed.length&&M.duration_s){box.append(el('div',`${L.when} (0–${Math.round(M.duration_s/60)} ${L.min})`,'k'));const s=svg('svg',{viewBox:`0 0 600 ${timed.length*14+4}`,id:'times',role:'img','aria-label':L.when});
   timed.forEach((f,row)=>{s.append(svg('line',{x1:4,x2:596,y1:row*14+9,y2:row*14+9,stroke:'#d6dce3'}));for(const x of f.times){const c=svg('circle',{cx:4+592*Math.min(1,x/M.duration_s),cy:row*14+9,r:4});marks.push({f,node:c});s.append(c)}});box.append(s);
@@ -101,12 +101,12 @@ function drawMap(app,L,t){
  show()}
 const G3={checked:[.29,.50,.76],partial:[.50,.67,.88],not_checked:[.70,.81,.95]},PLAIN=[.93,.86,.83],GREY=[.72,.74,.77],TINT={movement:[.88,.40,.38],sensation:[.93,.60,.45],vision:[.62,.45,.85],hearing:[.25,.62,.45],broca:[.32,.52,.88],wernicke:[.42,.74,.50],prefrontal:[.52,.68,.93],spatial:[.86,.70,.28]};
 let BRAIN,brainDead=false,bmode=null,bflat=false;
-function mountBrain(wrap,g,cap,leg,L,t,pick){
+function mountBrain(col,g,cap,leg,L,t,pick){
  const M=C.map,H={};if(brainDead)return null;
  if(BRAIN===undefined)BRAIN=createBrain(BRAIN_MESH,{onSelect:i=>BRAIN.h.pick(i),onSpin:()=>BRAIN.h.bar(),onLost:()=>{brainDead=true;render()}});
  if(!BRAIN){brainDead=true;return null}
  H.pick=pick;BRAIN.h=H;if(!bmode)bmode=M.zones.some(z=>z.findings.length)?'eeg':'anatomy';
- const stage=el('div');stage.id='stage';const modes=el('div',null,'bar'),views=el('div',null,'bar'),sw=el('div',null,'bar');stage.append(modes,BRAIN.el,views);wrap.insertBefore(stage,g);wrap.parentNode.insertBefore(sw,wrap);
+ const stage=el('div');stage.id='stage';const modes=el('div',null,'bar'),views=el('div',null,'bar'),sw=el('div',null,'bar');stage.append(modes,BRAIN.el,views);col.prepend(sw,stage);
  const press=(box,text,on,go,attr,val)=>{const b=el('button',text);if(on!==null)b.setAttribute('aria-pressed',String(on));if(attr)b.setAttribute(attr,val);b.onclick=go;box.append(b);return b};
  const paint=()=>{const an=bmode==='anatomy',cs=C.cortex.centers,labels=[];
   if(an)for(const l of BRAIN_MESH.labels){const c=cs[l.center];labels.push({text:({confirmed:'✓ ',not_confirmed:'✕ '}[c.status]||'')+t(c.name),p:l.at,cls:c.status,rank:0})}
@@ -123,10 +123,11 @@ function mountBrain(wrap,g,cap,leg,L,t,pick){
 const KEY='neurolens:'+C.page_id;let store=true,marksOf={};
 try{marksOf=JSON.parse(localStorage.getItem(KEY)||'{}')||{};localStorage.setItem(KEY+':t','1');localStorage.removeItem(KEY+':t')}catch(e){store=false}
 const keep=()=>{try{Object.keys(marksOf).length?localStorage.setItem(KEY,JSON.stringify(marksOf)):localStorage.removeItem(KEY)}catch(e){store=false}};
-const said=(x,L)=>{const m=marksOf[x.key];if(!m)return null;const k=m==='impaired'?x.if_impaired:x.if_preserved;return L.vd[k]+(k==='match'?` ${L.vrel}: ${L.rl[x.reliability]}. ${L.pat}`:'')};
+const t2=x=>x?x[lang]:'';
+const said=(x,L)=>{const m=marksOf[x.key];if(!m)return null;const k=m==='impaired'?x.if_impaired:x.if_preserved;return L.vd[k]+(k==='match'?` ${L.vrel}: ${L.rl[x.reliability]}. ${t2(C.cortex.centers[x.center].note)} ${L.pat}`:'')};
 function zoneExam(panel,z,L,t){
  const X=C.cortex,cs=Object.values(X.centers).filter(c=>c.zones.includes(z.id)),tests=X.tests.filter(x=>x.zone===z.id);
- panel.append(el('div',L.cent,'k'));for(const c of cs){const d=el('div',null,'status '+c.status);d.append(el('b',t(c.name)),el('div',t(c.does)),el('div',L.st[c.status]+(c.evidence?' '+t(c.evidence.result):''),'n'),el('div',t(c.note),'n'));panel.append(d)}
+ panel.append(el('div',L.cent,'k'));for(const c of cs){const d=el('div',null,'status '+c.status);d.append(el('b',t(c.name)),el('div',t(c.does)),el('div',L.st[c.status]+(c.evidence?' '+t(c.evidence.result):''),'n'),...(c.note?[el('div',t(c.note),'n')]:[]));panel.append(d)}
  panel.append(el('div',L.exam,'k'),el('div',L.examn,'n'));if(!tests.some(x=>x.linked))panel.append(el('div',L.zlink,'n'));
  for(const x of tests){const d=el('div',null,'test');d.setAttribute('data-test',x.id);const out=el('div',null,'n'),bar=el('div',null,'bar');d.append(el('b',t(x.name)),el('div',t(x.do)),el('div',L.norm+': '+t(x.normal),'n'),bar,out);
   const draw=()=>{bar.textContent='';for(const m of ['preserved','impaired','untested']){const b=el('button',L.mk[m]);b.setAttribute('data-mark',m);b.setAttribute('aria-pressed',String((marksOf[x.key]||'untested')===m));b.onclick=()=>{if(m==='untested')delete marksOf[x.key];else marksOf[x.key]=m;keep();draw();summary(L,t)};bar.append(b)}out.textContent=said(x,L)||''};draw();panel.append(d)}}

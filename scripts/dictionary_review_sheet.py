@@ -13,7 +13,7 @@ from docx.oxml.ns import qn
 from docx.shared import Mm, Pt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from neurolens.outputs.case_dictionary import load_dictionary, load_zones  # noqa: E402
+from neurolens.outputs.case_dictionary import load_bedside, load_centers, load_dictionary, load_zones  # noqa: E402
 
 FIELDS = (("title", "Название"), ("plain", "Простыми словами"), ("not_means", "Чего это не значит"),
           ("ask_neurologist", "Что уточнить неврологу"), ("term", "Термин"), ("principle", "Принцип"))
@@ -22,6 +22,7 @@ QUESTIONS = ("Отметки острых разрядов (детектор п�
              "подтверждают симптом, а дают только «слабое совпадение». Согласны?",
              "Поиск приступов на рутинной ЭЭГ помечен «не проверено» (проверяли только на длительных записях). Согласны?",
              "Страница показывает выводы только для взрослой (от 18 лет) рутинной ЭЭГ. Согласны?",
+             "Сопоставление пробы с отметкой ЭЭГ включено только для зрения: для движений и слуха связь на здоровых людях не подтвердилась, остальные центры не проверялись. Согласны?",
              "Какой находки или важного предупреждения здесь не хватает?")
 
 
@@ -73,6 +74,22 @@ def build(path):
     table(doc, [("Зона", "Русский", "O‘zbekcha", "Правка")]
           + [(z["name"]["ru"] + " / " + z["name"]["uz"], z["does"]["ru"], z["does"]["uz"], "") for z in load_zones()["zones"].values()],
           (34, 80, 80, 67))
+    doc.add_heading("Корковые центры", 1)
+    for c in load_centers()["centers"].values():
+        rows = [("Название", c["name"]), ("За что отвечает", c["does"])]
+        rows += [("Примечание", c["note"])] if c["note"] else []
+        rows += [("Проверка связи с ЭЭГ", c["evidence"]["result"])] if c["evidence"] else []
+        table(doc, [("Поле", "Русский", "O‘zbekcha", "Правка")] + [(k, x["ru"], x["uz"], "") for k, x in rows], (34, 80, 80, 67))
+        doc.add_paragraph()
+    doc.add_heading("Пробы навыков", 1)
+    doc.add_paragraph("Пробы написаны нами, лицензированные шкалы не использованы. Здесь показан вариант для левой зоны "
+                      "(проверяется правая сторона тела); для правой зоны сторона меняется на левую. Проверьте выполнение, норму и место пробы.")
+    for b in load_bedside()["tests"]:
+        side = {"ru": "правой", "uz": "o‘ng"}
+        table(doc, [("Поле", "Русский", "O‘zbekcha", "Правка")]
+              + [(k, *(b[f][g].replace("{opp}", side[g]) for g in ("ru", "uz")), "") for f, k in (("name", "Проба"), ("do", "Что сделать"), ("normal", "Норма"))]
+              + [("Зоны", *(", ".join(load_zones()["zones"][z]["name"][g] for z in b["zones"]) for g in ("ru", "uz")), "")], (34, 80, 80, 67))
+        doc.add_paragraph()
     doc.add_heading("Вопросы к врачу", 1)
     table(doc, [("Вопрос", "Ответ")] + [(q, "") for q in QUESTIONS], (150, 111))
     doc.save(path)

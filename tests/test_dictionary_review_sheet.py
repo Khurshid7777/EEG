@@ -29,3 +29,18 @@ def test_review_sheet_holds_the_zone_texts(tmp_path):
     text = "\n".join(c.text for t in docx.Document(str(out)).tables for r in t.rows for c in r.cells)
     for z in load_zones()["zones"].values():
         assert all(z[f][lang] in text for f in ("name", "does") for lang in ("ru", "uz"))
+
+
+def test_review_sheet_holds_centres_and_bedside_checks(tmp_path):
+    import docx
+
+    from neurolens.outputs.case_dictionary import load_bedside, load_centers
+
+    out = tmp_path / "s.docx"
+    subprocess.run([sys.executable, str(ROOT / "scripts/dictionary_review_sheet.py"), str(out)], check=True)
+    text = "\n".join(c.text for t in docx.Document(str(out)).tables for r in t.rows for c in r.cells)
+    texts = [c[f] for c in load_centers()["centers"].values() for f in ("name", "does", "note") if c[f]]
+    texts += [c["evidence"]["result"] for c in load_centers()["centers"].values() if c["evidence"]]
+    texts += [t[f] for t in load_bedside()["tests"] for f in ("name", "do", "normal")]
+    for x in texts:
+        assert x["ru"].replace("{opp}", "правой") in text and x["uz"].replace("{opp}", "o‘ng") in text, x
