@@ -11,6 +11,7 @@ from .regional_view import _event_regions
 
 MIN_AGE_YEARS = 18
 MINOR_CONF = 0.5                      # display grouping only, not a detection threshold
+MAX_TIMES = 200
 NEVER_MINOR = ("periodic", "ictal", "suppression")
 SURGEON_MISSING = [{"ru": "МРТ", "uz": "MRT"}, {"ru": "видео приступов", "uz": "xurujlar videosi"},
                    {"ru": "нейропсихологическое обследование", "uz": "neyropsixologik tekshiruv"}]
@@ -33,6 +34,18 @@ def _unsupported(rec: Mapping, thresholds) -> dict | None:
     if not is_routine_recording(rec.get("duration_s") or 0, thresholds, ctx.get("recording_setting")):
         return {"ru": "это не рутинная ЭЭГ", "uz": "bu rutin EEG emas"}
     return None
+
+
+def _places(events: list) -> dict:
+    """Head-map placement of a group of events: zones by electrode side, midline regions, or the whole head."""
+    zones, midline, whole = set(), set(), False
+    for e in events:
+        if (e.get("localization") or {}).get("lateralization") == "generalized":
+            whole = True
+            continue
+        for w in _event_regions(event_channels(e)):
+            (midline if w["side"] == "mid" else zones).add(w["region"] if w["side"] == "mid" else f"{w['region']}_{w['side']}")
+    return {"zones": sorted(zones), "midline": sorted(midline), "whole_head": whole}
 
 
 def _side(e: Mapping) -> str:
@@ -103,7 +116,8 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
              "whole_record": float(best.get("t_end") or 0) - float(best.get("t_start") or 0) >= 0.5 * (rec.get("duration_s") or float("inf")),
              "title": entry["title"] if entry else {"ru": ru, "uz": uz},
              "reliability": entry["reliability"] if entry else "not_checked",
-             "urgent": best.get("group") in NEVER_MINOR}
+             "urgent": best.get("group") in NEVER_MINOR, **_places(es)}
+        f["times"] = [] if f["whole_record"] else sorted(float(e.get("t_start") or 0) for e in es)[:MAX_TIMES]
         f["focal_evidence"] = f["reliability"] != "failed" and (f["conf_best"] >= MINOR_CONF or code in PERIODIC_CODES)
         weak = code == "wicket" or (f["conf_best"] < MINOR_CONF and best.get("group") not in NEVER_MINOR)
         case["minor" if weak else "findings"].append(f)

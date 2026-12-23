@@ -1,0 +1,55 @@
+# Head zones of the findings map. NOT reviewed by a doctor; Uzbek not reviewed by a speaker.
+# Textbook-level functions of the cortex under the scalp electrodes; right-handed majority wording for speech.
+version: zone_functions_v1
+reviewed_by_doctor: false
+zones:
+  frontal_L:
+    name: {ru: "Лоб слева", uz: "Peshona chapda"}
+    does:
+      ru: "Планирование, внимание, самоконтроль; задняя часть участвует в движениях. У большинства людей (доминантное полушарие) здесь участвует и в произнесении речи."
+      uz: "Rejalashtirish, e’tibor, o‘zini nazorat qilish; orqa qismi harakatda qatnashadi. Ko‘pchilik odamlarda (dominant yarimshar) nutqni talaffuz qilishda ham qatnashadi."
+  frontal_R:
+    name: {ru: "Лоб справа", uz: "Peshona o‘ngda"}
+    does:
+      ru: "Планирование, внимание, самоконтроль; задняя часть участвует в движениях."
+      uz: "Rejalashtirish, e’tibor, o‘zini nazorat qilish; orqa qismi harakatda qatnashadi."
+  central_L:
+    name: {ru: "Центр слева", uz: "Markaz chapda"}
+    does:
+      ru: "Движения и чувствительность противоположной стороны тела (рука, нога, лицо)."
+      uz: "Tananing qarama-qarshi tomonidagi harakat va sezgi (qo‘l, oyoq, yuz)."
+  central_R:
+    name: {ru: "Центр справа", uz: "Markaz o‘ngda"}
+    does:
+      ru: "Движения и чувствительность противоположной стороны тела (рука, нога, лицо)."
+      uz: "Tananing qarama-qarshi tomonidagi harakat va sezgi (qo‘l, oyoq, yuz)."
+  temporal_L:
+    name: {ru: "Висок слева", uz: "Chakka chapda"}
+    does:
+      ru: "Слух, память. У большинства людей (доминантное полушарие) здесь участвует и в понимании речи."
+      uz: "Eshitish, xotira. Ko‘pchilik odamlarda (dominant yarimshar) nutqni tushunishda ham qatnashadi."
+  temporal_R:
+    name: {ru: "Висок справа", uz: "Chakka o‘ngda"}
+    does:
+      ru: "Слух, память."
+      uz: "Eshitish, xotira."
+  parietal_L:
+    name: {ru: "Темя слева", uz: "Tepa chapda"}
+    does:
+      ru: "Ощущение тела и положения в пространстве, ориентировка; чувствительность противоположной стороны."
+      uz: "Tanani va fazodagi holatni sezish, mo‘ljal olish; qarama-qarshi tomon sezgisi."
+  parietal_R:
+    name: {ru: "Темя справа", uz: "Tepa o‘ngda"}
+    does:
+      ru: "Ощущение тела и положения в пространстве, ориентировка; чувствительность противоположной стороны."
+      uz: "Tanani va fazodagi holatni sezish, mo‘ljal olish; qarama-qarshi tomon sezgisi."
+  occipital_L:
+    name: {ru: "Затылок слева", uz: "Ensa chapda"}
+    does:
+      ru: "Зрение: противоположная половина поля зрения."
+      uz: "Ko‘rish: ko‘rish maydonining qarama-qarshi yarmi."
+  occipital_R:
+    name: {ru: "Затылок справа", uz: "Ensa o‘ngda"}
+    does:
+      ru: "Зрение: противоположная половина поля зрения."
+      uz: "Ko‘rish: ko‘rish maydonining qarama-qarshi yarmi."
