@@ -24,5 +24,6 @@ def test_centres_are_complete_and_unreviewed():
     assert d["reviewed_by_doctor"] is False
     for k, c in d["centers"].items():
         assert c["zones"] and c["gyri"] and set(c["sides"]) <= {"L", "R"}, k
-        for f in ("name", "does", "note"):
+        for f in ("name", "does"):
             assert c[f]["ru"] and c[f]["uz"], (k, f)
+        assert c["note"] is None or (c["note"]["ru"] and c["note"]["uz"]), k

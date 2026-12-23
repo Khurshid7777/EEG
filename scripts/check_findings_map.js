@@ -8,6 +8,7 @@ const { chromium } = require('playwright');
     p.on('console', m => m.type() === 'error' && bad.push(`${w}: ${m.text()}`));
     p.on('pageerror', e => bad.push(`${w}: ${e}`));
     await p.goto('file://' + file);
+    if (await p.locator('#flat').count()) await p.click('#flat');
     const n = await p.locator('[data-zone]').count();
     if (n !== 10) bad.push(`${w}: ${n} zones`);
     else {

@@ -90,6 +90,7 @@ def test_two_to_four_tests_in_every_zone(cortex_of):
     cx = cortex_of([])
     n = {z: sum(t["zone"] == z for t in cx["tests"]) for z in ZONES}
     assert all(2 <= v <= 4 for v in n.values()), n
+    assert all(t["name"]["ru"] for t in cx["tests"])
     keys = [t["key"] for t in cx["tests"]]
     assert len(set(keys)) == len(keys)
 
@@ -98,7 +99,7 @@ def test_texts_are_bilingual_and_unreviewed():
     d = load_bedside()
     assert d["reviewed_by_doctor"] is False
     for t in d["tests"]:
-        assert all(t[f][g] for f in ("do", "normal") for g in ("ru", "uz")), t["id"]
+        assert all(t[f][g] for f in ("name", "do", "normal") for g in ("ru", "uz")), t["id"]
         assert t["center"] is None or set(t["zones"]) <= set(load_centers()["centers"][t["center"]]["zones"]), t["id"]
 
 

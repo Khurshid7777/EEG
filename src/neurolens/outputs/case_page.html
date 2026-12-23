@@ -13,10 +13,19 @@ summary{cursor:pointer;font-weight:600}
 [data-level=checked]{fill:#4a7fc1}[data-level=partial]{fill:#8fb3e0}[data-level=not_checked]{fill:#d3e2f5}[data-state=unjudged]{fill:url(#hatch)}
 [data-state=no_electrodes]{fill:#eef0f2;stroke-dasharray:4 3}[data-zone].on,[data-zone]:focus{outline:none;filter:drop-shadow(0 0 3px #e07a00) drop-shadow(0 0 2px #e07a00)}
 .head text{font:12px system-ui,sans-serif;pointer-events:none;fill:#16202a;text-anchor:middle}#times{width:100%;height:auto;margin-top:8px}
+#stage{flex:1 1 320px;min-width:0;max-width:460px;margin:0 auto}#brain{position:relative;background:radial-gradient(circle at 50% 42%,#fff,#e4e9ef);border-radius:12px;overflow:hidden}
+#brain canvas{width:100%;aspect-ratio:1/1;display:block;cursor:grab;touch-action:pan-y}#brain .over{position:absolute;inset:0;pointer-events:none}
+#brain .over span{position:absolute;left:0;top:0;white-space:nowrap;visibility:hidden;font-size:12px;line-height:1.35;padding:0 6px;border-radius:8px;background:#ffffffe6;border:1px solid #9aa5b1}
+#brain .over .elec{font-size:10px;padding:0 3px;border-color:#d6dce3;color:#56626f}#brain .over .glyph{font-size:14px;color:#1d3557;font-weight:700}#brain .over .confirmed{border-color:#1b7a3d}
+.bar{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.bar button{padding:3px 9px;font-size:14px}button[aria-pressed=true]{background:#1d3557;color:#fff;border-color:#1d3557}
+.bar button[data-mark=impaired][aria-pressed=true]{background:#b00020;border-color:#b00020}.test{border-top:1px solid #d6dce3;padding:8px 0}.status{font-size:14px;padding-left:8px;border-left:3px solid #9aa5b1;margin:4px 0}.status.confirmed{border-color:#1b7a3d}.status.not_confirmed{border-color:#e0b200}
+.off{display:none}#licenses pre{white-space:pre-wrap;font-size:12px}
+@media print{#licenses,#stage,.bar,button{display:none!important}#map svg.head{display:block!important}}
 </style></head><body>
 <div id="app"></div>
 <script>
 const C=/*__DATA__*/null;
+/*__BRAIN__*/
 const T={ru:{h:'Страница случая',other:'O‘zbekcha',crit:'Критические отметки — требуется просмотр врачом',map:'Карта находок',cap:'Зона — это электроды на коже головы, не точное место в мозге',here:'Что здесь',found:'Что найдено',nothing:'Здесь ничего не отмечено — это не значит, что зона здорова',
  unj:'Судить об этой зоне нельзя: запись под этими электродами слишком нарушена',noel:'Нет электродов: эту зону запись не покрывает',exp:'Здесь изменения ждали бы по симптому',midl:'по средней линии, без стороны',weak:'слабая отметка',wh:'По всей голове',unpl:'Без привязки к месту',unrevz:'Описания функций зон не проверены врачом.',when:'Когда отмечено',l:'Л',r:'П',min:'мин',
  legend:'Заливка — насколько проверен поиск (темнее — проверен лучше); тонкий пунктир без заливки — проверку не прошёл или слабая отметка; ● находка; ┆ отметка по средней линии (сторона не определена); кольцо вокруг головы — находка по всей голове; ○ ждали по симптому: это не находка и не подтверждение; штриховка — судить нельзя; серый пунктир — нет электродов.',
@@ -26,6 +35,13 @@ const T={ru:{h:'Страница случая',other:'O‘zbekcha',crit:'Кри�
  sym:'С клиникой',symnote:'Сопоставление не проверено на пациентах; пояснения только на русском.',unex:'Симптомы без ЭЭГ-объяснения',noeeg:'ЭЭГ-находки без клинического объяснения',minor:'Слабые отметки и варианты нормы',
  nph:'Нейрофизиологу: цифры',surg:'Хирургу: что известно и чего не хватает',focal:'Стороны и области находок',none:'очаговых находок не отмечено',miss:'Не хватает',limit:'Скальповая ЭЭГ не определяет границы очага.',gloss:'Словарь',
  foot:'Это поддержка врача, не диагноз. Решения принимает врач.',n:'отметок всего',conf:'уверенность детектора',asym:'асимметрия альфа по парам',
+ anat:'Анатомия',eeg:'Отметки ЭЭГ',vw:{left:'Слева',right:'Справа',top:'Сверху',front:'Спереди',back:'Сзади'},spin:'Вращение',flat:'Плоская схема',solid:'Объёмный мозг',brain:'Усреднённый мозг: поворачивается мышью или пальцем, нажатие выбирает зону. Для клавиатуры есть плоская схема.',
+ bcap:'Усреднённый мозг; это не МРТ пациента и не место источника на ЭЭГ. У конкретного человека центр может быть смещён.',lost:'Объёмный мозг в этом браузере не показать, ниже плоская схема.',
+ leganat:'Яркие участки — центры по атласу извилин, белые метки — электроды. ✓ связь с ЭЭГ подтверждена, ✕ проверена и не подтвердилась, без знака — только анатомия.',legeeg:'Цвет зоны — насколько проверен поиск (темнее — проверен лучше); ● находка (зона без синего цвета — проверку не прошла или слабая отметка); ┆ отметка по средней линии, сторона не определена; ○ ждали по симптому: это не находка; полосы — судить нельзя; серый — нет электродов.',
+ cent:'Корковые центры',st:{confirmed:'Связь с ЭЭГ подтверждена на здоровых людях.',not_confirmed:'Связь с ЭЭГ проверена, не подтвердилась.',anatomy_only:'Только анатомия: связь с ЭЭГ не проверялась.'},
+ exam:'Проверить навык',examn:'Пробы не проверены врачом и не заменяют неврологический осмотр.',norm:'Норма',mk:{preserved:'сохранено',impaired:'нарушено',untested:'не проверено'},zlink:'Связь этой зоны с ЭЭГ не доказана, сопоставление не делаем.',
+ vd:{match:'Совпадает по зоне. Диагноз это не подтверждает.',unreliable:'Отметка ненадёжна, совпадением не считать.',silent:'ЭЭГ этого не показывает. Это не исключает поражения; осмотр важнее.',kept:'Навык сохранён. Это не подтверждает и не отменяет отметку.',kept_silent:'Навык сохранён, отметок ЭЭГ в зоне нет.',not_linked:'Связь с ЭЭГ не доказана, сопоставление не делаем.'},vrel:'Надёжность отметки',
+ sum:'Осмотр: итог проб',cnt:'Не проверено',allok:'Все пробы сохранены.',nomarks:'Пробы ещё не отмечены. Выберите зону на мозге и отметьте результат.',apart:'Отдельно, совпадением по зоне не считаются',store:'Отметки хранятся только в этом браузере и только для этой страницы; никуда не отправляются. Не вводите имя пациента.',nostore:'Браузер не даёт сохранить отметки: они не сохранятся после закрытия страницы.',clear:'Стереть отметки',sure:'Стереть все отметки проб на этой странице?',print:'Печать',pat:'Сопоставление не проверено на больных.',lic:'Источники и лицензии модели мозга',
  rl:{checked:'проверено',partial:'проверено частично',not_checked:'не проверено',failed:'проверку не прошло'},side:{L:'слева',R:'справа',both:'с обеих сторон',none:'без указания стороны'},
  reg:{frontal:'лоб',central:'центр',temporal:'висок',parietal:'темя',occipital:'затылок'},verdict:{supports:'согласуется',weak:'слабое совпадение',discordant:'не согласуется',side_unknown:'сторона не указана',no_eeg_correlate:'на ЭЭГ соответствия нет',unrecognised:'симптом не распознан'}},
 uz:{h:'Holat sahifasi',other:'Русский',crit:'Kritik belgilar — shifokor ko‘rigi zarur',map:'Topilmalar xaritasi',cap:'Soha — bu bosh terisidagi elektrodlar, miyadagi aniq joy emas',here:'Bu yerda nima bor',found:'Nima topildi',nothing:'Bu yerda hech narsa belgilanmagan — bu soha sog‘lom degani emas',
@@ -37,6 +53,13 @@ uz:{h:'Holat sahifasi',other:'Русский',crit:'Kritik belgilar — shifokor
  sym:'Klinika bilan',symnote:'Solishtirish bemorlarda tekshirilmagan; izohlar faqat rus tilida.',unex:'EEG tushuntirmagan simptomlar',noeeg:'Klinik izohsiz EEG topilmalari',minor:'Zaif belgilar va me’yor variantlari',
  nph:'Neyrofiziologga: raqamlar',surg:'Jarrohga: nima ma’lum va nima yetishmaydi',focal:'Topilmalar tomoni va sohasi',none:'o‘choqli topilma belgilanmagan',miss:'Yetishmaydi',limit:'Bosh terisi EEGsi o‘choq chegarasini aniqlamaydi.',gloss:'Lug‘at',
  foot:'Bu shifokorga yordam, tashxis emas. Qarorni shifokor qabul qiladi.',n:'jami belgi',conf:'detektor ishonchi',asym:'juftliklar bo‘yicha alfa assimetriyasi',
+ anat:'Anatomiya',eeg:'EEG belgilari',vw:{left:'Chapdan',right:'O‘ngdan',top:'Yuqoridan',front:'Olddan',back:'Orqadan'},spin:'Aylanish',flat:'Yassi sxema',solid:'Hajmli miya',brain:'O‘rtacha miya: sichqoncha yoki barmoq bilan aylantiriladi, bosish sohani tanlaydi. Klaviatura uchun yassi sxema bor.',
+ bcap:'O‘rtacha miya; bu bemorning MRTsi emas va EEG manbasining joyi emas. Muayyan odamda markaz siljigan bo‘lishi mumkin.',lost:'Bu brauzerda hajmli miyani ko‘rsatib bo‘lmaydi, quyida yassi sxema.',
+ leganat:'Yorqin joylar — burmalar atlasi bo‘yicha markazlar, oq belgilar — elektrodlar. ✓ EEG bilan bog‘liqlik tasdiqlangan, ✕ tekshirilgan va tasdiqlanmagan, belgisiz — faqat anatomiya.',legeeg:'Soha rangi — qidiruv qanchalik tekshirilgani (to‘qroq — yaxshiroq); ● topilma (ko‘k rangsiz soha — tekshiruvdan o‘tmagan yoki zaif belgi); ┆ o‘rta chiziqdagi belgi, tomoni aniqlanmagan; ○ simptomga ko‘ra kutilgan: bu topilma emas; yo‘llar — hukm qilib bo‘lmaydi; kulrang — elektrod yo‘q.',
+ cent:'Po‘stloq markazlari',st:{confirmed:'EEG bilan bog‘liqlik sog‘lom odamlarda tasdiqlangan.',not_confirmed:'EEG bilan bog‘liqlik tekshirildi, tasdiqlanmadi.',anatomy_only:'Faqat anatomiya: EEG bilan bog‘liqlik tekshirilmagan.'},
+ exam:'Ko‘nikmani tekshirish',examn:'Sinovlar shifokor tomonidan tekshirilmagan va nevrologik ko‘rik o‘rnini bosmaydi.',norm:'Me’yor',mk:{preserved:'saqlangan',impaired:'buzilgan',untested:'tekshirilmagan'},zlink:'Bu sohaning EEG bilan bog‘liqligi isbotlanmagan, solishtirmaymiz.',
+ vd:{match:'Soha bo‘yicha mos keladi. Bu tashxisni tasdiqlamaydi.',unreliable:'Belgi ishonchsiz, moslik deb hisoblamang.',silent:'EEG buni ko‘rsatmaydi. Bu zararlanishni istisno qilmaydi; ko‘rik muhimroq.',kept:'Ko‘nikma saqlangan. Bu belgini tasdiqlamaydi ham, bekor qilmaydi ham.',kept_silent:'Ko‘nikma saqlangan, sohada EEG belgilari yo‘q.',not_linked:'EEG bilan bog‘liqlik isbotlanmagan, solishtirmaymiz.'},vrel:'Belgi ishonchliligi',
+ sum:'Ko‘rik: sinovlar yakuni',cnt:'Tekshirilmagan',allok:'Barcha sinovlar saqlangan.',nomarks:'Sinovlar hali belgilanmagan. Miyada sohani tanlang va natijani belgilang.',apart:'Alohida, soha bo‘yicha moslik hisoblanmaydi',store:'Belgilar faqat shu brauzerda va faqat shu sahifa uchun saqlanadi; hech qayerga yuborilmaydi. Bemor ismini kiritmang.',nostore:'Brauzer belgilarni saqlashga ruxsat bermayapti: sahifa yopilgach ular saqlanmaydi.',clear:'Belgilarni o‘chirish',sure:'Shu sahifadagi barcha sinov belgilari o‘chirilsinmi?',print:'Chop etish',pat:'Solishtirish bemorlarda tekshirilmagan.',lic:'Miya modeli manbalari va litsenziyalari',
  rl:{checked:'tekshirilgan',partial:'qisman tekshirilgan',not_checked:'tekshirilmagan',failed:'tekshiruvdan o‘tmagan'},side:{L:'chapda',R:'o‘ngda',both:'ikki tomonda',none:'tomoni ko‘rsatilmagan'},
  reg:{frontal:'peshona',central:'markaz',temporal:'chakka',parietal:'tepa',occipital:'ensa'},verdict:{supports:'mos keladi',weak:'zaif moslik',discordant:'mos kelmaydi',side_unknown:'tomoni ko‘rsatilmagan',no_eeg_correlate:'EEGda moslik yo‘q',unrecognised:'simptom tanilmadi'}}};
 let lang='ru',zsel=null,fsel=null;
@@ -48,32 +71,73 @@ function drawMap(app,L,t){
  const wrap=el('div',null,'wrap'),g=svg('svg',{viewBox:'0 0 300 320',class:'head',role:'group','aria-label':L.map}),panel=el('div');panel.id='zone';
  const defs=svg('defs'),h=svg('pattern',{id:'hatch',width:7,height:7,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});h.append(svg('rect',{width:7,height:7,fill:'#fff'}),svg('rect',{width:3,height:7,fill:'#c7ccd3'}));defs.append(h);g.append(defs);
  g.append(svg('ellipse',{cx:150,cy:166,rx:146,ry:142,fill:'none',stroke:M.whole_head.length?'#1d3557':'#b8c0ca','stroke-width':M.whole_head.length?5:1.5}),svg('path',{d:'M138 25 L150 8 L162 25',fill:'none',stroke:'#7b8794'}),svg('text',{x:20,y:30},L.l),svg('text',{x:280,y:30},L.r));
- const shapes={},marks=[];
+ const shapes={},marks=[];let brain=null;
  const items=z=>z.findings.map(i=>M.items[i]);
  const block=(f,compact)=>{const d=el('div',null,'box');if(compact)d.setAttribute('data-compact','');const b=el('button',t(f.title));b.setAttribute('aria-pressed',String(fsel===f));b.onclick=()=>{fsel=fsel===f?null:f;show()};d.append(b);
   const tags=[];if(f.minor)tags.push(L.weak);const sel=M.zones.find(x=>x.id===zsel);if(!compact&&sel&&sel.midline_only.includes(M.items.indexOf(f)))tags.push(L.midl);if(tags.length)d.append(el('div',tags.join(' · '),'n'));
   if(compact&&fsel!==f){d.append(el('div',L.rl[f.reliability],'n'));return d}
   const e=f.entry,row=(k,v)=>d.append(el('div',k,'k'),el('div',v));if(e){row(L.plain,t(e.plain));row(L.not,t(e.not_means))}else d.append(el('p',L.noentry));row(L.rel,L.rl[f.reliability]+` · ${L.n}: ${f.n}`);
   if(f.curve){const a=el('a',L.show);a.href=f.curve.href;a.className='show';d.append(a)}return d};
- const show=()=>{for(const id in shapes){shapes[id].classList.toggle('on',id===zsel||!!(fsel&&(fsel.zones.includes(id)||fsel.midline.some(m=>id.startsWith(m+'_')))))}
+ const show=()=>{if(brain)brain.select(M.zones.findIndex(z=>z.id===zsel));for(const id in shapes){shapes[id].classList.toggle('on',id===zsel||!!(fsel&&(fsel.zones.includes(id)||fsel.midline.some(m=>id.startsWith(m+'_')))))}
   panel.textContent='';const z=M.zones.find(x=>x.id===zsel);
   if(z){panel.append(el('b',t(z.name)),el('div',L.here,'k'),el('div',t(z.does)));
    if(z.expected.length){panel.append(el('p',L.exp+': '+z.expected.map(e=>e.symptom).join('; ')));for(const e of z.expected)panel.append(el('div',`${L.expv} «${e.symptom}»: ${L.verdict[e.verdict]||e.verdict||'—'}`,'box warn'));panel.append(el('div',L.expn+(M.handedness?' '+(M.handedness==='left'?L.handl:L.hand):''),'n'))}
    if(z.poor)panel.append(el('div',L.unj,'box warn'));if(z.state==='no_electrodes')panel.append(el('p',L.noel));
    if(z.findings.length){panel.append(el('div',L.found,'k'));for(const f of items(z))panel.append(block(f))}
-   else if(z.state==='empty')panel.append(el('p',L.nothing))}
+   else if(z.state==='empty')panel.append(el('p',L.nothing));
+   if(C.cortex)zoneExam(panel,z,L,t)}
   for(const [key,list] of [['wh',M.whole_head],['unpl',M.unplaced]])if(list.length){panel.append(el('div',L[key],'k'));for(const i of list)panel.append(block(M.items[i],true))}
   for(const m of marks)m.node.setAttribute('fill',fsel&&fsel===m.f?'#e07a00':'#1d3557')};
  for(const z of M.zones){const [x,y,w,hh]=Z[z.id],r=svg('rect',{x,y,width:w,height:hh,rx:14,'data-zone':z.id,'data-state':z.state,'data-level':z.level||(z.findings.length&&z.midline_only.length===z.findings.length?'midline':'none'),tabindex:0,role:'button','aria-label':t(z.name)});
   r.onclick=()=>{zsel=z.id;fsel=null;show()};const over=z.poor&&z.state==='found'?svg('rect',{x,y,width:w,height:hh,rx:14,fill:'url(#hatch)',opacity:.55,'pointer-events':'none'}):null;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.onclick()}};shapes[z.id]=r;g.append(r,...(over?[over]:[]),svg('text',{x:x+w/2,y:y+16},L.reg[z.id.split('_')[0]]));
   const sided=z.findings.length-z.midline_only.length;if(z.findings.length)g.append(svg('text',{x:x+w/2,y:y+hh/2+12},'●'.repeat(Math.min(3,sided))+(z.midline_only.length?'┆':'')));if(z.expected.length)g.append(svg('text',{x:x+w-12,y:y+hh-7},'○'))}
  if(!zsel){const first=M.zones.find(z=>z.state==='found');zsel=first?first.id:null}
- wrap.append(g,panel);box.append(wrap,el('div',L.cap,'n'),el('div',L.legend,'n'));if(!M.quality_known)box.append(el('div',L.noq,'box warn'));if(!M.coverage_known)box.append(el('div',L.nocov,'box warn'));if(!M.reviewed_by_doctor)box.append(el('div',L.unrevz,'n'));
+ const cap=el('div',L.cap,'n'),leg=el('div',L.legend,'n');wrap.append(g,panel);box.append(wrap,cap,leg);
+ if(C.cortex){brain=mountBrain(wrap,g,cap,leg,L,t,i=>{zsel=M.zones[i].id;fsel=null;show()});if(!brain)box.insertBefore(el('div',L.lost,'n'),wrap)}if(!M.quality_known)box.append(el('div',L.noq,'box warn'));if(!M.coverage_known)box.append(el('div',L.nocov,'box warn'));if(!M.reviewed_by_doctor)box.append(el('div',L.unrevz,'n'));
  const timed=M.items.filter(f=>f.times.length);
  if(timed.length&&M.duration_s){box.append(el('div',`${L.when} (0–${Math.round(M.duration_s/60)} ${L.min})`,'k'));const s=svg('svg',{viewBox:`0 0 600 ${timed.length*14+4}`,id:'times',role:'img','aria-label':L.when});
   timed.forEach((f,row)=>{s.append(svg('line',{x1:4,x2:596,y1:row*14+9,y2:row*14+9,stroke:'#d6dce3'}));for(const x of f.times){const c=svg('circle',{cx:4+592*Math.min(1,x/M.duration_s),cy:row*14+9,r:4});marks.push({f,node:c});s.append(c)}});box.append(s);
   box.append(el('div',timed.map((f,i)=>`${i+1}. ${t(f.title)}`+(f.n>f.times.length?` (${L.shown} ${f.times.length} ${L.of} ${f.n})`:'')).join(' · '),'n'))}
  show()}
+const G3={checked:[.29,.50,.76],partial:[.50,.67,.88],not_checked:[.70,.81,.95]},PLAIN=[.93,.86,.83],GREY=[.72,.74,.77],TINT={movement:[.88,.40,.38],sensation:[.93,.60,.45],vision:[.62,.45,.85],hearing:[.25,.62,.45],broca:[.32,.52,.88],wernicke:[.42,.74,.50],prefrontal:[.52,.68,.93],spatial:[.86,.70,.28]};
+let BRAIN,brainDead=false,bmode=null,bflat=false;
+function mountBrain(wrap,g,cap,leg,L,t,pick){
+ const M=C.map,H={};if(brainDead)return null;
+ if(BRAIN===undefined)BRAIN=createBrain(BRAIN_MESH,{onSelect:i=>BRAIN.h.pick(i),onSpin:()=>BRAIN.h.bar(),onLost:()=>{brainDead=true;render()}});
+ if(!BRAIN){brainDead=true;return null}
+ H.pick=pick;BRAIN.h=H;if(!bmode)bmode=M.zones.some(z=>z.findings.length)?'eeg':'anatomy';
+ const stage=el('div');stage.id='stage';const modes=el('div',null,'bar'),views=el('div',null,'bar'),sw=el('div',null,'bar');stage.append(modes,BRAIN.el,views);wrap.insertBefore(stage,g);wrap.parentNode.insertBefore(sw,wrap);
+ const press=(box,text,on,go,attr,val)=>{const b=el('button',text);if(on!==null)b.setAttribute('aria-pressed',String(on));if(attr)b.setAttribute(attr,val);b.onclick=go;box.append(b);return b};
+ const paint=()=>{const an=bmode==='anatomy',cs=C.cortex.centers,labels=[];
+  if(an)for(const l of BRAIN_MESH.labels){const c=cs[l.center];labels.push({text:({confirmed:'✓ ',not_confirmed:'✕ '}[c.status]||'')+t(c.name),p:l.at,cls:c.status,rank:0})}
+  else M.zones.forEach((z,i)=>{const s='●'.repeat(Math.min(3,z.findings.length-z.midline_only.length))+(z.midline_only.length?'┆':'')+(z.expected.length?'○':'');if(s)labels.push({text:s,p:BRAIN.anchors[i],cls:'glyph',rank:0})});
+  for(const e of BRAIN_MESH.electrodes)labels.push({text:e.name,p:e.at,cls:'elec',rank:1});
+  BRAIN.update({aria:L.brain,selected:M.zones.findIndex(z=>z.id===zsel),labels,colors:M.zones.map(z=>an?PLAIN:z.state==='no_electrodes'?GREY:G3[z.level]||PLAIN).concat([[.80,.76,.74]]),centers:[null].concat(BRAIN_MESH.centers.map(c=>an?TINT[c]:null)),hatch:M.zones.map(z=>!an&&z.poor?1:0).concat([0])})};
+ H.bar=()=>{modes.textContent=views.textContent=sw.textContent='';
+  press(modes,L.anat,bmode==='anatomy',()=>{bmode='anatomy';paint();H.bar()},'data-mode','anatomy');press(modes,L.eeg,bmode==='eeg',()=>{bmode='eeg';paint();H.bar()},'data-mode','eeg');
+  for(const v in L.vw)press(views,L.vw[v],null,()=>BRAIN.view(v),'data-view',v);press(views,L.spin,BRAIN.spinning(),()=>{BRAIN.spin(!BRAIN.spinning());H.bar()}).id='spin';
+  press(sw,bflat?L.solid:L.flat,null,()=>{bflat=!bflat;H.bar()}).id='flat';
+  stage.classList.toggle('off',bflat);g.classList.toggle('off',!bflat);cap.textContent=bflat?L.cap:L.bcap+' '+L.cap+'.';leg.textContent=bflat?L.legend:bmode==='anatomy'?L.leganat:L.legeeg};
+ paint();H.bar();return BRAIN}
+// bedside checks: marks live in this browser only, under the number of this very page
+const KEY='neurolens:'+C.page_id;let store=true,marksOf={};
+try{marksOf=JSON.parse(localStorage.getItem(KEY)||'{}')||{};localStorage.setItem(KEY+':t','1');localStorage.removeItem(KEY+':t')}catch(e){store=false}
+const keep=()=>{try{Object.keys(marksOf).length?localStorage.setItem(KEY,JSON.stringify(marksOf)):localStorage.removeItem(KEY)}catch(e){store=false}};
+const said=(x,L)=>{const m=marksOf[x.key];if(!m)return null;const k=m==='impaired'?x.if_impaired:x.if_preserved;return L.vd[k]+(k==='match'?` ${L.vrel}: ${L.rl[x.reliability]}. ${L.pat}`:'')};
+function zoneExam(panel,z,L,t){
+ const X=C.cortex,cs=Object.values(X.centers).filter(c=>c.zones.includes(z.id)),tests=X.tests.filter(x=>x.zone===z.id);
+ panel.append(el('div',L.cent,'k'));for(const c of cs){const d=el('div',null,'status '+c.status);d.append(el('b',t(c.name)),el('div',t(c.does)),el('div',L.st[c.status]+(c.evidence?' '+t(c.evidence.result):''),'n'),el('div',t(c.note),'n'));panel.append(d)}
+ panel.append(el('div',L.exam,'k'),el('div',L.examn,'n'));if(!tests.some(x=>x.linked))panel.append(el('div',L.zlink,'n'));
+ for(const x of tests){const d=el('div',null,'test');d.setAttribute('data-test',x.id);const out=el('div',null,'n'),bar=el('div',null,'bar');d.append(el('b',t(x.name)),el('div',t(x.do)),el('div',L.norm+': '+t(x.normal),'n'),bar,out);
+  const draw=()=>{bar.textContent='';for(const m of ['preserved','impaired','untested']){const b=el('button',L.mk[m]);b.setAttribute('data-mark',m);b.setAttribute('aria-pressed',String((marksOf[x.key]||'untested')===m));b.onclick=()=>{if(m==='untested')delete marksOf[x.key];else marksOf[x.key]=m;keep();draw();summary(L,t)};bar.append(b)}out.textContent=said(x,L)||''};draw();panel.append(d)}}
+function summary(L,t){
+ const d=document.getElementById('exam-summary');if(!d)return;d.textContent='';const X=C.cortex.tests,M=C.map,of=m=>X.filter(x=>(marksOf[x.key]||'untested')===m),name=x=>`${t(M.zones.find(z=>z.id===x.zone).name)} — ${t(x.name)}`,bad=of('impaired'),good=of('preserved'),rest=of('untested');
+ d.append(el('b',L.sum));if(!bad.length&&!good.length)d.append(el('p',L.nomarks,'n'));
+ else{for(const [m,list] of [['impaired',bad],['preserved',good]])if(list.length){d.append(el('div',`${L.mk[m]}: ${list.length}`,'k'));for(const x of list){const p=el('p');p.append(el('span',name(x)),el('br'),el('span',said(x,L),'n'));d.append(p)}}
+  d.append(el('p',rest.length?`${L.cnt}: ${rest.length}`:bad.length?'':L.allok));
+  const apart=M.items.map((f,i)=>i).filter(i=>M.whole_head.includes(i)||M.unplaced.includes(i)||M.zones.some(z=>z.midline_only.includes(i)));if(apart.length)d.append(el('p',L.apart+': '+[...new Set(apart.map(i=>t(M.items[i].title)))].join('; '),'n'));
+  const bar=el('div',null,'bar'),c=el('button',L.clear),p=el('button',L.print);c.id='exam-clear';c.onclick=()=>{if(confirm(L.sure)){marksOf={};keep();render()}};p.onclick=()=>print();bar.append(c,p);d.append(bar)}
+ d.append(el('div',store?L.store:L.nostore,'n'))}
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 function render(){
  const L=T[lang],t=x=>x?x[lang]:'',app=document.getElementById('app');app.textContent='';document.documentElement.lang=lang;document.title=L.h;
@@ -85,6 +149,7 @@ function render(){
  if(C.verdict){m.append(el('div',L.main,'k'),el('div',t(C.verdict)));if(C.verdict_basis)m.append(el('div',L.basis,'k'),el('div',t(C.verdict_basis),'n'))}else{m.append(el('b',L.blk),el('p',t(C.blocked_reason)))}
  if(!C.reviewed_by_doctor||!C.uz_reviewed){const r=[];if(!C.reviewed_by_doctor)r.push(L.unrev);if(!C.uz_reviewed)r.push(L.uzun);add(app,el('div',r.join(' · '),'box warn'))}
  if(C.warnings.length){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.warn));for(const w of C.warnings)d.append(el('div',t(w)))}
+ if(C.cortex){add(app,el('div',null,'box')).id='exam-summary';summary(L,t)}
  if(C.map)drawMap(app,L,t);
  const head=f=>`${t(f.title)} — ${L.side[f.side]}${f.regions.length?' ('+f.regions.map(r=>L.reg[r]||r).join(', ')+')':''}`;
  const card=f=>{const d=el('div',null,'box');d.append(el('b',head(f)));const e=f.entry,row=(k,v)=>d.append(el('div',k,'k'),el('div',v));
@@ -109,6 +174,7 @@ function render(){
   x.append(el('div',L.miss,'k'),el('p',C.surgeon_missing.map(t).join(', ')),el('p',L.limit,'n'))});
  const seen=new Map(all.filter(f=>f.entry).map(f=>[f.code,f.entry]));
  if(seen.size)fold(L.gloss,x=>{for(const e of seen.values())x.append(el('p',`${t(e.term)}: ${t(e.principle)}`))});
+ if(C.cortex)fold(L.lic,x=>{x.id='licenses';x.append(el('pre',LICENSES))});
  add(app,el('p',L.foot,'n'))
 }
 render();

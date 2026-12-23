@@ -53,3 +53,35 @@ def test_page_carries_the_map(demo_edf, configs, tmp_path):
     html = _run(demo_edf, configs, tmp_path)["case"].read_text(encoding="utf-8")
     assert '"map": {"zones"' in html and "Зона — это электроды на коже головы" in html
     assert "это не значит, что зона здорова" in html
+
+
+def _page(result_json, configs, tmp_path):
+    from neurolens.outputs.case_page import write_case
+
+    return write_case(tmp_path, result_json, None, configs.thresholds).read_text(encoding="utf-8")
+
+
+def test_brain_only_where_the_map_is_shown(configs, tmp_path):
+    from test_case_model import result
+
+    adult, child = _page(result(events=[], age=40), configs, tmp_path), _page(result(events=[], age=9), configs, tmp_path)
+    assert '"electrodes"' in adult and "function createBrain" in adult and "FreeSurfer Software License Agreement" in adult
+    assert '"electrodes"' not in child and "function createBrain" not in child and len(child) < 200_000
+    assert len(adult.encode()) < 1_500_000
+
+
+def test_page_needs_no_network(configs, tmp_path):
+    from test_case_model import result
+
+    html = _page(result(events=[], age=40), configs, tmp_path)
+    code = html.split("const LICENSES=")[0].replace("http://www.w3.org/2000/svg", "")
+    assert "http://" not in code and "https://" not in code and "src=" not in code and "fetch(" not in code
+
+
+def test_every_page_has_its_own_number(configs, tmp_path):
+    import re
+
+    from test_case_model import result
+
+    ids = {re.search(r'"page_id": "(\w{32})"', _page(result(events=[], age=40), configs, tmp_path)).group(1) for _ in range(2)}
+    assert len(ids) == 2

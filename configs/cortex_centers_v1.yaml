@@ -26,7 +26,7 @@ centers:
     sides: [L, R]
     zones: [central_L, central_R]
     status: anatomy_only
-    note: {ru: "На данных не проверялась.", uz: "Ma’lumotlarda tekshirilmagan."}
+    note: null
     evidence: null
   vision:
     name: {ru: "Зрение", uz: "Ko‘rish"}
@@ -69,7 +69,7 @@ centers:
     sides: [L]
     zones: [frontal_L]
     status: anatomy_only
-    note: {ru: "На данных не проверялась. У части людей речь связана с правым полушарием.", uz: "Ma’lumotlarda tekshirilmagan. Ba’zi odamlarda nutq o‘ng yarim shar bilan bog‘liq."}
+    note: {ru: "У части людей речь связана с правым полушарием.", uz: "Ba’zi odamlarda nutq o‘ng yarim shar bilan bog‘liq."}
     evidence: null
   wernicke:
     name: {ru: "Вернике (понимание)*", uz: "Vernike (tushunish)*"}
@@ -78,7 +78,7 @@ centers:
     sides: [L]
     zones: [temporal_L]
     status: anatomy_only
-    note: {ru: "* Единых границ у этой зоны нет, показано приблизительно. На данных не проверялась.", uz: "* Bu sohaning yagona chegarasi yo‘q, taxminan ko‘rsatilgan. Ma’lumotlarda tekshirilmagan."}
+    note: {ru: "* Единых границ у этой зоны нет, показано приблизительно.", uz: "* Bu sohaning yagona chegarasi yo‘q, taxminan ko‘rsatilgan."}
     evidence: null
   prefrontal:
     name: {ru: "Префронтальная", uz: "Prefrontal"}
@@ -87,7 +87,7 @@ centers:
     sides: [L, R]
     zones: [frontal_L, frontal_R]
     status: anatomy_only
-    note: {ru: "На данных не проверялась.", uz: "Ma’lumotlarda tekshirilmagan."}
+    note: null
     evidence: null
   spatial:
     name: {ru: "Пространство", uz: "Fazo"}
@@ -96,5 +96,5 @@ centers:
     sides: [L, R]
     zones: [parietal_L, parietal_R]
     status: anatomy_only
-    note: {ru: "На данных не проверялась.", uz: "Ma’lumotlarda tekshirilmagan."}
+    note: null
     evidence: null

@@ -38,7 +38,7 @@ def build_cortex(case_map: Mapping | None, centers: Mapping, bedside: Mapping) -
             linked = bool(center and center["status"] == "confirmed")
             bad, good, level = _compare(z, case_map["items"]) if linked else ("not_linked", "not_linked", None)
             tests.append({"key": f"{z['id']}:{t['id']}", "id": t["id"], "zone": z["id"], "center": t["center"], "linked": linked,
-                          "do": _say(t["do"], z["id"][-1]), "normal": t["normal"],
+                          "name": t["name"], "do": _say(t["do"], z["id"][-1]), "normal": t["normal"],
                           "if_impaired": bad, "if_preserved": good, "reliability": level})
     return {"centers": centers["centers"], "tests": tests,
             "reviewed_by_doctor": bool(centers.get("reviewed_by_doctor") and bedside.get("reviewed_by_doctor"))}
