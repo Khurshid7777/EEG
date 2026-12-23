@@ -33,6 +33,12 @@ const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-
     const plain = await px(); want(eeg > 300 && eeg > 3 * plain, `${w}: marked zone not coloured (${eeg} against ${plain})`);
     const q = await view(p, 'back'); want(Object.keys(q).includes('✓ Зрение'), `${w}: confirmed centre not labelled: ${Object.keys(q)}`);
     if (shot) await p.locator('#map').screenshot({ path: `${shot}_${w}_anatomy.png` });
+    const names = Object.keys(await view(p, 'left')); for (const n of ['✕ Движения', 'Брока (речь)', 'Вернике (понимание)*']) want(names.includes(n), );
+    want((await p.locator('#map .col .sw').count()) === 8, );
+    if (shot) await p.locator('#map').screenshot({ path: `${shot}_${w}_centres.png` });
+    // a smoothed edge would read as a zone number strictly between its two neighbours (1 and 9 give 5); a thin real strip does not
+    const odd = await p.evaluate(() => { if (!BRAIN.zoneAt) return ['no exact picking']; const n = document.querySelector('#brain canvas').clientWidth, bad = []; for (let y = 5; y < n; y += 9) for (let x = 5; x < n; x += 9) { const z = BRAIN.zoneAt(x, y); if (z < 0) continue; const q = [[-2, 0], [2, 0], [0, -2], [0, 2]].map(([a, b]) => BRAIN.zoneAt(x + a, y + b)); if (!q.includes(z) && Math.min(...q) < z && z < Math.max(...q)) bad.push([x, y, z, q]); } return bad; });
+    want(!odd.length, `${w}: a click at an edge picks a zone that is not there: ${JSON.stringify(odd)}`);
     want((await p.evaluate(() => document.documentElement.scrollWidth)) <= w, `${w}: horizontal scroll`);
     want((await p.textContent('#map')).includes('не МРТ пациента и не место источника'), `${w}: caption missing`);
     const y0 = await p.evaluate(() => [BRAIN.spinning(), JSON.stringify(BRAIN.where())]); await p.waitForTimeout(300);

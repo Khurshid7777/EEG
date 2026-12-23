@@ -85,3 +85,13 @@ def test_every_page_has_its_own_number(configs, tmp_path):
 
     ids = {re.search(r'"page_id": "(\w{32})"', _page(result(events=[], age=40), configs, tmp_path)).group(1) for _ in range(2)}
     assert len(ids) == 2
+
+
+def test_blocked_conclusion_shows_no_brain_and_no_checks(configs, tmp_path):
+    import re
+
+    from test_case_model import result
+
+    r = result(events=[], age=40, flags=["amplitude_implausible:0.1uV"])
+    html = _page(r, configs, tmp_path)
+    assert '"cortex": null' in html and "function createBrain" not in html and not re.search(r'"blocked_reason": null', html)

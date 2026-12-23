@@ -41,6 +41,6 @@ def test_a_frontal_generalised_pattern_marks_the_frontal_zones(configs):
 def test_page_says_what_the_marks_do_not_mean(configs):
     html = render_case(case(configs))
     for s in ("это не находка и не подтверждение", "кольцо вокруг головы", "Качество записи по зонам не оценивалось",
-              "показано", "тонкий пунктир без заливки", "Правша по умолчанию"):
+              "показано", "тонкий пунктир без заливки", "Рука не указана, считаем правшой"):
         assert s in html, s
     assert "толстый контур" not in html

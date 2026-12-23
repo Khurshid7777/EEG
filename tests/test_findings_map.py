@@ -17,8 +17,9 @@ def _view(channels, bad):
 
 @pytest.fixture
 def map_of(configs):
-    def make(events, channels=ALL, bad=None, rows=None, age=40, view=True, names=None):
+    def make(events, channels=ALL, bad=None, rows=None, age=40, view=True, names=None, hand=None):
         r = result(events=events, age=age, symptoms={"rows": rows} if rows else None)
+        r["recording"].setdefault("context", {})["handedness"] = hand
         if names:
             r["recording"]["channel_names"] = names
         c = build_case(r, load_dictionary(), configs.thresholds)
@@ -75,3 +76,9 @@ def test_child_has_no_map(map_of):
 def test_a_midline_mark_is_told_apart_from_a_sided_one(map_of):
     m = map_of([event("focal_slowing", ch=("C4", "Cz"), group="background")])["zones_by_id"]
     assert m["central_L"]["midline_only"] == [0] and m["central_R"]["midline_only"] == []
+
+
+def test_hand_is_known_without_symptoms_and_an_assumed_one_is_not_stated(map_of):
+    rows = [{"symptom": "афазия", "expected_regions": [], "verdict": "none"}]
+    assert [map_of([], hand=h)["handedness"] for h in ("left", "right", None)] == ["left", "right", None]
+    assert map_of([], rows=rows)["handedness"] is None

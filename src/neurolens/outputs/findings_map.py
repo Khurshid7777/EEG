@@ -32,6 +32,10 @@ def build_map(case: Mapping, result_json: Mapping, view: Mapping | None, zones: 
         return None
     items = [{**f, "minor": False} for f in case["findings"]] + [{**f, "minor": True} for f in case["minor"]]
     recorded, bad = _electrodes(view, (result_json.get("recording") or {}).get("channel_names"))
+    # stated by the user or None; the clinic table assumes "right", so only its "left" is a statement
+    hand = ((result_json.get("recording") or {}).get("context") or {}).get("handedness")
+    if hand is None and (result_json.get("clinico_eeg") or {}).get("handedness_assumed") == "left":
+        hand = "left"
     rows = (result_json.get("clinico_eeg") or {}).get("rows") or []
     out = []
     for region, chans in REGIONS.items():
@@ -62,4 +66,4 @@ def build_map(case: Mapping, result_json: Mapping, view: Mapping | None, zones: 
             "duration_s": (result_json.get("recording") or {}).get("duration_s"),
             "reviewed_by_doctor": bool(zones.get("reviewed_by_doctor")),
             "coverage_known": recorded is not None, "quality_known": bool(bad),
-            "handedness": (result_json.get("clinico_eeg") or {}).get("handedness_assumed")}
+            "handedness": hand}

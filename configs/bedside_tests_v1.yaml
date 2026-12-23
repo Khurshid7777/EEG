@@ -92,8 +92,8 @@ tests:
     normal: {ru: "Считает верно каждым глазом.", uz: "Har bir ko‘z bilan to‘g‘ri sanaydi."}
   - id: both_sides_at_once
     name: {ru: "Движение сразу с двух сторон", uz: "Bir vaqtda ikki tomondagi harakat"}
-    center: vision
-    zones: [occipital_L, occipital_R]
+    center: spatial          # extinction points to the parietal lobe first, so it is not compared with occipital marks
+    zones: [parietal_L, parietal_R]
     do: {ru: "Пациент смотрит вам в нос. Пошевелите пальцами сразу с двух сторон; замечает ли он движение в {opp} половине.", uz: "Bemor burningizga qaraydi. Barmoqlaringizni bir vaqtda ikki tomonda qimirlating; {opp} yarmidagi harakatni sezadimi."}
     normal: {ru: "Замечает движение с обеих сторон.", uz: "Ikkala tomondagi harakatni sezadi."}
   - id: name_picture

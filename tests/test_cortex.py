@@ -80,8 +80,7 @@ def test_speech_side_follows_the_hand(cortex_of, map_of):  # noqa: F811
     rows = [{"symptom": "афазия", "expected_regions": [], "verdict": "none"}]
     speech = lambda cx: {(t["id"], t["zone"]) for t in cx["tests"] if t["center"] in ("broca", "wernicke")}
     assert speech(cortex_of([], rows=rows)) == {("fluent_speech", "frontal_L"), ("two_step_command", "temporal_L")}
-    m = map_of([], rows=rows)
-    m["handedness"] = "left"
+    m = map_of([], hand="left")
     left = build_cortex(m, load_centers(), load_bedside())
     assert speech(left) == {("fluent_speech", "frontal_L"), ("two_step_command", "temporal_L"), ("fluent_speech", "frontal_R"), ("two_step_command", "temporal_R")}
 
@@ -91,8 +90,8 @@ def test_two_to_four_tests_in_every_zone(cortex_of):
     n = {z: sum(t["zone"] == z for t in cx["tests"]) for z in ZONES}
     assert all(2 <= v <= 4 for v in n.values()), n
     assert all(t["name"]["ru"] for t in cx["tests"])
-    keys = [t["key"] for t in cx["tests"]]
-    assert len(set(keys)) == len(keys)
+    sided = [t["key"] for t in cx["tests"] if t["sided"]]
+    assert len(set(sided)) == len(sided)
 
 
 def test_texts_are_bilingual_and_unreviewed():
@@ -105,3 +104,32 @@ def test_texts_are_bilingual_and_unreviewed():
 
 def test_no_map_no_cortex():
     assert build_cortex(None, load_centers(), load_bedside()) is None
+
+
+def test_a_mark_on_both_sides_of_the_head_is_not_a_match(cortex_of):
+    """Real records: one seizure mark listed in nine zones of ten says nothing about the occipital zone or its side."""
+    from test_findings_map import ALL
+    lateral = tuple(c for c in ALL if not c.endswith("z"))
+    for ch in (lateral, ("O1", "O2"), ("O1", "F4")):
+        cx = cortex_of([event("ictal_ml", ch=ch)])
+        assert _pair(cx) == ("wide", "kept"), ch
+    # a mark of one side still counts, whatever else is marked elsewhere
+    both = cortex_of([event("ictal_ml", ch=lateral), event("focal_slowing", ch=("O1", "P3"), group="background")])
+    assert _pair(both) == ("match", "kept") and _pair(both, "occipital_R") == ("wide", "kept")
+
+
+def test_checks_without_a_side_share_one_mark(cortex_of, map_of):  # noqa: F811
+    for cx in (cortex_of([]), build_cortex(map_of([], hand="left"), load_centers(), load_bedside())):
+        for t in cx["tests"]:
+            assert t["sided"] == ("{opp}" in next(b["do"]["ru"] for b in load_bedside()["tests"] if b["id"] == t["id"])), t["id"]
+            assert t["key"] == (f"{t['zone']}:{t['id']}" if t["sided"] else t["id"])
+
+
+def test_extinction_is_not_compared_with_the_occipital_zone(cortex_of):
+    t = [t for t in cortex_of([])["tests"] if t["id"] == "both_sides_at_once"]
+    assert {x["zone"] for x in t} == {"parietal_L", "parietal_R"} and not any(x["linked"] for x in t)
+
+
+def test_checks_placed_by_the_hand_say_so(cortex_of):
+    by_hand = {t["id"] for t in cortex_of([])["tests"] if t["by_hand"]}
+    assert by_hand == {"fluent_speech", "two_step_command", "show_use"}

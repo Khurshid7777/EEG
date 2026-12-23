@@ -17,12 +17,18 @@ def _say(text: Mapping, side: str) -> dict:
 
 
 def _compare(zone: Mapping, items: list) -> tuple[str, str, str | None]:
-    """(text when impaired, text when preserved, reliability of the best mark). Midline and whole-head marks do not count."""
-    sided = [items[i] for i in zone["findings"] if i not in zone["midline_only"]]
+    """(text when impaired, text when preserved, reliability of the best mark).
+
+    Only a mark whose zones all lie on this side of the head counts: one that is also on the other side
+    points neither to the zone nor to the side. Midline and whole-head marks do not count either."""
+    here = [items[i] for i in zone["findings"] if i not in zone["midline_only"]]
+    sided = [f for f in here if all(z[-1] == zone["id"][-1] for z in f["zones"])]
     solid = [f["reliability"] for f in sided if not f["minor"] and f["reliability"] != "failed"]
     if solid:
         return "match", "kept", max(solid, key=LEVELS.index)
-    return ("unreliable", "kept", None) if sided else ("silent", "kept_silent", None)
+    if sided:
+        return "unreliable", "kept", None
+    return ("wide", "kept", None) if here else ("silent", "kept_silent", None)
 
 
 def build_cortex(case_map: Mapping | None, centers: Mapping, bedside: Mapping) -> dict | None:
@@ -37,7 +43,8 @@ def build_cortex(case_map: Mapping | None, centers: Mapping, bedside: Mapping) -
             center = centers["centers"].get(t["center"]) if t["center"] else None
             linked = bool(center and center["status"] == "confirmed")
             bad, good, level = _compare(z, case_map["items"]) if linked else ("not_linked", "not_linked", None)
-            tests.append({"key": f"{z['id']}:{t['id']}", "id": t["id"], "zone": z["id"], "center": t["center"], "linked": linked,
+            sided = "{opp}" in t["do"]["ru"]             # a check without a side has one mark, wherever it is offered
+            tests.append({"key": f"{z['id']}:{t['id']}" if sided else t["id"], "sided": sided, "by_hand": bool(t.get("left_handed")), "id": t["id"], "zone": z["id"], "center": t["center"], "linked": linked,
                           "name": t["name"], "do": _say(t["do"], z["id"][-1]), "normal": t["normal"],
                           "if_impaired": bad, "if_preserved": good, "reliability": level})
     return {"centers": centers["centers"], "tests": tests,
