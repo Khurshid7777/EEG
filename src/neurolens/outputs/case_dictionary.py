@@ -16,3 +16,8 @@ def load_zones() -> dict:
 
 def load_dictionary() -> dict:
     return yaml.safe_load(_PATH.read_text(encoding="utf-8"))
+
+
+def load_centers() -> dict:
+    """Cortical centres and whether each was shown to change the EEG above it (docs/center_evidence_report.md)."""
+    return yaml.safe_load(_PATH.with_name("cortex_centers_v1.yaml").read_text(encoding="utf-8"))

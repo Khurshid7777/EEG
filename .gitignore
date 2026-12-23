@@ -20,6 +20,7 @@ data/synthetic/*.edf
 # Runtime logs (API audit trail, neurophysiologist feedback)
 *.jsonl
 !docs/increment*.jsonl
+!docs/center_evidence*.jsonl
 audit.log.jsonl
 feedback.jsonl
 

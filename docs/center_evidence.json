@@ -1,0 +1,80 @@
+{
+  "movement": {
+    "n": 106,
+    "k": 88,
+    "share": 0.83,
+    "ci": [
+      0.747,
+      0.89
+    ],
+    "passed": false,
+    "excluded": {
+      "S088": "ValueError: sampling rate 128.0",
+      "S092": "ValueError: sampling rate 128.0",
+      "S100": "ValueError: sampling rate 128.0"
+    },
+    "median_index": {
+      "central": -0.1471,
+      "frontal": -0.029,
+      "temporal": -0.0343,
+      "parietal": -0.1591,
+      "occipital": -0.0438
+    },
+    "pairs": {
+      "frontal": {
+        "p_holm": 2.366253656997954e-08,
+        "larger_in_centre": true
+      },
+      "temporal": {
+        "p_holm": 4.800557810359675e-09,
+        "larger_in_centre": true
+      },
+      "parietal": {
+        "p_holm": 0.48805627553228786,
+        "larger_in_centre": false
+      },
+      "occipital": {
+        "p_holm": 1.8535255444131923e-05,
+        "larger_in_centre": true
+      }
+    }
+  },
+  "vision": {
+    "n": 109,
+    "k": 98,
+    "share": 0.899,
+    "ci": [
+      0.828,
+      0.943
+    ],
+    "passed": true,
+    "excluded": {},
+    "strongest_zone": {
+      "frontal": 0,
+      "central": 2,
+      "temporal": 1,
+      "parietal": 8,
+      "occipital": 98
+    }
+  },
+  "hearing": {
+    "n": 12,
+    "k": 2,
+    "share": 0.167,
+    "ci": [
+      0.047,
+      0.448
+    ],
+    "passed": false,
+    "excluded": {
+      "sub-012": "ValueError: only 63 clean sounds"
+    },
+    "strongest_zone": {
+      "frontal": 1,
+      "central": 3,
+      "temporal": 2,
+      "parietal": 0,
+      "occipital": 6
+    }
+  }
+}
