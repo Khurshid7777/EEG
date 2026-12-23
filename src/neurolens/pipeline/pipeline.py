@@ -153,7 +153,7 @@ def apply_record_score(report, summary: dict, p: float, icfg, reasons: list | No
     return score
 
 
-def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None = None):
+def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None = None, by_signal: bool = False):
     """Append what is known about the normal/abnormal conclusion on routine EEG
     (configs/impression.yaml, increment 17). The numbers belong to whoever decided: the
     record-level model (increment 22) or the rules (``rule_specificity``/``rule_sensitivity``)."""
@@ -175,6 +175,23 @@ def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None 
         en = (f" (The conclusion was made by rules; their verified performance on routine EEG: "
               f"specificity {icfg.rule_specificity:.2f}, sensitivity {icfg.rule_sensitivity:.2f}.)")
         return Bilingual(ru=imp.ru + ru, uz=imp.uz + uz, en=imp.en and imp.en + en)
+    s = icfg.record_signal
+    if by_signal and icfg.routine_validated and s.test_specificity and s.test_sensitivity:
+        (sp, sl, sh, sn), (se, el, eh, en_) = s.test_specificity, s.test_sensitivity
+        a, b = s.independent_specificity or (None, None)
+        more = ("", "", "") if a is None else (f" У здоровых людей в других центрах специфичность {a:.2f}–{b:.2f}.",
+                                                f" Boshqa markazlardagi sog‘lom odamlarda o‘ziga xoslik {a:.2f}–{b:.2f}.",
+                                                f" In healthy people at other centers specificity was {a:.2f}–{b:.2f}.")
+        return Bilingual(
+            ru=imp.ru + (f" (Разделение «норма/отклонения» проверено на записях, не участвовавших в обучении, того же центра (NMT): "
+                         f"специфичность {sp:.2f} (95% ДИ {sl:.2f}–{sh:.2f}, {sn} записей), чувствительность {se:.2f} "
+                         f"({el:.2f}–{eh:.2f}, {en_} записей).{more[0]} Чувствительность вне NMT не измерена.)"),
+            uz=imp.uz + (f" («Norma/og‘ish» ajratilishi shu markazning (NMT) o‘qitishda qatnashmagan yozuvlarida tekshirilgan: "
+                         f"o‘ziga xoslik {sp:.2f} (95% CI {sl:.2f}–{sh:.2f}, {sn} yozuv), sezgirlik {se:.2f} "
+                         f"({el:.2f}–{eh:.2f}, {en_} yozuv).{more[1]} NMT dan tashqarida sezgirlik o‘lchanmagan.)"),
+            en=imp.en and imp.en + (f" (Normal/abnormal separation was checked on recordings of the same center (NMT) that took no part in "
+                                    f"training: specificity {sp:.2f} (95% CI {sl:.2f}–{sh:.2f}, {sn} recordings), sensitivity {se:.2f} "
+                                    f"({el:.2f}–{eh:.2f}, {en_} recordings).{more[2]} Sensitivity outside NMT has not been measured.)"))
     if (icfg.routine_validated and icfg.specificity is not None and icfg.sensitivity is not None
             and icfg.fresh_specificity is not None and icfg.fresh_ci95 is not None and icfg.fresh_n):
         lo, hi = icfg.fresh_ci95
@@ -275,6 +292,12 @@ class Pipeline:
         self.record_model = load_optional(self.cfg.ml_model_path(rm) if rm else None)
         rn = self.cfg.impression.record_model_noage
         self.record_model_noage = load_optional(self.cfg.ml_model_path(rn) if rn else None)
+        self.record_signal = None
+        if self.cfg.impression.record_signal is not None and self.record_model is not None:
+            from ..layer5_reasoning.record_signal import RecordSignalModel
+
+            path = self.cfg.ml_model_path(self.cfg.impression.record_signal.model)
+            self.record_signal = RecordSignalModel.load(path) if Path(path).exists() else None
         self.calibrator = None
         if calibration_file and Path(calibration_file).exists():
             from ..calibration.calibrator import ConfidenceCalibrator
@@ -381,7 +404,7 @@ class Pipeline:
         cfg = self.cfg
 
         # --- Layer 2: preprocess / quality / artifacts ---
-        filtered = apply_filters(signal, cfg.filters)
+        filtered = band_passed = apply_filters(signal, cfg.filters)
         filtered.quality.per_channel_sqi = compute_sqi(filtered, mains_hz=cfg.filters.notch_hz)
         amp_flag = amplitude_flag(filtered)
         if signal.provenance and signal.provenance.digitized:   # D175: allowed in mode A with a visible warning; mode B is closed (D65)
@@ -559,13 +582,20 @@ class Pipeline:
                                          analysis.context.recording_setting)):
             noage = summary.get("age_years") is None and self.record_model_noage is not None
             rm = self.record_model_noage if noage else self.record_model
-            record_score = apply_record_score(report, summary, rm.probability(summary),
-                                              cfg.impression, reasons=rm.reasons(summary), noage_model=noage)
-            record_score["model"] = rm.model.meta.get("name")
+            p, icfg, name, age, signal_view = rm.probability(summary), cfg.impression, rm.model.meta.get("name"), summary.get("age_years"), None
+            if self.record_signal is not None and age is not None:
+                from ..layer5_reasoning.record_signal import signal_features
+
+                signal_view = signal_features(band_passed.signal, band_passed.sampling_rate_hz, band_passed.channel_names)
+            if signal_view is not None:
+                p, icfg, name = self.record_signal.probability(p, signal_view, age), icfg.for_signal_score(), self.record_signal.meta["name"]
+            record_score = apply_record_score(report, summary, p, icfg, reasons=rm.reasons(summary), noage_model=noage)
+            record_score["model"] = name
         if analysis.patient.postmenstrual_age_weeks is None and report.impression is not None:
             report.impression = _impression_with_validation(
                 report.impression, cfg.impression,
-                decided_by_record_model=bool(record_score and record_score.get("decides")))
+                decided_by_record_model=bool(record_score and record_score.get("decides")),
+                by_signal=bool(record_score and self.record_signal and record_score["model"] == self.record_signal.meta["name"]))
 
         result_json = build_result_json(
             analysis, features, detection, graph, report, gate, montage_name

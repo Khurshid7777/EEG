@@ -341,6 +341,22 @@ class IEDConfig(BaseModel):
     provenance: dict = Field(default_factory=dict)
 
 
+class SignalScoreConfig(BaseModel):
+    """configs/impression.yaml, ``record_signal`` (increment 153): the score that also reads the signal. It needs the
+    patient's age and all 19 electrodes; otherwise the summary model decides with its own thresholds."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    model: str
+    threshold: float = Field(ge=0, le=1)
+    threshold_by_age: list[tuple[float, float]] = Field(default_factory=list)
+    borderline_logit: float = Field(default=0.0, ge=0)
+    # measured on records that took no part in training or in the choice of thresholds: [value, low, high, n]
+    test_specificity: Optional[tuple[float, float, float, int]] = None
+    test_sensitivity: Optional[tuple[float, float, float, int]] = None
+    independent_specificity: Optional[tuple[float, float]] = None
+
+
 class ImpressionConfig(BaseModel):
     """configs/impression.yaml — what the report may claim about its own normal/abnormal
     conclusion on routine EEG (set by the increment-17 pre-registered decision)."""
@@ -380,6 +396,15 @@ class ImpressionConfig(BaseModel):
     # saw a missing age: specificity 0.97 / sensitivity 0.61 with age removed)
     record_model_noage: Optional[str] = None
     record_threshold_noage: Optional[float] = Field(default=None, ge=0, le=1)
+
+    # increment 153: the score that also reads the signal (None = off)
+    record_signal: Optional[SignalScoreConfig] = None
+
+    def for_signal_score(self) -> "ImpressionConfig":
+        """The same settings with the thresholds of the signal score."""
+        s = self.record_signal
+        return self.model_copy(update={"record_threshold": s.threshold, "record_threshold_by_age": s.threshold_by_age,
+                                       "record_borderline_logit": s.borderline_logit})
 
     def threshold_for(self, age_years: Optional[float], noage_model: Optional[bool] = None) -> float:
         """Threshold for the model actually used: ``noage_model`` says whether the age-free
