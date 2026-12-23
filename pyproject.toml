@@ -47,7 +47,7 @@ neurolens = "neurolens.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-neurolens = ["py.typed", "outputs/regional_view.html", "outputs/case_page.html"]
+neurolens = ["py.typed", "outputs/regional_view.html", "outputs/case_page.html", "outputs/brain3d.js", "outputs/brain_mesh.json", "outputs/BRAIN_LICENSES.txt"]
 
 [tool.pytest.ini_options]
 minversion = "7.0"
