@@ -42,8 +42,12 @@ def signal_features(data: np.ndarray, fs: float, channel_names: list[str]) -> Op
     names = [SAME.get(n, n) for n in channel_names]
     if any(c not in names for c in ELECTRODES):
         return None
+    x = np.asarray(data)[[names.index(c) for c in ELECTRODES]].astype(np.float64)
+    sd = x.std(1)
+    if (sd < FLAT * np.median(sd)).any():           # before re-referencing: a dead electrode would look alive after it
+        return None
     f = Fraction(FS / fs).limit_denominator(1000)
-    x = resample_poly(np.asarray(data)[[names.index(c) for c in ELECTRODES]].astype(np.float64), f.numerator, f.denominator, axis=1)
+    x = resample_poly(x, f.numerator, f.denominator, axis=1)
     x -= x.mean(0)
     size = EPOCH_S * FS
     n = x.shape[1] // size
