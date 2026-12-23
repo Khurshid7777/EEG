@@ -4,52 +4,62 @@ version: zone_functions_v1
 reviewed_by_doctor: false
 zones:
   frontal_L:
-    name: {ru: "Лоб слева", uz: "Peshona chapda"}
+    name: {ru: "Лоб слева", uz: "Peshona chapda", en: "Left frontal"}
     does:
       ru: "Планирование, внимание, самоконтроль; задняя часть участвует в движениях. У большинства людей (доминантное полушарие) здесь участвует и в произнесении речи."
       uz: "Rejalashtirish, e’tibor, o‘zini nazorat qilish; orqa qismi harakatda qatnashadi. Ko‘pchilik odamlarda (dominant yarimshar) nutqni talaffuz qilishda ham qatnashadi."
+      en: "Planning, attention, self-control; the back part takes part in movement. In most people (dominant hemisphere) it also takes part in producing speech."
   frontal_R:
-    name: {ru: "Лоб справа", uz: "Peshona o‘ngda"}
+    name: {ru: "Лоб справа", uz: "Peshona o‘ngda", en: "Right frontal"}
     does:
       ru: "Планирование, внимание, самоконтроль; задняя часть участвует в движениях."
       uz: "Rejalashtirish, e’tibor, o‘zini nazorat qilish; orqa qismi harakatda qatnashadi."
+      en: "Planning, attention, self-control; the back part takes part in movement."
   central_L:
-    name: {ru: "Центр слева", uz: "Markaz chapda"}
+    name: {ru: "Центр слева", uz: "Markaz chapda", en: "Left central"}
     does:
       ru: "Движения и чувствительность противоположной стороны тела (рука, нога, лицо)."
       uz: "Tananing qarama-qarshi tomonidagi harakat va sezgi (qo‘l, oyoq, yuz)."
+      en: "Movement and sensation of the opposite side of the body (arm, leg, face)."
   central_R:
-    name: {ru: "Центр справа", uz: "Markaz o‘ngda"}
+    name: {ru: "Центр справа", uz: "Markaz o‘ngda", en: "Right central"}
     does:
       ru: "Движения и чувствительность противоположной стороны тела (рука, нога, лицо)."
       uz: "Tananing qarama-qarshi tomonidagi harakat va sezgi (qo‘l, oyoq, yuz)."
+      en: "Movement and sensation of the opposite side of the body (arm, leg, face)."
   temporal_L:
-    name: {ru: "Висок слева", uz: "Chakka chapda"}
+    name: {ru: "Висок слева", uz: "Chakka chapda", en: "Left temporal"}
     does:
       ru: "Слух, память. У большинства людей (доминантное полушарие) здесь участвует и в понимании речи."
       uz: "Eshitish, xotira. Ko‘pchilik odamlarda (dominant yarimshar) nutqni tushunishda ham qatnashadi."
+      en: "Hearing, memory. In most people (dominant hemisphere) it also takes part in understanding speech."
   temporal_R:
-    name: {ru: "Висок справа", uz: "Chakka o‘ngda"}
+    name: {ru: "Висок справа", uz: "Chakka o‘ngda", en: "Right temporal"}
     does:
       ru: "Слух, память."
       uz: "Eshitish, xotira."
+      en: "Hearing, memory."
   parietal_L:
-    name: {ru: "Темя слева", uz: "Tepa chapda"}
+    name: {ru: "Темя слева", uz: "Tepa chapda", en: "Left parietal"}
     does:
       ru: "Ощущение тела и положения в пространстве, ориентировка; чувствительность противоположной стороны."
       uz: "Tanani va fazodagi holatni sezish, mo‘ljal olish; qarama-qarshi tomon sezgisi."
+      en: "Sense of the body and of position in space, orientation; sensation of the opposite side."
   parietal_R:
-    name: {ru: "Темя справа", uz: "Tepa o‘ngda"}
+    name: {ru: "Темя справа", uz: "Tepa o‘ngda", en: "Right parietal"}
     does:
       ru: "Ощущение тела и положения в пространстве, ориентировка; чувствительность противоположной стороны."
       uz: "Tanani va fazodagi holatni sezish, mo‘ljal olish; qarama-qarshi tomon sezgisi."
+      en: "Sense of the body and of position in space, orientation; sensation of the opposite side."
   occipital_L:
-    name: {ru: "Затылок слева", uz: "Ensa chapda"}
+    name: {ru: "Затылок слева", uz: "Ensa chapda", en: "Left occipital"}
     does:
       ru: "Зрение: противоположная половина поля зрения."
       uz: "Ko‘rish: ko‘rish maydonining qarama-qarshi yarmi."
+      en: "Vision: the opposite half of the visual field."
   occipital_R:
-    name: {ru: "Затылок справа", uz: "Ensa o‘ngda"}
+    name: {ru: "Затылок справа", uz: "Ensa o‘ngda", en: "Right occipital"}
     does:
       ru: "Зрение: противоположная половина поля зрения."
       uz: "Ko‘rish: ko‘rish maydonining qarama-qarshi yarmi."
+      en: "Vision: the opposite half of the visual field."

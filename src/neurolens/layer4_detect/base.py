@@ -38,6 +38,30 @@ LABELS: dict[str, tuple[str, str]] = {
     "neonatal_inactive": ("Неонатальная неактивная кривая (изоэлектрия)", "Neonatal faolsiz egri (izoelektrik)"),
 }
 
+# English names for the case page (ACNS terminology); a detector sets Event.label_en only when it adds a detail
+LABELS_EN: dict[str, str] = {
+    "diffuse_slowing": "Diffuse background slowing",
+    "focal_slowing": "Focal slowing / asymmetry",
+    "ictal_rhythm": "Ictal rhythmic pattern (seizure activity)",
+    "ictal_ml": "Seizure activity (trained detector)",
+    "spike": "Epileptiform discharge (spike/sharp wave)",
+    "ecg_artifact": "ECG artifact",
+    "burst_suppression": "Burst-suppression pattern",
+    "triphasic_waves": "Triphasic waves",
+    "drowsiness_slowing": "Slowing with drowsiness (physiologic)",
+    "gpds": "Generalized periodic discharges (GPDs)",
+    "lpds": "Lateralized periodic discharges (LPDs)",
+    "bipds": "Bilateral independent periodic discharges (BIPDs)",
+    "grda": "Generalized rhythmic delta activity (GRDA)",
+    "lrda": "Lateralized rhythmic delta activity (LRDA)",
+    "firda": "Frontal intermittent rhythmic delta activity (FIRDA)",
+    "extreme_delta_brush": "Extreme delta brush",
+    "wicket": "Wicket spikes (benign variant)",
+    "neonatal_background": "Neonatal background (aEEG)",
+    "neonatal_burst_suppression": "Neonatal burst suppression",
+    "neonatal_inactive": "Neonatal inactive trace (isoelectric)",
+}
+
 
 class Detector(ABC):
     """Detects one family of events from signal + Layer-3 features."""

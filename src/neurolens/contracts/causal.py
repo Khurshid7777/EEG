@@ -35,6 +35,7 @@ class CausalNode(BaseModel):
     kind: NodeKind
     label_ru: str
     label_uz: str
+    label_en: Optional[str] = None
     physiology: PhysiologyLabel = PhysiologyLabel.UNCERTAIN
     confidence: float = Field(ge=0, le=1)
     event_code: Optional[str] = Field(

@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from ..contracts.events import event_channels
-from ..layer4_detect.base import LABELS
+from ..layer4_detect.base import LABELS, LABELS_EN
 from ..layer5_reasoning.clinico_eeg import PERIODIC_CODES
 from ..pipeline.pipeline import is_routine_recording
 from .regional_view import _event_regions
@@ -13,12 +13,36 @@ MIN_AGE_YEARS = 18
 MINOR_CONF = 0.5                      # display grouping only, not a detection threshold
 MAX_TIMES = 200
 NEVER_MINOR = ("periodic", "ictal", "suppression")
-SURGEON_MISSING = [{"ru": "МРТ", "uz": "MRT"}, {"ru": "видео приступов", "uz": "xurujlar videosi"},
-                   {"ru": "нейропсихологическое обследование", "uz": "neyropsixologik tekshiruv"}]
-EMPTY = {"ru": "Система не отметила отдельных событий. Это не то же самое, что «здоров».",
-         "uz": "Tizim alohida hodisalarni belgilamadi. Bu «sog‘lom» degani emas."}
-EMPTY_WEAK = {"ru": "Основных находок нет, есть слабые отметки и варианты (ниже). Это не то же самое, что «здоров».",
-              "uz": "Asosiy topilmalar yo‘q, zaif belgilar va variantlar bor (pastda). Bu «sog‘lom» degani emas."}
+def _t(ru: str, uz: str, en: str) -> dict:
+    return {"ru": ru, "uz": uz, "en": en}
+
+
+TEXT = {
+    "mri": _t("МРТ", "MRT", "MRI"),
+    "video": _t("видео приступов", "xurujlar videosi", "video of seizures"),
+    "neuropsychology": _t("нейропсихологическое обследование", "neyropsixologik tekshiruv", "neuropsychological examination"),
+    "empty": _t("Система не отметила отдельных событий. Это не то же самое, что «здоров».",
+                "Tizim alohida hodisalarni belgilamadi. Bu «sog‘lom» degani emas.",
+                "The system did not mark any separate events. This is not the same as “healthy”."),
+    "empty_weak": _t("Основных находок нет, есть слабые отметки и варианты (ниже). Это не то же самое, что «здоров».",
+                     "Asosiy topilmalar yo‘q, zaif belgilar va variantlar bor (pastda). Bu «sog‘lom» degani emas.",
+                     "There are no main findings, only weak marks and variants (below). This is not the same as “healthy”."),
+    "newborn": _t("новорождённые не поддерживаются", "yangi tug‘ilganlar qo‘llab-quvvatlanmaydi", "newborns are not supported"),
+    "no_age": _t("возраст не указан", "yosh ko‘rsatilmagan", "age is not given"),
+    "child": _t("пациент младше 18 лет", "bemor 18 yoshdan kichik", "the patient is under 18"),
+    "not_routine": _t("это не рутинная ЭЭГ", "bu rutin EEG emas", "this is not a routine EEG"),
+    "few_channels": _t("мало ЭЭГ-отведений", "EEG kanallari kam", "too few EEG channels"),
+    "amplitude": _t("неправдоподобная амплитуда сигнала (ошибка файла или крайнее подавление)",
+                    "signal amplitudasi haqiqatga to‘g‘ri kelmaydi (fayl xatosi yoki o‘ta bostirilish)",
+                    "implausible signal amplitude (file error or extreme suppression)"),
+    "montage": _t("Возможно, перепутаны подписи электродов (монтаж).", "Elektrod nomlari chalkashgan bo‘lishi mumkin (montaj).",
+                  "Electrode labels may be mixed up (montage)."),
+    "from_image": _t("Сигнал восстановлен из изображения: только для просмотра.", "Signal rasmdan tiklangan: faqat ko‘rish uchun.",
+                     "The signal was restored from an image: for viewing only."),
+    "artifacts": _t("Больше половины записи занято артефактами.", "Yozuvning yarmidan ko‘pi artefakt.",
+                    "More than half of the recording is artifact."),
+    "artifact_marks": _t("Отметки, похожие на артефакт: {n}.", "Artefaktga o‘xshash belgilar: {n}.", "Marks that look like artifact: {n}."),
+}
 _SIDE = {"left": "L", "right": "R", "bilateral": "both"}
 
 
@@ -26,13 +50,13 @@ def _unsupported(rec: Mapping, thresholds) -> dict | None:
     p, ctx = rec.get("patient") or {}, rec.get("context") or {}
     age = p.get("age_years")
     if p.get("postmenstrual_age_weeks") is not None:
-        return {"ru": "новорождённые не поддерживаются", "uz": "yangi tug‘ilganlar qo‘llab-quvvatlanmaydi"}
+        return TEXT["newborn"]
     if age is None:
-        return {"ru": "возраст не указан", "uz": "yosh ko‘rsatilmagan"}
+        return TEXT["no_age"]
     if age < MIN_AGE_YEARS:
-        return {"ru": "пациент младше 18 лет", "uz": "bemor 18 yoshdan kichik"}
+        return TEXT["child"]
     if not is_routine_recording(rec.get("duration_s") or 0, thresholds, ctx.get("recording_setting")):
-        return {"ru": "это не рутинная ЭЭГ", "uz": "bu rutin EEG emas"}
+        return TEXT["not_routine"]
     return None
 
 
@@ -68,7 +92,8 @@ def _side(e: Mapping) -> str:
     return _SIDE.get(lat, "none")
 
 
-_BASIS = {"ru": (" (Разделение", " (Заключение сформировано"), "uz": (" (Rutin EEG", " (Xulosa qoidalar")}
+_BASIS = {"ru": (" (Разделение", " (Автоматическое разделение", " (Заключение сформировано"), "uz": (" (Rutin EEG", " (Xulosa qoidalar"),
+          "en": (" (Normal/abnormal separation", " (Automatic normal/abnormal separation", " (The conclusion was made by rules")}
 
 
 def _split_verdict(imp: Mapping | None) -> tuple[dict | None, dict | None]:
@@ -79,7 +104,7 @@ def _split_verdict(imp: Mapping | None) -> tuple[dict | None, dict | None]:
     for lang, marks in _BASIS.items():
         text = imp.get(lang) or ""
         cut = min((i for i in (text.find(m) for m in marks) if i >= 0), default=len(text))
-        main[lang], basis[lang] = text[:cut], text[cut:].strip()
+        main[lang], basis[lang] = text[:cut] or None, text[cut:].strip() or None
     return main, basis if any(basis.values()) else None
 
 
@@ -88,29 +113,29 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     reason = _unsupported(rec, thresholds)
     case = {"supported": reason is None, "unsupported_reason": reason, "blocked_reason": None, "verdict_basis": None, "empty_note": None,
             "critical": list(result_json.get("critical_findings") or []), "verdict": None, "warnings": [],
-            "findings": [], "minor": [], "unexplained_symptoms": [], "clinic": None, "surgeon_missing": list(SURGEON_MISSING),
+            "findings": [], "minor": [], "unexplained_symptoms": [], "clinic": None, "surgeon_missing": [TEXT[k] for k in ("mri", "video", "neuropsychology")],
             "asymmetry": (result_json.get("features") or {}).get("asymmetry_by_pair"),
-            "reviewed_by_doctor": bool(dictionary.get("reviewed_by_doctor")), "uz_reviewed": bool(dictionary.get("uz_reviewed"))}
+            "reviewed_by_doctor": bool(dictionary.get("reviewed_by_doctor")), "uz_reviewed": bool(dictionary.get("uz_reviewed")), "en_reviewed": bool(dictionary.get("en_reviewed"))}
     if reason:
         return case
     flags = (rec.get("quality") or {}).get("flags") or []
     if any(f.startswith("insufficient_eeg_channels:") for f in flags):
-        case["blocked_reason"] = {"ru": "мало ЭЭГ-отведений", "uz": "EEG kanallari kam"}
+        case["blocked_reason"] = TEXT["few_channels"]
     elif any(f.startswith("amplitude_implausible:") for f in flags):
-        case["blocked_reason"] = {"ru": "неправдоподобная амплитуда сигнала (ошибка файла или крайнее подавление)", "uz": "signal amplitudasi haqiqatga to‘g‘ri kelmaydi (fayl xatosi yoki o‘ta bostirilish)"}
+        case["blocked_reason"] = TEXT["amplitude"]
     else:
         case["verdict"], case["verdict_basis"] = _split_verdict((result_json.get("report") or {}).get("impression"))
 
     events = result_json.get("events") or []
     if (result_json.get("montage_check") or {}).get("suspect"):
-        case["warnings"].append({"ru": "Возможно, перепутаны подписи электродов (монтаж).", "uz": "Elektrod nomlari chalkashgan bo‘lishi mumkin (montaj)."})
+        case["warnings"].append(TEXT["montage"])
     if "digitized_from_image" in flags:
-        case["warnings"].append({"ru": "Сигнал восстановлен из изображения: только для просмотра.", "uz": "Signal rasmdan tiklangan: faqat ko‘rish uchun."})
+        case["warnings"].append(TEXT["from_image"])
     if ((result_json.get("regional") or {}).get("artefact_window_fraction") or 0) > 0.5:
-        case["warnings"].append({"ru": "Больше половины записи занято артефактами.", "uz": "Yozuvning yarmidan ko‘pi artefakt."})
+        case["warnings"].append(TEXT["artifacts"])
     n_art = sum(bool(e.get("is_artifact_hypothesis")) or e.get("code") == "ecg_artifact" for e in events)
     if n_art:
-        case["warnings"].append({"ru": f"Отметки, похожие на артефакт: {n_art}.", "uz": f"Artefaktga o‘xshash belgilar: {n_art}."})
+        case["warnings"].append({g: x.format(n=n_art) for g, x in TEXT["artifact_marks"].items()})
 
     groups: dict[tuple[str, str], list] = {}
     for e in events:
@@ -124,7 +149,7 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
         f = {"code": code, "side": side, "regions": regions, "n": len(es), "t0_best": float(best.get("t_start") or 0),
              "conf_best": float(best.get("confidence") or 0), "entry": entry,
              "whole_record": float(best.get("t_end") or 0) - float(best.get("t_start") or 0) >= 0.5 * (rec.get("duration_s") or float("inf")),
-             "title": entry["title"] if entry else {"ru": ru, "uz": uz},
+             "title": entry["title"] if entry else _t(ru, uz, LABELS_EN.get(code, code)),
              "reliability": entry["reliability"] if entry else "not_checked",
              "urgent": best.get("group") in NEVER_MINOR, **_places(es)}
         f["times"] = [] if f["whole_record"] else _thin(sorted(float(e.get("t_start") or 0) for e in es))
@@ -133,7 +158,7 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
         case["minor" if weak else "findings"].append(f)
     case["findings"].sort(key=lambda f: (f["reliability"] == "failed", not f["urgent"], -f["conf_best"]))
     if not case["findings"]:
-        case["empty_note"] = EMPTY_WEAK if case["minor"] else EMPTY
+        case["empty_note"] = TEXT["empty_weak" if case["minor"] else "empty"]
 
     clinic = result_json.get("clinico_eeg")
     if clinic:

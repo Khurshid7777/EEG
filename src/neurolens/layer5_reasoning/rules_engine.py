@@ -20,6 +20,7 @@ from ..contracts.config import RuleBase, RuleChain
 from ..contracts.events import DetectionResult, Event
 from ..contracts.signal import ClinicalContext, PatientInfo
 from ..layer2_preprocess.artifacts import ArtifactReport
+from ..layer4_detect.base import LABELS_EN
 from .physiology import PhysiologyEngine
 from .plausibility import check_plausibility
 
@@ -72,6 +73,7 @@ class RulesEngine:
                 kind=NodeKind.EVENT,
                 label_ru=ev.label_ru,
                 label_uz=ev.label_uz,
+                label_en=ev.label_en or LABELS_EN.get(ev.code),
                 physiology=phys,
                 confidence=ev.confidence,
                 event_code=ev.code,
@@ -161,22 +163,27 @@ class RulesEngine:
             phys = (PhysiologyLabel.UNCERTAIN
                     if any(by_id[i].physiology == PhysiologyLabel.UNCERTAIN for i in trigger_ids)
                     else by_id[cause_id].physiology)
-        effect_ru, effect_uz = rule.effect_ru, rule.effect_uz
-        note = None
+        effect_ru, effect_uz, effect_en = rule.effect_ru, rule.effect_uz, rule.effect_en
+        note = note_en = None
         if rule.id == "edb_specific" and patient is not None and patient.postmenstrual_age_weeks is not None:
             pma = patient.postmenstrual_age_weeks
             effect_ru = (f"Delta brush у новорождённого (ПМВ {pma:.0f} нед.): у недоношенных — нормальный признак созревания, "
                          "вывод об энцефалите не делается")
             effect_uz = (f"Yangi tug‘ilgan chaqaloqda delta brush (PMV {pma:.0f} hafta): chala tug‘ilganlarda — yetilishning "
                          "normal belgisi, ensefalit haqida xulosa qilinmaydi")
+            effect_en = (f"Delta brush in a newborn (PMA {pma:.0f} weeks): in preterm infants a normal sign of maturation, "
+                         "no conclusion about encephalitis is drawn")
 
         # context split for burst-suppression
         if rule.id == "burst_suppression_context":
             if context.sedatives or (context.temperature_c is not None and context.temperature_c < 34):
                 note = "контекст: седация/гипотермия — вероятна обратимая причина"
+                note_en = "context: sedation/hypothermia, a reversible cause is likely"
             else:
                 note = ("контекст не указан (седативы, температура) — причину определить нельзя: тяжёлое повреждение "
                         "или обратимая причина (седация/анестезия, гипотермия, метаболическая/токсическая)")
+                note_en = ("context not given (sedatives, temperature), the cause cannot be determined: severe injury "
+                           "or a reversible cause (sedation/anesthesia, hypothermia, metabolic/toxic)")
 
         if not any(n.id == mech_id for n in nodes):
             nodes.append(
@@ -185,6 +192,7 @@ class RulesEngine:
                     kind=NodeKind.MECHANISM,
                     label_ru=effect_ru + (f" [{note}]" if note else ""),
                     label_uz=effect_uz,
+                    label_en=effect_en and effect_en + (f" [{note_en}]" if note_en else ""),
                     physiology=phys,
                     confidence=rule.confidence,
                     critical=rule.critical,
@@ -241,6 +249,10 @@ class RulesEngine:
                         f"Soxta-epileptiform tranzientlar (n={len(resolved)}) EKG artefakti "
                         f"bilan izohlandi — haqiqiy IED emas"
                     ),
+                    label_en=(
+                        f"Pseudo-epileptiform transients (n={len(resolved)}) are explained by "
+                        f"ECG artifact, not true IEDs"
+                    ),
                     physiology=PhysiologyLabel.ARTIFACT,
                     confidence=rule.confidence,
                     evidence_refs=[rule.id, "spike", "ecg_artifact"],
@@ -273,6 +285,7 @@ class RulesEngine:
             node = next(n for n in nodes if n.id == event_node_ids[id(ev)])
             node.physiology = PhysiologyLabel.PHYSIOLOGIC
             node.label_ru += " → доброкачественный вариант (wicket), не IED"
+            node.label_en = node.label_en and node.label_en + " → benign variant (wicket), not an IED"
 
         mech_id = "mech:benign_variant"
         if not any(n.id == mech_id for n in nodes):
@@ -287,6 +300,10 @@ class RulesEngine:
                     label_uz=(
                         f"O‘tkir tranzientlar (n={len(resolved)}) xavfsiz variantga (wicket) "
                         f"mos — fiziologik, epileptiform emas"
+                    ),
+                    label_en=(
+                        f"Sharp transients (n={len(resolved)}) match a benign variant (wicket): "
+                        f"physiologic, not epileptiform"
                     ),
                     physiology=PhysiologyLabel.PHYSIOLOGIC,
                     confidence=0.6,

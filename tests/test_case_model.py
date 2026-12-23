@@ -81,5 +81,5 @@ def test_verdict_statistics_are_kept_apart_from_the_verdict(configs):
     r = result()
     r["report"]["impression"] = {"ru": "Заключение: y. (Разделение «норма/отклонения»: 0.72.)", "uz": "Xulosa: y. (Rutin EEGda 0.72.)"}
     c = build_case(r, load_dictionary(), configs.thresholds)
-    assert c["verdict"] == {"ru": "Заключение: y.", "uz": "Xulosa: y."}
+    assert c["verdict"] == {"ru": "Заключение: y.", "uz": "Xulosa: y.", "en": None}
     assert c["verdict_basis"]["ru"].startswith("(Разделение") and c["verdict_basis"]["uz"].startswith("(Rutin")

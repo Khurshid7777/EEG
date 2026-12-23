@@ -20,6 +20,7 @@ chains:
     cause_uz: Fon faolligining diffuz sekinlashuvi
     effect_ru: Возможна энцефалопатия (метаболическая/токсическая/гипоксическая — по контексту; учесть возраст, сонливость, препараты)
     effect_uz: Ensefalopatiya mumkin (kontekstga ko‘ra metabolik/toksik/gipoksik; yosh, uyquchanlik, dorilarni hisobga oling)
+    effect_en: "Encephalopathy is possible (metabolic/toxic/hypoxic, depending on context; consider age, drowsiness, medication)"
     physiology: pathologic
     confidence: 0.7
 
@@ -35,6 +36,7 @@ chains:
     cause_uz: "Fon faolligining diffuz sekinlashuvi (kontekst: sedatsiya)"
     effect_ru: "Согласуется с эффектом седативных препаратов (обратимая причина); энцефалопатия не утверждается без записи вне седации"
     effect_uz: "Sedativ dorilar ta'siriga mos keladi (qaytar sabab); sedatsiyasiz yozuvsiz ensefalopatiya tasdiqlanmaydi"
+    effect_en: "Consistent with an effect of sedative drugs (reversible cause); encephalopathy is not asserted without a recording off sedation"
     physiology: uncertain
     confidence: 0.6
 
@@ -50,6 +52,7 @@ chains:
     cause_uz: "Uch fazali to‘lqinlar (kontekst: jigar yetishmovchiligi)"
     effect_ru: Согласуется с печёночной энцефалопатией (паттерн неспецифичен)
     effect_uz: Jigar ensefalopatiyasiga mos keladi (pattern nospetsifik)
+    effect_en: "Consistent with hepatic encephalopathy (the pattern is nonspecific)"
     physiology: pathologic
     confidence: 0.65
 
@@ -64,6 +67,7 @@ chains:
     cause_uz: "Uch fazali to‘lqinlar (kontekst: buyrak yetishmovchiligi)"
     effect_ru: Согласуется с уремической/метаболической энцефалопатией (паттерн неспецифичен)
     effect_uz: Uremik/metabolik ensefalopatiyaga mos keladi (pattern nospetsifik)
+    effect_en: "Consistent with uremic/metabolic encephalopathy (the pattern is nonspecific)"
     physiology: pathologic
     confidence: 0.65
 
@@ -79,6 +83,7 @@ chains:
     cause_uz: Uch fazali to‘lqinlar
     effect_ru: "Неспецифично: энцефалопатия разной природы (метаболическая, токсическая, гипоксическая и др.); нужен клинический контекст"
     effect_uz: "Nospetsifik: turli xil ensefalopatiya (metabolik, toksik, gipoksik va b.); klinik kontekst kerak"
+    effect_en: "Nonspecific: encephalopathy of various origins (metabolic, toxic, hypoxic, etc.); clinical context is needed"
     physiology: pathologic
     confidence: 0.5
 
@@ -93,6 +98,7 @@ chains:
     cause_uz: Lateralizatsiyalangan davriy razryadlar (LPDs)
     effect_ru: Вероятен очаговый (структурный) процесс — острый или хронический; ИИК определяется отдельно (частота, +F)
     effect_uz: O‘choqli (strukturaviy) jarayon ehtimoli — o‘tkir yoki surunkali; IIC alohida baholanadi (chastota, +F)
+    effect_en: "A focal (structural) process is likely, acute or chronic; the ictal-interictal continuum (IIC) is assessed separately (frequency, +F)"
     physiology: pathologic
     confidence: 0.65
     critical: true
@@ -108,6 +114,7 @@ chains:
     cause_uz: EKG artefakti (QRS bilan mos, yurak urishi davriyligi)
     effect_ru: Псевдо-эпилептиформный транзиент — не истинный IED
     effect_uz: Soxta-epileptiform tranzient — haqiqiy IED emas
+    effect_en: "Pseudo-epileptiform transient, not a true IED"
     physiology: artifact
     confidence: 0.8
     resolves_artifact_for: [spike, sharp_wave, ied]
@@ -127,6 +134,7 @@ chains:
     effect_uz: >-
       Og‘ir diffuz shikast YOKI qaytar sabab (sedatsiya/anesteziya, gipotermiya, metabolik/toksik)
       — kontekst bo‘yicha: sedativlar, harorat
+    effect_en: "Severe diffuse injury OR a reversible cause (sedation/anesthesia, hypothermia, metabolic/toxic), to be told apart by context (sedatives, temperature)"
     physiology: pathologic
     confidence: 0.6
     critical: true
@@ -142,6 +150,7 @@ chains:
     cause_uz: O‘choqli sekinlashuv / yarim sharlararo assimetriya
     effect_ru: Возможен структурный очаг в соответствующей области (латерализация); дифференциал — постиктальное, мигрень, препараты
     effect_uz: Tegishli sohada strukturaviy o‘choq mumkin (lateralizatsiya); differensial — postiktal, migren, dorilar
+    effect_en: "A structural focus in the corresponding region is possible (lateralization); differential: postictal state, migraine, medication"
     physiology: pathologic
     confidence: 0.6
 
@@ -156,6 +165,7 @@ chains:
     cause_uz: Umumlashgan davriy razryadlar (GPDs)
     effect_ru: Диффузная церебральная дисфункция (токсическая/метаболическая/аноксическая); возможен ИИК
     effect_uz: Diffuz serebral disfunksiya (toksik/metabolik/anoksik); IIC bo‘lishi mumkin
+    effect_en: "Diffuse cerebral dysfunction (toxic/metabolic/anoxic); IIC is possible"
     physiology: pathologic
     confidence: 0.6
     critical: true
@@ -171,6 +181,7 @@ chains:
     cause_uz: Lateralizatsiyalangan ritmik delta (LRDA)
     effect_ru: Латерализованный структурный/раздражительный процесс; связь с судорогами (ИИК)
     effect_uz: Lateralizatsiyalangan strukturaviy/qo‘zg‘aluvchi jarayon; tutqanoq bilan bog‘liq (IIC)
+    effect_en: "Lateralized structural/irritative process; associated with seizures (IIC)"
     physiology: pathologic
     confidence: 0.55
 
@@ -185,6 +196,7 @@ chains:
     cause_uz: Umumlashgan ritmik delta (GRDA)
     effect_ru: Неспецифическая диффузная дисфункция (энцефалопатия); клиническая корреляция
     effect_uz: Nospetsifik diffuz disfunksiya (ensefalopatiya); klinik korrelyatsiya
+    effect_en: "Nonspecific diffuse dysfunction (encephalopathy); clinical correlation"
     physiology: pathologic
     confidence: 0.5
 
@@ -199,6 +211,7 @@ chains:
     cause_uz: Ikki tomonlama mustaqil davriy razryadlar (BIPDs)
     effect_ru: Двусторонние независимые структурные процессы; высокий риск судорог (ИИК)
     effect_uz: Ikki tomonlama mustaqil strukturaviy jarayonlar; tutqanoq xavfi yuqori (IIC)
+    effect_en: "Bilateral independent structural processes; high risk of seizures (IIC)"
     physiology: pathologic
     confidence: 0.55
     critical: true
@@ -214,6 +227,7 @@ chains:
     cause_uz: Peshona intermittent ritmik delta (FIRDA)
     effect_ru: Неспецифическая глубинная/срединная дисфункция или энцефалопатия; клиническая корреляция
     effect_uz: Nospetsifik chuqur/o‘rta chiziq disfunksiyasi yoki ensefalopatiya; klinik korrelyatsiya
+    effect_en: "Nonspecific deep/midline dysfunction or encephalopathy; clinical correlation"
     physiology: pathologic
     confidence: 0.5
 
@@ -228,6 +242,7 @@ chains:
     cause_uz: Extreme delta brush
     effect_ru: Возможен анти-NMDA-рецепторный энцефалит (не специфично); у недоношенных — норма созревания, по ПМВ
     effect_uz: Anti-NMDA-retseptor ensefaliti mumkin (nospetsifik); chala tug‘ilganlarda — yetilish normasi, PMV bo‘yicha
+    effect_en: "Anti-NMDA receptor encephalitis is possible (not specific); in preterm infants a normal sign of maturation, by PMA"
     physiology: pathologic
     confidence: 0.55
 
@@ -243,6 +258,7 @@ chains:
     cause_uz: Neonatal portlash-bostirish (aEEG BS)
     effect_ru: Тяжёлая диффузная дисфункция (частая причина — HIE; также метаболические, эпилептические энцефалопатии, препараты)
     effect_uz: Og‘ir diffuz disfunksiya (tez-tez sabab — HIE; shuningdek metabolik, epileptik ensefalopatiya, dorilar)
+    effect_en: "Severe diffuse dysfunction (a frequent cause is HIE; also metabolic and epileptic encephalopathies, medication)"
     physiology: pathologic
     confidence: 0.65
     critical: true
@@ -258,6 +274,7 @@ chains:
     cause_uz: Neonatal faolsiz egri (izoelektrik)
     effect_ru: Возможно крайне тяжёлое повреждение мозга (после исключения седации, гипотермии, технических причин)
     effect_uz: O‘ta og‘ir miya shikasti mumkin (sedatsiya, gipotermiya, texnik sabablar chiqarilgandan keyin)
+    effect_en: "Extremely severe brain injury is possible (after excluding sedation, hypothermia and technical causes)"
     physiology: pathologic
     confidence: 0.6
     critical: true

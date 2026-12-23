@@ -9,7 +9,7 @@ from ..contracts.events import Event, EventEvidence, Localization
 from ..contracts.signal import UnifiedSignal
 from ..layer2_preprocess.artifacts import ArtifactReport
 from ..layer3_features.feature_set import FeatureSet
-from .base import Detector
+from .base import LABELS_EN, Detector
 
 
 _EXCLUDE_SLOWING = {"FP1", "FP2", "F7", "F8", "A1", "A2", "M1", "M2"}
@@ -41,7 +41,7 @@ class DiffuseSlowingDetector(Detector):
         t_start = float(times[slow][0]) if slow.any() else 0.0
         t_end = float(times[slow][-1]) if slow.any() else features.duration_s
         frac = float(epoch_frac.mean())
-        grade, grade_ru, grade_uz = _grade(frac)
+        grade, grade_ru, grade_uz = _grade(frac)   # grade is also the English word
 
         conf = float(np.clip((frac - thr) / (1.0 - thr) + 0.5, 0.4, 0.95))
         ru, uz = self.labels(self.code)
@@ -50,6 +50,7 @@ class DiffuseSlowingDetector(Detector):
                 code=self.code,
                 label_ru=f"{ru} ({grade_ru})",
                 label_uz=f"{uz} ({grade_uz})",
+                label_en=f"{LABELS_EN[self.code]} ({grade})",
                 group=self.group,
                 localization=Localization(region="generalized", lateralization="generalized"),
                 t_start=t_start,

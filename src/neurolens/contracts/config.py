@@ -185,6 +185,7 @@ class RuleChain(BaseModel):
     cause_uz: str
     effect_ru: str
     effect_uz: str
+    effect_en: Optional[str] = None
     physiology: str = Field(default="pathologic")  # physiologic|pathologic|uncertain|artifact
     confidence: float = Field(default=0.6, ge=0, le=1)
     critical: bool = False

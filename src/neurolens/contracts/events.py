@@ -80,6 +80,7 @@ class Event(BaseModel):
     code: str = Field(description="Stable machine code, e.g. 'diffuse_slowing'.")
     label_ru: str
     label_uz: str
+    label_en: Optional[str] = Field(default=None, description="Only when it differs from LABELS_EN[code].")
     group: str = Field(
         description="Detector group: background | ied | ictal | periodic | "
         "suppression | special | artifact | variant | sleep"

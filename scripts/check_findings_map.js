@@ -15,9 +15,10 @@ const { chromium } = require('playwright');
       await p.locator('[data-zone="central_L"]').click();
       const text = await p.textContent('#zone');
       if (!text.includes('Центр слева')) bad.push(`${w}: panel not filled`);
-      await p.click('#lang');
-      if (!(await p.textContent('#zone')).includes('Markaz chapda')) bad.push(`${w}: selection lost on language switch`);
-      await p.click('#lang');
+      for (const [g, name] of [['uz', 'Markaz chapda'], ['en', 'Left central'], ['ru', 'Центр слева']]) {
+        await p.click(`#lang [lang=${g}]`);
+        if (!(await p.textContent('#zone')).includes(name)) bad.push(`${w}: selection lost on switch to ${g}`);
+      }
     }
     const wide = await p.locator('#zone [data-compact]').count();
     if (wide && (await p.locator('#zone [data-compact] .k').count())) bad.push(`${w}: whole-head findings are not compact`);

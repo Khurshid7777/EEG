@@ -12,7 +12,7 @@ def test_page_has_banners_empty_text_and_escapes(configs):
     r = {"recording": {"patient": {"age_years": 40}, "duration_s": 1200.0}, "events": [], "report": {"impression": {"ru": "x", "uz": "x"}},
          "clinico_eeg": {"rows": [{"symptom": "<script>alert(1)</script>", "verdict": "unrecognised"}]}}
     html = render_case(build_case(r, load_dictionary(), configs.thresholds))
-    assert "объяснения не проверены врачом" in html and "узбекский текст не проверен" in html
+    assert "объяснения не проверены врачом" in html and "o‘zbekcha matn tekshirilmagan" in html
     assert '"empty_note": {"ru": "Система не отметила' in html
     assert "<script>alert(1)" not in html
 

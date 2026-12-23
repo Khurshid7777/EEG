@@ -77,10 +77,10 @@ def mark_routine_ictal_candidates(detection, duration_s: float, patient, thr,
     return n
 
 
-def _rule_findings(imp) -> tuple[str, str]:
+def _rule_findings(imp) -> tuple[str, str, str | None]:
     """Rule-based impression text without its own "conclusion" heading, so that the final
     text carries exactly one conclusion (increment 151)."""
-    return imp.ru.removeprefix("Заключение: "), imp.uz.removeprefix("Xulosa: ")
+    return imp.ru.removeprefix("Заключение: "), imp.uz.removeprefix("Xulosa: "), imp.en and imp.en.removeprefix("Conclusion: ")
 
 
 def apply_record_score(report, summary: dict, p: float, icfg, reasons: list | None = None,
@@ -105,39 +105,51 @@ def apply_record_score(report, summary: dict, p: float, icfg, reasons: list | No
                      kept_rule_findings=kept)
         if report.impression is not None:
             imp = report.impression
-            rules_ru, rules_uz = _rule_findings(imp)
+            rules_ru, rules_uz, rules_en = _rule_findings(imp)
             report.impression = Bilingual(
                 ru=f"Заключение: отклонения — находка правил ({', '.join(kept)}) не может быть отменена "
                    f"совокупной оценкой записи ({p:.2f} при пороге {thr:.2f}), обученной на рутинной ЭЭГ "
                    f"бодрствования. Находки по правилам: {rules_ru}",
                 uz=f"Xulosa: og‘ishlar — qoidalar topilmasi ({', '.join(kept)}) uyg‘oqlikdagi oddiy EEG’da "
                    f"o‘rgatilgan umumiy baho ({p:.2f}, chegara {thr:.2f}) bilan bekor qilinmaydi. "
-                   f"Qoidalar bo‘yicha topilmalar: {rules_uz}")
+                   f"Qoidalar bo‘yicha topilmalar: {rules_uz}",
+                en=rules_en and f"Conclusion: abnormal: a rule finding ({', '.join(kept)}) cannot be overruled by the overall "
+                                f"score of the recording ({p:.2f}, threshold {thr:.2f}), which was trained on routine waking EEG. "
+                                f"Findings by the rules: {rules_en}")
         return score
     if icfg.record_model_decides and borderline and report.impression is not None:
-        rules_ru, rules_uz = _rule_findings(report.impression)
+        rules_ru, rules_uz, rules_en = _rule_findings(report.impression)
         report.impression = Bilingual(
             ru=f"Заключение: пограничная совокупная оценка записи ({p:.2f} при пороге {thr:.2f}) — "
                f"вывод «норма/отклонения» неустойчив и требует решения врача. Находки по правилам: {rules_ru}",
             uz=f"Xulosa: yozuvning chegaraviy umumiy bahosi ({p:.2f}, chegara {thr:.2f}) — "
-               f"«norma/og‘ish» xulosasi beqaror, shifokor qarori zarur. Qoidalar bo‘yicha topilmalar: {rules_uz}")
+               f"«norma/og‘ish» xulosasi beqaror, shifokor qarori zarur. Qoidalar bo‘yicha topilmalar: {rules_uz}",
+            en=rules_en and f"Conclusion: borderline overall score of the recording ({p:.2f}, threshold {thr:.2f}): the "
+                            "normal/abnormal result is unstable and needs a physician's decision. "
+                            f"Findings by the rules: {rules_en}")
         return score
     if icfg.record_model_decides and report.impression is not None and abnormal != summary["impression_abnormal"]:
-        rules_ru, rules_uz = _rule_findings(report.impression)
+        rules_ru, rules_uz, rules_en = _rule_findings(report.impression)
         why_ru = ("; главные доводы оценки: " + ", ".join(r["label_ru"] for r in reasons)) if reasons else ""
         why_uz = ("; bahoning asosiy dalillari: " + ", ".join(r["label_uz"] for r in reasons)) if reasons else ""
+        named = [r["label_en"] for r in reasons or [] if r.get("label_en")]
+        why_en = "; main reasons for the score: " + ", ".join(named) if named else ""
         if abnormal:
             report.impression = Bilingual(
                 ru=f"Заключение: признаки отклонений по совокупной оценке записи ({p:.2f} ≥ {thr:.2f}{why_ru}); "
                    f"отдельные находки не достигают критериев — требуется просмотр врачом. По правилам: {rules_ru}",
                 uz=f"Xulosa: yozuvning umumiy bahosi bo‘yicha og‘ish belgilari ({p:.2f} ≥ {thr:.2f}{why_uz}); "
-                   f"alohida topilmalar mezonlarga yetmaydi — shifokor ko‘rigi zarur. Qoidalar bo‘yicha: {rules_uz}")
+                   f"alohida topilmalar mezonlarga yetmaydi — shifokor ko‘rigi zarur. Qoidalar bo‘yicha: {rules_uz}",
+                en=rules_en and f"Conclusion: signs of abnormality by the overall score of the recording ({p:.2f} ≥ {thr:.2f}{why_en}); "
+                                f"no single finding meets the criteria; physician review is required. By the rules: {rules_en}")
         else:
             report.impression = Bilingual(
                 ru=f"Заключение: по совокупной оценке записи ({p:.2f} < {thr:.2f}) вероятнее норма. "
                    f"Правила с этой оценкой расходятся и отмечают возможные отклонения — проверьте их: {rules_ru}",
                 uz=f"Xulosa: yozuvning umumiy bahosi bo‘yicha ({p:.2f} < {thr:.2f}) norma ehtimoli yuqori. "
-                   f"Qoidalar bu bahoga mos kelmaydi va ehtimoliy og‘ishlarni ko‘rsatadi — tekshiring: {rules_uz}")
+                   f"Qoidalar bu bahoga mos kelmaydi va ehtimoliy og‘ishlarni ko‘rsatadi — tekshiring: {rules_uz}",
+                en=rules_en and f"Conclusion: by the overall score of the recording ({p:.2f} < {thr:.2f}) normal is more likely. "
+                                f"The rules disagree with this score and flag possible abnormalities; check them: {rules_en}")
     return score
 
 
@@ -153,22 +165,28 @@ def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None 
                 ru=imp.ru + " (Заключение сформировано правилами; для этой записи (длительный мониторинг "
                             "или модель недоступна) проверенных показателей нет — решает врач.)",
                 uz=imp.uz + " (Xulosa qoidalar asosida; bu yozuv uchun tekshirilgan ko‘rsatkichlar yo‘q — "
-                            "shifokor hal qiladi.)")
+                            "shifokor hal qiladi.)",
+                en=imp.en and imp.en + " (The conclusion was made by rules; for this recording (long-term monitoring or the model is "
+                                       "unavailable) there are no verified performance figures; the physician decides.)")
         ru = (f" (Заключение сформировано правилами; на рутинной ЭЭГ их проверенные показатели: "
               f"специфичность {icfg.rule_specificity:.2f}, чувствительность {icfg.rule_sensitivity:.2f}.)")
         uz = (f" (Xulosa qoidalar asosida; rutin EEGda ularning ko‘rsatkichlari: "
               f"o‘ziga xoslik {icfg.rule_specificity:.2f}, sezgirlik {icfg.rule_sensitivity:.2f}.)")
-        return Bilingual(ru=imp.ru + ru, uz=imp.uz + uz)
+        en = (f" (The conclusion was made by rules; their verified performance on routine EEG: "
+              f"specificity {icfg.rule_specificity:.2f}, sensitivity {icfg.rule_sensitivity:.2f}.)")
+        return Bilingual(ru=imp.ru + ru, uz=imp.uz + uz, en=imp.en and imp.en + en)
     if (icfg.routine_validated and icfg.specificity is not None and icfg.sensitivity is not None
             and icfg.fresh_specificity is not None and icfg.fresh_ci95 is not None and icfg.fresh_n):
         lo, hi = icfg.fresh_ci95
         low_ru = " — ниже целевых 0.72" if icfg.fresh_below_target else ""
         low_uz = " — 0.72 maqsaddan past" if icfg.fresh_below_target else ""
-        ind_ru = ind_uz = ""
+        low_en = ", below the target of 0.72" if icfg.fresh_below_target else ""
+        ind_ru = ind_uz = ind_en = ""
         if icfg.independent_specificity is not None:
             a, b = icfg.independent_specificity
             ind_ru = f" На независимых центрах специфичность {a:.2f}–{b:.2f}."
             ind_uz = f" Mustaqil markazlarda o‘ziga xoslik {a:.2f}–{b:.2f}."
+            ind_en = f" At independent centers specificity was {a:.2f}–{b:.2f}."
         ru = (f" (Разделение «норма/отклонения» на рутинной ЭЭГ: на {icfg.fresh_n} ранее не использовавшихся нормальных "
               f"записях того же центра (NMT) специфичность {icfg.fresh_specificity:.3f} "
               f"(95% ДИ {lo:.2f}–{hi:.2f}){low_ru}; на оценочной части NMT {icfg.specificity:.2f} / "
@@ -179,17 +197,25 @@ def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None 
               f"(95% CI {lo:.2f}–{hi:.2f}){low_uz}; NMT baholash qismida {icfg.specificity:.2f} / "
               f"{icfg.sensitivity:.2f} — bo‘sag‘alar shu ma'lumotlarga moslangan, baho optimistik."
               f"{ind_uz} NMT dan tashqarida sezgirlik o‘lchanmagan.)")
+        en = (f" (Normal/abnormal separation on routine EEG: on {icfg.fresh_n} previously unused normal recordings from the "
+              f"same center (NMT) specificity was {icfg.fresh_specificity:.3f} (95% CI {lo:.2f}–{hi:.2f}){low_en}; on the NMT "
+              f"evaluation part {icfg.specificity:.2f} / {icfg.sensitivity:.2f}: thresholds were tuned on these data, so this "
+              f"estimate is optimistic.{ind_en} Sensitivity outside NMT has not been measured.)")
     elif icfg.routine_validated and icfg.specificity is not None and icfg.sensitivity is not None:
         ru = (f" (Разделение «норма/отклонения» на рутинной ЭЭГ проверено на внешних данных: "
               f"специфичность {icfg.specificity:.2f}, чувствительность {icfg.sensitivity:.2f}.)")
         uz = (f" (Rutin EEGda «norma/og‘ish» ajratilishi tashqi ma'lumotlarda tekshirilgan: "
               f"o‘ziga xoslik {icfg.specificity:.2f}, sezgirlik {icfg.sensitivity:.2f}.)")
+        en = (f" (Normal/abnormal separation on routine EEG was checked on external data: "
+              f"specificity {icfg.specificity:.2f}, sensitivity {icfg.sensitivity:.2f}.)")
     else:
         ru = (" (Автоматическое разделение «норма/отклонения» на рутинной ЭЭГ не прошло проверку — "
               "заключение формирует врач по просмотру записи.)")
         uz = (" (Rutin EEGda avtomatik «norma/og‘ish» ajratilishi tekshiruvdan o‘tmagan — xulosani "
               "shifokor yozuvni ko‘rib chiqib chiqaradi.)")
-    return Bilingual(ru=imp.ru + ru, uz=imp.uz + uz)
+        en = (" (Automatic normal/abnormal separation on routine EEG did not pass the check; the physician makes the "
+              "conclusion after reviewing the recording.)")
+    return Bilingual(ru=imp.ru + ru, uz=imp.uz + uz, en=imp.en and imp.en + en)
 
 
 MIN_EEG_CHANNELS = 4  # below this, seizure/background detectors are not considered run

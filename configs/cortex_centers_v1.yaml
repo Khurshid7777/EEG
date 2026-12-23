@@ -3,13 +3,13 @@
 reviewed_by_doctor: false
 centers:
   movement:
-    name: {ru: "Движения", uz: "Harakat"}
-    does: {ru: "Произвольные движения противоположной стороны тела.", uz: "Tananing qarama-qarshi tomonining ixtiyoriy harakatlari."}
+    name: {ru: "Движения", uz: "Harakat", en: "Movement"}
+    does: {ru: "Произвольные движения противоположной стороны тела.", uz: "Tananing qarama-qarshi tomonining ixtiyoriy harakatlari.", en: "Voluntary movements of the opposite side of the body."}
     gyri: [precentral]
     sides: [L, R]
     zones: [central_L, central_R]
     status: not_confirmed
-    note: {ru: "ЭЭГ не отделяет двигательную извилину от соседней чувствительной.", uz: "EEG harakat burmasini qo‘shni sezgi burmasidan ajrata olmaydi."}
+    note: {ru: "ЭЭГ не отделяет двигательную извилину от соседней чувствительной.", uz: "EEG harakat burmasini qo‘shni sezgi burmasidan ajrata olmaydi.", en: "EEG cannot separate the motor gyrus from the neighboring sensory one."}
     evidence:
       n: 106
       k: 88
@@ -18,10 +18,11 @@ centers:
       result:
         ru: "Сторона верна у 88 из 106 здоровых людей, но над теменем ЭЭГ меняется так же сильно, как над центром. Место не подтверждено."
         uz: "106 sog‘lom odamdan 88 tasida tomon to‘g‘ri, lekin tepa sohasida EEG markazdagidek kuchli o‘zgaradi. Joyi tasdiqlanmadi."
+        en: "The side was correct in 88 of 106 healthy people, but the EEG changes over the parietal region as strongly as over the central region. The location was not confirmed."
       report: docs/center_evidence_report.md
   sensation:
-    name: {ru: "Чувствительность", uz: "Sezgi"}
-    does: {ru: "Прикосновение и положение пальцев на противоположной стороне тела.", uz: "Tananing qarama-qarshi tomonida teginish va barmoqlar holatini sezish."}
+    name: {ru: "Чувствительность", uz: "Sezgi", en: "Sensation"}
+    does: {ru: "Прикосновение и положение пальцев на противоположной стороне тела.", uz: "Tananing qarama-qarshi tomonida teginish va barmoqlar holatini sezish.", en: "Touch and finger position on the opposite side of the body."}
     gyri: [postcentral]
     sides: [L, R]
     zones: [central_L, central_R]
@@ -29,13 +30,13 @@ centers:
     note: null
     evidence: null
   vision:
-    name: {ru: "Зрение", uz: "Ko‘rish"}
-    does: {ru: "Противоположная половина поля зрения.", uz: "Ko‘rish maydonining qarama-qarshi yarmi."}
+    name: {ru: "Зрение", uz: "Ko‘rish", en: "Vision"}
+    does: {ru: "Противоположная половина поля зрения.", uz: "Ko‘rish maydonining qarama-qarshi yarmi.", en: "The opposite half of the visual field."}
     gyri: [pericalcarine]
     sides: [L, R]
     zones: [occipital_L, occipital_R]
     status: confirmed
-    note: {ru: "Проверено место (затылок), а не сторона: левый и правый затылок не сравнивались.", uz: "Joyi (ensa) tekshirilgan, tomoni emas: chap va o‘ng ensa solishtirilmagan."}
+    note: {ru: "Проверено место (затылок), а не сторона: левый и правый затылок не сравнивались.", uz: "Joyi (ensa) tekshirilgan, tomoni emas: chap va o‘ng ensa solishtirilmagan.", en: "What was checked is the place (back of the head), not the side: left and right occipital regions were not compared."}
     evidence:
       n: 109
       k: 98
@@ -44,15 +45,16 @@ centers:
       result:
         ru: "Когда здоровые люди закрывают глаза, ЭЭГ сильнее всего меняется над затылком: у 98 из 109."
         uz: "Sog‘lom odamlar ko‘zini yumganda EEG eng ko‘p ensa ustida o‘zgaradi: 109 tadan 98 tasida."
+        en: "When healthy people close their eyes, the EEG changes most over the back of the head: in 98 of 109."
       report: docs/center_evidence_report.md
   hearing:
-    name: {ru: "Слух", uz: "Eshitish"}
-    does: {ru: "Восприятие звуков; каждое ухо связано с обоими полушариями.", uz: "Tovushlarni qabul qilish; har bir quloq ikkala yarim shar bilan bog‘langan."}
+    name: {ru: "Слух", uz: "Eshitish", en: "Hearing"}
+    does: {ru: "Восприятие звуков; каждое ухо связано с обоими полушариями.", uz: "Tovushlarni qabul qilish; har bir quloq ikkala yarim shar bilan bog‘langan.", en: "Perception of sounds; each ear is connected to both hemispheres."}
     gyri: [transversetemporal]
     sides: [L, R]
     zones: [temporal_L, temporal_R]
     status: not_confirmed
-    note: {ru: "Центр спрятан в глубине боковой борозды.", uz: "Markaz yon egat chuqurida joylashgan."}
+    note: {ru: "Центр спрятан в глубине боковой борозды.", uz: "Markaz yon egat chuqurida joylashgan.", en: "This center is hidden deep in the lateral sulcus."}
     evidence:
       n: 12
       k: 2
@@ -61,28 +63,29 @@ centers:
       result:
         ru: "Ответ на звук был сильнее всего над виском только у 2 из 12 здоровых людей."
         uz: "Tovushga javob faqat 12 sog‘lom odamdan 2 tasida chakka ustida eng kuchli bo‘ldi."
+        en: "The response to sound was strongest over the temporal region in only 2 of 12 healthy people."
       report: docs/center_evidence_report.md
   broca:
-    name: {ru: "Брока (речь)", uz: "Broka (nutq)"}
-    does: {ru: "Построение речи.", uz: "Nutqni tuzish."}
+    name: {ru: "Брока (речь)", uz: "Broka (nutq)", en: "Broca (speech)"}
+    does: {ru: "Построение речи.", uz: "Nutqni tuzish.", en: "Producing speech."}
     gyri: [parsopercularis, parstriangularis]
     sides: [L]
     zones: [frontal_L]
     status: anatomy_only
-    note: {ru: "У части людей речь связана с правым полушарием.", uz: "Ba’zi odamlarda nutq o‘ng yarim shar bilan bog‘liq."}
+    note: {ru: "У части людей речь связана с правым полушарием.", uz: "Ba’zi odamlarda nutq o‘ng yarim shar bilan bog‘liq.", en: "In some people speech depends on the right hemisphere."}
     evidence: null
   wernicke:
-    name: {ru: "Вернике (понимание)*", uz: "Vernike (tushunish)*"}
-    does: {ru: "Понимание речи.", uz: "Nutqni tushunish."}
+    name: {ru: "Вернике (понимание)*", uz: "Vernike (tushunish)*", en: "Wernicke (comprehension)*"}
+    does: {ru: "Понимание речи.", uz: "Nutqni tushunish.", en: "Understanding speech."}
     gyri: [superiortemporal, posterior part]
     sides: [L]
     zones: [temporal_L]
     status: anatomy_only
-    note: {ru: "* Единых границ у этой зоны нет, показано приблизительно.", uz: "* Bu sohaning yagona chegarasi yo‘q, taxminan ko‘rsatilgan."}
+    note: {ru: "* Единых границ у этой зоны нет, показано приблизительно.", uz: "* Bu sohaning yagona chegarasi yo‘q, taxminan ko‘rsatilgan.", en: "* This area has no agreed borders; shown approximately."}
     evidence: null
   prefrontal:
-    name: {ru: "Префронтальная", uz: "Prefrontal"}
-    does: {ru: "Планирование, внимание, самоконтроль.", uz: "Rejalashtirish, diqqat, o‘zini nazorat qilish."}
+    name: {ru: "Префронтальная", uz: "Prefrontal", en: "Prefrontal"}
+    does: {ru: "Планирование, внимание, самоконтроль.", uz: "Rejalashtirish, diqqat, o‘zini nazorat qilish.", en: "Planning, attention, self-control."}
     gyri: [rostralmiddlefrontal]
     sides: [L, R]
     zones: [frontal_L, frontal_R]
@@ -90,8 +93,8 @@ centers:
     note: null
     evidence: null
   spatial:
-    name: {ru: "Пространство", uz: "Fazo"}
-    does: {ru: "Ориентировка в пространстве, узнавание на ощупь, действия с предметами.", uz: "Fazoda mo‘ljal olish, paypaslab tanish, buyumlar bilan harakat."}
+    name: {ru: "Пространство", uz: "Fazo", en: "Spatial"}
+    does: {ru: "Ориентировка в пространстве, узнавание на ощупь, действия с предметами.", uz: "Fazoda mo‘ljal olish, paypaslab tanish, buyumlar bilan harakat.", en: "Orientation in space, recognizing objects by touch, handling objects."}
     gyri: [superiorparietal]
     sides: [L, R]
     zones: [parietal_L, parietal_R]

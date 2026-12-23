@@ -50,6 +50,10 @@ def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
                         f"(60 daqiqada {ese_candidates['max_seizure_s_per_hour'] / 60:.0f} daqiqagacha, eng uzuni "
                         f"~{ese_candidates['longest_s']:.0f} s), lekin hodisalar ishonchi past, ko‘plari "
                         "yolg‘on — yozuvni epileptik statusga ko‘rib chiqing."),
+                    en=(f"The total duration of candidate seizure events reaches the ACNS criteria for status "
+                        f"(up to {ese_candidates['max_seizure_s_per_hour'] / 60:.0f} min within 60 min, longest "
+                        f"~{ese_candidates['longest_s']:.0f} s), but the events have low confidence and many of them "
+                        "are false; review the recording for status epilepticus."),
                 ),
                 grounding_refs=sorted({e.code for e in ictal}),
             )
@@ -68,6 +72,10 @@ def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
                         "tutqanoq modeli faqat uzoq monitoringda tekshirilgan, rutin EEGda "
                         "tasdiqlanmagan — shifokor ko‘rigi zarur."
                         + (f" Yana {below} ta ehtimoli pastroq hodisa — hodisalar ro‘yxatida." if below else "")),
+                    en=(f"Candidate seizure activity ({len(candidates)}, longest ~{longest:.0f} s): the seizure model "
+                        "was checked only on long-term monitoring and is not confirmed on routine EEG; physician review "
+                        "is required."
+                        + (f" Another {below} events of lower probability are in the event list." if below else "")),
                 ),
                 grounding_refs=sorted({e.code for e in candidates}),
             )
@@ -93,6 +101,12 @@ def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
                             "tutqanoq — epileptik status (jumladan, tutqanoqsiz) ko‘rib chiqilsin. "
                             "Zudlik bilan shifokor tekshiruvi zarur."
                         ),
+                        en=(
+                            f"Criteria for electrographic status epilepticus (ACNS): longest seizure "
+                            f"~{ese['longest_s']:.0f} s, up to {ese['max_seizure_s_per_hour'] / 60:.0f} min of seizures "
+                            "within 60 min; consider status epilepticus (including nonconvulsive). "
+                            "Immediate verification by a physician is required."
+                        ),
                     ),
                     grounding_refs=[ev.code],
                 )
@@ -104,6 +118,7 @@ def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
                     text=Bilingual(
                         ru=f"Зарегистрирована судорожная активность (~{dur:.0f} с). Клиническая корреляция.",
                         uz=f"Tutqanoq faolligi qayd etildi (~{dur:.0f} s). Klinik korrelyatsiya.",
+                        en=f"Seizure activity recorded (~{dur:.0f} s). Clinical correlation.",
                     ),
                     grounding_refs=[ev.code],
                 )
@@ -123,6 +138,10 @@ def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
                         "“Portlash-bostirish”/ifodalangan supressiya — og‘ir shikast "
                         "yoki chuqur sedatsiya/gipotermiya; shoshilinch klinik-kontekst "
                         "baholash zarur."
+                    ),
+                    en=(
+                        "Burst-suppression pattern/marked suppression: severe injury versus deep "
+                        "sedation/hypothermia; requires urgent assessment in the clinical context."
                     ),
                 ),
                 grounding_refs=[ev.code],
@@ -152,6 +171,8 @@ def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
                             "континууме — требует внимания и клинической корреляции."),
                         uz=(f"{code.upper()}{mod_str} patterni iktal-interiktal kontinuumda — "
                             "e’tibor va klinik korrelyatsiya talab qiladi."),
+                        en=(f"{code.upper()}{mod_str.replace('Гц', 'Hz')} pattern on the ictal-interictal continuum: "
+                            "requires attention and clinical correlation."),
                     ),
                     grounding_refs=[ev.code],
                 )
@@ -169,6 +190,8 @@ def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
                         f"{sb.seizure_fraction*100:.0f}% записи, {sb.seizures_per_hour:.1f}/час."),
                     uz=(f"Yuqori tutqanoq yuki: {sb.n_seizures} epizod, "
                         f"yozuvning {sb.seizure_fraction*100:.0f}%, {sb.seizures_per_hour:.1f}/soat."),
+                    en=(f"High seizure burden: {sb.n_seizures} episodes, "
+                        f"{sb.seizure_fraction*100:.0f}% of the recording, {sb.seizures_per_hour:.1f}/hour."),
                 ),
                 grounding_refs=sorted({e.code for e in ictal}) or ["ictal_rhythm"],
             )

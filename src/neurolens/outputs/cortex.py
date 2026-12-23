@@ -8,7 +8,7 @@ from collections.abc import Mapping
 
 from .findings_map import LEVELS
 
-_OPPOSITE = {"L": {"ru": "правой", "uz": "o‘ng"}, "R": {"ru": "левой", "uz": "chap"}}
+_OPPOSITE = {"L": {"ru": "правой", "uz": "o‘ng", "en": "right"}, "R": {"ru": "левой", "uz": "chap", "en": "left"}}
 
 
 def _say(text: Mapping, side: str) -> dict:

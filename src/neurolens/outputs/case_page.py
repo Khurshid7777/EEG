@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from uuid import uuid4
 
-from .case_dictionary import load_bedside, load_centers, load_dictionary, load_zones
+from .case_dictionary import load_bedside, load_centers, load_dictionary, load_zones, ui_texts
 from .case_model import build_case
 from .cortex import build_cortex
 from .findings_map import build_map
@@ -34,7 +34,7 @@ def render_case(case: Mapping) -> str:
     if case.get("cortex"):                                   # half a megabyte: only where the brain is shown
         mesh, js, lic = (here.with_name(n).read_text(encoding="utf-8") for n in ("brain_mesh.json", "brain3d.js", "BRAIN_LICENSES.txt"))
         brain = f"const BRAIN_MESH={mesh.strip()};\n{js}\nconst LICENSES={_js(lic)};"
-    return tpl.replace("/*__BRAIN__*/", brain).replace("/*__DATA__*/null", _js(case))
+    return tpl.replace("/*__UI__*/{}", _js(ui_texts())).replace("/*__BRAIN__*/", brain).replace("/*__DATA__*/null", _js(case))
 
 
 def write_case(out_dir: str | Path, result_json: Mapping, view: Mapping | None, thresholds) -> Path:

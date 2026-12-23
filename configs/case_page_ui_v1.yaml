@@ -1,0 +1,526 @@
+# Labels of the case page. NOT reviewed by a doctor; Uzbek and English not reviewed. The page, the review sheet and the tests read this file.
+ui:
+  h:
+    ru: "Страница случая"
+    uz: "Holat sahifasi"
+    en: "Case page"
+  langs:
+    ru: "Язык"
+    uz: "Til"
+    en: "Language"
+  main:
+    ru: "Главное"
+    uz: "Asosiy"
+    en: "Summary"
+  blk:
+    ru: "Запись оценить нельзя"
+    uz: "Yozuvni baholab bo‘lmaydi"
+    en: "This recording cannot be assessed"
+  uns:
+    ru: "Страница не поддерживается для этой записи"
+    uz: "Bu yozuv uchun sahifa qo‘llab-quvvatlanmaydi"
+    en: "The page is not supported for this recording"
+  trun:
+    ru: "перевод не проверен"
+    uz: "o‘zbekcha matn tekshirilmagan"
+    en: "the English text has not been checked"
+  noen:
+    ru: "Английской версии этого текста нет, показан русский."
+    uz: "Bu matnning inglizcha varianti yo‘q, ruschasi ko‘rsatildi."
+    en: "There is no English version of this text; the Russian one is shown."
+  crit:
+    ru: "Критические отметки — требуется просмотр врачом"
+    uz: "Kritik belgilar — shifokor ko‘rigi zarur"
+    en: "Critical marks: physician review required"
+  map:
+    ru: "Карта находок"
+    uz: "Topilmalar xaritasi"
+    en: "Findings map"
+  cap:
+    ru: "Зона — это электроды на коже головы, не точное место в мозге"
+    uz: "Soha — bu bosh terisidagi elektrodlar, miyadagi aniq joy emas"
+    en: "A zone means electrodes on the scalp, not an exact place in the brain"
+  here:
+    ru: "Что здесь"
+    uz: "Bu yerda nima bor"
+    en: "What is here"
+  found:
+    ru: "Что найдено"
+    uz: "Nima topildi"
+    en: "What was found"
+  nothing:
+    ru: "Здесь ничего не отмечено — это не значит, что зона здорова"
+    uz: "Bu yerda hech narsa belgilanmagan — bu soha sog‘lom degani emas"
+    en: "Nothing is marked here; this does not mean the zone is healthy"
+  unj:
+    ru: "Судить об этой зоне нельзя: запись под этими электродами слишком нарушена"
+    uz: "Bu soha haqida hukm qilib bo‘lmaydi: elektrodlar ostidagi yozuv juda buzilgan"
+    en: "This zone cannot be judged: the recording under these electrodes is too disturbed"
+  noel:
+    ru: "Нет электродов: эту зону запись не покрывает"
+    uz: "Elektrod yo‘q: yozuv bu sohani qamramaydi"
+    en: "No electrodes: the recording does not cover this zone"
+  exp:
+    ru: "Здесь изменения ждали бы по симптому"
+    uz: "Simptomga ko‘ra o‘zgarish shu yerda kutilardi"
+    en: "Based on the symptom, changes would be expected here"
+  midl:
+    ru: "по средней линии, без стороны"
+    uz: "o‘rta chiziqda, tomonsiz"
+    en: "on the midline, no side"
+  weak:
+    ru: "слабая отметка"
+    uz: "zaif belgi"
+    en: "weak mark"
+  wh:
+    ru: "По всей голове"
+    uz: "Butun bosh bo‘ylab"
+    en: "Whole head"
+  unpl:
+    ru: "Без привязки к месту"
+    uz: "Joyga bog‘lanmagan"
+    en: "Not tied to a place"
+  unrevz:
+    ru: "Описания функций зон не проверены врачом."
+    uz: "Sohalar vazifasi tavsifi shifokor tomonidan tekshirilmagan."
+    en: "Descriptions of zone functions have not been reviewed by a doctor."
+  when:
+    ru: "Когда отмечено"
+    uz: "Qachon belgilangan"
+    en: "When it was marked"
+  l:
+    ru: "Л"
+    uz: "Ch"
+    en: "L"
+  r:
+    ru: "П"
+    uz: "O‘"
+    en: "R"
+  min:
+    ru: "мин"
+    uz: "daq"
+    en: "min"
+  legend:
+    ru: "Заливка — насколько проверен поиск (темнее — проверен лучше); тонкий пунктир без заливки — проверку не прошёл или слабая отметка; ● находка; ┆ отметка по средней линии (сторона не определена); кольцо вокруг головы — находка по всей голове; ○ ждали по симптому: это не находка и не подтверждение; штриховка — судить нельзя; серый пунктир — нет электродов."
+    uz: "Bo‘yoq — qidiruv qanchalik tekshirilgani (to‘qroq — yaxshiroq); bo‘yoqsiz ingichka punktir — tekshiruvdan o‘tmagan yoki zaif belgi; ● topilma; ┆ o‘rta chiziqdagi belgi (tomoni aniqlanmagan); bosh atrofidagi halqa — butun bosh bo‘ylab topilma; ○ simptomga ko‘ra kutilgan: bu topilma ham, tasdiq ham emas; shtrix — hukm qilib bo‘lmaydi; kulrang punktir — elektrod yo‘q."
+    en: "Fill: how well the search has been checked (darker means better checked); thin dashed outline without fill: did not pass the check, or a weak mark; ● finding; ┆ mark on the midline (side not determined); ring around the head: finding across the whole head; ○ expected from the symptom: this is neither a finding nor a confirmation; hatching: cannot be judged; gray dashed outline: no electrodes."
+  noq:
+    ru: "Качество записи по зонам не оценивалось."
+    uz: "Sohalar bo‘yicha yozuv sifati baholanmagan."
+    en: "Recording quality by zone was not assessed."
+  nocov:
+    ru: "Какие электроды записаны, неизвестно."
+    uz: "Qaysi elektrodlar yozilgani noma’lum."
+    en: "It is not known which electrodes were recorded."
+  expv:
+    ru: "Сопоставление с симптомом"
+    uz: "Simptom bilan solishtirish"
+    en: "Comparison with the symptom"
+  expn:
+    ru: "Сопоставление не проверено на пациентах."
+    uz: "Solishtirish bemorlarda tekshirilmagan."
+    en: "The comparison has not been checked in patients."
+  hand:
+    ru: "Рука не указана, считаем правшой: речь ожидается слева."
+    uz: "Qaysi qo‘l ekani ko‘rsatilmagan, o‘naqay deb olamiz: nutq chapda kutiladi."
+    en: "Handedness is not given; assumed right-handed: speech is expected on the left."
+  handr:
+    ru: "Правша: речь ожидается слева."
+    uz: "O‘naqay: nutq chapda kutiladi."
+    en: "Right-handed: speech is expected on the left."
+  handl:
+    ru: "Левша: речь ожидается справа."
+    uz: "Chapaqay: nutq o‘ngda kutiladi."
+    en: "Left-handed: speech is expected on the right."
+  shown:
+    ru: "показано"
+    uz: "ko‘rsatildi"
+    en: "shown"
+  of:
+    ru: "из"
+    uz: "jami"
+    en: "of"
+  basis:
+    ru: "Насколько надёжен этот вывод"
+    uz: "Bu xulosa qanchalik ishonchli"
+    en: "How reliable this conclusion is"
+  unrev:
+    ru: "объяснения не проверены врачом"
+    uz: "tushuntirishlar shifokor tomonidan tekshirilmagan"
+    en: "explanations have not been reviewed by a doctor"
+  warn:
+    ru: "Внимание к качеству"
+    uz: "Sifatga e’tibor"
+    en: "Note on quality"
+  find:
+    ru: "Что найдено"
+    uz: "Nima topildi"
+    en: "What was found"
+  plain:
+    ru: "Простыми словами"
+    uz: "Oddiy so‘zlar bilan"
+    en: "In plain words"
+  "not":
+    ru: "Чего это не значит"
+    uz: "Bu nimani anglatmaydi"
+    en: "What this does not mean"
+  rel:
+    ru: "Насколько надёжно"
+    uz: "Qanchalik ishonchli"
+    en: "How reliable"
+  ask:
+    ru: "Что уточнить неврологу"
+    uz: "Nevrolog nimani aniqlashi kerak"
+    en: "What the neurologist should clarify"
+  term:
+    ru: "Принцип"
+    uz: "Tamoyil"
+    en: "Principle"
+  show:
+    ru: "Показать на кривых"
+    uz: "Egri chiziqlarda ko‘rsatish"
+    en: "Show on the traces"
+  whole:
+    ru: "Находка относится ко всей записи — отдельного момента нет."
+    uz: "Topilma butun yozuvga tegishli — alohida lahza yo‘q."
+    en: "The finding applies to the whole recording; there is no single moment."
+  nocurve:
+    ru: "кривая этого момента не вложена"
+    uz: "bu lahzaning egri chizig‘i kiritilmagan"
+    en: "the trace of this moment is not included"
+  noentry:
+    ru: "объяснение не написано"
+    uz: "tushuntirish yozilmagan"
+    en: "no explanation has been written"
+  sym:
+    ru: "С клиникой"
+    uz: "Klinika bilan"
+    en: "With the clinical picture"
+  symnote:
+    ru: "Сопоставление не проверено на пациентах; пояснения только на русском."
+    uz: "Solishtirish bemorlarda tekshirilmagan; izohlar faqat rus tilida."
+    en: "The comparison has not been checked in patients; symptoms and notes are shown as entered, in Russian only."
+  unex:
+    ru: "Симптомы без ЭЭГ-объяснения"
+    uz: "EEG tushuntirmagan simptomlar"
+    en: "Symptoms not explained by the EEG"
+  noeeg:
+    ru: "ЭЭГ-находки без клинического объяснения"
+    uz: "Klinik izohsiz EEG topilmalari"
+    en: "EEG findings with no clinical explanation"
+  minor:
+    ru: "Слабые отметки и варианты нормы"
+    uz: "Zaif belgilar va me’yor variantlari"
+    en: "Weak marks and normal variants"
+  nph:
+    ru: "Нейрофизиологу: цифры"
+    uz: "Neyrofiziologga: raqamlar"
+    en: "For the neurophysiologist: numbers"
+  surg:
+    ru: "Хирургу: что известно и чего не хватает"
+    uz: "Jarrohga: nima ma’lum va nima yetishmaydi"
+    en: "For the surgeon: what is known and what is missing"
+  focal:
+    ru: "Стороны и области находок"
+    uz: "Topilmalar tomoni va sohasi"
+    en: "Sides and regions of findings"
+  none:
+    ru: "очаговых находок не отмечено"
+    uz: "o‘choqli topilma belgilanmagan"
+    en: "no focal findings marked"
+  miss:
+    ru: "Не хватает"
+    uz: "Yetishmaydi"
+    en: "Missing"
+  limit:
+    ru: "Скальповая ЭЭГ не определяет границы очага."
+    uz: "Bosh terisi EEGsi o‘choq chegarasini aniqlamaydi."
+    en: "Scalp EEG does not determine the borders of a focus."
+  gloss:
+    ru: "Словарь"
+    uz: "Lug‘at"
+    en: "Glossary"
+  foot:
+    ru: "Это поддержка врача, не диагноз. Решения принимает врач."
+    uz: "Bu shifokorga yordam, tashxis emas. Qarorni shifokor qabul qiladi."
+    en: "This supports the physician; it is not a diagnosis. Decisions are made by the physician."
+  "n":
+    ru: "отметок всего"
+    uz: "jami belgi"
+    en: "total marks"
+  conf:
+    ru: "уверенность детектора"
+    uz: "detektor ishonchi"
+    en: "detector confidence"
+  asym:
+    ru: "асимметрия альфа по парам"
+    uz: "juftliklar bo‘yicha alfa assimetriyasi"
+    en: "alpha asymmetry by pair"
+  anat:
+    ru: "Анатомия"
+    uz: "Anatomiya"
+    en: "Anatomy"
+  eeg:
+    ru: "Отметки ЭЭГ"
+    uz: "EEG belgilari"
+    en: "EEG marks"
+  vw:
+    left:
+      ru: "Слева"
+      uz: "Chapdan"
+      en: "Left"
+    right:
+      ru: "Справа"
+      uz: "O‘ngdan"
+      en: "Right"
+    top:
+      ru: "Сверху"
+      uz: "Yuqoridan"
+      en: "Top"
+    front:
+      ru: "Спереди"
+      uz: "Olddan"
+      en: "Front"
+    back:
+      ru: "Сзади"
+      uz: "Orqadan"
+      en: "Back"
+  spin:
+    ru: "Вращение"
+    uz: "Aylanish"
+    en: "Rotate"
+  flat:
+    ru: "Плоская схема"
+    uz: "Yassi sxema"
+    en: "Flat map"
+  solid:
+    ru: "Объёмный мозг"
+    uz: "Hajmli miya"
+    en: "3D brain"
+  brain:
+    ru: "Усреднённый мозг: поворачивается мышью или пальцем, нажатие выбирает зону. Для клавиатуры есть плоская схема."
+    uz: "O‘rtacha miya: sichqoncha yoki barmoq bilan aylantiriladi, bosish sohani tanlaydi. Klaviatura uchun yassi sxema bor."
+    en: "Average brain: turn it with the mouse or a finger, press to select a zone. A flat map is available for the keyboard."
+  bcap:
+    ru: "Усреднённый мозг; это не МРТ пациента и не место источника на ЭЭГ. У конкретного человека центр может быть смещён."
+    uz: "O‘rtacha miya; bu bemorning MRTsi emas va EEG manbasining joyi emas. Muayyan odamda markaz siljigan bo‘lishi mumkin."
+    en: "An average brain; this is not the patient's MRI and not the location of the EEG source. In an individual person a center may be shifted."
+  lost:
+    ru: "Объёмный мозг в этом браузере не показать, ниже плоская схема."
+    uz: "Bu brauzerda hajmli miyani ko‘rsatib bo‘lmaydi, quyida yassi sxema."
+    en: "The 3D brain cannot be shown in this browser; the flat map is below."
+  leganat:
+    ru: "Яркие участки — центры по атласу извилин, белые метки — электроды. ✓ связь с ЭЭГ подтверждена, ✕ проверена и не подтвердилась, без знака — только анатомия."
+    uz: "Yorqin joylar — burmalar atlasi bo‘yicha markazlar, oq belgilar — elektrodlar. ✓ EEG bilan bog‘liqlik tasdiqlangan, ✕ tekshirilgan va tasdiqlanmagan, belgisiz — faqat anatomiya."
+    en: "Bright areas are centers according to an atlas of gyri; white marks are electrodes. ✓ link with EEG confirmed, ✕ checked and not confirmed, no sign: anatomy only."
+  legeeg:
+    ru: "Цвет зоны — насколько проверен поиск (темнее — проверен лучше); ● находка (зона без синего цвета — проверку не прошла или слабая отметка); ┆ отметка по средней линии, сторона не определена; ○ ждали по симптому: это не находка; полосы — судить нельзя; серый — нет электродов."
+    uz: "Soha rangi — qidiruv qanchalik tekshirilgani (to‘qroq — yaxshiroq); ● topilma (ko‘k rangsiz soha — tekshiruvdan o‘tmagan yoki zaif belgi); ┆ o‘rta chiziqdagi belgi, tomoni aniqlanmagan; ○ simptomga ko‘ra kutilgan: bu topilma emas; yo‘llar — hukm qilib bo‘lmaydi; kulrang — elektrod yo‘q."
+    en: "Zone color: how well the search has been checked (darker means better checked); ● finding (a zone without blue did not pass the check or has a weak mark); ┆ mark on the midline, side not determined; ○ expected from the symptom: this is not a finding; stripes: cannot be judged; gray: no electrodes."
+  cent:
+    ru: "Корковые центры"
+    uz: "Po‘stloq markazlari"
+    en: "Cortical centers"
+  st:
+    confirmed:
+      ru: "Связь с ЭЭГ подтверждена на здоровых людях."
+      uz: "EEG bilan bog‘liqlik sog‘lom odamlarda tasdiqlangan."
+      en: "Link with EEG confirmed in healthy people."
+    not_confirmed:
+      ru: "Связь с ЭЭГ проверена, не подтвердилась."
+      uz: "EEG bilan bog‘liqlik tekshirildi, tasdiqlanmadi."
+      en: "Link with EEG was checked and not confirmed."
+    anatomy_only:
+      ru: "Только анатомия: связь с ЭЭГ не проверялась."
+      uz: "Faqat anatomiya: EEG bilan bog‘liqlik tekshirilmagan."
+      en: "Anatomy only: the link with EEG was not checked."
+  exam:
+    ru: "Проверить навык"
+    uz: "Ko‘nikmani tekshirish"
+    en: "Check the skill"
+  examn:
+    ru: "Пробы не проверены врачом и не заменяют неврологический осмотр."
+    uz: "Sinovlar shifokor tomonidan tekshirilmagan va nevrologik ko‘rik o‘rnini bosmaydi."
+    en: "These checks have not been reviewed by a doctor and do not replace a neurological examination."
+  norm:
+    ru: "Норма"
+    uz: "Me’yor"
+    en: "Normal"
+  mk:
+    preserved:
+      ru: "сохранено"
+      uz: "saqlangan"
+      en: "preserved"
+    impaired:
+      ru: "нарушено"
+      uz: "buzilgan"
+      en: "impaired"
+    untested:
+      ru: "не проверено"
+      uz: "tekshirilmagan"
+      en: "not tested"
+  zlink:
+    ru: "Связь этой зоны с ЭЭГ не доказана, сопоставление не делаем."
+    uz: "Bu sohaning EEG bilan bog‘liqligi isbotlanmagan, solishtirmaymiz."
+    en: "The link of this zone with EEG is not proven; no comparison is made."
+  vd:
+    match:
+      ru: "Совпадает по зоне. Диагноз это не подтверждает."
+      uz: "Soha bo‘yicha mos keladi. Bu tashxisni tasdiqlamaydi."
+      en: "Matches by zone. This does not confirm a diagnosis."
+    unreliable:
+      ru: "Отметка ненадёжна, совпадением не считать."
+      uz: "Belgi ishonchsiz, moslik deb hisoblamang."
+      en: "The mark is unreliable; do not count it as a match."
+    wide:
+      ru: "Отметка есть по обе стороны головы, совпадением по зоне не считать."
+      uz: "Belgi boshning ikkala tomonida bor, soha bo‘yicha mos deb hisoblanmaydi."
+      en: "The mark is on both sides of the head; do not count it as a match by zone."
+    silent:
+      ru: "ЭЭГ этого не показывает. Это не исключает поражения; осмотр важнее."
+      uz: "EEG buni ko‘rsatmaydi. Bu zararlanishni istisno qilmaydi; ko‘rik muhimroq."
+      en: "The EEG does not show this. This does not rule out damage; the examination matters more."
+    kept:
+      ru: "Навык сохранён. Это не подтверждает и не отменяет отметку."
+      uz: "Ko‘nikma saqlangan. Bu belgini tasdiqlamaydi ham, bekor qilmaydi ham."
+      en: "The skill is preserved. This neither confirms nor cancels the mark."
+    kept_silent:
+      ru: "Навык сохранён, отметок ЭЭГ в зоне нет."
+      uz: "Ko‘nikma saqlangan, sohada EEG belgilari yo‘q."
+      en: "The skill is preserved; there are no EEG marks in the zone."
+    not_linked:
+      ru: "Связь с ЭЭГ не доказана, сопоставление не делаем."
+      uz: "EEG bilan bog‘liqlik isbotlanmagan, solishtirmaymiz."
+      en: "The link with EEG is not proven; no comparison is made."
+  vrel:
+    ru: "Надёжность отметки"
+    uz: "Belgi ishonchliligi"
+    en: "Reliability of the mark"
+  sum:
+    ru: "Осмотр: итог проб"
+    uz: "Ko‘rik: sinovlar yakuni"
+    en: "Examination: summary of checks"
+  cnt:
+    ru: "Не проверено"
+    uz: "Tekshirilmagan"
+    en: "Not tested"
+  allok:
+    ru: "Все пробы сохранены."
+    uz: "Barcha sinovlar saqlangan."
+    en: "All tested skills are preserved."
+  nomarks:
+    ru: "Пробы ещё не отмечены. Выберите зону на мозге и отметьте результат."
+    uz: "Sinovlar hali belgilanmagan. Miyada sohani tanlang va natijani belgilang."
+    en: "No checks marked yet. Select a zone on the brain and mark the result."
+  apart:
+    ru: "Отдельно, совпадением по зоне не считаются"
+    uz: "Alohida, soha bo‘yicha moslik hisoblanmaydi"
+    en: "Listed separately, not counted as a match by zone"
+  store:
+    ru: "Отметки хранятся только в этом браузере и только для этой страницы; никуда не отправляются. Не вводите имя пациента."
+    uz: "Belgilar faqat shu brauzerda va faqat shu sahifa uchun saqlanadi; hech qayerga yuborilmaydi. Bemor ismini kiritmang."
+    en: "Marks are kept only in this browser and only for this page; they are not sent anywhere. Do not enter the patient's name."
+  nostore:
+    ru: "Браузер не даёт сохранить отметки: они не сохранятся после закрытия страницы."
+    uz: "Brauzer belgilarni saqlashga ruxsat bermayapti: sahifa yopilgach ular saqlanmaydi."
+    en: "The browser does not allow marks to be saved: they will be lost when the page is closed."
+  clear:
+    ru: "Стереть отметки"
+    uz: "Belgilarni o‘chirish"
+    en: "Erase marks"
+  sure:
+    ru: "Стереть все отметки проб на этой странице?"
+    uz: "Shu sahifadagi barcha sinov belgilari o‘chirilsinmi?"
+    en: "Erase all marks on this page?"
+  print:
+    ru: "Печать"
+    uz: "Chop etish"
+    en: "Print"
+  pat:
+    ru: "Сопоставление не проверено на больных."
+    uz: "Solishtirish bemorlarda tekshirilmagan."
+    en: "The comparison has not been checked in patients."
+  lic:
+    ru: "Источники и лицензии модели мозга"
+    uz: "Miya modeli manbalari va litsenziyalari"
+    en: "Sources and licenses of the brain model"
+  rl:
+    checked:
+      ru: "проверено"
+      uz: "tekshirilgan"
+      en: "checked"
+    partial:
+      ru: "проверено частично"
+      uz: "qisman tekshirilgan"
+      en: "partly checked"
+    not_checked:
+      ru: "не проверено"
+      uz: "tekshirilmagan"
+      en: "not checked"
+    failed:
+      ru: "проверку не прошло"
+      uz: "tekshiruvdan o‘tmagan"
+      en: "did not pass the check"
+  side:
+    L:
+      ru: "слева"
+      uz: "chapda"
+      en: "left"
+    R:
+      ru: "справа"
+      uz: "o‘ngda"
+      en: "right"
+    both:
+      ru: "с обеих сторон"
+      uz: "ikki tomonda"
+      en: "both sides"
+    none:
+      ru: "без указания стороны"
+      uz: "tomoni ko‘rsatilmagan"
+      en: "side not given"
+  reg:
+    frontal:
+      ru: "лоб"
+      uz: "peshona"
+      en: "frontal"
+    central:
+      ru: "центр"
+      uz: "markaz"
+      en: "central"
+    temporal:
+      ru: "висок"
+      uz: "chakka"
+      en: "temporal"
+    parietal:
+      ru: "темя"
+      uz: "tepa"
+      en: "parietal"
+    occipital:
+      ru: "затылок"
+      uz: "ensa"
+      en: "occipital"
+  verdict:
+    supports:
+      ru: "согласуется"
+      uz: "mos keladi"
+      en: "consistent"
+    weak:
+      ru: "слабое совпадение"
+      uz: "zaif moslik"
+      en: "weak match"
+    discordant:
+      ru: "не согласуется"
+      uz: "mos kelmaydi"
+      en: "not consistent"
+    side_unknown:
+      ru: "сторона не указана"
+      uz: "tomoni ko‘rsatilmagan"
+      en: "side not given"
+    no_eeg_correlate:
+      ru: "на ЭЭГ соответствия нет"
+      uz: "EEGda moslik yo‘q"
+      en: "no EEG correlate"
+    unrecognised:
+      ru: "симптом не распознан"
+      uz: "simptom tanilmadi"
+      en: "symptom not recognized"

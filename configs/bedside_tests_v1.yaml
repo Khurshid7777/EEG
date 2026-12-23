@@ -4,101 +4,101 @@
 reviewed_by_doctor: false
 tests:
   - id: sequence
-    name: {ru: "Серия движений", uz: "Harakatlar ketma-ketligi"}
+    name: {ru: "Серия движений", uz: "Harakatlar ketma-ketligi", en: "Movement sequence"}
     center: prefrontal
     zones: [frontal_L, frontal_R]
-    do: {ru: "Покажите три раза серию «кулак — ребро — ладонь» и попросите повторить {opp} рукой.", uz: "«Musht — kaft qirrasi — kaft» ketma-ketligini uch marta ko‘rsating va {opp} qo‘l bilan takrorlashni so‘rang."}
-    normal: {ru: "Повторяет по порядку, без подсказок.", uz: "Tartib bilan, yordamsiz takrorlaydi."}
+    do: {ru: "Покажите три раза серию «кулак — ребро — ладонь» и попросите повторить {opp} рукой.", uz: "«Musht — kaft qirrasi — kaft» ketma-ketligini uch marta ko‘rsating va {opp} qo‘l bilan takrorlashni so‘rang.", en: "Show the sequence “fist – edge – palm” three times and ask the patient to repeat it with the {opp} hand."}
+    normal: {ru: "Повторяет по порядку, без подсказок.", uz: "Tartib bilan, yordamsiz takrorlaydi.", en: "Repeats it in order, without prompting."}
   - id: stop_rule
-    name: {ru: "Сдержаться по правилу", uz: "Qoida bo‘yicha o‘zini tutish"}
+    name: {ru: "Сдержаться по правилу", uz: "Qoida bo‘yicha o‘zini tutish", en: "Holding back by a rule"}
     center: prefrontal
     zones: [frontal_L, frontal_R]
-    do: {ru: "Договоритесь: на один ваш стук пациент стучит один раз, на два стука не стучит. Дайте 10 попыток вперемешку.", uz: "Kelishing: siz bir marta taqillatsangiz, bemor ham bir marta taqillatadi, ikki marta taqillatsangiz, taqillatmaydi. Aralash tartibda 10 marta sinang."}
-    normal: {ru: "Сдерживается, ошибки единичные.", uz: "O‘zini tutadi, xatolar yakka-yakka."}
+    do: {ru: "Договоритесь: на один ваш стук пациент стучит один раз, на два стука не стучит. Дайте 10 попыток вперемешку.", uz: "Kelishing: siz bir marta taqillatsangiz, bemor ham bir marta taqillatadi, ikki marta taqillatsangiz, taqillatmaydi. Aralash tartibda 10 marta sinang.", en: "Agree on the rule: when you tap once, the patient taps once; when you tap twice, the patient does not tap. Give 10 trials in mixed order."}
+    normal: {ru: "Сдерживается, ошибки единичные.", uz: "O‘zini tutadi, xatolar yakka-yakka.", en: "Holds back, with only occasional errors."}
   - id: fluent_speech
-    name: {ru: "Плавная речь и повторение", uz: "Ravon nutq va takrorlash"}
+    name: {ru: "Плавная речь и повторение", uz: "Ravon nutq va takrorlash", en: "Fluent speech and repetition"}
     center: broca
     zones: [frontal_L]
     left_handed: [frontal_R]
-    do: {ru: "Попросите рассказать двумя-тремя фразами, как прошёл день, и повторить: «На дворе идёт сильный дождь».", uz: "Kuni qanday o‘tganini ikki-uch gapda aytib berishni va «Tashqarida kuchli yomg‘ir yog‘yapti» gapini takrorlashni so‘rang."}
-    normal: {ru: "Речь плавная, фразы полные, повторяет без ошибок.", uz: "Nutqi ravon, gaplari to‘liq, xatosiz takrorlaydi."}
+    do: {ru: "Попросите рассказать двумя-тремя фразами, как прошёл день, и повторить: «На дворе идёт сильный дождь».", uz: "Kuni qanday o‘tganini ikki-uch gapda aytib berishni va «Tashqarida kuchli yomg‘ir yog‘yapti» gapini takrorlashni so‘rang.", en: "Ask the patient to describe their day in two or three sentences and to repeat: “It is raining heavily outside”."}
+    normal: {ru: "Речь плавная, фразы полные, повторяет без ошибок.", uz: "Nutqi ravon, gaplari to‘liq, xatosiz takrorlaydi.", en: "Speech is fluent, sentences are complete, repeats without errors."}
   - id: arm_drift
-    name: {ru: "Удержание рук", uz: "Qo‘llarni ushlab turish"}
+    name: {ru: "Удержание рук", uz: "Qo‘llarni ushlab turish", en: "Holding the arms out"}
     center: movement
     zones: [central_L, central_R]
-    do: {ru: "Обе руки вперёд ладонями вверх, глаза закрыты, 10–20 секунд. Следите за {opp} рукой.", uz: "Ikkala qo‘l oldinga, kaftlar yuqoriga, ko‘zlar yumuq, 10–20 soniya. {opp} qo‘lni kuzating."}
-    normal: {ru: "Рука не опускается и не поворачивается внутрь.", uz: "Qo‘l tushmaydi va ichkariga buralmaydi."}
+    do: {ru: "Обе руки вперёд ладонями вверх, глаза закрыты, 10–20 секунд. Следите за {opp} рукой.", uz: "Ikkala qo‘l oldinga, kaftlar yuqoriga, ko‘zlar yumuq, 10–20 soniya. {opp} qo‘lni kuzating.", en: "Both arms forward, palms up, eyes closed, 10–20 seconds. Watch the {opp} arm."}
+    normal: {ru: "Рука не опускается и не поворачивается внутрь.", uz: "Qo‘l tushmaydi va ichkariga buralmaydi.", en: "The arm does not drift down or turn inwards."}
   - id: finger_taps
-    name: {ru: "Быстрые касания пальцев", uz: "Barmoqlarni tez tekkizish"}
+    name: {ru: "Быстрые касания пальцев", uz: "Barmoqlarni tez tekkizish", en: "Quick finger taps"}
     center: movement
     zones: [central_L, central_R]
-    do: {ru: "Большим пальцем {opp} руки быстро по очереди коснуться остальных пальцев.", uz: "{opp} qo‘lning bosh barmog‘i bilan qolgan barmoqlarga navbat bilan tez tegish."}
-    normal: {ru: "Быстро и ровно, как другой рукой.", uz: "Boshqa qo‘ldagidek tez va bir tekis."}
+    do: {ru: "Большим пальцем {opp} руки быстро по очереди коснуться остальных пальцев.", uz: "{opp} qo‘lning bosh barmog‘i bilan qolgan barmoqlarga navbat bilan tez tegish.", en: "With the thumb of the {opp} hand, quickly touch each of the other fingers in turn."}
+    normal: {ru: "Быстро и ровно, как другой рукой.", uz: "Boshqa qo‘ldagidek tez va bir tekis.", en: "Quick and even, the same as with the other hand."}
   - id: which_finger
-    name: {ru: "Какого пальца коснулись", uz: "Qaysi barmoqqa tegildi"}
+    name: {ru: "Какого пальца коснулись", uz: "Qaysi barmoqqa tegildi", en: "Which finger was touched"}
     center: sensation
     zones: [central_L, central_R]
-    do: {ru: "Глаза закрыты. Коснитесь пальца на {opp} руке и спросите, какого.", uz: "Ko‘zlar yumuq. {opp} qo‘ldagi barmoqqa tegib, qaysi barmoqligini so‘rang."}
-    normal: {ru: "Называет верно.", uz: "To‘g‘ri aytadi."}
+    do: {ru: "Глаза закрыты. Коснитесь пальца на {opp} руке и спросите, какого.", uz: "Ko‘zlar yumuq. {opp} qo‘ldagi barmoqqa tegib, qaysi barmoqligini so‘rang.", en: "Eyes closed. Touch a finger on the {opp} hand and ask which one it was."}
+    normal: {ru: "Называет верно.", uz: "To‘g‘ri aytadi.", en: "Names it correctly."}
   - id: finger_position
-    name: {ru: "Положение пальца", uz: "Barmoq holati"}
+    name: {ru: "Положение пальца", uz: "Barmoq holati", en: "Finger position"}
     center: sensation
     zones: [central_L, central_R]
-    do: {ru: "Глаза закрыты. Подвиньте палец {opp} руки вверх или вниз и спросите, куда.", uz: "Ko‘zlar yumuq. {opp} qo‘l barmog‘ini yuqoriga yoki pastga suring va qayoqqa surilganini so‘rang."}
-    normal: {ru: "Верно называет направление.", uz: "Yo‘nalishni to‘g‘ri aytadi."}
+    do: {ru: "Глаза закрыты. Подвиньте палец {opp} руки вверх или вниз и спросите, куда.", uz: "Ko‘zlar yumuq. {opp} qo‘l barmog‘ini yuqoriga yoki pastga suring va qayoqqa surilganini so‘rang.", en: "Eyes closed. Move a finger of the {opp} hand up or down and ask which way it moved."}
+    normal: {ru: "Верно называет направление.", uz: "Yo‘nalishni to‘g‘ri aytadi.", en: "Names the direction correctly."}
   - id: two_step_command
-    name: {ru: "Команда из двух шагов", uz: "Ikki bosqichli buyruq"}
+    name: {ru: "Команда из двух шагов", uz: "Ikki bosqichli buyruq", en: "Two-step command"}
     center: wernicke
     zones: [temporal_L]
     left_handed: [temporal_R]
-    do: {ru: "Скажите без жестов: «Сначала коснитесь носа, потом покажите на дверь».", uz: "Imo-ishorasiz ayting: «Avval burningizga teging, keyin eshikni ko‘rsating»."}
-    normal: {ru: "Выполняет оба действия по порядку.", uz: "Ikkala harakatni tartib bilan bajaradi."}
+    do: {ru: "Скажите без жестов: «Сначала коснитесь носа, потом покажите на дверь».", uz: "Imo-ishorasiz ayting: «Avval burningizga teging, keyin eshikni ko‘rsating».", en: "Say without gestures: “First touch your nose, then point to the door”."}
+    normal: {ru: "Выполняет оба действия по порядку.", uz: "Ikkala harakatni tartib bilan bajaradi.", en: "Does both actions in order."}
   - id: three_words
-    name: {ru: "Три слова через 5 минут", uz: "5 daqiqadan keyin uch so‘z"}
+    name: {ru: "Три слова через 5 минут", uz: "5 daqiqadan keyin uch so‘z", en: "Three words after 5 minutes"}
     center: null
     zones: [temporal_L, temporal_R]
-    do: {ru: "Назовите три слова (дом, река, хлеб), попросите повторить сразу и через 5 минут.", uz: "Uchta so‘z ayting (uy, daryo, non), darhol va 5 daqiqadan keyin takrorlashni so‘rang."}
-    normal: {ru: "Через 5 минут вспоминает все три или с одной подсказкой.", uz: "5 daqiqadan keyin uchalasini eslaydi yoki bitta yordam bilan aytadi."}
+    do: {ru: "Назовите три слова (дом, река, хлеб), попросите повторить сразу и через 5 минут.", uz: "Uchta so‘z ayting (uy, daryo, non), darhol va 5 daqiqadan keyin takrorlashni so‘rang.", en: "Say three words (house, river, bread); ask the patient to repeat them at once and again after 5 minutes."}
+    normal: {ru: "Через 5 минут вспоминает все три или с одной подсказкой.", uz: "5 daqiqadan keyin uchalasini eslaydi yoki bitta yordam bilan aytadi.", en: "After 5 minutes recalls all three, or needs one prompt."}
   - id: finger_rub
-    name: {ru: "Слух с двух сторон", uz: "Ikki tomonda eshitish"}
+    name: {ru: "Слух с двух сторон", uz: "Ikki tomonda eshitish", en: "Hearing on both sides"}
     center: hearing
     zones: [temporal_L, temporal_R]
-    do: {ru: "Глаза закрыты. Потрите пальцами у одного уха, потом у другого, и спросите, где звук.", uz: "Ko‘zlar yumuq. Avval bir quloq, keyin ikkinchisi yonida barmoqlaringizni ishqalang va tovush qayerdaligini so‘rang."}
-    normal: {ru: "Слышит с обеих сторон. Снижение с одной стороны чаще связано с ухом, а не с корой.", uz: "Ikkala tomondan eshitadi. Bir tomonda pasayish ko‘pincha po‘stloq bilan emas, quloq bilan bog‘liq."}
+    do: {ru: "Глаза закрыты. Потрите пальцами у одного уха, потом у другого, и спросите, где звук.", uz: "Ko‘zlar yumuq. Avval bir quloq, keyin ikkinchisi yonida barmoqlaringizni ishqalang va tovush qayerdaligini so‘rang.", en: "Eyes closed. Rub your fingers together near one ear, then near the other, and ask where the sound is."}
+    normal: {ru: "Слышит с обеих сторон. Снижение с одной стороны чаще связано с ухом, а не с корой.", uz: "Ikkala tomondan eshitadi. Bir tomonda pasayish ko‘pincha po‘stloq bilan emas, quloq bilan bog‘liq.", en: "Hears on both sides. Reduced hearing on one side is more often due to the ear than to the cortex."}
   - id: object_by_touch
-    name: {ru: "Предмет на ощупь", uz: "Buyumni paypaslab tanish"}
+    name: {ru: "Предмет на ощупь", uz: "Buyumni paypaslab tanish", en: "Object by touch"}
     center: spatial
     zones: [parietal_L, parietal_R]
-    do: {ru: "Глаза закрыты. Дайте ключ или монету в ладонь {opp} руки.", uz: "Ko‘zlar yumuq. {opp} qo‘l kaftiga kalit yoki tanga bering."}
-    normal: {ru: "Узнаёт предмет на ощупь.", uz: "Buyumni paypaslab taniydi."}
+    do: {ru: "Глаза закрыты. Дайте ключ или монету в ладонь {opp} руки.", uz: "Ko‘zlar yumuq. {opp} qo‘l kaftiga kalit yoki tanga bering.", en: "Eyes closed. Place a key or a coin in the palm of the {opp} hand."}
+    normal: {ru: "Узнаёт предмет на ощупь.", uz: "Buyumni paypaslab taniydi.", en: "Recognizes the object by touch."}
   - id: line_middle
-    name: {ru: "Середина линии", uz: "Chiziq o‘rtasi"}
+    name: {ru: "Середина линии", uz: "Chiziq o‘rtasi", en: "Middle of a line"}
     center: spatial
     zones: [parietal_L, parietal_R]
-    do: {ru: "Нарисуйте горизонтальную линию около 20 см, попросите отметить середину.", uz: "Taxminan 20 sm gorizontal chiziq chizing va o‘rtasini belgilashni so‘rang."}
-    normal: {ru: "Метка близко к середине, без постоянного сдвига в одну сторону.", uz: "Belgi o‘rtaga yaqin, doim bir tomonga siljimaydi."}
+    do: {ru: "Нарисуйте горизонтальную линию около 20 см, попросите отметить середину.", uz: "Taxminan 20 sm gorizontal chiziq chizing va o‘rtasini belgilashni so‘rang.", en: "Draw a horizontal line about 20 cm long and ask the patient to mark the middle."}
+    normal: {ru: "Метка близко к середине, без постоянного сдвига в одну сторону.", uz: "Belgi o‘rtaga yaqin, doim bir tomonga siljimaydi.", en: "The mark is close to the middle, with no consistent shift to one side."}
   - id: show_use
-    name: {ru: "Показать действие", uz: "Harakatni ko‘rsatish"}
+    name: {ru: "Показать действие", uz: "Harakatni ko‘rsatish", en: "Showing an action"}
     center: spatial
     zones: [parietal_L]
     left_handed: [parietal_R]
-    do: {ru: "Попросите показать без предмета, как расчёсываются и как чистят зубы.", uz: "Buyumsiz qanday soch taralishini va tish tozalanishini ko‘rsatishni so‘rang."}
-    normal: {ru: "Движения узнаваемы и выполняются по порядку.", uz: "Harakatlar tushunarli va tartib bilan bajariladi."}
+    do: {ru: "Попросите показать без предмета, как расчёсываются и как чистят зубы.", uz: "Buyumsiz qanday soch taralishini va tish tozalanishini ko‘rsatishni so‘rang.", en: "Ask the patient to show, without the object, how to comb their hair and how to brush their teeth."}
+    normal: {ru: "Движения узнаваемы и выполняются по порядку.", uz: "Harakatlar tushunarli va tartib bilan bajariladi.", en: "The movements are recognizable and done in order."}
   - id: count_fingers
-    name: {ru: "Счёт пальцев в половине поля зрения", uz: "Ko‘rish maydoni yarmida barmoq sanash"}
+    name: {ru: "Счёт пальцев в половине поля зрения", uz: "Ko‘rish maydoni yarmida barmoq sanash", en: "Counting fingers in half of the visual field"}
     center: vision
     zones: [occipital_L, occipital_R]
-    do: {ru: "Пациент закрывает один глаз и смотрит вам в нос. Покажите 1, 2 или 5 пальцев в {opp} половине поля зрения. Повторите для второго глаза.", uz: "Bemor bir ko‘zini yumib, burningizga qaraydi. Ko‘rish maydonining {opp} yarmida 1, 2 yoki 5 barmoq ko‘rsating. Ikkinchi ko‘z uchun takrorlang."}
-    normal: {ru: "Считает верно каждым глазом.", uz: "Har bir ko‘z bilan to‘g‘ri sanaydi."}
+    do: {ru: "Пациент закрывает один глаз и смотрит вам в нос. Покажите 1, 2 или 5 пальцев в {opp} половине поля зрения. Повторите для второго глаза.", uz: "Bemor bir ko‘zini yumib, burningizga qaraydi. Ko‘rish maydonining {opp} yarmida 1, 2 yoki 5 barmoq ko‘rsating. Ikkinchi ko‘z uchun takrorlang.", en: "The patient closes one eye and looks at your nose. Show 1, 2 or 5 fingers in the {opp} half of the visual field. Repeat for the other eye."}
+    normal: {ru: "Считает верно каждым глазом.", uz: "Har bir ko‘z bilan to‘g‘ri sanaydi.", en: "Counts correctly with each eye."}
   - id: both_sides_at_once
-    name: {ru: "Движение сразу с двух сторон", uz: "Bir vaqtda ikki tomondagi harakat"}
+    name: {ru: "Движение сразу с двух сторон", uz: "Bir vaqtda ikki tomondagi harakat", en: "Movement on both sides at once"}
     center: spatial          # extinction points to the parietal lobe first, so it is not compared with occipital marks
     zones: [parietal_L, parietal_R]
-    do: {ru: "Пациент смотрит вам в нос. Пошевелите пальцами сразу с двух сторон; замечает ли он движение в {opp} половине.", uz: "Bemor burningizga qaraydi. Barmoqlaringizni bir vaqtda ikki tomonda qimirlating; {opp} yarmidagi harakatni sezadimi."}
-    normal: {ru: "Замечает движение с обеих сторон.", uz: "Ikkala tomondagi harakatni sezadi."}
+    do: {ru: "Пациент смотрит вам в нос. Пошевелите пальцами сразу с двух сторон; замечает ли он движение в {opp} половине.", uz: "Bemor burningizga qaraydi. Barmoqlaringizni bir vaqtda ikki tomonda qimirlating; {opp} yarmidagi harakatni sezadimi.", en: "The patient looks at your nose. Wiggle your fingers on both sides at the same time; does the patient notice the movement in the {opp} half?"}
+    normal: {ru: "Замечает движение с обеих сторон.", uz: "Ikkala tomondagi harakatni sezadi.", en: "Notices the movement on both sides."}
   - id: name_picture
-    name: {ru: "Узнать предмет и цвет", uz: "Buyum va rangni tanish"}
+    name: {ru: "Узнать предмет и цвет", uz: "Buyum va rangni tanish", en: "Recognizing an object and its color"}
     center: null
     zones: [occipital_L, occipital_R]
-    do: {ru: "Покажите знакомый предмет и попросите назвать его и его цвет.", uz: "Tanish buyumni ko‘rsating, nomini va rangini aytishni so‘rang."}
-    normal: {ru: "Узнаёт предмет и цвет.", uz: "Buyumni va rangini taniydi."}
+    do: {ru: "Покажите знакомый предмет и попросите назвать его и его цвет.", uz: "Tanish buyumni ko‘rsating, nomini va rangini aytishni so‘rang.", en: "Show a familiar object and ask for its name and its color."}
+    normal: {ru: "Узнаёт предмет и цвет.", uz: "Buyumni va rangini taniydi.", en: "Recognizes the object and the color."}

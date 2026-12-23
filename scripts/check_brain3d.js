@@ -25,7 +25,7 @@ const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-
     await view(p, 'left'); await hit(p, 'T3'); const three = await p.textContent('#zone b'); await p.click('#flat');
     want(await p.locator('svg.head').isVisible() && !(await p.locator('#brain').isVisible()), `${w}: flat map button`);
     await p.locator('[data-zone="temporal_L"]').click(); want(three === await p.textContent('#zone b'), `${w}: brain picked ${three}`);
-    await p.click('#lang'); want((await p.textContent('#zone b')) === 'Chakka chapda', `${w}: selection lost on language switch`); await p.click('#lang'); await p.click('#flat');
+    await p.click('#lang [lang=uz]'); want((await p.textContent('#zone b')) === 'Chakka chapda', `${w}: selection lost on language switch`); await p.click('#lang [lang=ru]'); await p.click('#flat');
     // the mark colours its zone in EEG mode only
     const px = async () => { await view(p, 'back'); const png = (await p.locator('#brain canvas').screenshot()).toString('base64');
       return p.evaluate(async png => { const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode(); const t = document.createElement('canvas'); t.width = t.height = 200; const x = t.getContext('2d'); x.drawImage(im, 0, 0, 200, 200); const d = x.getImageData(0, 0, 200, 200).data; let blue = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i] + 40 && d[i + 1] > d[i]) blue++; return blue; }, png); };

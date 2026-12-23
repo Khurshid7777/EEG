@@ -29,6 +29,38 @@ def _confidence(value: float) -> Confidence:
     return Confidence(value=round(value, 2), label_ru=ru, label_uz=uz)
 
 
+def impression_text(nodes: list[dict]) -> Bilingual:
+    """The conclusion in Russian and Uzbek, and in English when every named finding has an English name."""
+    def names(found: list[dict], g: str) -> str | None:
+        labels = {n.get(f"label_{g}") for n in found}
+        if None in labels:
+            return None
+        text = "; ".join(sorted(labels))
+        return text if g == "en" else text[:400]     # the report cuts long lists; the English text is new and need not
+
+    patho = [n for n in nodes if n["physiology"] == "pathologic"]
+    if patho:
+        en = names(patho, "en")
+        return Bilingual(ru=f"Заключение: картина отклонений — {names(patho, 'ru')}.",
+                         uz=f"Xulosa: og‘ishlar manzarasi — {names(patho, 'uz')}.",
+                         en=en and f"Conclusion: abnormal findings: {en}.")
+    # increment 17: unvalidated candidates (heuristic spikes, low-confidence learned seizure events) are
+    # named for review instead of either deciding the impression or disappearing from it
+    unsure = [n for n in nodes if n["physiology"] == "uncertain" and n.get("kind") == "event"]
+    if unsure:
+        en = names(unsure, "en")
+        return Bilingual(
+            ru="Заключение: явных патологических паттернов не выделено (в пределах анализа); "
+               f"сомнительные находки, требующие просмотра врачом: {names(unsure, 'ru')}.",
+            uz="Xulosa: aniq patologik patternlar ajratilmadi (tahlil doirasida); shifokor "
+               f"ko‘rib chiqishi kerak bo‘lgan shubhali topilmalar: {names(unsure, 'uz')}.",
+            en=en and "Conclusion: no clear pathological patterns were identified (within the limits of the analysis); "
+                      f"uncertain findings that need physician review: {en}.")
+    return Bilingual(ru="Заключение: явных патологических паттернов не выделено (в пределах анализа).",
+                     uz="Xulosa: aniq patologik patternlar ajratilmadi (tahlil doirasida).",
+                     en="Conclusion: no clear pathological patterns were identified (within the limits of the analysis).")
+
+
 class DeterministicProvider(LLMProvider):
     name = "deterministic"
 
@@ -234,31 +266,7 @@ class DeterministicProvider(LLMProvider):
         patho = [n for n in data.causal_nodes if n["physiology"] == "pathologic"]
         conf_val = max((n["confidence"] for n in patho), default=0.5) if patho else 0.5
 
-        if patho:
-            impression = Bilingual(
-                ru="Заключение: картина отклонений — " + "; ".join(sorted({n["label_ru"] for n in patho}))[:400] + ".",
-                uz="Xulosa: og‘ishlar manzarasi — " + "; ".join(sorted({n["label_uz"] for n in patho}))[:400] + ".",
-            )
-        else:
-            # increment 17: unvalidated candidates (heuristic spikes, low-confidence
-            # learned seizure events) are named for review instead of either deciding
-            # the impression or disappearing from it
-            unsure = [n for n in data.causal_nodes
-                      if n["physiology"] == "uncertain" and n.get("kind") == "event"]
-            if unsure:
-                impression = Bilingual(
-                    ru="Заключение: явных патологических паттернов не выделено (в пределах анализа); "
-                       "сомнительные находки, требующие просмотра врачом: "
-                       + "; ".join(sorted({n["label_ru"] for n in unsure}))[:400] + ".",
-                    uz="Xulosa: aniq patologik patternlar ajratilmadi (tahlil doirasida); shifokor "
-                       "ko‘rib chiqishi kerak bo‘lgan shubhali topilmalar: "
-                       + "; ".join(sorted({n["label_uz"] for n in unsure}))[:400] + ".",
-                )
-            else:
-                impression = Bilingual(
-                    ru="Заключение: явных патологических паттернов не выделено (в пределах анализа).",
-                    uz="Xulosa: aniq patologik patternlar ajratilmadi (tahlil doirasida).",
-                )
+        impression = impression_text(data.causal_nodes)
 
         mode_gate_passed = False
         escalation = None

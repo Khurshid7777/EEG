@@ -23,6 +23,18 @@ def load_centers() -> dict:
     return yaml.safe_load(_PATH.with_name("cortex_centers_v1.yaml").read_text(encoding="utf-8"))
 
 
+def load_ui() -> dict:
+    """Labels of the page: headings, buttons, legends."""
+    return yaml.safe_load(_PATH.with_name("case_page_ui_v1.yaml").read_text(encoding="utf-8"))["ui"]
+
+
+def ui_texts() -> dict:
+    """The same labels as {language: {key: text or {key: text}}}, the form the page reads."""
+    def pick(x, g):
+        return x[g] if "ru" in x else {k: pick(v, g) for k, v in x.items()}
+    return {g: pick(load_ui(), g) for g in ("ru", "uz", "en")}
+
+
 def load_bedside() -> dict:
     """Short bedside checks per zone (unreviewed until a doctor says otherwise)."""
     return yaml.safe_load(_PATH.with_name("bedside_tests_v1.yaml").read_text(encoding="utf-8"))

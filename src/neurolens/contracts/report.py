@@ -36,6 +36,7 @@ class Bilingual(BaseModel):
 
     ru: str
     uz: str
+    en: str | None = Field(default=None, description="Shown on the case page only; None when nobody wrote it.")
 
 
 class Confidence(BaseModel):

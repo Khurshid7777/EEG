@@ -64,6 +64,26 @@ LABELS = {
 }
 
 
+LABELS_EN = {
+    "age_years": "age", "pdr_hz": "PDR frequency", "rel_delta": "share of delta activity", "rel_theta": "share of theta activity",
+    "rel_alpha": "share of alpha activity", "robust_amplitude_uv": "background amplitude",
+    "ied_p_max": "highest discharge score of the trained model", "ied_p_mean": "mean score of candidate discharges",
+    "ied_n_ge_095": "number of candidate discharges scored ≥ 0.95", "ied_n_ge_080": "number of candidate discharges scored ≥ 0.80",
+    "ictal_n": "number of seizure candidates", "ictal_conf_max": "score of the seizure candidate",
+    "ictal_fraction": "share of the recording with seizure candidates", "slowing_delta_theta_fraction": "degree of slowing",
+}
+
+
+def _label_en(name: str) -> str | None:
+    from ..layer4_detect.base import LABELS_EN as EVENT_LABELS_EN
+
+    if name in LABELS_EN:
+        return LABELS_EN[name]
+    kind, code = name.split("_", 1)
+    label = EVENT_LABELS_EN.get(code)
+    return label and f"{label} ({'pathologic finding' if kind == 'patho' else 'candidate'})"
+
+
 def _label(name: str) -> tuple[str, str]:
     if name in LABELS:
         return LABELS[name]
@@ -117,7 +137,7 @@ class RecordModel:
             ru, uz = _label(name)
             out.append({"feature": name, "value": round(float(x[i]), 3),
                         "typical_normal": round(float(med[i]), 3), "score_drop": round(float(drop[i]), 3),
-                        "label_ru": ru, "label_uz": uz})
+                        "label_ru": ru, "label_uz": uz, "label_en": _label_en(name)})
         return out
 
 
