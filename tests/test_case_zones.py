@@ -8,7 +8,7 @@ def test_zones_follow_the_electrodes_without_cross_products(configs):
 
 
 def test_generalised_and_midline_get_no_side(configs):
-    g = case(configs, events=[event("grda", ch=("F3", "C4"), group="periodic", lat="generalized")])["findings"][0]
+    g = case(configs, events=[event("grda", ch=("F3", "C4", "P3", "O2"), group="periodic", lat="generalized")])["findings"][0]
     assert g["whole_head"] and g["zones"] == []
     m = case(configs, events=[event(ch=("Cz",))])["findings"][0]
     assert m["zones"] == [] and m["midline"] == ["central"] and not m["whole_head"]

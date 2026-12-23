@@ -36,14 +36,24 @@ def _unsupported(rec: Mapping, thresholds) -> dict | None:
     return None
 
 
+def _thin(times: list) -> list:
+    """At most MAX_TIMES moments spread evenly over all of them, first and last kept."""
+    if len(times) <= MAX_TIMES:
+        return times
+    return [times[round(i * (len(times) - 1) / (MAX_TIMES - 1))] for i in range(MAX_TIMES)]
+
+
 def _places(events: list) -> dict:
     """Head-map placement of a group of events: zones by electrode side, midline regions, or the whole head."""
     zones, midline, whole = set(), set(), False
     for e in events:
+        where = _event_regions(event_channels(e))
         if (e.get("localization") or {}).get("lateralization") == "generalized":
-            whole = True
-            continue
-        for w in _event_regions(event_channels(e)):
+            # a pattern confined to a few regions on both sides (e.g. frontal) is drawn where its electrodes are
+            if not ({"L", "R"} <= {w["side"] for w in where} and len({w["region"] for w in where}) < 4):
+                whole = True
+                continue
+        for w in where:
             (midline if w["side"] == "mid" else zones).add(w["region"] if w["side"] == "mid" else f"{w['region']}_{w['side']}")
     return {"zones": sorted(zones), "midline": sorted(midline), "whole_head": whole}
 
@@ -117,7 +127,7 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
              "title": entry["title"] if entry else {"ru": ru, "uz": uz},
              "reliability": entry["reliability"] if entry else "not_checked",
              "urgent": best.get("group") in NEVER_MINOR, **_places(es)}
-        f["times"] = [] if f["whole_record"] else sorted(float(e.get("t_start") or 0) for e in es)[:MAX_TIMES]
+        f["times"] = [] if f["whole_record"] else _thin(sorted(float(e.get("t_start") or 0) for e in es))
         f["focal_evidence"] = f["reliability"] != "failed" and (f["conf_best"] >= MINOR_CONF or code in PERIODIC_CODES)
         weak = code == "wicket" or (f["conf_best"] < MINOR_CONF and best.get("group") not in NEVER_MINOR)
         case["minor" if weak else "findings"].append(f)

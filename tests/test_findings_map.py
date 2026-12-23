@@ -17,8 +17,10 @@ def _view(channels, bad):
 
 @pytest.fixture
 def map_of(configs):
-    def make(events, channels=ALL, bad=None, rows=None, age=40, view=True):
+    def make(events, channels=ALL, bad=None, rows=None, age=40, view=True, names=None):
         r = result(events=events, age=age, symptoms={"rows": rows} if rows else None)
+        if names:
+            r["recording"]["channel_names"] = names
         c = build_case(r, load_dictionary(), configs.thresholds)
         m = build_map(c, r, _view(channels, bad or {}) if view else None, load_zones())
         if m:
@@ -58,7 +60,7 @@ def test_whole_head_and_unplaced(map_of):
 def test_expected_from_symptoms_marks_both_sides_when_unknown(map_of):
     rows = [{"symptom": "x", "expected_regions": ["occipital"], "expected_sides": None}]
     m = map_of([], rows=rows)["zones_by_id"]
-    assert m["occipital_L"]["expected"] == ["x"] == m["occipital_R"]["expected"]
+    assert [e["symptom"] for e in m["occipital_L"]["expected"]] == ["x"] == [e["symptom"] for e in m["occipital_R"]["expected"]]
 
 
 def test_without_view_nothing_is_called_unjudged(map_of):
