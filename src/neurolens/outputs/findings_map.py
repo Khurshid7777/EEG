@@ -53,6 +53,7 @@ def build_map(case: Mapping, result_json: Mapping, view: Mapping | None, zones: 
             expected = [r["symptom"] for r in rows if region in (r.get("expected_regions") or [])
                         and side in (r.get("expected_sides") or ("L", "R"))]
             out.append({"id": zid, **zones["zones"][zid], "state": state, "findings": here, "expected": expected,
+                        "midline_only": [i for i in here if zid not in items[i]["zones"]],
                         "level": max(levels, key=LEVELS.index) if levels else None})
     return {"zones": out, "items": items,
             "whole_head": [i for i, f in enumerate(items) if f["whole_head"]],

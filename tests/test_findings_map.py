@@ -68,3 +68,8 @@ def test_without_view_nothing_is_called_unjudged(map_of):
 
 def test_child_has_no_map(map_of):
     assert map_of([], age=9) is None
+
+
+def test_a_midline_mark_is_told_apart_from_a_sided_one(map_of):
+    m = map_of([event("focal_slowing", ch=("C4", "Cz"), group="background")])["zones_by_id"]
+    assert m["central_L"]["midline_only"] == [0] and m["central_R"]["midline_only"] == []

@@ -5,8 +5,9 @@ import json
 from collections.abc import Mapping
 from pathlib import Path
 
-from .case_dictionary import load_dictionary
+from .case_dictionary import load_dictionary, load_zones
 from .case_model import build_case
+from .findings_map import build_map
 
 
 def _curve(view: Mapping | None, finding: Mapping) -> dict | None:
@@ -29,6 +30,7 @@ def write_case(out_dir: str | Path, result_json: Mapping, view: Mapping | None, 
     case = build_case(result_json, load_dictionary(), thresholds)
     for f in case["findings"] + case["minor"]:
         f["curve"] = _curve(view, f)
+    case["map"] = build_map(case, result_json, view, load_zones())
     p = Path(out_dir) / "case.html"
     p.write_text(render_case(case), encoding="utf-8")
     return p

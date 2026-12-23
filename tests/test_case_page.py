@@ -47,3 +47,9 @@ def test_case_page_failure_does_not_break_the_run(demo_edf, configs, tmp_path, m
     paths = _run(demo_edf, configs, tmp_path)
     assert "case" not in paths and "boom" in (tmp_path / "case_error.txt").read_text(encoding="utf-8")
     assert paths["causal_graph"].exists()
+
+
+def test_page_carries_the_map(demo_edf, configs, tmp_path):
+    html = _run(demo_edf, configs, tmp_path)["case"].read_text(encoding="utf-8")
+    assert '"map": {"zones"' in html and "Зона — это электроды на коже головы" in html
+    assert "это не значит, что зона здорова" in html
