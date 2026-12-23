@@ -44,3 +44,17 @@ def test_review_sheet_holds_centres_and_bedside_checks(tmp_path):
     texts += [t[f] for t in load_bedside()["tests"] for f in ("name", "do", "normal")]
     for x in texts:
         assert x["ru"].replace("{opp}", "правой") in text and x["uz"].replace("{opp}", "o‘ng") in text, x
+
+
+def test_both_sheets_hold_the_burst_suppression_caveats(tmp_path):
+    import docx
+
+    from neurolens.layer5_reasoning.rules_engine import CAVEATS
+
+    assert set(CAVEATS) == {"reversible", "unknown"}
+    for lang in ("uz", "en"):
+        out = tmp_path / f"{lang}.docx"
+        subprocess.run([sys.executable, str(ROOT / "scripts/dictionary_review_sheet.py"), "--lang", lang, str(out)], check=True)
+        cells = [c.text for t in docx.Document(str(out)).tables for r in t.rows for c in r.cells]
+        for x in CAVEATS.values():
+            assert x["ru"] in cells and x[lang] in cells, (lang, x["ru"])

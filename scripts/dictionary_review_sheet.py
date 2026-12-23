@@ -16,6 +16,7 @@ from docx.shared import Mm, Pt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from neurolens.outputs.case_dictionary import load_bedside, load_centers, load_dictionary, load_ui, load_zones  # noqa: E402
+from neurolens.layer5_reasoning.rules_engine import CAVEATS  # noqa: E402
 
 FIELDS = (("title", "Название"), ("plain", "Простыми словами"), ("not_means", "Чего это не значит"),
           ("ask_neurologist", "Что уточнить неврологу"), ("term", "Термин"), ("principle", "Принцип"))
@@ -183,6 +184,8 @@ def build_en(path):
     rows([(c, {"ru": ru, "en": en}) for c, ru, en in names], "Code")
     doc.add_heading("Possible causes named in the conclusion", 1)
     rows([(c, {"ru": ru, "en": en}) for c, ru, en in effects], "Code")
+    doc.add_heading("Caveats added to burst suppression in the conclusion", 1)
+    rows([("Sedatives and temperature not given", CAVEATS["unknown"]), ("Sedatives given, or temperature below 34 °C", CAVEATS["reversible"])], "When")
     doc.add_heading("Page labels: headings, buttons, legends", 1)
     labels = [(k if not j else f"{k}.{j}", x) for k, v in load_ui().items() for j, x in ((("", v),) if "ru" in v else v.items())]
     rows(labels + list(TEXT.items()), "Code")
@@ -225,6 +228,11 @@ def build(path):
               + [(k, *(b[f][g].replace("{opp}", side[g]) for g in ("ru", "uz")), "") for f, k in (("name", "Проба"), ("do", "Что сделать"), ("normal", "Норма"))]
               + [("Зоны", *(", ".join(load_zones()["zones"][z]["name"][g] for z in b["zones"]) for g in ("ru", "uz")), "")], (34, 80, 80, 67))
         doc.add_paragraph()
+    doc.add_heading("Оговорки в заключении", 1)
+    doc.add_paragraph("Программа добавляет одну из этих фраз к находке «вспышка-подавление», в зависимости от того, что известно о седации и температуре.").paragraph_format.keep_with_next = True
+    table(doc, [("Когда", "Русский", "O‘zbekcha", "Правка")]
+          + [(when, CAVEATS[k]["ru"], CAVEATS[k]["uz"], "") for k, when in (("unknown", "Седативы и температура не указаны"),
+                                                                             ("reversible", "Указаны седативы или температура ниже 34 °C"))], (34, 80, 80, 67))
     doc.add_heading("Вопросы к врачу", 1)
     table(doc, [("Вопрос", "Ответ")] + [(q, "") for q in QUESTIONS], (150, 111))
     doc.save(path)

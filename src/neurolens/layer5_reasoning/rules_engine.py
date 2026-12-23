@@ -24,6 +24,19 @@ from ..layer4_detect.base import LABELS_EN
 from .physiology import PhysiologyEngine
 from .plausibility import check_plausibility
 
+# what the conclusion adds to burst suppression, by what is known about sedation and temperature (also in the review sheets)
+CAVEATS = {
+    "reversible": {"ru": "контекст: седация/гипотермия — вероятна обратимая причина",
+                   "uz": "kontekst: sedatsiya/gipotermiya — qaytar sabab ehtimoli bor",
+                   "en": "context: sedation/hypothermia, a reversible cause is likely"},
+    "unknown": {"ru": "контекст не указан (седативы, температура) — причину определить нельзя: тяжёлое повреждение "
+                      "или обратимая причина (седация/анестезия, гипотермия, метаболическая/токсическая)",
+                "uz": "kontekst ko‘rsatilmagan (sedativlar, harorat) — sababni aniqlab bo‘lmaydi: og‘ir shikast "
+                      "yoki qaytar sabab (sedatsiya/anesteziya, gipotermiya, metabolik/toksik)",
+                "en": "context not given (sedatives, temperature), the cause cannot be determined: severe injury "
+                      "or a reversible cause (sedation/anesthesia, hypothermia, metabolic/toxic)"},
+}
+
 _PHYS = {
     "physiologic": PhysiologyLabel.PHYSIOLOGIC,
     "pathologic": PhysiologyLabel.PATHOLOGIC,
@@ -164,7 +177,7 @@ class RulesEngine:
                     if any(by_id[i].physiology == PhysiologyLabel.UNCERTAIN for i in trigger_ids)
                     else by_id[cause_id].physiology)
         effect_ru, effect_uz, effect_en = rule.effect_ru, rule.effect_uz, rule.effect_en
-        note = note_uz = note_en = None
+        note = None
         if rule.id == "edb_specific" and patient is not None and patient.postmenstrual_age_weeks is not None:
             pma = patient.postmenstrual_age_weeks
             effect_ru = (f"Delta brush у новорождённого (ПМВ {pma:.0f} нед.): у недоношенных — нормальный признак созревания, "
@@ -176,26 +189,17 @@ class RulesEngine:
 
         # context split for burst-suppression
         if rule.id == "burst_suppression_context":
-            if context.sedatives or (context.temperature_c is not None and context.temperature_c < 34):
-                note = "контекст: седация/гипотермия — вероятна обратимая причина"
-                note_uz = "kontekst: sedatsiya/gipotermiya — qaytar sabab ehtimoli bor"
-                note_en = "context: sedation/hypothermia, a reversible cause is likely"
-            else:
-                note = ("контекст не указан (седативы, температура) — причину определить нельзя: тяжёлое повреждение "
-                        "или обратимая причина (седация/анестезия, гипотермия, метаболическая/токсическая)")
-                note_uz = ("kontekst ko‘rsatilmagan (sedativlar, harorat) — sababni aniqlab bo‘lmaydi: og‘ir shikast "
-                           "yoki qaytar sabab (sedatsiya/anesteziya, gipotermiya, metabolik/toksik)")
-                note_en = ("context not given (sedatives, temperature), the cause cannot be determined: severe injury "
-                           "or a reversible cause (sedation/anesthesia, hypothermia, metabolic/toxic)")
+            sedated = context.sedatives or (context.temperature_c is not None and context.temperature_c < 34)
+            note = CAVEATS["reversible" if sedated else "unknown"]
 
         if not any(n.id == mech_id for n in nodes):
             nodes.append(
                 CausalNode(
                     id=mech_id,
                     kind=NodeKind.MECHANISM,
-                    label_ru=effect_ru + (f" [{note}]" if note else ""),
-                    label_uz=effect_uz + (f" [{note_uz}]" if note_uz else ""),
-                    label_en=effect_en and effect_en + (f" [{note_en}]" if note_en else ""),
+                    label_ru=effect_ru + (f" [{note['ru']}]" if note else ""),
+                    label_uz=effect_uz + (f" [{note['uz']}]" if note else ""),
+                    label_en=effect_en and effect_en + (f" [{note['en']}]" if note else ""),
                     physiology=phys,
                     confidence=rule.confidence,
                     critical=rule.critical,
