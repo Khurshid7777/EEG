@@ -71,6 +71,18 @@
           "title": "Label Uz",
           "type": "string"
         },
+        "label_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label En"
+        },
         "physiology": {
           "$ref": "#/$defs/PhysiologyLabel",
           "default": "uncertain"

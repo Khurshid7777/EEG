@@ -65,6 +65,19 @@
           "title": "Label Uz",
           "type": "string"
         },
+        "label_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only when it differs from LABELS_EN[code].",
+          "title": "Label En"
+        },
         "group": {
           "description": "Detector group: background | ied | ictal | periodic | suppression | special | artifact | variant | sleep",
           "title": "Group",

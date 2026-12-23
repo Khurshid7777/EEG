@@ -11,6 +11,19 @@
         "uz": {
           "title": "Uz",
           "type": "string"
+        },
+        "en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Shown on the case page only; None when nobody wrote it.",
+          "title": "En"
         }
       },
       "required": [

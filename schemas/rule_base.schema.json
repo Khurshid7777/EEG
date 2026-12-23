@@ -32,6 +32,18 @@
           "title": "Effect Uz",
           "type": "string"
         },
+        "effect_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effect En"
+        },
         "physiology": {
           "default": "pathologic",
           "title": "Physiology",
