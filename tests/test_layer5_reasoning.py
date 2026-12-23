@@ -80,6 +80,17 @@ def test_burst_suppression_without_context_is_not_called_severe_injury(configs):
     assert "седация/гипотермия" in " ".join(n.label_ru for n in g2.nodes if n.id == "mech:burst_suppression_context")
 
 
+def test_burst_suppression_caveat_is_in_every_language(configs):
+    def node(**ctx):
+        g, _ = _rules(configs, "burst_suppression", "suppression", **ctx)
+        return next(n for n in g.nodes if n.id == "mech:burst_suppression_context")
+
+    n = node()
+    assert "причину определить нельзя" in n.label_ru and "sababni aniqlab bo‘lmaydi" in n.label_uz and "cannot be determined" in n.label_en
+    n = node(sedatives=["propofol"])
+    assert "вероятна обратимая причина" in n.label_ru and "qaytar sabab ehtimoli bor" in n.label_uz and "reversible cause is likely" in n.label_en
+
+
 def test_no_rule_claims_raised_icp_as_a_conclusion(configs):
     for chain in configs.rule_base.chains:
         assert "повышение ВЧД" not in chain.effect_ru.replace("не доказана", "") or "не доказана" in chain.effect_ru
