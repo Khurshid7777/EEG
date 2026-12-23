@@ -13,7 +13,7 @@ from docx.oxml.ns import qn
 from docx.shared import Mm, Pt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from neurolens.outputs.case_dictionary import load_dictionary  # noqa: E402
+from neurolens.outputs.case_dictionary import load_dictionary, load_zones  # noqa: E402
 
 FIELDS = (("title", "Название"), ("plain", "Простыми словами"), ("not_means", "Чего это не значит"),
           ("ask_neurologist", "Что уточнить неврологу"), ("term", "Термин"), ("principle", "Принцип"))
@@ -69,6 +69,10 @@ def build(path):
         p.paragraph_format.keep_with_next = True
         table(doc, [("Поле", "Русский", "O‘zbekcha", "Правка")]
               + [(label, e[k]["ru"], e[k]["uz"], "") for k, label in FIELDS], (34, 80, 80, 67))
+    doc.add_heading("Зоны головы (карта находок)", 1)
+    table(doc, [("Зона", "Русский", "O‘zbekcha", "Правка")]
+          + [(z["name"]["ru"] + " / " + z["name"]["uz"], z["does"]["ru"], z["does"]["uz"], "") for z in load_zones()["zones"].values()],
+          (34, 80, 80, 67))
     doc.add_heading("Вопросы к врачу", 1)
     table(doc, [("Вопрос", "Ответ")] + [(q, "") for q in QUESTIONS], (150, 111))
     doc.save(path)

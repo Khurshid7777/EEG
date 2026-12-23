@@ -17,3 +17,15 @@ def test_review_sheet_holds_every_text(tmp_path):
     for code, e in load_dictionary()["entries"].items():
         for field in ("title", "plain", "not_means", "ask_neurologist", "term", "principle"):
             assert e[field]["ru"] in text and e[field]["uz"] in text, (code, field)
+
+
+def test_review_sheet_holds_the_zone_texts(tmp_path):
+    import docx
+
+    from neurolens.outputs.case_dictionary import load_zones
+
+    out = tmp_path / "s.docx"
+    subprocess.run([sys.executable, str(ROOT / "scripts/dictionary_review_sheet.py"), str(out)], check=True)
+    text = "\n".join(c.text for t in docx.Document(str(out)).tables for r in t.rows for c in r.cells)
+    for z in load_zones()["zones"].values():
+        assert all(z[f][lang] in text for f in ("name", "does") for lang in ("ru", "uz"))
