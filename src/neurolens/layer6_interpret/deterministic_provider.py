@@ -33,10 +33,7 @@ def impression_text(nodes: list[dict]) -> Bilingual:
     """The conclusion in Russian and Uzbek, and in English when every named finding has an English name."""
     def names(found: list[dict], g: str) -> str | None:
         labels = {n.get(f"label_{g}") for n in found}
-        if None in labels:
-            return None
-        text = "; ".join(sorted(labels))
-        return text if g == "en" else text[:400]     # the report cuts long lists; the English text is new and need not
+        return None if None in labels else "; ".join(sorted(labels))
 
     patho = [n for n in nodes if n["physiology"] == "pathologic"]
     if patho:

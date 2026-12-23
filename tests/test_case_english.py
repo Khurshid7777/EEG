@@ -75,11 +75,15 @@ def test_every_alarm_has_english():
         assert re.findall(r"\d+", f.text.en) == re.findall(r"\d+", f.text.ru), f.code
 
 
-def test_a_long_english_conclusion_is_not_cut():
+@pytest.mark.parametrize("physiology", ["pathologic", "uncertain"])
+def test_a_long_conclusion_names_every_finding(physiology):
+    """The list was cut at 400 characters, sometimes in mid-word, so the last findings vanished."""
     from neurolens.layer6_interpret.deterministic_provider import impression_text
 
-    nodes = [{"physiology": "pathologic", "kind": "event", "label_ru": f"н{i}", "label_uz": f"t{i}", "label_en": f"finding {i:02d} " + "x" * 60} for i in range(12)]
-    assert "finding 11" in impression_text(nodes).en
+    names = [f"{i:02d} " + "x" * 60 for i in range(12)]
+    out = impression_text([{"physiology": physiology, "kind": "event", "label_ru": n, "label_uz": n, "label_en": n} for n in names])
+    for text in (out.ru, out.uz, out.en):
+        assert all(n in text for n in names)
 
 
 def _imp():
