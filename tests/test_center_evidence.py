@@ -119,3 +119,11 @@ def test_load_reads_dataset_names_in_microvolts():
 def test_flat_channel_is_an_error_not_a_number():
     with pytest.raises(ValueError):
         ce.visual_subject(np.zeros((3, 19, 320)), np.ones((3, 19, 320)), FS, CH)
+
+
+def test_relative_rule_keeps_large_but_steady_signal():
+    x = np.random.default_rng(4).normal(0, 100, (10, 2, 300))
+    assert not ce.clean(x).any() and ce.clean_relative(x).all()
+    x[3, 1, 50] = 5000
+    assert list(np.flatnonzero(~ce.clean_relative(x))) == [3]
+    assert ce.clean_relative(x[:0]).shape == (0,)

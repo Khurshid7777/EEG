@@ -21,6 +21,7 @@ from neurolens.layer3_features.regional import REGIONS, canonical  # noqa: E402
 CHANNELS = [c for r in REGIONS.values() for c in r]
 PAIRS = {"central": ("C3", "C4"), "frontal": ("F3", "F4"), "temporal": ("T3", "T4"), "parietal": ("P3", "P4"), "occipital": ("O1", "O2")}
 MAX_PTP_UV = 150.0
+MAX_RATIO = 3.0      # EEGMMIDB only, amendment A1
 MIN_EPOCHS_PER_HAND, MIN_CLEAN_S, MIN_SOUNDS = 10, 20.0, 100
 SHARE, CI_LOW, ALPHA = 0.70, 0.50, 0.05
 MMI = "https://physionet.org/files/eegmmidb/1.0.0"
@@ -42,6 +43,14 @@ def zone_means(per_channel: dict) -> dict:
 def clean(epochs: np.ndarray) -> np.ndarray:
     """Which epochs (n, channels, samples; microvolts) stay within the amplitude limit on every channel."""
     return np.ptp(epochs, axis=2).max(axis=1) <= MAX_PTP_UV
+
+
+def clean_relative(epochs: np.ndarray) -> np.ndarray:
+    """Amendment A1: no channel exceeds MAX_RATIO times its own median range over this person's epochs."""
+    if not len(epochs):
+        return np.zeros(0, bool)
+    r = np.ptp(epochs, axis=2)
+    return (r <= MAX_RATIO * np.median(r, axis=0)).all(axis=1)
 
 
 def _log_power(epochs, fs, lo, hi):
@@ -154,7 +163,7 @@ def _mmi(s: str) -> dict:
                     ep.append(e)
                     hands += [hand] * len(e)
             ep, hands = np.concatenate(ep), np.array(hands)
-            keep = clean(ep)
+            keep = clean_relative(ep)
             row["epochs"] = {h: int((hands[keep] == h).sum()) for h in ("left", "right")}
             if min(row["epochs"].values()) < MIN_EPOCHS_PER_HAND:
                 raise ValueError(f"few clean epochs {row['epochs']}")
@@ -168,7 +177,7 @@ def _mmi(s: str) -> dict:
             for name, run in (("open", "R01"), ("closed", "R02")):
                 sig, fs = _load(get(run))
                 e = _cut(sig, fs, np.arange(0, sig.shape[1] / fs - 2 + 1e-9, 2.0), 2.0)
-                eyes[name] = e[clean(e)]
+                eyes[name] = e[clean_relative(e)]
                 if len(eyes[name]) * 2.0 < MIN_CLEAN_S:
                     raise ValueError(f"only {len(eyes[name]) * 2:.0f} s clean with eyes {name}")
             row["vision"] = visual_subject(eyes["open"], eyes["closed"], fs, CHANNELS)
