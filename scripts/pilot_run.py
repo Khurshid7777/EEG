@@ -1,10 +1,11 @@
 """Shadow-pilot runner (docs/pilot_runbook.md): batch analysis of a folder, blinded doctor form, report.
 
-    python scripts/pilot_run.py run    INPUT_DIR WORK_DIR [--timeout 3600]
+    python scripts/pilot_run.py run    INPUT_DIR WORK_DIR [--timeout 3600] [--jobs 1]
     python scripts/pilot_run.py report WORK_DIR CONCLUSIONS.csv
 
 WORK_DIR/results/<pseudonym>/   system output (de-identified, local protocol only) - doctors must not open it during the study
 WORK_DIR/id_map.csv             pseudonym <-> file name; stays inside the clinic
+WORK_DIR/intake.csv             records not accepted and why; stays inside the clinic
 WORK_DIR/doctor_form.html       blinded form (no system results)
 Not a clinical decision tool.
 """
@@ -18,10 +19,12 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EXT = {".edf", ".bdf"}
+MIN_MINUTES = 10.0   # protocol section 2: shorter records are not included
 
 
 def find_records(root: Path) -> list[str]:
@@ -65,9 +68,65 @@ def load_ages(inp: Path) -> dict[str, str]:
         return {r["file"].strip(): r["age_years"].strip() for r in csv.DictReader(fh) if (r.get("age_years") or "").strip()}
 
 
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def cut_short(path: Path) -> bool:
+    """The EDF/BDF header promises more data than the file holds (interrupted copy or export). The reader itself does not notice."""
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(256)
+            ns, blocks, size = int(head[252:256]), int(head[236:244]), int(head[184:192])
+            fh.seek(256 + ns * 216)
+            samples = sum(int(fh.read(8)) for _ in range(ns))
+    except ValueError:
+        return False                                         # not a readable header: the file check says so
+    return blocks > 0 and path.stat().st_size < size + blocks * samples * (3 if path.suffix.lower() == ".bdf" else 2)
+
+
+def file_problems(path: Path, age: str | None) -> list[str]:
+    """Why the record must not enter the pilot (empty: accepted). Same limits as `neurolens file-check`, plus the protocol's."""
+    try:
+        if age is not None:
+            float(age)
+    except ValueError:
+        return [f"возраст «{age}» не число: исправьте ages.csv и запустите ещё раз"]
+    from neurolens.layer1_ingest.file_check import check_recording
+
+    try:
+        rep = check_recording(path)
+    except Exception as exc:  # noqa: BLE001 - one odd file must not stop the batch
+        return [f"файл не читается ({type(exc).__name__})"]
+    bad = [c.message_ru for c in rep.checks if c.status == "reject"]
+    minutes = rep.summary.get("duration_min")
+    if minutes is not None and minutes < MIN_MINUTES:
+        bad.append(f"запись {minutes:g} мин: короче 10 минут, по протоколу не включается")
+    if minutes is not None and cut_short(path):
+        bad.append("файл обрезан: данных меньше, чем указано в заголовке; скопируйте или экспортируйте заново")
+    return bad
+
+
+def intake(inp: Path, files: list[str], ids: dict[str, str], ages: dict[str, str], done: set[str], jobs: int) -> dict[str, str]:
+    """File -> reason, for every record that is not analysed. A copy of an earlier record is not a second patient."""
+    first, why = {}, {}
+    for f in sorted(files, key=ids.get):
+        h = digest(inp / f)
+        if h in first and f not in done:
+            why[f] = f"копия записи {ids[first[h]]}"
+        first.setdefault(h, f)
+    todo = [f for f in files if f not in why and f not in done]
+    with ThreadPoolExecutor(jobs) as ex:
+        for f, bad in zip(todo, ex.map(lambda f: file_problems(inp / f, ages.get(f)), todo)):
+            if bad:
+                why[f] = "; ".join(bad)
+    return why
+
+
 def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None) -> str | None:
     """Run the CLI in its own process (a crash or a huge record cannot take the batch down). Returns an error text or None."""
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+    env.setdefault("OMP_NUM_THREADS", "1")   # records run side by side (--jobs), one core each
     cmd = [sys.executable, "-m", "neurolens.cli", "analyze", str(src), "--out", str(out), "--deidentify", "--provider", "deterministic",
            "--setting", "routine"]   # the pilot includes routine EEG only: without it records >= 45 min get no normal/abnormal verdict
     if age:
@@ -82,7 +141,7 @@ def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None) ->
     return None
 
 
-def run(inp: Path, work: Path, timeout: float) -> int:
+def run(inp: Path, work: Path, timeout: float, jobs: int = 1) -> int:
     files = find_records(inp)
     if not files:
         print("no .edf/.bdf files in", inp)
@@ -90,22 +149,38 @@ def run(inp: Path, work: Path, timeout: float) -> int:
     (work / "results").mkdir(parents=True, exist_ok=True)
     ids = assign(work, files)
     ages = load_ages(inp)
-    write_form(work, ids, ages)
     status_f = work / "status.json"
     status = json.loads(status_f.read_text(encoding="utf-8")) if status_f.exists() else {}
-    for n, f in enumerate(files, 1):
-        pid = ids[f]
-        out = work / "results" / pid
-        if (out / "result.json").exists() and status.get(pid, {}).get("ok"):
-            print(f"[{n}/{len(files)}] {pid} already done")
-            continue
+    def one(f):
         t = time.monotonic()
-        err = analyze_one(inp / f, out, timeout, ages.get(f))
-        status[pid] = {"ok": err is None, "seconds": round(time.monotonic() - t, 1), "error": err}
-        status_f.write_text(json.dumps(status, indent=1), encoding="utf-8")
-        print(f"[{n}/{len(files)}] {pid} {'ok' if err is None else 'FAILED'} {status[pid]['seconds']} s", flush=True)
-    bad = [p for p, s in status.items() if not s["ok"]]
-    print(f"done: {len(status) - len(bad)} processed, {len(bad)} failed (see {status_f})")
+        err = analyze_one(inp / f, work / "results" / ids[f], timeout, ages.get(f))
+        return {"ok": err is None, "seconds": round(time.monotonic() - t, 1), "error": err}
+
+    done = {f for f in files if (work / "results" / ids[f] / "result.json").exists() and status.get(ids[f], {}).get("ok")}
+    if done:
+        print(f"{len(done)} of {len(files)} already done")
+    refused = intake(inp, files, ids, ages, done, jobs)
+    status.update({ids[f]: {"ok": False, "seconds": 0.0, "error": w, "refused": True} for f, w in refused.items()})
+    status_f.write_text(json.dumps(status, indent=1), encoding="utf-8")
+    notes = [(ids[f], f, w) for f, w in refused.items()] + [("", f, "есть в ages.csv, но такого файла нет") for f in ages if f not in files]
+    notes += [(ids[f], f, "возраст не указан: проанализирована без порогов по возрасту") for f in files if f not in ages and f not in refused]
+    with open(work / "intake.csv", "w", newline="", encoding="utf-8-sig") as fh:
+        w = csv.writer(fh)
+        w.writerow(["id", "file", "problem"])
+        w.writerows(sorted(notes))
+    for i, f, w in sorted(notes):
+        print(f"  ! {i or '-'} {f}: {w}")
+    write_form(work, {f: i for f, i in ids.items() if f not in refused}, ages)
+    todo = [f for f in files if f not in done and f not in refused]
+    with ThreadPoolExecutor(jobs) as ex:
+        running = {ex.submit(one, f): ids[f] for f in todo}
+        for n, job in enumerate(as_completed(running), 1):
+            pid = running[job]
+            status[pid] = job.result()
+            status_f.write_text(json.dumps(status, indent=1), encoding="utf-8")
+            print(f"[{n}/{len(todo)}] {pid} {'ok' if status[pid]['ok'] else 'FAILED'} {status[pid]['seconds']} s", flush=True)
+    bad = [p for p, s in status.items() if not s["ok"] and not s.get("refused")]
+    print(f"done: {sum(s['ok'] for s in status.values())} processed, {len(refused)} not accepted (see {work / 'intake.csv'}), {len(bad)} failed (see {status_f})")
     print("doctor form:", work / "doctor_form.html")
     return 0
 
@@ -124,7 +199,11 @@ def report(work: Path, ref_csv: Path) -> int:
     subprocess.run([sys.executable, str(HERE / "pilot_collect.py"), str(work / "results"), str(joined), str(work / "report.md"),
                     "--json", str(work / "report.json")], check=True)
     subprocess.run([sys.executable, str(HERE / "quality_panel.py"), str(work / "results"), str(work / "quality.html")], check=True)
-    failed = [p for p, s in status.items() if not s["ok"]]
+    refused = {p: s["error"] for p, s in sorted(status.items()) if s.get("refused")}
+    if refused:
+        with open(work / "report.md", "a", encoding="utf-8") as fh:
+            fh.write(f"\n## Исключены при приёме: {len(refused)}\n" + "".join(f"- {p}: {w}\n" for p, w in refused.items()))
+    failed = [p for p, s in status.items() if not s["ok"] and not s.get("refused")]
     if failed:
         with open(work / "report.md", "a", encoding="utf-8") as fh:
             fh.write(f"\nНе обработано системой: {', '.join(sorted(failed))}\n")
@@ -138,11 +217,12 @@ def main(argv=None) -> int:
     r.add_argument("input", type=Path)
     r.add_argument("work", type=Path)
     r.add_argument("--timeout", type=float, default=3600)
+    r.add_argument("--jobs", type=int, default=1, help="records analysed at the same time (one processor core each)")
     p = sub.add_parser("report")
     p.add_argument("work", type=Path)
     p.add_argument("conclusions", type=Path)
     a = ap.parse_args(argv)
-    return run(a.input, a.work, a.timeout) if a.cmd == "run" else report(a.work, a.conclusions)
+    return run(a.input, a.work, a.timeout, a.jobs) if a.cmd == "run" else report(a.work, a.conclusions)
 
 
 if __name__ == "__main__":

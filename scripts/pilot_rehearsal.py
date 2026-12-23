@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from neurolens.datasets.nmt import NMTClient
+from neurolens.datasets.nmt import AMPLITUDE_SCALE, NMTClient
 
 ROOT = Path(__file__).resolve().parents[1]
 N, MIN_AGE, SEED = 300, 6, 152
@@ -28,6 +28,17 @@ def select(records, fresh, n=N, min_age=MIN_AGE, seed=SEED) -> list[int]:
     rng = np.random.default_rng(seed)
     ids = held + [int(i) for i in rng.choice(pool, n - len(held), replace=False)]
     return [int(i) for i in rng.permutation(ids)]
+
+
+def fix_units(path: Path, scale: float = AMPLITUDE_SCALE) -> None:
+    """The NMT headers give a physical range 100 times too small (D43): rewrite the range, leave every sample as it is."""
+    b = bytearray(path.read_bytes())
+    ns = int(b[252:256])
+    for start in (256 + ns * 104, 256 + ns * 112):          # physical minimum, physical maximum
+        for i in range(ns):
+            at = start + 8 * i
+            b[at:at + 8] = f"{float(b[at:at + 8]) * scale:.6f}"[:8].ljust(8).encode("ascii")
+    path.write_bytes(b)
 
 
 def main(argv) -> int:
@@ -49,6 +60,7 @@ def main(argv) -> int:
     def get(i):
         if not (out / "in" / name[i]).exists():
             src = Path(c.fetch(c.member_of(recs[i])))
+            fix_units(src)
             shutil.move(src, out / "in" / name[i])
 
     with ThreadPoolExecutor(8) as ex:

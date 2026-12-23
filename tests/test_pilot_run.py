@@ -24,6 +24,8 @@ def test_run_resume_form_and_report(tmp_path, monkeypatch):
         return None
 
     monkeypatch.setattr(pr, "analyze_one", stub)
+    monkeypatch.setattr(pr, "file_problems", lambda path, age: [])
+    monkeypatch.setattr(pr, "digest", lambda path: path.name)
     assert pr.run(inp, work, 10) == 0
     assert calls == [("ivanov_1.edf", "34"), ("petrov.EDF", None)]
     assert pr.run(inp, work, 10) == 0                       # only the failed record is repeated
@@ -39,3 +41,99 @@ def test_run_resume_form_and_report(tmp_path, monkeypatch):
     rep = (work / "report.md").read_text(encoding="utf-8")
     assert "ivanov" not in rep and "petrov" not in rep and "1 нормальных" in rep
     assert (work / "quality.html").exists()
+
+
+def test_parallel_run_gives_the_same_books(tmp_path, monkeypatch):
+    import threading
+    import time
+
+    inp = tmp_path / "in"
+    inp.mkdir()
+    for n in range(6):
+        (inp / f"r{n}.edf").write_text("x")
+    active, peak, lock = [0], [0], threading.Lock()
+
+    def stub(src, out, timeout, age=None):
+        with lock:
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+        time.sleep(0.05)
+        with lock:
+            active[0] -= 1
+        if src.name == "r3.edf":
+            return "exit 1: boom"
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "result.json").write_text("{}")
+        return None
+
+    monkeypatch.setattr(pr, "analyze_one", stub)
+    monkeypatch.setattr(pr, "file_problems", lambda path, age: [])
+    monkeypatch.setattr(pr, "digest", lambda path: path.name)
+    pr.run(inp, tmp_path / "a", 10)
+    assert peak[0] == 1
+    pr.run(inp, tmp_path / "b", 10, jobs=3)
+    assert 1 < peak[0] <= 3
+    books = [{p: (s["ok"], s["error"]) for p, s in json.loads((tmp_path / w / "status.json").read_text()).items()} for w in "ab"]
+    assert books[0] == books[1] and len(books[0]) == 6 and books[0]["P0004"] == (False, "exit 1: boom")
+
+
+def _edf(path, minutes=11, channels=19, flat=False, fs=200):
+    import numpy as np
+    import pyedflib
+
+    from neurolens.layer1_ingest.file_check import STANDARD_1020
+
+    names = STANDARD_1020[:channels]
+    rng = np.random.default_rng(len(path.name))
+    w = pyedflib.EdfWriter(str(path), len(names), file_type=pyedflib.FILETYPE_EDFPLUS)
+    w.setSignalHeaders([{"label": f"EEG {n}-Ref", "dimension": "uV", "sample_frequency": fs, "physical_min": -500, "physical_max": 500,
+                         "digital_min": -32768, "digital_max": 32767, "transducer": "", "prefilter": ""} for n in names])
+    w.writeSamples([np.zeros(minutes * 60 * fs) if flat else rng.normal(0, 20, minutes * 60 * fs) for _ in names])
+    w.close()
+
+
+def test_every_bad_input_is_named_and_none_stops_the_run(tmp_path, monkeypatch):
+    import shutil
+
+    inp, work = tmp_path / "in", tmp_path / "work"
+    inp.mkdir()
+    _edf(inp / "good.edf")
+    _edf(inp / "short.edf", minutes=5)
+    _edf(inp / "eight.edf", channels=8)
+    _edf(inp / "flat.edf", flat=True)
+    _edf(inp / "z_age.edf")
+    shutil.copy(inp / "good.edf", inp / "good_copy.edf")
+    b = (inp / "good.edf").read_bytes()
+    (inp / "cut.edf").write_bytes(b[: len(b) * 95 // 100])          # still longer than 10 minutes
+    (inp / "garbage.edf").write_bytes(b"\xbb" * 5000)
+    (inp / "empty.edf").write_bytes(b"")
+    (inp / "ages.csv").write_text("file,age_years\ngood.edf,40\nz_age.edf,45 лет\nnobody.edf,50\n", encoding="utf-8")
+    done = []
+
+    def stub(src, out, timeout, age=None):
+        done.append(src.name)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "result.json").write_text(json.dumps({"record_score": {"abnormal": False}, "events": [], "recording": {"duration_s": 660}}))
+        return None
+
+    monkeypatch.setattr(pr, "analyze_one", stub)
+    assert pr.run(inp, work, 10, jobs=2) == 0
+    assert done == ["good.edf"]
+    ids, status = pr.load_map(work), json.loads((work / "status.json").read_text(encoding="utf-8"))
+    why = {f: status[i]["error"] or "" for f, i in ids.items()}
+    for f, word in {"short.edf": "10 минут", "eight.edf": "электрод", "flat.edf": "амплитуда", "z_age.edf": "45 лет", "cut.edf": "обрезан",
+                    "garbage.edf": "не читается", "empty.edf": "не читается"}.items():
+        assert word in why[f], (f, why[f])
+    assert ids["good.edf"] in why["good_copy.edf"]
+    book = (work / "intake.csv").read_text(encoding="utf-8")
+    assert "nobody.edf" in book and all(f in book for f in ids if f != "good.edf")
+    form = (work / "doctor_form.html").read_text(encoding="utf-8")
+    assert "good.edf" in form and "flat.edf" not in form
+    ref = tmp_path / "c.csv"
+    ref.write_text(f"id,conclusion,age_years,device,epileptiform,seizure\n{ids['good.edf']},normal,40,A,0,0\n", encoding="utf-8")
+    pr.report(work, ref)
+    rep = (work / "report.md").read_text(encoding="utf-8")
+    assert "Исключены при приёме" in rep and ids["flat.edf"] in rep and ".edf" not in rep
+    (inp / "ages.csv").write_text("file,age_years\ngood.edf,40\nz_age.edf,45\n", encoding="utf-8")   # the operator corrects the age
+    pr.run(inp, work, 10)
+    assert done == ["good.edf", "z_age.edf"] and "z_age.edf" in (work / "doctor_form.html").read_text(encoding="utf-8")
