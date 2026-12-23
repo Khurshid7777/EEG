@@ -614,6 +614,8 @@ class Pipeline:
             paths["events_edf"] = write_events_edf(output.result_json, float(output.signal.duration_s or 1.0), out_dir / "events.edf")
         except Exception as exc:  # noqa: BLE001
             (out_dir / "events_export_error.txt").write_text(str(exc), encoding="utf-8")
+        view = None
+        (out_dir / "case.html").unlink(missing_ok=True)      # never leave a page of an earlier run
         try:
             # center the curve view on the most salient event (ictal > any), else first 30s
             window = None
@@ -641,14 +643,6 @@ class Pipeline:
                 (out_dir / "regional_view.html").write_text(render_html(view), encoding="utf-8")
                 paths["regional_view"] = out_dir / "regional_view.html"
                 paths["regional_static"] = plot_regional_static(view, out_dir / "regional_static.png")
-            else:
-                view = None
-            try:  # case page (plain-language explanation); never breaks the run
-                from ..outputs import case_page
-
-                paths["case"] = case_page.write_case(out_dir, output.result_json, view, self.cfg.thresholds)
-            except Exception as exc:  # noqa: BLE001
-                (out_dir / "case_error.txt").write_text(str(exc), encoding="utf-8")
             paths["causal_graph"] = plot_causal_graph(
                 output.graph, out_dir / "causal_graph.png"
             )
@@ -659,6 +653,13 @@ class Pipeline:
                                                     out_dir / "hypnogram.png")
         except Exception as exc:  # plotting must not break the run
             (out_dir / "plot_error.txt").write_text(str(exc), encoding="utf-8")
+
+        try:  # case page (plain-language explanation); never breaks the run
+            from ..outputs import case_page
+
+            paths["case"] = case_page.write_case(out_dir, output.result_json, view, self.cfg.thresholds)
+        except Exception as exc:  # noqa: BLE001
+            (out_dir / "case_error.txt").write_text(str(exc), encoding="utf-8")
 
         # PDF report (embeds whichever figures were produced)
         try:

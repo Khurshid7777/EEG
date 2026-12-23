@@ -40,7 +40,7 @@ def _segments_plan(duration_s: float, events: Sequence[Mapping], per_s_bytes: fl
         return [(0.0, duration_s)]
     n_total = max(1, int(budget // (seg_s * per_s_bytes)))
     segs: list[tuple[float, float]] = []
-    for t in list(must)[:n_total]:                                      # moments another view links to
+    for t in list(must)[:max(1, n_total // 2)]:                                      # moments another view links to
         a = max(0.0, min(duration_s - seg_s, float(t) - seg_s / 2))
         segs.append((a, a + seg_s))
     ev = sorted((e for e in events if e.get("t0") is not None), key=lambda e: -float(e.get("conf", 0)))

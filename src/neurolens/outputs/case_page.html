@@ -40,7 +40,7 @@ function render(){
  if(C.verdict){m.append(el('div',L.main,'k'),el('div',t(C.verdict)));if(C.verdict_basis)m.append(el('div',L.basis,'k'),el('div',t(C.verdict_basis),'n'))}else{m.append(el('b',L.blk),el('p',t(C.blocked_reason)))}
  if(!C.reviewed_by_doctor||!C.uz_reviewed){const r=[];if(!C.reviewed_by_doctor)r.push(L.unrev);if(!C.uz_reviewed)r.push(L.uzun);add(app,el('div',r.join(' · '),'box warn'))}
  if(C.warnings.length){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.warn));for(const w of C.warnings)d.append(el('div',t(w)))}
- const head=f=>`${t(f.title)} — ${L.side[f.side]}${f.regions.length?' ('+f.regions.map(r=>L.reg[r]).join(', ')+')':''}`;
+ const head=f=>`${t(f.title)} — ${L.side[f.side]}${f.regions.length?' ('+f.regions.map(r=>L.reg[r]||r).join(', ')+')':''}`;
  const card=f=>{const d=el('div',null,'box');d.append(el('b',head(f)));const e=f.entry,row=(k,v)=>d.append(el('div',k,'k'),el('div',v));
   if(e){row(L.plain,t(e.plain));row(L.not,t(e.not_means))}else d.append(el('p',L.noentry));
   row(L.rel,L.rl[f.reliability]+` · ${L.n}: ${f.n}`);
@@ -52,13 +52,13 @@ function render(){
  if(C.clinic){add(app,el('h2',L.sym));const d=add(app,el('div',null,'box'));d.append(el('div',L.symnote,'n'));
   for(const r of C.clinic.rows||[]){d.append(el('p',`${r.symptom}: ${L.verdict[r.verdict]||r.verdict}${r.note?' — '+r.note:''}`));}
   if(C.unexplained_symptoms.length)d.append(el('p',L.unex+': '+C.unexplained_symptoms.join('; ')));
-  const u=C.clinic.unexplained||[];if(u.length)d.append(el('p',L.noeeg+': '+u.map(x=>`${L.reg[x.region]} ${L.side[x.side]||''}`).join('; ')))}
+  const u=C.clinic.unexplained||[];if(u.length)d.append(el('p',L.noeeg+': '+u.map(x=>[L.reg[x.region]||x.region,L.side[x.side]].filter(Boolean).join(' ')).join('; ')))}
  const fold=(title,build)=>{const x=add(app,el('details',null,'box'));x.append(el('summary',title));build(x)};
- if(C.minor.length)fold(`${L.minor} (${C.minor.length})`,x=>{for(const f of C.minor)x.append(card(f))});
+ if(C.minor.length)fold(`${L.minor} (${C.minor.reduce((s,f)=>s+f.n,0)})`,x=>{for(const f of C.minor)x.append(card(f))});
  const all=C.findings.concat(C.minor);
  fold(L.nph,x=>{for(const f of all)x.append(el('p',`${f.code} · ${L.side[f.side]} · ${L.n}: ${f.n} · ${L.conf} ${f.conf_best.toFixed(2)}`));
   if(C.asymmetry)x.append(el('p',L.asym+': '+Object.entries(C.asymmetry).map(([k,v])=>`${k} ${typeof v==='number'?v.toFixed(2):''}`).join('; '),'n'))});
- fold(L.surg,x=>{const foc=C.findings.filter(f=>f.side==='L'||f.side==='R');x.append(el('div',L.focal,'k'));
+ fold(L.surg,x=>{const foc=C.findings.filter(f=>f.focal_evidence&&(f.side==='L'||f.side==='R'));x.append(el('div',L.focal,'k'));
   if(!foc.length)x.append(el('p',L.none));for(const f of foc)x.append(el('p',head(f)+' · '+L.rl[f.reliability]));
   x.append(el('div',L.miss,'k'),el('p',C.surgeon_missing.map(t).join(', ')),el('p',L.limit,'n'))});
  const seen=new Map(all.filter(f=>f.entry).map(f=>[f.code,f.entry]));

@@ -5,6 +5,7 @@ from collections.abc import Mapping
 
 from ..contracts.events import event_channels
 from ..layer4_detect.base import LABELS
+from ..layer5_reasoning.clinico_eeg import PERIODIC_CODES
 from ..pipeline.pipeline import is_routine_recording
 from .regional_view import _event_regions
 
@@ -35,10 +36,13 @@ def _unsupported(rec: Mapping, thresholds) -> dict | None:
 
 
 def _side(e: Mapping) -> str:
+    lat = (e.get("localization") or {}).get("lateralization")
+    if lat == "generalized":                     # electrodes of a generalised event say nothing about a side
+        return "none"
     sides = {w["side"] for w in _event_regions(event_channels(e))} - {"mid"}
     if sides:
         return "both" if len(sides) > 1 else sides.pop()
-    return _SIDE.get((e.get("localization") or {}).get("lateralization"), "none")
+    return _SIDE.get(lat, "none")
 
 
 _BASIS = {"ru": (" (Разделение", " (Заключение сформировано"), "uz": (" (Rutin EEG", " (Xulosa qoidalar")}
@@ -98,10 +102,12 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
              "conf_best": float(best.get("confidence") or 0), "entry": entry,
              "whole_record": float(best.get("t_end") or 0) - float(best.get("t_start") or 0) >= 0.5 * (rec.get("duration_s") or float("inf")),
              "title": entry["title"] if entry else {"ru": ru, "uz": uz},
-             "reliability": entry["reliability"] if entry else "not_checked"}
+             "reliability": entry["reliability"] if entry else "not_checked",
+             "urgent": best.get("group") in NEVER_MINOR}
+        f["focal_evidence"] = f["reliability"] != "failed" and (f["conf_best"] >= MINOR_CONF or code in PERIODIC_CODES)
         weak = code == "wicket" or (f["conf_best"] < MINOR_CONF and best.get("group") not in NEVER_MINOR)
         case["minor" if weak else "findings"].append(f)
-    case["findings"].sort(key=lambda f: -f["conf_best"])
+    case["findings"].sort(key=lambda f: (f["reliability"] == "failed", not f["urgent"], -f["conf_best"]))
     if not case["findings"]:
         case["empty_note"] = EMPTY_WEAK if case["minor"] else EMPTY
 
