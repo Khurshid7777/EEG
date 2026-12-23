@@ -21,7 +21,7 @@ def _inventory() -> list[str]:
 
 def _files() -> dict[str, str]:
     return {Path(f).relative_to(ROOT).as_posix(): hashlib.sha256(Path(f).read_bytes()).hexdigest()
-            for f in glob.glob(str(ROOT / "configs/models/*.json"))}
+            for ext in ("json", "npz") for f in glob.glob(str(ROOT / f"configs/models/*.{ext}"))}
 
 
 def _config_models() -> set[str]:

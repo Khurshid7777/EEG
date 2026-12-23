@@ -1,0 +1,2316 @@
+{
+ "n": 233,
+ "without_signal_score": [],
+ "auc": {
+  "old": 0.9210928961748633,
+  "new": 0.9438251366120218,
+  "difference_ci95": [
+   -0.0037158469945355347,
+   0.054428961748633896
+  ]
+ },
+ "old": {
+  "specificity": [
+   0.7213114754098361,
+   0.6503736948899566,
+   0.7849268574962165,
+   183
+  ],
+  "sensitivity": [
+   0.86,
+   0.7326039975029917,
+   0.9418082996596279,
+   50
+  ],
+  "by_age": {
+   "6-17": {
+    "specificity": [
+     0.6875,
+     0.5374864218945639,
+     0.8134037169039876,
+     48
+    ],
+    "sensitivity": [
+     0.76,
+     0.5487119821833135,
+     0.9064355606682571,
+     25
+    ]
+   },
+   "18-64": {
+    "specificity": [
+     0.7083333333333334,
+     0.6183757182711231,
+     0.7877102517883379,
+     120
+    ],
+    "sensitivity": [
+     1.0,
+     0.8389023847809204,
+     1.0,
+     21
+    ]
+   },
+   "65+": {
+    "specificity": [
+     0.9333333333333333,
+     0.6805154334216966,
+     0.9983135697586473,
+     15
+    ],
+    "sensitivity": [
+     0.75,
+     0.19412044968324338,
+     0.9936905367902902,
+     4
+    ]
+   }
+  }
+ },
+ "new": {
+  "specificity": [
+   0.8469945355191257,
+   0.7865121607187386,
+   0.8958573769341307,
+   183
+  ],
+  "sensitivity": [
+   0.9,
+   0.7818646335657977,
+   0.9667249064109775,
+   50
+  ],
+  "by_age": {
+   "6-17": {
+    "specificity": [
+     0.8333333333333334,
+     0.6977775864701197,
+     0.9251891396004068,
+     48
+    ],
+    "sensitivity": [
+     0.8,
+     0.5929625677213226,
+     0.931688535987516,
+     25
+    ]
+   },
+   "18-64": {
+    "specificity": [
+     0.8333333333333334,
+     0.7543999619226814,
+     0.8951214980233372,
+     120
+    ],
+    "sensitivity": [
+     1.0,
+     0.8389023847809204,
+     1.0,
+     21
+    ]
+   },
+   "65+": {
+    "specificity": [
+     1.0,
+     0.7819806390894659,
+     1.0,
+     15
+    ],
+    "sensitivity": [
+     1.0,
+     0.3976353643835253,
+     1.0,
+     4
+    ]
+   }
+  }
+ },
+ "external": {
+  "errors": [],
+  "ds003775_C": {
+   "no_signal_score": 0,
+   "old": {
+    "called_normal": [
+     0.963963963963964,
+     0.910300108934208,
+     0.9900956341049395,
+     111
+    ]
+   },
+   "new": {
+    "called_normal": [
+     0.9459459459459459,
+     0.8860555122954585,
+     0.9799073406955344,
+     111
+    ]
+   }
+  },
+  "ds004504_C": {
+   "no_signal_score": 0,
+   "old": {
+    "called_normal": [
+     1.0,
+     0.8805551309304973,
+     1.0,
+     29
+    ]
+   },
+   "new": {
+    "called_normal": [
+     1.0,
+     0.8805551309304973,
+     1.0,
+     29
+    ]
+   }
+  },
+  "ds004504_A": {
+   "no_signal_score": 0,
+   "old": {
+    "called_normal": [
+     0.8055555555555556,
+     0.6397519838249748,
+     0.9180563602347911,
+     36
+    ]
+   },
+   "new": {
+    "called_normal": [
+     0.6666666666666666,
+     0.49029745334810876,
+     0.8144381901740788,
+     36
+    ]
+   }
+  },
+  "ds004504_F": {
+   "no_signal_score": 0,
+   "old": {
+    "called_normal": [
+     1.0,
+     0.8518148710847756,
+     1.0,
+     23
+    ]
+   },
+   "new": {
+    "called_normal": [
+     0.9565217391304348,
+     0.7805133925465195,
+     0.9988998313695585,
+     23
+    ]
+   }
+  }
+ },
+ "decision": {
+  "1_auc": true,
+  "2_verdict": true,
+  "3_other_centres": true
+ },
+ "adopt": true,
+ "pilot_criterion": {
+  "specificity": true,
+  "sensitivity": true
+ },
+ "rows": [
+  {
+   "id": "P0001",
+   "age": 21.0,
+   "doctor": 0,
+   "old": 0.1244544410954787,
+   "new": 0.0244251877588509,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0002",
+   "age": 28.0,
+   "doctor": 0,
+   "old": 0.010342699396843048,
+   "new": 0.007805441304792292,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0004",
+   "age": 72.0,
+   "doctor": 0,
+   "old": 0.023751829666203105,
+   "new": 0.011274590413146764,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0005",
+   "age": 6.0,
+   "doctor": 1,
+   "old": 0.6823429853711903,
+   "new": 0.7796092273060717,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0006",
+   "age": 57.0,
+   "doctor": 0,
+   "old": 0.004275696354879394,
+   "new": 0.00303951977339148,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0007",
+   "age": 9.0,
+   "doctor": 0,
+   "old": 0.2674325878668943,
+   "new": 0.5715959928003941,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0008",
+   "age": 25.0,
+   "doctor": 1,
+   "old": 0.8764250462910492,
+   "new": 0.8658879395159869,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0010",
+   "age": 58.0,
+   "doctor": 0,
+   "old": 0.49677711794856055,
+   "new": 0.19047823651920054,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0011",
+   "age": 6.0,
+   "doctor": 0,
+   "old": 0.6953374661465271,
+   "new": 0.43726181319312574,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0012",
+   "age": 14.0,
+   "doctor": 1,
+   "old": 0.9704030735781831,
+   "new": 0.9814045701353352,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0013",
+   "age": 28.0,
+   "doctor": 0,
+   "old": 0.011832855727265178,
+   "new": 0.007176985033627357,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0014",
+   "age": 12.0,
+   "doctor": 0,
+   "old": 0.041597423401027164,
+   "new": 0.15366355763210535,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0015",
+   "age": 74.0,
+   "doctor": 0,
+   "old": 0.08965592824301488,
+   "new": 0.05615095711082366,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0017",
+   "age": 65.0,
+   "doctor": 0,
+   "old": 0.0763644626501733,
+   "new": 0.16445271730492883,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0018",
+   "age": 37.0,
+   "doctor": 0,
+   "old": 0.11116780852210169,
+   "new": 0.026878908036199897,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0019",
+   "age": 51.0,
+   "doctor": 0,
+   "old": 0.018927260426845414,
+   "new": 0.02538248136748673,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0020",
+   "age": 58.0,
+   "doctor": 0,
+   "old": 0.012452852643194807,
+   "new": 0.002881682634406424,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0022",
+   "age": 44.0,
+   "doctor": 0,
+   "old": 0.009977882472637733,
+   "new": 0.027892297225851972,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0023",
+   "age": 6.0,
+   "doctor": 1,
+   "old": 0.4460629441115611,
+   "new": 0.5105721091081559,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0024",
+   "age": 17.0,
+   "doctor": 0,
+   "old": 0.051430322801053856,
+   "new": 0.044811157557515,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0025",
+   "age": 63.0,
+   "doctor": 0,
+   "old": 0.026400785188506165,
+   "new": 0.00696545535171974,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0027",
+   "age": 45.0,
+   "doctor": 0,
+   "old": 0.11583976813733887,
+   "new": 0.016927124101644667,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0028",
+   "age": 9.0,
+   "doctor": 0,
+   "old": 0.32253726606141003,
+   "new": 0.41323247012252035,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0029",
+   "age": 10.0,
+   "doctor": 0,
+   "old": 0.34361098523780476,
+   "new": 0.7837101525794111,
+   "old_abnormal": false,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0030",
+   "age": 42.0,
+   "doctor": 0,
+   "old": 0.18278405813130116,
+   "new": 0.0030904752771445617,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0031",
+   "age": 50.0,
+   "doctor": 0,
+   "old": 0.10399400813633959,
+   "new": 0.02709636278508964,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0032",
+   "age": 35.0,
+   "doctor": 0,
+   "old": 0.024806522697595312,
+   "new": 0.026350506326352493,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0034",
+   "age": 20.0,
+   "doctor": 0,
+   "old": 0.0244668189409215,
+   "new": 0.02468651182569918,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0035",
+   "age": 15.0,
+   "doctor": 0,
+   "old": 0.24886470994197263,
+   "new": 0.2784862450699287,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0036",
+   "age": 32.0,
+   "doctor": 0,
+   "old": 0.08761237659653492,
+   "new": 0.01381442384387054,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0037",
+   "age": 80.0,
+   "doctor": 0,
+   "old": 0.02066406588099274,
+   "new": 0.004862831958558486,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0038",
+   "age": 29.0,
+   "doctor": 1,
+   "old": 0.836027645861016,
+   "new": 0.679458849396055,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0039",
+   "age": 12.0,
+   "doctor": 0,
+   "old": 0.8170152372851828,
+   "new": 0.87650110843699,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0040",
+   "age": 71.0,
+   "doctor": 1,
+   "old": 0.9333635967526239,
+   "new": 0.8700713147602441,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0042",
+   "age": 30.0,
+   "doctor": 1,
+   "old": 0.446447967133603,
+   "new": 0.43395878173859487,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0043",
+   "age": 15.0,
+   "doctor": 0,
+   "old": 0.24844240146095167,
+   "new": 0.07103754360490658,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0044",
+   "age": 7.0,
+   "doctor": 1,
+   "old": 0.6319226810003166,
+   "new": 0.8205085703239517,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0047",
+   "age": 32.0,
+   "doctor": 0,
+   "old": 0.03233412075003344,
+   "new": 0.10077331907169144,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0048",
+   "age": 8.0,
+   "doctor": 0,
+   "old": 0.49137072950861665,
+   "new": 0.8611931633993999,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0049",
+   "age": 26.0,
+   "doctor": 0,
+   "old": 0.44065319065988806,
+   "new": 0.024517007921573547,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0050",
+   "age": 25.0,
+   "doctor": 0,
+   "old": 0.10694627766293253,
+   "new": 0.11032444682994129,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0051",
+   "age": 18.0,
+   "doctor": 0,
+   "old": 0.09937207598467124,
+   "new": 0.04579040171966452,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0052",
+   "age": 29.0,
+   "doctor": 0,
+   "old": 0.041215652323706095,
+   "new": 0.051564031806260624,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0053",
+   "age": 48.0,
+   "doctor": 0,
+   "old": 0.6278789436861594,
+   "new": 0.06004068720385394,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0055",
+   "age": 41.0,
+   "doctor": 0,
+   "old": 0.007158017828168379,
+   "new": 0.008831578965857302,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0057",
+   "age": 22.0,
+   "doctor": 0,
+   "old": 0.16792879537762678,
+   "new": 0.1432724252501104,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0059",
+   "age": 9.0,
+   "doctor": 0,
+   "old": 0.7648050378342593,
+   "new": 0.5025057559291368,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0060",
+   "age": 29.0,
+   "doctor": 0,
+   "old": 0.0645627168235059,
+   "new": 0.04108464899762228,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0062",
+   "age": 42.0,
+   "doctor": 0,
+   "old": 0.08612725883885404,
+   "new": 0.07162329569588291,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0063",
+   "age": 12.0,
+   "doctor": 0,
+   "old": 0.5264341574397483,
+   "new": 0.44568223016897657,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0064",
+   "age": 22.0,
+   "doctor": 0,
+   "old": 0.050252564158410847,
+   "new": 0.025600037996337394,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0065",
+   "age": 57.0,
+   "doctor": 1,
+   "old": 0.8026856209943161,
+   "new": 0.6577918095025831,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0066",
+   "age": 23.0,
+   "doctor": 0,
+   "old": 0.367648898025208,
+   "new": 0.17414104991326762,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0068",
+   "age": 6.0,
+   "doctor": 1,
+   "old": 0.9859037909400575,
+   "new": 0.9872265815103273,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0069",
+   "age": 34.0,
+   "doctor": 0,
+   "old": 0.2473648565961686,
+   "new": 0.09091683415060266,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0072",
+   "age": 19.0,
+   "doctor": 1,
+   "old": 0.8298307390759359,
+   "new": 0.6964367988042364,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0073",
+   "age": 8.0,
+   "doctor": 1,
+   "old": 0.5467745905987185,
+   "new": 0.8832623160351343,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0074",
+   "age": 36.0,
+   "doctor": 0,
+   "old": 0.029092964308469516,
+   "new": 0.007967363925397831,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0075",
+   "age": 38.0,
+   "doctor": 1,
+   "old": 0.22085800151775586,
+   "new": 0.4104443330039095,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0076",
+   "age": 19.0,
+   "doctor": 0,
+   "old": 0.03520562568773411,
+   "new": 0.012104363868396204,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0077",
+   "age": 19.0,
+   "doctor": 0,
+   "old": 0.5575043688372916,
+   "new": 0.31940839072405325,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0078",
+   "age": 30.0,
+   "doctor": 0,
+   "old": 0.0666759002461862,
+   "new": 0.06353457189295002,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0079",
+   "age": 34.0,
+   "doctor": 0,
+   "old": 0.019033440000977814,
+   "new": 0.008875354046939912,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0080",
+   "age": 14.0,
+   "doctor": 0,
+   "old": 0.6613817415483245,
+   "new": 0.6971311187425792,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0081",
+   "age": 25.0,
+   "doctor": 0,
+   "old": 0.02338446036280962,
+   "new": 0.25960248841242606,
+   "old_abnormal": false,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0082",
+   "age": 60.0,
+   "doctor": 0,
+   "old": 0.03288744609328773,
+   "new": 0.00672694519723152,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0083",
+   "age": 10.0,
+   "doctor": 1,
+   "old": 0.9916424202224389,
+   "new": 0.9792576744399545,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0084",
+   "age": 23.0,
+   "doctor": 0,
+   "old": 0.016214699112655984,
+   "new": 0.004689070317189298,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0086",
+   "age": 43.0,
+   "doctor": 0,
+   "old": 0.15480024184171315,
+   "new": 0.01618546797945174,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0087",
+   "age": 33.0,
+   "doctor": 0,
+   "old": 0.010837760732579778,
+   "new": 0.0046091375212001595,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0088",
+   "age": 50.0,
+   "doctor": 0,
+   "old": 0.7349643452043332,
+   "new": 0.63511709261718,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0089",
+   "age": 28.0,
+   "doctor": 0,
+   "old": 0.05005599876167865,
+   "new": 0.024684932754582882,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0091",
+   "age": 70.0,
+   "doctor": 1,
+   "old": 0.8049107063989839,
+   "new": 0.900046316342872,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0092",
+   "age": 13.0,
+   "doctor": 0,
+   "old": 0.03191815839687626,
+   "new": 0.18190788613380027,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0095",
+   "age": 12.0,
+   "doctor": 1,
+   "old": 0.9895286339955807,
+   "new": 0.9676040936117689,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0096",
+   "age": 20.0,
+   "doctor": 0,
+   "old": 0.05068410061298329,
+   "new": 0.04234316751430757,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0097",
+   "age": 15.0,
+   "doctor": 0,
+   "old": 0.2781541697320312,
+   "new": 0.16793946761358064,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0099",
+   "age": 12.0,
+   "doctor": 0,
+   "old": 0.3534352353044198,
+   "new": 0.17521327257448593,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0100",
+   "age": 34.0,
+   "doctor": 0,
+   "old": 0.05899629855634417,
+   "new": 0.005599658637618682,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0101",
+   "age": 32.0,
+   "doctor": 0,
+   "old": 0.16560739705592672,
+   "new": 0.10131005827024428,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0102",
+   "age": 65.0,
+   "doctor": 0,
+   "old": 0.0035178117703244327,
+   "new": 0.002579366571058549,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0103",
+   "age": 21.0,
+   "doctor": 1,
+   "old": 0.6795732827080252,
+   "new": 0.39240267128268413,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0104",
+   "age": 20.0,
+   "doctor": 0,
+   "old": 0.23930514981538087,
+   "new": 0.2091928011149435,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0105",
+   "age": 20.0,
+   "doctor": 0,
+   "old": 0.01771016950399075,
+   "new": 0.03531782778106137,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0106",
+   "age": 8.0,
+   "doctor": 0,
+   "old": 0.31032343386242345,
+   "new": 0.5423984375346024,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0107",
+   "age": 32.0,
+   "doctor": 0,
+   "old": 0.02287101569023207,
+   "new": 0.0017795419727728906,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0108",
+   "age": 40.0,
+   "doctor": 0,
+   "old": 0.009241315697884923,
+   "new": 0.007426405322965999,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0109",
+   "age": 36.0,
+   "doctor": 1,
+   "old": 0.17337039628840833,
+   "new": 0.15003219857381345,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0110",
+   "age": 55.0,
+   "doctor": 1,
+   "old": 0.23006961045634672,
+   "new": 0.37026711514507143,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0111",
+   "age": 29.0,
+   "doctor": 0,
+   "old": 0.018604744620077426,
+   "new": 0.005691651734851081,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0112",
+   "age": 70.0,
+   "doctor": 1,
+   "old": 0.7620550462294877,
+   "new": 0.9354673558254285,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0114",
+   "age": 18.0,
+   "doctor": 0,
+   "old": 0.08055487350994525,
+   "new": 0.05159288192457618,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0115",
+   "age": 55.0,
+   "doctor": 0,
+   "old": 0.09740310157907013,
+   "new": 0.11420393962863691,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0116",
+   "age": 60.0,
+   "doctor": 0,
+   "old": 0.10602011151562074,
+   "new": 0.013695440439631626,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0118",
+   "age": 8.0,
+   "doctor": 0,
+   "old": 0.5770753278843945,
+   "new": 0.6607679306377452,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0119",
+   "age": 60.0,
+   "doctor": 0,
+   "old": 0.2270156653318261,
+   "new": 0.049484293560377035,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0121",
+   "age": 45.0,
+   "doctor": 0,
+   "old": 0.026228620270729985,
+   "new": 0.002908489099305118,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0122",
+   "age": 29.0,
+   "doctor": 0,
+   "old": 0.2591298606966316,
+   "new": 0.035348392547102245,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0124",
+   "age": 26.0,
+   "doctor": 0,
+   "old": 0.01548909846419512,
+   "new": 0.013178012577939933,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0125",
+   "age": 7.0,
+   "doctor": 0,
+   "old": 0.44312512411526034,
+   "new": 0.6836177984591971,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0126",
+   "age": 23.0,
+   "doctor": 0,
+   "old": 0.5747090894606756,
+   "new": 0.4109669626263767,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0128",
+   "age": 32.0,
+   "doctor": 0,
+   "old": 0.055124558098560775,
+   "new": 0.05297747531532303,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0129",
+   "age": 9.0,
+   "doctor": 1,
+   "old": 0.9618312414442504,
+   "new": 0.9910030393080963,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0130",
+   "age": 10.0,
+   "doctor": 0,
+   "old": 0.30591351634471725,
+   "new": 0.1991612275736651,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0131",
+   "age": 30.0,
+   "doctor": 0,
+   "old": 0.16870389848278722,
+   "new": 0.03642082496461316,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0132",
+   "age": 13.0,
+   "doctor": 0,
+   "old": 0.26719134753013307,
+   "new": 0.394079381199108,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0133",
+   "age": 7.0,
+   "doctor": 1,
+   "old": 0.872879403165287,
+   "new": 0.9050844761967726,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0134",
+   "age": 20.0,
+   "doctor": 0,
+   "old": 0.42247623199584944,
+   "new": 0.23077509579027083,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0136",
+   "age": 17.0,
+   "doctor": 1,
+   "old": 0.9692612778409355,
+   "new": 0.8176123364507212,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0137",
+   "age": 21.0,
+   "doctor": 0,
+   "old": 0.006575176749458421,
+   "new": 0.03225578086373106,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0138",
+   "age": 48.0,
+   "doctor": 0,
+   "old": 0.0727658960654527,
+   "new": 0.06191190694000221,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0139",
+   "age": 12.0,
+   "doctor": 0,
+   "old": 0.2581486957669498,
+   "new": 0.07268304592738253,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0141",
+   "age": 26.0,
+   "doctor": 1,
+   "old": 0.8676342173446655,
+   "new": 0.3625144081381685,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0144",
+   "age": 22.0,
+   "doctor": 0,
+   "old": 0.02660192407345107,
+   "new": 0.014753463810050119,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0145",
+   "age": 30.0,
+   "doctor": 0,
+   "old": 0.1498291940255235,
+   "new": 0.31217720028594426,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0146",
+   "age": 6.0,
+   "doctor": 0,
+   "old": 0.42226338675589115,
+   "new": 0.27269836352290905,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0147",
+   "age": 26.0,
+   "doctor": 0,
+   "old": 0.9555927612546483,
+   "new": 0.7968080808411389,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0148",
+   "age": 50.0,
+   "doctor": 0,
+   "old": 0.043035065415117896,
+   "new": 0.029702486379835805,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0149",
+   "age": 31.0,
+   "doctor": 1,
+   "old": 0.9676743631272601,
+   "new": 0.9894465312390622,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0151",
+   "age": 18.0,
+   "doctor": 0,
+   "old": 0.3662412835237165,
+   "new": 0.3390040305850858,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0152",
+   "age": 54.0,
+   "doctor": 1,
+   "old": 0.8198463288083508,
+   "new": 0.685090539510367,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0153",
+   "age": 22.0,
+   "doctor": 1,
+   "old": 0.969940787399277,
+   "new": 0.8278720389481213,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0155",
+   "age": 34.0,
+   "doctor": 0,
+   "old": 0.14800662261571212,
+   "new": 0.22100955735535077,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0156",
+   "age": 9.0,
+   "doctor": 0,
+   "old": 0.3774254034047295,
+   "new": 0.3052057763656313,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0158",
+   "age": 9.0,
+   "doctor": 0,
+   "old": 0.06881640253591345,
+   "new": 0.1868173428840367,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0159",
+   "age": 17.0,
+   "doctor": 0,
+   "old": 0.021090086851098415,
+   "new": 0.029605232348437302,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0160",
+   "age": 9.0,
+   "doctor": 0,
+   "old": 0.11278794386101122,
+   "new": 0.14975655529746273,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0161",
+   "age": 17.0,
+   "doctor": 0,
+   "old": 0.3193333198200174,
+   "new": 0.7251614926433237,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0162",
+   "age": 45.0,
+   "doctor": 0,
+   "old": 0.022027367289306602,
+   "new": 0.018830924038121,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0165",
+   "age": 14.0,
+   "doctor": 0,
+   "old": 0.8230245891643205,
+   "new": 0.6291802528352122,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0166",
+   "age": 25.0,
+   "doctor": 0,
+   "old": 0.047844936931359626,
+   "new": 0.030819946511944644,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0167",
+   "age": 33.0,
+   "doctor": 0,
+   "old": 0.31865876000012305,
+   "new": 0.07411940209301023,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0170",
+   "age": 25.0,
+   "doctor": 0,
+   "old": 0.03464083592112077,
+   "new": 0.015270042414432038,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0172",
+   "age": 18.0,
+   "doctor": 0,
+   "old": 0.09808636001244592,
+   "new": 0.16214017910563674,
+   "old_abnormal": false,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0173",
+   "age": 29.0,
+   "doctor": 0,
+   "old": 0.00832732675559028,
+   "new": 0.0018173469325853814,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0175",
+   "age": 23.0,
+   "doctor": 0,
+   "old": 0.03234611701744254,
+   "new": 0.03679240194147975,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0176",
+   "age": 66.0,
+   "doctor": 0,
+   "old": 0.009927394568861313,
+   "new": 0.0252313423138512,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0178",
+   "age": 20.0,
+   "doctor": 0,
+   "old": 0.17883733968100454,
+   "new": 0.0382374261286316,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0179",
+   "age": 52.0,
+   "doctor": 0,
+   "old": 0.031036602704887225,
+   "new": 0.0372756774216573,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0180",
+   "age": 41.0,
+   "doctor": 0,
+   "old": 0.04087319606048593,
+   "new": 0.020532548873776667,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0181",
+   "age": 21.0,
+   "doctor": 0,
+   "old": 0.024138369029562498,
+   "new": 0.00731223257385383,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0182",
+   "age": 10.0,
+   "doctor": 0,
+   "old": 0.33845907183209056,
+   "new": 0.13004689331998515,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0183",
+   "age": 29.0,
+   "doctor": 1,
+   "old": 0.9524107312384436,
+   "new": 0.9345249257405067,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0185",
+   "age": 60.0,
+   "doctor": 0,
+   "old": 0.00852133974940005,
+   "new": 0.06907902304877107,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0186",
+   "age": 37.0,
+   "doctor": 0,
+   "old": 0.03278711838037107,
+   "new": 0.004861564866923174,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0188",
+   "age": 9.0,
+   "doctor": 0,
+   "old": 0.06439996229052873,
+   "new": 0.21130303382091742,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0189",
+   "age": 14.0,
+   "doctor": 0,
+   "old": 0.5171263445065296,
+   "new": 0.38210839706468214,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0190",
+   "age": 45.0,
+   "doctor": 0,
+   "old": 0.0760561758985824,
+   "new": 0.07800375639803123,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0191",
+   "age": 36.0,
+   "doctor": 0,
+   "old": 0.1961462902285351,
+   "new": 0.03757585071792076,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0193",
+   "age": 70.0,
+   "doctor": 0,
+   "old": 0.03732767008159371,
+   "new": 0.03622930112203137,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0195",
+   "age": 23.0,
+   "doctor": 0,
+   "old": 0.02184389533763258,
+   "new": 0.01810535240011301,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0196",
+   "age": 7.0,
+   "doctor": 1,
+   "old": 0.9321216269177158,
+   "new": 0.9238414175578679,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0198",
+   "age": 25.0,
+   "doctor": 0,
+   "old": 0.05337245914159559,
+   "new": 0.026360595076602412,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0199",
+   "age": 6.0,
+   "doctor": 1,
+   "old": 0.4694795823746103,
+   "new": 0.5079276391314939,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0200",
+   "age": 9.0,
+   "doctor": 1,
+   "old": 0.18486169952290604,
+   "new": 0.5981709831160816,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0201",
+   "age": 16.0,
+   "doctor": 0,
+   "old": 0.059930852491330636,
+   "new": 0.03472621095199253,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0204",
+   "age": 55.0,
+   "doctor": 0,
+   "old": 0.05557475506571029,
+   "new": 0.03097422556669921,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0205",
+   "age": 8.0,
+   "doctor": 0,
+   "old": 0.6759838996964788,
+   "new": 0.727384487897592,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0206",
+   "age": 40.0,
+   "doctor": 1,
+   "old": 0.3454805927202079,
+   "new": 0.430015337459085,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0207",
+   "age": 41.0,
+   "doctor": 0,
+   "old": 0.02527826245569378,
+   "new": 0.00612056408259973,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0208",
+   "age": 30.0,
+   "doctor": 0,
+   "old": 0.16157564299818888,
+   "new": 0.0950784008368637,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0209",
+   "age": 70.0,
+   "doctor": 0,
+   "old": 0.011906464015149484,
+   "new": 0.015904178665982482,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0210",
+   "age": 28.0,
+   "doctor": 0,
+   "old": 0.15221631442148087,
+   "new": 0.10248144736615589,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0211",
+   "age": 16.0,
+   "doctor": 0,
+   "old": 0.36760445974909683,
+   "new": 0.15783944693614563,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0212",
+   "age": 30.0,
+   "doctor": 0,
+   "old": 0.030090908693999403,
+   "new": 0.08251035607917333,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0213",
+   "age": 6.0,
+   "doctor": 0,
+   "old": 0.3143548429608291,
+   "new": 0.2412461475314692,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0214",
+   "age": 26.0,
+   "doctor": 0,
+   "old": 0.02323474568036982,
+   "new": 0.011253222747510866,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0215",
+   "age": 36.0,
+   "doctor": 0,
+   "old": 0.017856401246878362,
+   "new": 0.005612663166989512,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0218",
+   "age": 10.0,
+   "doctor": 0,
+   "old": 0.7597861657208332,
+   "new": 0.6685107653544351,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0219",
+   "age": 17.0,
+   "doctor": 0,
+   "old": 0.13854584294281702,
+   "new": 0.05533556466700464,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0220",
+   "age": 6.0,
+   "doctor": 1,
+   "old": 0.220489648610743,
+   "new": 0.47946309475758353,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0221",
+   "age": 16.0,
+   "doctor": 0,
+   "old": 0.15050283927911123,
+   "new": 0.08487152840350201,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0222",
+   "age": 17.0,
+   "doctor": 1,
+   "old": 0.9015606774384527,
+   "new": 0.9872791671484562,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0223",
+   "age": 60.0,
+   "doctor": 0,
+   "old": 0.05507934721689377,
+   "new": 0.016451236133177866,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0224",
+   "age": 21.0,
+   "doctor": 0,
+   "old": 0.05404260106228597,
+   "new": 0.3010896208997475,
+   "old_abnormal": false,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0225",
+   "age": 21.0,
+   "doctor": 0,
+   "old": 0.02029380874236089,
+   "new": 0.006683392338301329,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0226",
+   "age": 48.0,
+   "doctor": 0,
+   "old": 0.030903852752438562,
+   "new": 0.009514270494189157,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0227",
+   "age": 14.0,
+   "doctor": 0,
+   "old": 0.307533875548514,
+   "new": 0.06515245752525706,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0228",
+   "age": 25.0,
+   "doctor": 0,
+   "old": 0.04494344610746051,
+   "new": 0.019924253804853517,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0229",
+   "age": 46.0,
+   "doctor": 1,
+   "old": 0.6573467283690828,
+   "new": 0.30274965047664915,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0230",
+   "age": 69.0,
+   "doctor": 0,
+   "old": 0.007152022165037955,
+   "new": 0.018516515972854176,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0231",
+   "age": 16.0,
+   "doctor": 0,
+   "old": 0.15094068561740012,
+   "new": 0.06711542851598777,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0232",
+   "age": 48.0,
+   "doctor": 0,
+   "old": 0.01544068946634795,
+   "new": 0.024757626912373796,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0234",
+   "age": 30.0,
+   "doctor": 1,
+   "old": 0.7144941539883959,
+   "new": 0.5851819483835018,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0235",
+   "age": 7.0,
+   "doctor": 1,
+   "old": 0.8103229239777925,
+   "new": 0.9439021892131388,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0237",
+   "age": 72.0,
+   "doctor": 0,
+   "old": 0.0115208974256964,
+   "new": 0.026249783942077363,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0239",
+   "age": 15.0,
+   "doctor": 0,
+   "old": 0.39242865777037067,
+   "new": 0.5714801434488812,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0240",
+   "age": 25.0,
+   "doctor": 0,
+   "old": 0.4363737105320561,
+   "new": 0.11322255248788196,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0241",
+   "age": 10.0,
+   "doctor": 0,
+   "old": 0.23403408698052425,
+   "new": 0.1902398367741274,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0242",
+   "age": 58.0,
+   "doctor": 1,
+   "old": 0.5485269525513656,
+   "new": 0.6744099369917519,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0243",
+   "age": 28.0,
+   "doctor": 0,
+   "old": 0.036908435214260814,
+   "new": 0.035820031675577395,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0244",
+   "age": 33.0,
+   "doctor": 0,
+   "old": 0.029485895956386204,
+   "new": 0.01941899921838939,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0245",
+   "age": 15.0,
+   "doctor": 0,
+   "old": 0.11245984076682516,
+   "new": 0.2350649106930928,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0246",
+   "age": 25.0,
+   "doctor": 0,
+   "old": 0.04092579458170258,
+   "new": 0.024613864991032054,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0247",
+   "age": 37.0,
+   "doctor": 0,
+   "old": 0.034664244474613,
+   "new": 0.005723076560010962,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0248",
+   "age": 20.0,
+   "doctor": 0,
+   "old": 0.02552433601522694,
+   "new": 0.029601554955547116,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0252",
+   "age": 15.0,
+   "doctor": 1,
+   "old": 0.4208589682587118,
+   "new": 0.5852407922901126,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0253",
+   "age": 63.0,
+   "doctor": 1,
+   "old": 0.45551781983365713,
+   "new": 0.5656117750646528,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0255",
+   "age": 9.0,
+   "doctor": 1,
+   "old": 0.43640457081260575,
+   "new": 0.2269273035611501,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0256",
+   "age": 50.0,
+   "doctor": 0,
+   "old": 0.06860223518286704,
+   "new": 0.009894587033443458,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0258",
+   "age": 13.0,
+   "doctor": 0,
+   "old": 0.24191334335728737,
+   "new": 0.18836974516211963,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0260",
+   "age": 26.0,
+   "doctor": 0,
+   "old": 0.2258234341979454,
+   "new": 0.09002212917135186,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0261",
+   "age": 31.0,
+   "doctor": 0,
+   "old": 0.014178779205097924,
+   "new": 0.009252408974848475,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0262",
+   "age": 21.0,
+   "doctor": 1,
+   "old": 0.9454696204214306,
+   "new": 0.6005518832837774,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0264",
+   "age": 70.0,
+   "doctor": 0,
+   "old": 0.0033781843684856814,
+   "new": 0.0031375259763886977,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0265",
+   "age": 25.0,
+   "doctor": 0,
+   "old": 0.03325184281611988,
+   "new": 0.03534630846108452,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0266",
+   "age": 55.0,
+   "doctor": 0,
+   "old": 0.4100730627008491,
+   "new": 0.24006640115038044,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0267",
+   "age": 21.0,
+   "doctor": 0,
+   "old": 0.007667879346678993,
+   "new": 0.037649964458418686,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0268",
+   "age": 15.0,
+   "doctor": 1,
+   "old": 0.10242438247731513,
+   "new": 0.6032927250148061,
+   "old_abnormal": false,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0269",
+   "age": 66.0,
+   "doctor": 0,
+   "old": 0.25196508315145577,
+   "new": 0.05240533650713163,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0270",
+   "age": 6.0,
+   "doctor": 0,
+   "old": 0.09783695576215895,
+   "new": 0.19976407252907485,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0271",
+   "age": 77.0,
+   "doctor": 0,
+   "old": 0.04877358621628458,
+   "new": 0.010174338344983252,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0273",
+   "age": 58.0,
+   "doctor": 0,
+   "old": 0.1882099067239439,
+   "new": 0.1266552299470885,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0274",
+   "age": 69.0,
+   "doctor": 1,
+   "old": 0.18825474856110397,
+   "new": 0.23302519137899635,
+   "old_abnormal": false,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0275",
+   "age": 11.0,
+   "doctor": 0,
+   "old": 0.11295016181222878,
+   "new": 0.16235692660405854,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0278",
+   "age": 54.0,
+   "doctor": 0,
+   "old": 0.5978584279036587,
+   "new": 0.6221608140334947,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0279",
+   "age": 62.0,
+   "doctor": 0,
+   "old": 0.19969191600654276,
+   "new": 0.017597191927227133,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0280",
+   "age": 72.0,
+   "doctor": 0,
+   "old": 0.10531399631752554,
+   "new": 0.16789857195107094,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0282",
+   "age": 55.0,
+   "doctor": 0,
+   "old": 0.33934969139655835,
+   "new": 0.038937628942615765,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0283",
+   "age": 40.0,
+   "doctor": 0,
+   "old": 0.07597071003120566,
+   "new": 0.004574642611501814,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0285",
+   "age": 38.0,
+   "doctor": 0,
+   "old": 0.010655402693205163,
+   "new": 0.006515918513036382,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0286",
+   "age": 70.0,
+   "doctor": 0,
+   "old": 0.0041200527119642765,
+   "new": 0.007017485783546797,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0287",
+   "age": 7.0,
+   "doctor": 1,
+   "old": 0.8851672957837349,
+   "new": 0.8665239062232531,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0289",
+   "age": 23.0,
+   "doctor": 0,
+   "old": 0.3302977907560383,
+   "new": 0.19114883333726782,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0290",
+   "age": 18.0,
+   "doctor": 0,
+   "old": 0.21435383080449902,
+   "new": 0.09158826996663862,
+   "old_abnormal": true,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0291",
+   "age": 45.0,
+   "doctor": 0,
+   "old": 0.12292473492318708,
+   "new": 0.026269107233442265,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0292",
+   "age": 13.0,
+   "doctor": 1,
+   "old": 0.9642546494196915,
+   "new": 0.9935355624468675,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0293",
+   "age": 17.0,
+   "doctor": 1,
+   "old": 0.8010287532127683,
+   "new": 0.770845503205692,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0294",
+   "age": 26.0,
+   "doctor": 0,
+   "old": 0.3461897093537177,
+   "new": 0.2716290408419514,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0297",
+   "age": 9.0,
+   "doctor": 1,
+   "old": 0.898086670803056,
+   "new": 0.9225191699427684,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0298",
+   "age": 12.0,
+   "doctor": 0,
+   "old": 0.06363951252205177,
+   "new": 0.09486347010853467,
+   "old_abnormal": false,
+   "new_abnormal": false
+  },
+  {
+   "id": "P0299",
+   "age": 13.0,
+   "doctor": 1,
+   "old": 0.7766382689045412,
+   "new": 0.6241899672142354,
+   "old_abnormal": true,
+   "new_abnormal": true
+  },
+  {
+   "id": "P0300",
+   "age": 27.0,
+   "doctor": 1,
+   "old": 0.25866527740592027,
+   "new": 0.23143331743268653,
+   "old_abnormal": true,
+   "new_abnormal": true
+  }
+ ]
+}

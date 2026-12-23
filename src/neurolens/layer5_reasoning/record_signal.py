@@ -20,6 +20,8 @@ from scipy.signal import resample_poly
 ELECTRODES = ("Fp1", "Fp2", "F7", "F3", "Fz", "F4", "F8", "T3", "C3", "Cz", "C4", "T4", "T5", "P3", "Pz", "P4", "T6", "O1", "O2")
 SAME = {"T7": "T3", "T8": "T4", "P7": "T5", "P8": "T6"}
 FS, EPOCH_S = 128, 4
+VIEWS = (("signal_spectrum", "спектр сигнала по электродам", "elektrodlar bo‘yicha signal spektri", "signal spectrum by electrode"),
+         ("signal_links", "связи между электродами", "elektrodlar orasidagi bog‘lanishlar", "links between electrodes"))
 BANDS = ((1, 2.5), (2.5, 4), (4, 6), (6, 8), (8, 10), (10, 13), (13, 20), (20, 35))
 PAIRS = ((0, 1), (2, 6), (3, 5), (7, 11), (8, 10), (12, 16), (13, 15), (17, 18))
 REGIONS = ((0, 1), (2, 3), (4,), (5, 6), (7, 8), (9,), (10, 11), (12, 13), (14,), (15, 16), (17, 18))
@@ -132,6 +134,23 @@ class RecordSignalModel:
         """The three scores, before scaling: summary model, spectrum, links."""
         return np.array([logit(summary_p), logit(self.trees(with_age(feats["spectrum"], age))), self.kernel(with_age(feats["links"], age))])
 
+    def _scaled(self, summary_p: float, feats: dict, age: float) -> np.ndarray:
+        return (self.scores(summary_p, feats, age) - self.a["center"]) / self.a["spread"]
+
+    def reasons(self, summary_p: float, feats: dict, age: float, summary_reasons: list[dict]) -> list[dict]:
+        """What raised the score: the views above the average of the development records, highest first; the summary
+        model stands for its own reasons."""
+        z, out = self._scaled(summary_p, feats, age), []
+        for i in np.argsort(-z):
+            if z[i] <= 0:
+                break
+            if i == 0:
+                out += summary_reasons
+            else:
+                code, ru, uz, en = VIEWS[i - 1]
+                out.append({"feature": code, "value": round(float(z[i]), 3), "label_ru": ru, "label_uz": uz, "label_en": en})
+        return out
+
     def probability(self, summary_p: float, feats: dict, age: float) -> float:
-        z = ((self.scores(summary_p, feats, age) - self.a["center"]) / self.a["spread"]).mean()
+        z = self._scaled(summary_p, feats, age).mean()
         return float(1 / (1 + np.exp(-(self.a["final"][0] * z + self.a["final"][1]))))

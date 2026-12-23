@@ -54,6 +54,10 @@ def test_frozen_model_gives_a_probability_that_follows_the_summary_score():
     p = [m.probability(q, f, 40.0) for q in (0.02, 0.2, 0.9)]
     assert 0 < p[0] < p[1] < p[2] < 1
     assert m.meta["name"] == "record_signal_v1"
+    own = [{"feature": "pdr_hz", "label_ru": "частота ЗДР"}]
+    r = [m.reasons(q, f, 40.0, own) for q in (0.001, 0.99)]
+    assert own[0] not in r[0] and own[0] in r[1]
+    assert all(x["label_ru"] for x in r[0] + r[1])
 
 
 def test_pipeline_uses_the_signal_score_only_with_age_and_all_electrodes(demo_edf, configs):
@@ -61,7 +65,7 @@ def test_pipeline_uses_the_signal_score_only_with_age_and_all_electrodes(demo_ed
     from neurolens.layer1_ingest.registry import ingest
     from neurolens.pipeline.pipeline import Pipeline
 
-    on = SignalScoreConfig(model="configs/models/record_signal_v1.npz", threshold=0.3, threshold_by_age=[(18.0, 0.6), (200.0, 0.1)], borderline_logit=0.7,
+    on = SignalScoreConfig(model="configs/models/record_signal_v1.npz", min_age_years=6, threshold=0.3, threshold_by_age=[(18.0, 0.6), (200.0, 0.1)], borderline_logit=0.7,
                            test_specificity=(0.8, 0.74, 0.86, 183), test_sensitivity=(0.84, 0.71, 0.93, 50))
     cfg = replace(configs, impression=configs.impression.model_copy(update={"record_signal": on}))
     pipe = Pipeline(cfg, provider_pref="template", run_ica=False)
@@ -76,8 +80,9 @@ def test_pipeline_uses_the_signal_score_only_with_age_and_all_electrodes(demo_ed
 
     r, text = score(40.0)
     assert (r["model"], r["threshold"]) == ("record_signal_v1", 0.1)
-    assert "0.80 (95% ДИ 0.74–0.86, 183 записей)" in text.ru and "0.84" in text.uz and "0.84" in text.en
+    assert "0.80 (95% ДИ 0.74–0.86, n = 183)" in text.ru and "0.84" in text.uz and "0.84" in text.en
     assert score(10.0)[0]["threshold"] == 0.6
+    assert score(5.0)[0]["model"] == "record_gbm_v2"                                             # not tested under 6 years
     r, text = score(None)
     assert r["model"] == "record_gbm_v2_noage" and "183" not in text.ru
     r, text = score(40.0, drop=("Pz",))
@@ -88,3 +93,10 @@ def test_signal_score_is_off_without_its_section():
     assert ImpressionConfig().record_signal is None
     with pytest.raises(ValueError):
         SignalScoreConfig(model="x", threshold=1.5)
+
+
+def test_working_settings_use_the_tested_model(configs):
+    s = configs.impression.record_signal
+    assert MODEL.samefile(configs.ml_model_path(s.model)) and s.min_age_years == 6
+    assert configs.impression.for_signal_score().threshold_for(30.0) == dict(s.threshold_by_age)[60.0]
+    assert configs.impression.threshold_for(30.0) == dict(configs.impression.record_threshold_by_age)[60.0]

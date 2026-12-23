@@ -59,3 +59,16 @@ record_threshold_noage: 0.2602
 # OOF AUC 0.861 (v1 0.869); evaluation split 0.897 (v1 0.933). docs/increment25_report.md.
 # Borderline zone re-tuned for v2 (increment 26): dev half-pairs flip 9.8% outside it, eval 8.4%;
 # 29% of full evaluation recordings are borderline.
+# increment 153 (docs/preregistration_increment153.md, docs/increment153_report.md): the score that also reads the signal
+# decides from 6 years of age, when the age and all 19 electrodes are present; otherwise record_gbm_v2 with the thresholds above.
+# Thresholds: docs/increment153_cv.json (development records, specificity 0.83 per age band). Test, one run, all three
+# pre-registered conditions met: [value, 95% CI low, high, records]. Remove the section to return to record_gbm_v2.
+record_signal:
+  model: configs/models/record_signal_v1.npz
+  min_age_years: 6                               # tested from 6 years only
+  threshold: 0.3312
+  threshold_by_age: [[6.0, 0.3912], [12.0, 0.7123], [18.0, 0.4616], [60.0, 0.1148], [200.0, 0.1833]]
+  borderline_logit: 0.7
+  test_specificity: [0.847, 0.787, 0.896, 183]   # record_gbm_v2 on the same records: 0.721
+  test_sensitivity: [0.900, 0.782, 0.967, 50]    # record_gbm_v2 on the same records: 0.860
+  independent_specificity: [0.95, 1.00]          # ds003775 (111) 0.946, ds004504 controls (29) 1.00

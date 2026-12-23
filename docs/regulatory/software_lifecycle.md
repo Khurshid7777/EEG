@@ -27,6 +27,7 @@
 | `ictal_gbm_realtime_neo3` | приступы, монитор, новорождённые | 3fd6ea0f63f38bf8 |
 | `ied_gbm_v1` | вероятность разряда у кандидатов | 2f9754f90be86e36 |
 | `record_gbm_v2` / `_noage` | заключение рутинной ЭЭГ | a75dafb950c424a3 / 25b0ef4589e401cb |
+| `record_signal_v1` | заключение рутинной ЭЭГ по сигналу, с 6 лет (D203) | c212508e96434a5f |
 | `sleep_stager_v1` / `clinical_v1` | стадирование сна | 7378512671fdefbb / c3bfcabe0c0f4a29 |
 | `sleep_stager_aasm_v4` | стадирование сна, монтаж AASM (D94) | 3affd3b5bb9c996f |
 | `sleep_smoothing_aasm_v1` | сглаживание гипнограммы AASM по переходам (D97) | be614d1c8c957097 |

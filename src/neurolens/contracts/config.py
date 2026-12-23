@@ -348,6 +348,7 @@ class SignalScoreConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     model: str
+    min_age_years: float = Field(default=0.0, ge=0)          # younger patients: the summary model
     threshold: float = Field(ge=0, le=1)
     threshold_by_age: list[tuple[float, float]] = Field(default_factory=list)
     borderline_logit: float = Field(default=0.0, ge=0)

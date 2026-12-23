@@ -184,14 +184,14 @@ def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None 
                                                 f" In healthy people at other centers specificity was {a:.2f}–{b:.2f}.")
         return Bilingual(
             ru=imp.ru + (f" (Разделение «норма/отклонения» проверено на записях, не участвовавших в обучении, того же центра (NMT): "
-                         f"специфичность {sp:.2f} (95% ДИ {sl:.2f}–{sh:.2f}, {sn} записей), чувствительность {se:.2f} "
-                         f"({el:.2f}–{eh:.2f}, {en_} записей).{more[0]} Чувствительность вне NMT не измерена.)"),
+                         f"специфичность {sp:.2f} (95% ДИ {sl:.2f}–{sh:.2f}, n = {sn}), чувствительность {se:.2f} "
+                         f"({el:.2f}–{eh:.2f}, n = {en_}).{more[0]} Чувствительность вне NMT не измерена.)"),
             uz=imp.uz + (f" («Norma/og‘ish» ajratilishi shu markazning (NMT) o‘qitishda qatnashmagan yozuvlarida tekshirilgan: "
-                         f"o‘ziga xoslik {sp:.2f} (95% CI {sl:.2f}–{sh:.2f}, {sn} yozuv), sezgirlik {se:.2f} "
-                         f"({el:.2f}–{eh:.2f}, {en_} yozuv).{more[1]} NMT dan tashqarida sezgirlik o‘lchanmagan.)"),
+                         f"o‘ziga xoslik {sp:.2f} (95% CI {sl:.2f}–{sh:.2f}, n = {sn}), sezgirlik {se:.2f} "
+                         f"({el:.2f}–{eh:.2f}, n = {en_}).{more[1]} NMT dan tashqarida sezgirlik o‘lchanmagan.)"),
             en=imp.en and imp.en + (f" (Normal/abnormal separation was checked on recordings of the same center (NMT) that took no part in "
-                                    f"training: specificity {sp:.2f} (95% CI {sl:.2f}–{sh:.2f}, {sn} recordings), sensitivity {se:.2f} "
-                                    f"({el:.2f}–{eh:.2f}, {en_} recordings).{more[2]} Sensitivity outside NMT has not been measured.)"))
+                                    f"training: specificity {sp:.2f} (95% CI {sl:.2f}–{sh:.2f}, n = {sn}), sensitivity {se:.2f} "
+                                    f"({el:.2f}–{eh:.2f}, n = {en_}).{more[2]} Sensitivity outside NMT has not been measured.)"))
     if (icfg.routine_validated and icfg.specificity is not None and icfg.sensitivity is not None
             and icfg.fresh_specificity is not None and icfg.fresh_ci95 is not None and icfg.fresh_n):
         lo, hi = icfg.fresh_ci95
@@ -583,13 +583,15 @@ class Pipeline:
             noage = summary.get("age_years") is None and self.record_model_noage is not None
             rm = self.record_model_noage if noage else self.record_model
             p, icfg, name, age, signal_view = rm.probability(summary), cfg.impression, rm.model.meta.get("name"), summary.get("age_years"), None
-            if self.record_signal is not None and age is not None:
+            if self.record_signal is not None and age is not None and age >= cfg.impression.record_signal.min_age_years:
                 from ..layer5_reasoning.record_signal import signal_features
 
                 signal_view = signal_features(band_passed.signal, band_passed.sampling_rate_hz, band_passed.channel_names)
+            reasons = rm.reasons(summary)
             if signal_view is not None:
+                reasons = self.record_signal.reasons(p, signal_view, age, reasons)
                 p, icfg, name = self.record_signal.probability(p, signal_view, age), icfg.for_signal_score(), self.record_signal.meta["name"]
-            record_score = apply_record_score(report, summary, p, icfg, reasons=rm.reasons(summary), noage_model=noage)
+            record_score = apply_record_score(report, summary, p, icfg, reasons=reasons, noage_model=noage)
             record_score["model"] = name
         if analysis.patient.postmenstrual_age_weeks is None and report.impression is not None:
             report.impression = _impression_with_validation(
