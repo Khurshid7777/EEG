@@ -17,6 +17,8 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage
 
+from .edf_lock import one_edf_at_a_time
+
 VIEW_ONLY_NOTE = ("Оцифровано с изображения: только для просмотра, количественные пометки и заключение не вычисляются. / "
                   "Tasvirdan raqamlashtirilgan: faqat ko'rish uchun.")
 
@@ -225,6 +227,7 @@ def digitize_image(path: str | Path, n_channels: int, speed_mm_s: float = 30.0, 
     return digitize_array(rgb, n_channels, speed_mm_s, uv_per_mm, px_per_mm, names, deskew)
 
 
+@one_edf_at_a_time
 def save_edf(d: Digitized, path: str | Path) -> Path:
     import pyedflib
 

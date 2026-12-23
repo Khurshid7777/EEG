@@ -56,18 +56,19 @@ def main(argv):
         d = json.loads(p.read_text(encoding="utf-8")) if status[i]["ok"] else {}
         src = ids[int(f[4:8]) - 1]
         rows.append({"id": i, "doctor": doctor[f], "system": (d.get("record_score") or {}).get("abnormal"), "age": ages[f], "source": "increment56" if src in fresh else "nmt_eval",
-                     "critical": [c["code"] for c in d.get("critical_findings", [])], "minutes": round(d["recording"]["duration_s"] / 60, 1) if d else None,
+                     "critical": [c["code"] for c in d.get("critical_findings", [])], "spikes": sum(e["code"] in ("spike", "sharp_wave", "spike_wave", "polyspike") for e in d.get("events", [])), "minutes": round(d["recording"]["duration_s"] / 60, 1) if d else None,
                      "seconds": status[i]["seconds"], "refused": file_problems(truth_f.parent / "in" / f, str(ages[f]))})
     ok = [r for r in rows if not r["refused"]]
-    first50 = sorted(rows, key=lambda r: r["id"])[:50]
-    o = {"n": len(rows), "processed": sum(s["ok"] for s in status.values()), "seconds_median": float(np.median([r["seconds"] for r in rows])),
-         "all": block(rows), "first_50": block(first50), "criteria_met": met(block(rows)),
-         "accepted_by_intake": {"n": len(ok), **block(ok), "criteria_met": met(block(ok))},
+    ok_first = sorted(ok, key=lambda r: r["id"])[:50]
+    o = {"n": len(rows), "processed": sum(s["ok"] for s in status.values()), "seconds_median": float(np.median([r["seconds"] for r in ok])),
+         "first_50_accepted": block(ok_first), "accepted_by_intake": {"n": len(ok), **block(ok), "criteria_met": met(block(ok))},
          "refused": {r["id"]: r["refused"] for r in rows if r["refused"]},
-         "by_source": {s: block([r for r in rows if r["source"] == s]) for s in ("nmt_eval", "increment56")},
-         "by_age": {n: block([r for r in rows if a <= r["age"] < b]) for n, a, b in (("6-17", 6, 18), ("18-64", 18, 65), ("65+", 65, 200))},
+         "by_source": {s: block([r for r in ok if r["source"] == s]) for s in ("nmt_eval", "increment56")},
+         "by_age": {n: block([r for r in ok if a <= r["age"] < b]) for n, a, b in (("6-17", 6, 18), ("18-64", 18, 65), ("65+", 65, 200))},
          "critical_when_doctor_normal": {r["id"]: r["critical"] for r in rows if r["critical"] and not r["doctor"]},
-         "critical_when_doctor_abnormal": sum(bool(r["critical"]) for r in rows if r["doctor"]),
+         "critical_share": {k: rate([bool(r["critical"]) for r in ok if r["doctor"] == v]) for k, v in (("doctor_normal", False), ("doctor_abnormal", True))},
+         "seizure_candidate_share": {k: rate(["seizure_candidate" in r["critical"] for r in ok if r["doctor"] == v]) for k, v in (("doctor_normal", False), ("doctor_abnormal", True))},
+         "spike_share": {k: rate([r["spikes"] > 0 for r in ok if r["doctor"] == v]) for k, v in (("doctor_normal", False), ("doctor_abnormal", True))},
          "odds": {k: {str(n): {str(t): odds(k, n, t) for t in (0.70, 0.72, 0.75, 0.80, 0.82, 0.85, 0.88, 0.90)} for n in ns} for k, ns in (("specificity", (200, 400)), ("sensitivity", (100, 200)))}}
     out.write_text(json.dumps(o, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: o[k] for k in o if k not in ("odds", "refused", "critical_when_doctor_normal")}, ensure_ascii=False, indent=1))

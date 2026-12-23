@@ -19,6 +19,7 @@ from typing import Literal
 import numpy as np
 
 from ..contracts.signal import PatientInfo, UnifiedSignal
+from .edf_lock import one_edf_at_a_time
 
 STANDARD_1020 = ("Fp1", "Fp2", "F7", "F3", "Fz", "F4", "F8", "T3", "C3", "Cz", "C4", "T4",
                  "T5", "P3", "Pz", "P4", "T6", "O1", "O2")
@@ -60,6 +61,7 @@ class FileReport:
                 "checks": [c.__dict__ for c in self.checks]}
 
 
+@one_edf_at_a_time
 def _edf_header(path: Path) -> dict:
     """Physical units, prefilter strings and patient field of an EDF/BDF."""
     from .edf import open_edf

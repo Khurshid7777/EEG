@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from ..contracts.events import event_channels
+from ..layer1_ingest.edf_lock import one_edf_at_a_time
 
 from ..layer3_features.regional import REGIONS, canonical
 
@@ -54,6 +55,7 @@ def write_events_tsv(result_json: Mapping, path: str | Path) -> Path:
     return p
 
 
+@one_edf_at_a_time
 def write_events_edf(result_json: Mapping, duration_s: float, path: str | Path, fs: float = 1.0) -> Path:
     """EDF+ with the events as annotations (one flat 1 Hz channel spans the recording)."""
     import pyedflib

@@ -25,6 +25,7 @@ from ..contracts.signal import (
 )
 from .base import Ingestor
 from .bipolar import is_bipolar_recording, parse_bipolar_label, reconstruct_average_reference
+from .edf_lock import one_edf_at_a_time
 from .electrodes import cz_is_reference, detect_electrode_system, is_eeg_channel, normalize_channel_name
 
 # EDF physical-dimension strings -> multiplier to microvolts.
@@ -46,6 +47,7 @@ class EdfIngestor(Ingestor):
     extensions = (".edf", ".bdf")
     source_name = "edf"
 
+    @one_edf_at_a_time
     def read(
         self,
         path: str | Path,

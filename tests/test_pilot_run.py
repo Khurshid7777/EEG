@@ -94,6 +94,7 @@ def _edf(path, minutes=11, channels=19, flat=False, fs=200):
 
 def test_every_bad_input_is_named_and_none_stops_the_run(tmp_path, monkeypatch):
     import shutil
+    import time
 
     inp, work = tmp_path / "in", tmp_path / "work"
     inp.mkdir()
@@ -116,6 +117,18 @@ def test_every_bad_input_is_named_and_none_stops_the_run(tmp_path, monkeypatch):
         (out / "result.json").write_text(json.dumps({"record_score": {"abnormal": False}, "events": [], "recording": {"duration_s": 660}}))
         return None
 
+    checking, check = [], pr.file_problems
+
+    def alone(path, age):                       # pyedflib mixes the data of files read by several threads at once
+        assert not checking
+        checking.append(path)
+        time.sleep(0.02)
+        try:
+            return check(path, age)
+        finally:
+            checking.pop()
+
+    monkeypatch.setattr(pr, "file_problems", alone)
     monkeypatch.setattr(pr, "analyze_one", stub)
     assert pr.run(inp, work, 10, jobs=2) == 0
     assert done == ["good.edf"]

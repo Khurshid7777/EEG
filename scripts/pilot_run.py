@@ -107,7 +107,7 @@ def file_problems(path: Path, age: str | None) -> list[str]:
     return bad
 
 
-def intake(inp: Path, files: list[str], ids: dict[str, str], ages: dict[str, str], done: set[str], jobs: int) -> dict[str, str]:
+def intake(inp: Path, files: list[str], ids: dict[str, str], ages: dict[str, str], done: set[str]) -> dict[str, str]:
     """File -> reason, for every record that is not analysed. A copy of an earlier record is not a second patient."""
     first, why = {}, {}
     for f in sorted(files, key=ids.get):
@@ -115,11 +115,9 @@ def intake(inp: Path, files: list[str], ids: dict[str, str], ages: dict[str, str
         if h in first and f not in done:
             why[f] = f"копия записи {ids[first[h]]}"
         first.setdefault(h, f)
-    todo = [f for f in files if f not in why and f not in done]
-    with ThreadPoolExecutor(jobs) as ex:
-        for f, bad in zip(todo, ex.map(lambda f: file_problems(inp / f, ages.get(f)), todo)):
-            if bad:
-                why[f] = "; ".join(bad)
+    for f in files:                                          # one at a time: pyedflib is not thread-safe, files read together get mixed
+        if f not in why and f not in done and (bad := file_problems(inp / f, ages.get(f))):
+            why[f] = "; ".join(bad)
     return why
 
 
@@ -159,7 +157,7 @@ def run(inp: Path, work: Path, timeout: float, jobs: int = 1) -> int:
     done = {f for f in files if (work / "results" / ids[f] / "result.json").exists() and status.get(ids[f], {}).get("ok")}
     if done:
         print(f"{len(done)} of {len(files)} already done")
-    refused = intake(inp, files, ids, ages, done, jobs)
+    refused = intake(inp, files, ids, ages, done)
     status.update({ids[f]: {"ok": False, "seconds": 0.0, "error": w, "refused": True} for f, w in refused.items()})
     status_f.write_text(json.dumps(status, indent=1), encoding="utf-8")
     notes = [(ids[f], f, w) for f, w in refused.items()] + [("", f, "есть в ages.csv, но такого файла нет") for f in ages if f not in files]
