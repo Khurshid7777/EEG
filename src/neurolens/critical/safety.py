@@ -15,22 +15,56 @@ from ..contracts.report import Bilingual, CriticalFinding
 from ..layer4_detect.status_criteria import status_epilepticus, status_intervals
 
 
+N_PLACES = 5
+
+
+def _probability(e: Event) -> float:
+    return next((float(ev.value) for ev in e.evidence if ev.feature == "ml_probability"), float(e.confidence))
+
+
+def _split_candidates(detection: DetectionResult, min_probability: float | None) -> tuple[list[Event], list[Event]]:
+    """Learned seizure events on routine EEG: (critical, only to be looked at)."""
+    found = [e for e in detection.by_group("ictal") if e.metadata.get("review_candidate")]
+    if min_probability is None:
+        return found, []
+    return [e for e in found if _probability(e) >= min_probability], [e for e in found if _probability(e) < min_probability]
+
+
+def _places(events: list[Event]) -> str:
+    """Start times (min:s) of the most probable events first."""
+    best = sorted(events, key=lambda e: (-_probability(e), e.t_start))[:N_PLACES]
+    return ", ".join(f"{int(e.t_start) // 60}:{int(e.t_start) % 60:02d}" for e in best)
+
+
+def scan_review_findings(detection: DetectionResult, candidate_min_probability: float | None = None) -> list[CriticalFinding]:
+    """Increment 154: seizure candidates below the critical probability. Not critical, but always shown next to the
+    critical findings: most real seizures of the test sets fall here."""
+    weak = _split_candidates(detection, candidate_min_probability)[1]
+    if not weak:
+        return []
+    places, n = _places(weak), len(weak)
+    return [CriticalFinding(
+        code="seizure_review",
+        text=Bilingual(
+            ru=(f"Места, похожие на приступ ({n}). Начните с самых вероятных (мин:с): {places}. Модель на рутинной ЭЭГ "
+                "часто ошибается: такая отметка есть и на большинстве нормальных записей. Но «не критично» не значит «приступа нет»."),
+            uz=(f"Tutqanoqqa o‘xshash joylar ({n}). Ehtimoli eng yuqorilaridan boshlang (daq:s): {places}. Rutin EEGda model "
+                "ko‘p xato qiladi: bunday belgi normal yozuvlarning ko‘pchiligida ham bor. Lekin «kritik emas» — «tutqanoq yo‘q» degani emas."),
+            en=(f"Places that look like a seizure ({n}). Start with the most probable (min:s): {places}. The model is often "
+                "wrong on routine EEG: most normal recordings also get such a mark. But “not critical” does not mean “no seizure”."),
+        ),
+        grounding_refs=sorted({e.code for e in weak}),
+    )]
+
+
 def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
                            candidate_min_probability: float | None = None) -> list[CriticalFinding]:
     findings: list[CriticalFinding] = []
     # increment 20: learned seizure events on routine EEG are review candidates - still
     # surfaced (must not miss), but not as "seizure activity registered"
-    candidates = [e for e in detection.by_group("ictal") if e.metadata.get("review_candidate")]
-    below = 0
-    if candidate_min_probability is not None:   # increment 63 (off by default): low-probability candidates stay in the event list only
-        def _prob(e):
-            for ev in e.evidence:
-                if ev.feature == "ml_probability":
-                    return float(ev.value)
-            return float(e.confidence)
-
-        kept = [e for e in candidates if _prob(e) >= candidate_min_probability]
-        below, candidates = len(candidates) - len(kept), kept
+    # increments 63, 154: those below the given probability go to scan_review_findings
+    candidates, weak = _split_candidates(detection, candidate_min_probability)
+    below = len(weak)
     ictal = [e for e in detection.by_group("ictal") if not e.metadata.get("review_candidate")]
     strict, every = status_intervals(ictal)
     ese = status_epilepticus(strict, neonate)
@@ -65,17 +99,17 @@ def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
                 code="seizure_candidate",
                 text=Bilingual(
                     ru=(f"Кандидаты в судорожную активность ({len(candidates)}, самый длинный "
-                        f"~{longest:.0f} с): модель приступов проверена только на длительном "
+                        f"~{longest:.0f} с; начало, мин:с: {_places(candidates)}): модель приступов проверена только на длительном "
                         "мониторинге, на рутинной ЭЭГ не подтверждена — требуется просмотр врачом."
-                        + (f" Ещё {below} событий с меньшей вероятностью — в списке событий." if below else "")),
-                    uz=(f"Tutqanoq faolligiga nomzodlar ({len(candidates)}, eng uzuni ~{longest:.0f} s): "
+                        + (f" Ещё {below} (вероятность меньше) — в отметке «посмотреть»." if below else "")),
+                    uz=(f"Tutqanoq faolligiga nomzodlar ({len(candidates)}, eng uzuni ~{longest:.0f} s; boshlanishi, daq:s: {_places(candidates)}): "
                         "tutqanoq modeli faqat uzoq monitoringda tekshirilgan, rutin EEGda "
                         "tasdiqlanmagan — shifokor ko‘rigi zarur."
-                        + (f" Yana {below} ta ehtimoli pastroq hodisa — hodisalar ro‘yxatida." if below else "")),
-                    en=(f"Candidate seizure activity ({len(candidates)}, longest ~{longest:.0f} s): the seizure model "
+                        + (f" Yana {below} ta ehtimoli pastroq hodisa — «ko‘rib chiqing» belgisida." if below else "")),
+                    en=(f"Candidate seizure activity ({len(candidates)}, longest ~{longest:.0f} s; start, min:s: {_places(candidates)}): the seizure model "
                         "was checked only on long-term monitoring and is not confirmed on routine EEG; physician review "
                         "is required."
-                        + (f" Another {below} events of lower probability are in the event list." if below else "")),
+                        + (f" Another {below} events of lower probability are in the “review” mark." if below else "")),
                 ),
                 grounding_refs=sorted({e.code for e in candidates}),
             )

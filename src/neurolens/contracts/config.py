@@ -136,7 +136,7 @@ class Thresholds(BaseModel):
     ictal_candidate_critical_min_probability: Optional[float] = Field(
         default=None, ge=0, le=1,
         description="Increment 63: review-candidate seizure events with mean model probability below this "
-                    "stay in the event list but are left out of the critical finding (None: all candidates, "
+                    "are not critical; since increment 154 they form the separate 'review' finding (None: all candidates are critical, "
                     "the previous behaviour). Pre-registered check at 0.6 did not confirm (D103).")
     routine_max_duration_s: float = Field(
         default=2700.0, gt=0, description="Recordings shorter than this (45 min) are routine EEG.")

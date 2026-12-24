@@ -52,8 +52,9 @@ def _styles():
     h = ParagraphStyle("h", parent=ss["Heading2"], fontName=_FONT_B, fontSize=12, spaceAfter=4)
     title = ParagraphStyle("title", parent=ss["Title"], fontName=_FONT_B, fontSize=16)
     crit = ParagraphStyle("crit", parent=body, textColor=colors.HexColor("#b00020"), fontName=_FONT_B)
+    review = ParagraphStyle("review", parent=body, textColor=colors.HexColor("#7a5200"))
     small = ParagraphStyle("small", parent=body, fontSize=7, textColor=colors.grey)
-    return {"body": body, "h": h, "title": title, "crit": crit, "small": small}
+    return {"body": body, "h": h, "title": title, "crit": crit, "review": review, "small": small}
 
 
 def _img(path: str | Path, max_w: float = 17 * cm, max_h: float = 23 * cm):
@@ -109,6 +110,11 @@ def build_pdf_report(
         story.append(Paragraph("Критические находки", st["h"]))
         for cf in report.critical_findings:
             story.append(Paragraph(f"‼ [{cf.code}] {cf.text.ru}", st["crit"]))
+        story.append(Spacer(1, 6))
+    if report.review_findings:
+        story.append(Paragraph("Посмотреть (не критично)", st["h"]))
+        for f in report.review_findings:
+            story.append(Paragraph(f"△ {f.text.ru}", st["review"]))
         story.append(Spacer(1, 6))
 
     # protocol sections

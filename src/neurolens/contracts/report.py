@@ -90,6 +90,8 @@ class LLMReport(BaseModel):
     impression: Bilingual
     overall_confidence: Confidence
     critical_findings: list[CriticalFinding] = Field(default_factory=list)
+    review_findings: list[CriticalFinding] = Field(
+        default_factory=list, description="Shown right after the critical ones, but not critical (increment 154).")
     reasoning_trace: list[str] = Field(
         default_factory=list, description="Visible chain of reasoning (TZ §9)."
     )

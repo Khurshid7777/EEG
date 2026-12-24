@@ -69,7 +69,7 @@ def test_every_alarm_has_english():
 
     found = alarm_samples()
     assert {f.code for f in found} >= {"ongoing_seizure", "seizure_candidate", "status_epilepticus_suspected", "status_criteria_by_candidates",
-                                       "burst_suppression", "iic_lpds", "high_seizure_burden"}
+                                       "burst_suppression", "iic_lpds", "high_seizure_burden", "seizure_review"}
     for f in found:
         assert f.text.en and not CYRILLIC.search(f.text.en), f.code
         assert re.findall(r"\d+", f.text.en) == re.findall(r"\d+", f.text.ru), f.code

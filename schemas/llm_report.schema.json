@@ -178,6 +178,14 @@
       "title": "Critical Findings",
       "type": "array"
     },
+    "review_findings": {
+      "description": "Shown right after the critical ones, but not critical (increment 154).",
+      "items": {
+        "$ref": "#/$defs/CriticalFinding"
+      },
+      "title": "Review Findings",
+      "type": "array"
+    },
     "reasoning_trace": {
       "description": "Visible chain of reasoning (TZ §9).",
       "items": {

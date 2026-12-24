@@ -112,7 +112,7 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     rec = result_json.get("recording") or {}
     reason = _unsupported(rec, thresholds)
     case = {"supported": reason is None, "unsupported_reason": reason, "blocked_reason": None, "verdict_basis": None, "empty_note": None,
-            "critical": list(result_json.get("critical_findings") or []), "verdict": None, "warnings": [],
+            "critical": list(result_json.get("critical_findings") or []), "review": list(result_json.get("review_findings") or []), "verdict": None, "warnings": [],
             "findings": [], "minor": [], "unexplained_symptoms": [], "clinic": None, "surgeon_missing": [TEXT[k] for k in ("mri", "video", "neuropsychology")],
             "asymmetry": (result_json.get("features") or {}).get("asymmetry_by_pair"),
             "reviewed_by_doctor": bool(dictionary.get("reviewed_by_doctor")), "uz_reviewed": bool(dictionary.get("uz_reviewed")), "en_reviewed": bool(dictionary.get("en_reviewed"))}

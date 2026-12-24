@@ -266,7 +266,7 @@
         }
       ],
       "default": null,
-      "description": "Increment 63: review-candidate seizure events with mean model probability below this stay in the event list but are left out of the critical finding (None: all candidates, the previous behaviour). Pre-registered check at 0.6 did not confirm (D103).",
+      "description": "Increment 63: review-candidate seizure events with mean model probability below this are not critical; since increment 154 they form the separate 'review' finding (None: all candidates are critical, the previous behaviour). Pre-registered check at 0.6 did not confirm (D103).",
       "title": "Ictal Candidate Critical Min Probability"
     },
     "routine_max_duration_s": {

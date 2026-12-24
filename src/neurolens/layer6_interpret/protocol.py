@@ -39,6 +39,13 @@ def render_protocol(report: LLMReport, sleep: dict | None = None, procedures: di
             lines.append(f"    RU: {cf.text.ru}")
             lines.append(f"    UZ: {cf.text.uz}")
 
+    if report.review_findings:
+        lines.append("")
+        lines.append("△ ПОСМОТРЕТЬ (НЕ КРИТИЧНО) / KO‘RIB CHIQING (KRITIK EMAS):")
+        for f in report.review_findings:
+            lines.append(f"  • RU: {f.text.ru}")
+            lines.append(f"    UZ: {f.text.uz}")
+
     # grouped sections in canonical order
     order = ["background", "epileptiform", "ictal_acns", "causal", "next_step"]
     for key in order:

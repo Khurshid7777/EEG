@@ -2,6 +2,6 @@
 
 from __future__ import annotations
 
-from .safety import scan_critical_findings
+from .safety import scan_critical_findings, scan_review_findings
 
-__all__ = ["scan_critical_findings"]
+__all__ = ["scan_critical_findings", "scan_review_findings"]

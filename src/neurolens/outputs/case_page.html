@@ -117,6 +117,7 @@ function render(){
  const b=el('div',null,'bar');b.id='lang';b.setAttribute('role','group');b.setAttribute('aria-label',L.langs);for(const k in NAMES){const x=el('button',NAMES[k]);x.lang=k;x.setAttribute('aria-pressed',String(k===lang));x.onclick=()=>{lang=k;render();document.querySelector(`#lang [lang=${k}]`).focus()};b.append(x)}add(app,el('h1',L.h),b);
  const trun=lang==='ru'||C[lang+'_reviewed']?[]:[L.trun],notes=(C.reviewed_by_doctor?[]:[L.unrev]).concat(trun),bare=x=>x&&!x[lang]?[el('div',L.noen,'n')]:[];
  if(C.critical.length){const d=add(app,el('div',null,'box crit'));d.id='critical';d.append(el('b',L.crit));for(const c of C.critical)d.append(el('p',t(c.text)||c.code),...bare(c.text))}
+ if(C.review.length){const d=add(app,el('div',null,'box warn'));d.id='review';d.append(el('b',L.rev));for(const c of C.review)d.append(el('p',t(c.text)||c.code),...bare(c.text))}
  if(!C.supported){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.uns),el('p',t(C.unsupported_reason)),...trun.map(x=>el('div',x,'n')));add(app,el('p',L.foot,'n'));return}
  const m=add(app,el('div',null,'box'));
  if(C.verdict){m.append(el('div',L.main,'k'),el('div',t(C.verdict)),...bare(C.verdict));if(C.verdict_basis)m.append(el('div',L.basis,'k'),el('div',t(C.verdict_basis),'n'))}else{m.append(el('b',L.blk),el('p',t(C.blocked_reason)))}

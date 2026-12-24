@@ -75,6 +75,7 @@ def build_result_json(
         ),
         "causal_graph": graph.model_dump(mode="json"),
         "critical_findings": [cf.model_dump(mode="json") for cf in report.critical_findings],
+        "review_findings": [f.model_dump(mode="json") for f in report.review_findings],
         "report": report.model_dump(mode="json"),
         "mode_b_gate": {
             "passed": gate.passed,

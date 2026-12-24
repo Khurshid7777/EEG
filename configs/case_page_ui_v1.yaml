@@ -32,6 +32,10 @@ ui:
     ru: "Критические отметки — требуется просмотр врачом"
     uz: "Kritik belgilar — shifokor ko‘rigi zarur"
     en: "Critical marks: physician review required"
+  rev:
+    ru: "Посмотреть (не критично)"
+    uz: "Ko‘rib chiqing (kritik emas)"
+    en: "Review (not critical)"
   map:
     ru: "Карта находок"
     uz: "Topilmalar xaritasi"

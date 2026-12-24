@@ -15,6 +15,7 @@ from scipy.stats import beta
 
 EPILEPTIFORM = {"spike", "sharp_wave", "spike_wave", "polyspike", "ied", "sharp"}
 SEIZURE = {"ictal_ml", "seizure_candidate", "seizure"}
+YELLOW = "seizure_review"   # not critical, shown to the doctor (D204)
 CRIT_SPEC, CRIT_SPEC_LO, CRIT_SENS, CRIT_SENS_LO = 0.80, 0.75, 0.80, 0.70
 
 
@@ -52,7 +53,8 @@ def summarise(res):
     hours = (res.get("recording", {}).get("duration_s") or 0) / 3600
     cf = {c.get("code") for c in res.get("critical_findings", [])}
     return {"abnormal": (rs or {}).get("abnormal"), "has_epileptiform": any(c in EPILEPTIFORM for c in codes), "has_critical": bool(cf),
-            "critical_seizure": bool(cf & SEIZURE), "candidate_events": sum(c in SEIZURE or c in EPILEPTIFORM for c in codes), "hours": hours}
+            "critical_seizure": bool(cf & SEIZURE), "yellow_seizure": any(c.get("code") == YELLOW for c in res.get("review_findings", [])),
+            "candidate_events": sum(c in SEIZURE or c in EPILEPTIFORM for c in codes), "hours": hours}
 
 
 def collect(results, ref_rows):
@@ -87,6 +89,7 @@ def collect(results, ref_rows):
                                 "note": "criteria per protocol section 3 (subject to clinical approval); not met if too few records"}
     hrs = sum(r["hours"] for r in rows)
     out["secondary"] = {"share_with_critical": round(sum(r["has_critical"] for r in rows) / len(rows), 3) if rows else None,
+                        "share_with_yellow": round(sum(r["yellow_seizure"] for r in rows) / len(rows), 3) if rows else None,
                         "candidate_events_per_hour": round(sum(r["candidate_events"] for r in rows) / hrs, 2) if hrs else None,
                         "processing_s_median": sorted([float(r["processing_s"]) for r in rows if r.get("processing_s")])[len([1 for r in rows if r.get("processing_s")]) // 2] if any(r.get("processing_s") for r in rows) else None}
     out["review_lists"] = {
@@ -94,7 +97,9 @@ def collect(results, ref_rows):
         "doctor_found_discharges_system_normal": [r["id"] for r in rows if str(r.get("epileptiform")) == "1" and r["abnormal"] is False],
     }
     out["safety"] = {"critical_seizure_but_no_seizure_in_conclusion": [r["id"] for r in rows if r["critical_seizure"] and str(r.get("seizure")) == "0"],
-                     "seizure_in_conclusion_no_critical_seizure": [r["id"] for r in rows if str(r.get("seizure")) == "1" and not r["critical_seizure"]]}
+                     "seizure_in_conclusion_no_critical_seizure": [r["id"] for r in rows if str(r.get("seizure")) == "1" and not r["critical_seizure"]],
+                     "seizure_in_conclusion_only_yellow": [r["id"] for r in rows if str(r.get("seizure")) == "1" and not r["critical_seizure"] and r["yellow_seizure"]],
+                     "seizure_in_conclusion_no_mark_at_all": [r["id"] for r in rows if str(r.get("seizure")) == "1" and not r["critical_seizure"] and not r["yellow_seizure"]]}
     return out
 
 
@@ -108,11 +113,12 @@ def render(o):
         for g, b in d.items():
             L.append(f"| {title}: {g} | {b['n_normal']} | {b['specificity']} ({ci(b['spec_ci'])}) | {b['n_abnormal']} | {b['sensitivity']} ({ci(b['sens_ci'])}) |")
     s = o["secondary"]
-    L += ["", "## Вторичные", f"- Доля записей с критической пометкой: {s['share_with_critical']}; кандидатов в события на час: {s['candidate_events_per_hour']}; медиана времени обработки, с: {s['processing_s_median']}.",
+    L += ["", "## Вторичные", f"- Доля записей с критической пометкой: {s['share_with_critical']}, с жёлтой «посмотреть»: {s['share_with_yellow']}; кандидатов в события на час: {s['candidate_events_per_hour']}; медиана времени обработки, с: {s['processing_s_median']}.",
           "", "## К пересмотру (идентификаторы)", f"- Система нашла разряды, заключение «норма»: {o['review_lists']['system_found_discharges_conclusion_normal']}",
           f"- Врач нашёл разряды, система «норма»: {o['review_lists']['doctor_found_discharges_system_normal']}", "", "## Безопасность",
           f"- Критическая пометка приступа при заключении без приступов: {o['safety']['critical_seizure_but_no_seizure_in_conclusion']}",
           f"- Приступ в заключении без критической пометки: {o['safety']['seizure_in_conclusion_no_critical_seizure']}",
+          f"  - из них с жёлтой пометкой «посмотреть»: {o['safety']['seizure_in_conclusion_only_yellow']}; без какой-либо пометки: {o['safety']['seizure_in_conclusion_no_mark_at_all']}",
           f"- Нет результата по записям: {o['failed_or_missing']}", f"- Врач не смог оценить (исключены из первичной точки): {o['unreadable_by_doctor']}", "", "Порог успеха и состав когорт — по протоколу, подлежат утверждению клиницистами; отчёт описательный, не клиническое решение."]
     return "\n".join(L) + "\n"
 

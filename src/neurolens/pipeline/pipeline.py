@@ -18,7 +18,7 @@ from ..contracts.causal import CausalGraph
 from ..contracts.events import DetectionResult
 from ..contracts.report import LLMReport, OperatingMode
 from ..contracts.signal import ClinicalContext, PatientInfo, UnifiedSignal
-from ..critical.safety import scan_critical_findings
+from ..critical.safety import scan_critical_findings, scan_review_findings
 from ..layer1_ingest.registry import ingest
 from ..layer2_preprocess.artifacts import ArtifactReport, ICAStep, flag_artifacts
 from ..layer2_preprocess.bad_channels import detect_bad_channels
@@ -537,6 +537,7 @@ class Pipeline:
         report = provider.generate(llm_input)
         validate_grounding(report, set(llm_input.allowed_grounding_keys))
         report.critical_findings = critical  # always attached
+        report.review_findings = scan_review_findings(detection, cfg.thresholds.ictal_candidate_critical_min_probability)
         if limited:
             from ..contracts.report import Bilingual
 

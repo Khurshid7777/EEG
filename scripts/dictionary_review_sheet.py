@@ -68,7 +68,7 @@ EN_QUESTIONS = ("Sharp discharge marks (the detector did not pass the check) and
 def alarm_samples():
     """One example of every critical warning, made by the program itself, so the sheet cannot drift from the page."""
     from neurolens.contracts.events import AcnsModifiers, DetectionResult, Event, SeizureBurden
-    from neurolens.critical.safety import scan_critical_findings
+    from neurolens.critical.safety import scan_critical_findings, scan_review_findings
 
     def ev(code, group, seconds, **kw):
         return Event(code=code, label_ru=code, label_uz=code, group=group, t_start=0.0, t_end=float(seconds), confidence=0.7, **kw)
@@ -84,7 +84,7 @@ def alarm_samples():
     ]
     found = {}
     for d in cases:
-        for f in scan_critical_findings(d):
+        for f in scan_critical_findings(d) + scan_review_findings(d, 0.8):
             found.setdefault(f.code, f)
     return list(found.values())
 
@@ -175,7 +175,7 @@ def build_en(path):
         doc.add_heading(f"{n}. {e['title']['en']}  ({code})", 2)
         doc.add_paragraph(f"Reliability shown on the page: {rel[e['reliability']]}.   ☐ agree   ☐ change: ____________").paragraph_format.keep_with_next = True
         rows([(label, e[k]) for k, label in EN_FIELDS.items()])
-    doc.add_heading("Critical warnings (the numbers are examples)", 1)
+    doc.add_heading("Critical warnings and the “review” mark (the numbers are examples)", 1)
     rows([(f.code, {"ru": f.text.ru, "en": f.text.en}) for f in alarm_samples()], "Code")
     doc.add_heading("Conclusion (the numbers are examples)", 1)
     rows([(str(i), {"ru": x.ru, "en": x.en}) for i, x in enumerate(conclusion_samples(), 1)], "No.")
