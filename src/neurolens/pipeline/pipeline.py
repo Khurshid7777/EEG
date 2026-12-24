@@ -97,6 +97,15 @@ def mark_routine_periodic_doubt(detection, duration_s: float, patient, thr, sett
     return n
 
 
+def replace_routine_periodic(detection, events: list):
+    """Increment 156: the detection shown to the reader, with the periodic discharges of the second detector instead of the
+    first one's. "Triphasic waves" need periodic discharges over the whole head at the same time (ACNS 2021)."""
+    gpds = [(e.t_start, e.t_end) for e in events if e.code == "gpds"]
+    keep = [e for e in detection.events if e.code not in ("lpds", "gpds", "bipds") and not (
+        e.code == "triphasic_waves" and not any(a < e.t_end and b > e.t_start for a, b in gpds))]
+    return detection.model_copy(update={"events": keep + events})
+
+
 def _rule_findings(imp) -> tuple[str, str, str | None]:
     """Rule-based impression text without its own "conclusion" heading, so that the final
     text carries exactly one conclusion (increment 151)."""
@@ -312,6 +321,11 @@ class Pipeline:
         self.record_model = load_optional(self.cfg.ml_model_path(rm) if rm else None)
         rn = self.cfg.impression.record_model_noage
         self.record_model_noage = load_optional(self.cfg.ml_model_path(rn) if rn else None)
+        self.periodic_model = None
+        if self.cfg.thresholds.periodic_routine_model:
+            from ..layer4_detect.ml_ictal import load_model
+
+            self.periodic_model = load_model(self.cfg.ml_model_path(self.cfg.thresholds.periodic_routine_model))
         self.record_signal = None
         if self.cfg.impression.record_signal is not None and self.record_model is not None:
             from ..layer5_reasoning.record_signal import RecordSignalModel
@@ -516,6 +530,22 @@ class Pipeline:
             cfg.rule_base, self.physiology, artifacts,
         )
 
+        # --- periodic discharges of routine EEG (increment 156): what is shown changes, what the record models read does not ---
+        first_detection, first_graph = detection, graph
+        if (self.periodic_model is not None and analysis.patient.postmenstrual_age_weeks is None
+                and is_routine_recording(features.duration_s, cfg.thresholds, analysis.context.recording_setting)):
+            from ..layer4_detect.periodic_discharges import detect as detect_periodic
+
+            try:
+                found = detect_periodic(rereference(band_passed, scheme="average"), self.periodic_model, cfg.thresholds,
+                                        artifacts.ecg_qrs_times_s if artifacts.ecg_present else None, features.duration_s)
+            except Exception as exc:  # noqa: BLE001 - a broken detector must not sink the pipeline
+                found = None
+                detection.notes.append(f"detector periodic_discharges failed: {exc}")
+            if found is not None:
+                detection = replace_routine_periodic(detection, found)
+                graph = build_causal_graph(detection, analysis.context, analysis.patient, cfg.rule_base, self.physiology, artifacts)
+
         # --- Critical findings (independent of LLM/mode) ---
         critical = scan_critical_findings(detection, neonate=analysis.patient.postmenstrual_age_weeks is not None,
                                           candidate_min_probability=cfg.thresholds.ictal_candidate_critical_min_probability)
@@ -597,7 +627,9 @@ class Pipeline:
         # --- record-level abnormality score (increment 22) ---
         from .record_summary import summarize
 
-        summary = summarize(analysis, features, detection, graph)
+        summary = summarize(analysis, features, first_detection, first_graph)
+        shown = summary if graph is first_graph else {
+            **summary, **{k: v for k, v in summarize(analysis, features, detection, graph).items() if k in ("impression_abnormal", "pathologic_nodes")}}
         record_score = None
         # trained and validated on routine EEG only (NMT, 15-25 min): not applied to
         # long-term monitoring or neonates, where the rule-based impression stays
@@ -615,7 +647,7 @@ class Pipeline:
             if signal_view is not None:
                 reasons = self.record_signal.reasons(p, signal_view, age, reasons)
                 p, icfg, name = self.record_signal.probability(p, signal_view, age), icfg.for_signal_score(), self.record_signal.meta["name"]
-            record_score = apply_record_score(report, summary, p, icfg, reasons=reasons, noage_model=noage)
+            record_score = apply_record_score(report, shown, p, icfg, reasons=reasons, noage_model=noage)
             record_score["model"] = name
         if analysis.patient.postmenstrual_age_weeks is None and report.impression is not None:
             report.impression = _impression_with_validation(

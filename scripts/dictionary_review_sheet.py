@@ -67,7 +67,7 @@ EN_QUESTIONS = ("Sharp discharge marks (the detector did not pass the check) and
 
 def alarm_samples():
     """One example of every critical warning, made by the program itself, so the sheet cannot drift from the page."""
-    from neurolens.contracts.events import AcnsModifiers, DetectionResult, Event, SeizureBurden
+    from neurolens.contracts.events import AcnsModifiers, DetectionResult, Event, Localization, SeizureBurden
     from neurolens.critical.safety import scan_critical_findings, scan_review_findings
 
     def ev(code, group, seconds, **kw):
@@ -81,6 +81,8 @@ def alarm_samples():
         DetectionResult(events=[ev("ictal_ml", "ictal", 40, metadata={"review_candidate": "routine_eeg_unvalidated"})]),
         *(DetectionResult(events=[ev("lpds", "periodic", 60, acns=AcnsModifiers(frequency_hz=1.2, iic=True),
                                      metadata={"periodic_doubt": d, "longest_run_s": 3.0})]) for d in ("heartbeat", "brief")),
+        *(DetectionResult(events=[ev("lpds", "periodic", 60, acns=AcnsModifiers(frequency_hz=2.0, iic=True), localization=Localization(lateralization="left"),
+                                     metadata={"detector": "repeating_shape", **m})]) for m in ({}, {"periodic_doubt": "unsure"})),
         DetectionResult(events=[ev("ictal_rhythm", "ictal", 40)],
                         seizure_burden=SeizureBurden(n_seizures=3, seizure_fraction=0.2, seizures_per_hour=9.0)),
     ]

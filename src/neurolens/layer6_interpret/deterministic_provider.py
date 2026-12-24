@@ -200,8 +200,10 @@ class DeterministicProvider(LLMProvider):
             pre_uz = "Nomzod (tasdiqlanmagan, model rutin EEGda tekshirilmagan): " if cand else ""
             doubt = (e.get("metadata") or {}).get("periodic_doubt")          # increment 155
             if doubt:
-                pre_ru = ("Скорее удары сердца, чем " if doubt == "heartbeat" else "Только короткие серии (меньше 10 с), не ") + "паттерн: "
-                pre_uz = ("Naqshdan ko‘ra yurak urishiga o‘xshaydi: " if doubt == "heartbeat" else "Faqat qisqa seriyalar (10 s dan kam), naqsh emas: ")
+                pre_ru, pre_uz = {
+                    "heartbeat": ("Скорее удары сердца, чем паттерн: ", "Naqshdan ko‘ra yurak urishiga o‘xshaydi: "),
+                    "brief": ("Только короткие серии (меньше 10 с), не паттерн: ", "Faqat qisqa seriyalar (10 s dan kam), naqsh emas: "),
+                    "unsure": ("Слабая отметка, нужно посмотреть: ", "Zaif belgi, ko‘rib chiqish kerak: ")}[doubt]
             sections.append(
                 ReportSection(
                     key="ictal_acns",

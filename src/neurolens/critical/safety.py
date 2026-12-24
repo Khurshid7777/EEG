@@ -40,7 +40,20 @@ def scan_review_findings(detection: DetectionResult, candidate_min_probability: 
     """Not critical, but always shown next to the critical findings. Increment 154: seizure candidates below the critical
     probability (most real seizures of the test sets fall here). Increment 155: doubtful periodic patterns."""
     out = [_periodic_review(e) for e in detection.events
-           if e.metadata.get("periodic_doubt") and e.acns and e.acns.iic]
+           if e.metadata.get("periodic_doubt") in ("heartbeat", "brief") and e.acns and e.acns.iic]
+    unsure = [e for e in detection.events if e.metadata.get("periodic_doubt") == "unsure"]
+    if unsure:                                                # increment 156
+        n, places = len(unsure), _places(unsure)
+        out.append(CriticalFinding(
+            code="periodic_review",
+            text=Bilingual(
+                ru=(f"Волны похожей формы повторяются через равное время ({n}; начало, мин:с: {places}). Отметка слабая: такое бывает "
+                    "и на нормальных записях. Посмотрите, разряды это или помехи."),
+                uz=(f"O‘xshash shakldagi to‘lqinlar teng vaqt oralig‘ida takrorlanadi ({n}; boshlanishi, daq:s: {places}). Belgi zaif: bu "
+                    "normal yozuvlarda ham uchraydi. Razryadlarmi yoki xalaqitmi, ko‘rib chiqing."),
+                en=(f"Waves of a similar shape repeat at equal intervals ({n}; start, min:s: {places}). The mark is weak: this also happens "
+                    "in normal recordings. Check whether these are discharges or interference.")),
+            grounding_refs=sorted({e.code for e in unsure})))
     weak = _split_candidates(detection, candidate_min_probability)[1]
     if not weak:
         return _merge_by_code(out)
@@ -77,6 +90,28 @@ def _periodic_review(e: Event) -> CriticalFinding:
             en=(f"Short runs of sharp waves, the longest {s} s. Periodic discharges need 10 s without a break; "
                 "check whether the runs go on."))
     return CriticalFinding(code="periodic_review", text=text, grounding_refs=[e.code])
+
+
+_SIDES = {"left": ("слева", "chapda", "on the left"), "right": ("справа", "o‘ngda", "on the right"),
+          "generalized": ("по всей голове", "butun boshda", "over the whole head"),
+          "bilateral_independent": ("с двух сторон, независимо", "ikki tomonda, mustaqil", "on both sides, independently")}
+
+
+def _periodic_discharges(events: list[Event]) -> CriticalFinding:
+    """Increment 156: urgent at any rate: periodic discharges mean an acute lesion or a high risk of seizures."""
+    e = max(events, key=lambda e: e.confidence)
+    (ru, uz, en), hz = _SIDES[e.localization.lateralization], e.acns.frequency_hz
+    n, places, iic = len(events), _places(events), any(q.acns.iic for q in events)
+    return CriticalFinding(code="periodic_discharges", grounding_refs=sorted({q.code for q in events}), text=Bilingual(
+        ru=(f"Похоже на периодические разряды {ru}, около {hz} в секунду ({n}; начало, мин:с: {places}). Так бывает при остром поражении "
+            "мозга и высоком риске приступов: запись нужно посмотреть срочно."
+            + (" При такой частоте рисунок стоит на границе с приступом." if iic else "")),
+        uz=(f"Davriy razryadlarga o‘xshaydi: {uz}, sekundiga taxminan {hz} ({n}; boshlanishi, daq:s: {places}). Bunday holat miyaning o‘tkir "
+            "shikastlanishida va tutqanoq xavfi yuqori bo‘lganda uchraydi: yozuvni zudlik bilan ko‘rib chiqish kerak."
+            + (" Bunday chastotada naqsh tutqanoq chegarasida turadi." if iic else "")),
+        en=(f"Looks like periodic discharges {en}, about {hz} per second ({n}; start, min:s: {places}). This happens with acute brain injury "
+            "and a high risk of seizures: the recording needs urgent review."
+            + (" At this rate the pattern is on the border with a seizure." if iic else ""))))
 
 
 def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
@@ -206,8 +241,11 @@ def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
 
     # IIC / periodic patterns requiring attention (TZ §10) — flagged critical only
     # when on the ictal-interictal continuum (frequency 1.5-2.5 Hz or +F).
+    shapes = [e for e in detection.events if e.metadata.get("detector") == "repeating_shape"]      # increment 156
+    if sure := [e for e in shapes if not e.metadata.get("periodic_doubt")]:
+        findings.append(_periodic_discharges(sure))
     for code in ("lpds", "gpds", "bipds", "lrda"):
-        for ev in (e for e in detection.events if e.code == code):
+        for ev in (e for e in detection.events if e.code == code and not any(e is s for s in shapes)):
             iic = bool(ev.acns and ev.acns.iic)
             freq = ev.acns.frequency_hz if ev.acns else None
             plus = ",".join(ev.acns.plus_features) if ev.acns else ""

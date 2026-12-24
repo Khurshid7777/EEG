@@ -103,6 +103,10 @@ class Thresholds(BaseModel):
     pd_mimic_uncertain: bool = Field(
         default=True, description="Mark periodic patterns matching an ECG/ocular mimic as "
                                   "artifact hypotheses (increment 18; switched by its decision).")
+    periodic_routine_model: Optional[str] = Field(
+        default=None, description="Increment 156: tree model of the detector that looks for a repeating shape "
+                                  "(layer4_detect/periodic_discharges.py). On routine EEG its events replace those of the first "
+                                  "detector in the report; the conclusion models still read the first one. None = off.")
     periodic_routine_doubt: bool = Field(
         default=True, description="Increment 155: on routine EEG a periodic pattern without one unbroken run of "
                                   "pd_min_duration_s, or with the rate, regularity and width of a heartbeat, is shown "

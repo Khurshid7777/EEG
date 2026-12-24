@@ -52,6 +52,11 @@ TEXT = {
                       "Short runs of sharp waves. Periodic discharges need at least 10 s without a break."),
     "brief_ask": _t("Попросите посмотреть эти места записи.", "Yozuvning shu joylarini ko‘rib chiqishni so‘rang.",
                     "Ask to look at these places of the recording."),
+    "unsure_plain": _t("Место, где волны похожей формы повторяются через равное время. Отметка слабая: это могут быть и помехи.",
+                       "O‘xshash shakldagi to‘lqinlar teng vaqt oralig‘ida takrorlanadigan joy. Belgi zaif: bu xalaqit ham bo‘lishi mumkin.",
+                       "A place where waves of a similar shape repeat at equal intervals. The mark is weak: it may also be interference."),
+    "unsure_ask": _t("Попросите посмотреть это место: разряды это или помехи.", "Shu joyni ko‘rib chiqishni so‘rang: razryadlarmi yoki xalaqitmi.",
+                     "Ask to look at this place: discharges or interference."),
 }
 _SIDE = {"left": "L", "right": "R", "bilateral": "both"}
 
