@@ -41,6 +41,7 @@ data/icare/
 data/vepiset/
 data/*.log
 data/aubmc/
+data/hms/
 data/pdr_dev/
 data/dev46/
 data/test46/
