@@ -1,13 +1,16 @@
 """Increment 159: periodic discharges that fill the recording are no longer subtracted as the heartbeat (docs/preregistration_increment159.md).
 
     PYTHONPATH=src:scripts python scripts/assess_periodic_pulse.py trains|normals|others|siena|short DIR [LIB.npz] [PART/PARTS]
+    PYTHONPATH=src:scripts python scripts/assess_periodic_pulse.py fetch EDF_DIR; ... siena9 DIR EDF_DIR      # amendment 1
     PYTHONPATH=src:scripts python scripts/assess_periodic_pulse.py summary DIR docs/increment159_assess.json
 
+``trains2``: the next 160 recordings with new trains; ``siena9``: two pieces of 20 min from each file of the nine other Siena patients.
 Before = the same code with the check of the beat switched off. The marks are searched again only where the beats differ.
 """
 import json
 import os
 import random
+import re
 import sys
 import warnings
 from concurrent.futures import ProcessPoolExecutor
@@ -21,6 +24,8 @@ from assess_periodic_shape import KINDS, setup, share, signal  # noqa: E402
 
 SEED, N_TRAINS, FAST = 159, 160, 1.2
 RED, ANY = 4.2, 3.2
+SIENA9, PIECE_S = ("PN00", "PN05", "PN07", "PN09", "PN11", "PN12", "PN13", "PN16", "PN17"), 1200.0
+BASE = "https://physionet-open.s3.amazonaws.com/siena-scalp-eeg/1.0.0/"
 
 
 def beats(x, band, check=True):
@@ -65,7 +70,7 @@ def run(item):
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            if kind == "siena":
+            if kind in ("siena", "siena9"):
                 import assess_periodic_longterm as longterm
 
                 path, a, b, duration = key
@@ -91,7 +96,7 @@ def run(item):
                 y, trains, _ = insert(x, np.random.default_rng([156, i, key[3]]), library, KINDS)
                 return {**base, **compare(y, band, spans=[(t["t0"], t["t1"]) for t in trains])}
             x = x[:, :int(600 * shapes.FS)]
-            one, t = lasting(x, np.random.default_rng([SEED, i]), library, .95 * x.shape[1] / shapes.FS)
+            one, t = lasting(x, np.random.default_rng([SEED if kind == "trains" else SEED + 10000, i]), library, .95 * x.shape[1] / shapes.FS)
             t.pop("times")
             y, a = x + one, int(x.shape[1] / 2 - 25 * shapes.FS)
             cut = compare(y[:, a:a + int(50 * shapes.FS)], band, always=True)
@@ -101,11 +106,46 @@ def run(item):
         return {**base, "error": f"{type(exc).__name__}: {exc}"}
 
 
+def fetch(folder):
+    """The pieces at a quarter and at three quarters of every file, as small EDF files (HTTP ranges)."""
+    import urllib.request
+
+    def get(url, a, b):
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"Range": f"bytes={a}-{b - 1}"}), timeout=120) as f:
+            d = f.read()
+        assert len(d) == b - a, (url, len(d), b - a)
+        return d
+
+    def one(job):
+        name, q = job
+        dst = Path(folder) / name.split("/")[0] / f"{Path(name).stem}_{q}.edf"
+        if dst.exists():
+            return
+        head = get(BASE + name, 0, 256)
+        size, n, sec, ns = int(head[184:192]), int(head[236:244]), float(head[244:252]), int(head[252:256])
+        head += get(BASE + name, 256, size)
+        per = 2 * sum(int(head[256 + 216 * ns + 8 * k:264 + 216 * ns + 8 * k]) for k in range(ns))
+        count = int(PIECE_S / sec)
+        first = min(max(0, int(n * (.25 if q == 1 else .75)) - count // 2), n - count)
+        assert first >= 0, (name, n * sec)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.with_suffix(".part").write_bytes(head[:236] + f"{count:<8d}".encode() + head[244:] + get(BASE + name, size + first * per, size + (first + count) * per))
+        dst.with_suffix(".part").rename(dst)
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    names = (Path(__file__).resolve().parents[1] / "data/physionet/siena/RECORDS").read_text().split()
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(one, [(n, q) for n in names if n[:4] in SIENA9 for q in (1, 2)]))
+
+
 def items(kind, lib):
     import assess_periodic
 
     if kind == "others":
         return [(kind, k, None) for k in assess_periodic.items("others")]
+    if kind == "siena9":
+        return [(kind, (p, 0.0, PIECE_S, PIECE_S), None) for p in sorted(Path(lib).glob("PN*/*.edf"))]
     if kind == "siena":
         import pyedflib
 
@@ -121,16 +161,19 @@ def items(kind, lib):
     if kind == "short":
         return [(kind, (*k[1], v), lib) for v in range(4, 8) for k in assess_periodic.items("imitation")]
     normals = [k[1] for k in assess_periodic.items("normals")]
-    if kind == "trains":
+    if kind in ("trains", "trains2"):
         random.Random(SEED).shuffle(normals)
-        normals = normals[:N_TRAINS]
+        normals = normals[:N_TRAINS] if kind == "trains" else normals[N_TRAINS:2 * N_TRAINS]
     return [(kind, k, lib) for k in normals]
 
 
+KINDS_ALL = ("trains", "trains2", "normals", "others", "siena", "siena9", "short")
+
+
 def summary(folder, dst):
-    rows = {k: [json.loads(x) for p in sorted(Path(folder).glob(f"{k}*.jsonl")) for x in p.read_text().splitlines()] for k in ("trains", "normals", "others", "siena", "short")}
+    rows = {k: [json.loads(x) for p in [Path(folder) / f"{k}.jsonl"] if p.exists() for x in p.read_text().splitlines()] for k in KINDS_ALL}
     out = {"errors": {k: [r["error"] for r in v if "error" in r][:5] for k, v in rows.items() if any("error" in r for r in v)}}
-    t = [r for r in rows["trains"] if "error" not in r]
+    t = [r for r in rows["trains"] + rows["trains2"] if "error" not in r]
 
     def pair(q, get):
         o = {w: {"red": share(q, lambda r: get(r)[w][0] >= RED), "any": share(q, lambda r: get(r)[w][0] >= ANY)} for w in ("before", "after")}
@@ -143,7 +186,7 @@ def summary(folder, dst):
     cuts = {"all": lambda r: True, "fast": lambda r: r["hz"] >= FAST, "slow": lambda r: r["hz"] < FAST, **{k: (lambda r, k=k: r["kind"] == k) for k in ("real", "both", "synth")}}
     out["trains_10_min"] = {k: pair([r for r in t if f(r)], lambda r: r) for k, f in cuts.items()}
     out["trains_50_s"] = {k: pair([r for r in t if f(r)], lambda r: r["cut"]) for k, f in cuts.items()}
-    for k in ("normals", "others", "siena", "short"):
+    for k in KINDS_ALL[2:]:
         q = [r for r in rows[k] if "error" not in r and "missing" not in r]
         c = [r for r in q if not r["same"]]
         out[k] = {"n": len(q), "with_ecg": sum("ecg" in r for r in q), "beats_before": sum(r["beat_before"] for r in q), "beats_after": sum(r["beat_after"] for r in q), "changed": len(c),
@@ -156,9 +199,11 @@ def summary(folder, dst):
 def main(argv):
     if argv[0] == "summary":
         return summary(*argv[1:3])
+    if argv[0] == "fetch":
+        return fetch(argv[1])
     kind, folder = argv[0], Path(argv[1])
-    lib = next((a for a in argv[2:] if a.endswith(".npz")), None)
-    part, parts = map(int, next((a for a in argv[2:] if "/" in a and not a.endswith(".npz")), "0/1").split("/"))
+    lib = argv[2] if kind == "siena9" else next((a for a in argv[2:] if a.endswith(".npz")), None)
+    part, parts = map(int, next((a for a in argv[2:] if re.fullmatch(r"\d+/\d+", a)), "0/1").split("/"))
     folder.mkdir(parents=True, exist_ok=True)
     dst = folder / f"{kind}.jsonl"
     todo = items(kind, lib)[part::parts]

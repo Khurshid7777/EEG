@@ -98,7 +98,7 @@ def _steady_seconds(p: np.ndarray, lo: float, hi: float) -> float:
 def beat_shape(x: np.ndarray, p: np.ndarray) -> dict | None:
     """What the average "beat" looks like in the unfiltered EEG (1-40 Hz): ``width_ms`` of its spike at half height; ``sides``, the mean
     deflection of the weaker half of the head over that of the stronger one, with a minus when the signs differ; ``after``, the slow wave
-    behind the spike over the spike; ``uneven``, the spread of the size from beat to beat beyond the noise; ``share`` of channels."""
+    behind the spike over the spike; ``uneven``, the spread of the size from beat to beat beyond the noise."""
     a, b, h = int(.2 * FS), int(.45 * FS), int(.07 * FS)
     p = np.asarray(p)
     p = p[(p >= a) & (p + b + 1 < x.shape[1])]
@@ -127,15 +127,15 @@ def beat_shape(x: np.ndarray, p: np.ndarray) -> dict | None:
     small, large = sorted((abs(left), abs(right)))
     return {"width_ms": float((hi - lo) / FS * 1000), "sides": float(np.sign(left * right) * small / (large + 1e-9)),
             "after": float(np.abs(m[:, a + int(.1 * FS):a + int(.36 * FS)]).max() / (np.abs(m[:, spike]).max() + 1e-9)),
-            "uneven": float(np.sqrt(max(beats.var() - noise.var(), 0))), "share": float(own.mean()), "amplitude": float(size[ch])}
+            "uneven": float(np.sqrt(max(beats.var() - noise.var(), 0)))}
 
 
 def discharge_not_beat(s: dict) -> float:
     """> 0: this steady "beat" (see ``beat_shape``) is a train of periodic discharges. A heartbeat has a narrow spike of one and the same
-    size over most of the head, opposite in sign on the two sides, with next to no slow wave. Logistic regression on 180 heartbeats
-    (6 confirmed by an ECG channel) and 35 imitated trains, rounded (increment 159)."""
-    return float(4.8 + 1.9 * np.log(s["width_ms"] / 25) + 2.4 * s["sides"] + 1.2 * np.log(s["after"] + .05) + 2 * min(s["uneven"], 1)
-                 - 4.3 * s["share"])
+    size, opposite in sign on the two sides of the head, with next to no slow wave. Logistic regression on 160 heartbeats of normal NMT
+    recordings, 43 of long-term Siena recordings (weight 0.35) and 60 imitated trains, rounded (increment 159, amendment 1: how far the
+    beat is seen over the head differs between the databases and is left out)."""
+    return float(3 + 4 * np.log(s["width_ms"] / 25) + 2.8 * s["sides"] + 1.7 * np.log(s["after"] + .05) + 2 * min(s["uneven"], 1))
 
 
 def find_heartbeat(x: np.ndarray, band: tuple[float, float]) -> np.ndarray | None:
