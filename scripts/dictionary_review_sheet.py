@@ -82,7 +82,7 @@ def alarm_samples():
         *(DetectionResult(events=[ev("lpds", "periodic", 60, acns=AcnsModifiers(frequency_hz=1.2, iic=True),
                                      metadata={"periodic_doubt": d, "longest_run_s": 3.0})]) for d in ("heartbeat", "brief")),
         *(DetectionResult(events=[ev("lpds", "periodic", 60, acns=AcnsModifiers(frequency_hz=2.0, iic=True), localization=Localization(lateralization="left"),
-                                     metadata={"detector": "repeating_shape", **m})]) for m in ({}, {"periodic_doubt": "unsure"})),
+                                     metadata={"detector": "repeating_shape", **m})]) for m in ({}, {"periodic_doubt": "unsure"}, {"periodic_doubt": "no_ecg"})),
         DetectionResult(events=[ev("ictal_rhythm", "ictal", 40)],
                         seizure_burden=SeizureBurden(n_seizures=3, seizure_fraction=0.2, seizures_per_hour=9.0)),
     ]
