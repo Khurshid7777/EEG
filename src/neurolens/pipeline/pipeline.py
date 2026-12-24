@@ -530,15 +530,16 @@ class Pipeline:
             cfg.rule_base, self.physiology, artifacts,
         )
 
-        # --- periodic discharges of routine EEG (increment 156): what is shown changes, what the record models read does not ---
+        # --- periodic discharges, second detector (increments 156, 157): what is shown changes, what the record models read does not ---
         first_detection, first_graph = detection, graph
+        routine = is_routine_recording(features.duration_s, cfg.thresholds, analysis.context.recording_setting)
         if (self.periodic_model is not None and analysis.patient.postmenstrual_age_weeks is None
-                and is_routine_recording(features.duration_s, cfg.thresholds, analysis.context.recording_setting)):
+                and (routine or cfg.thresholds.periodic_longterm)):
             from ..layer4_detect.periodic_discharges import detect as detect_periodic
 
             try:
                 found = detect_periodic(rereference(band_passed, scheme="average"), self.periodic_model, cfg.thresholds,
-                                        artifacts.ecg_qrs_times_s if artifacts.ecg_present else None, features.duration_s)
+                                        artifacts.ecg_qrs_times_s if artifacts.ecg_present else None, features.duration_s, long=not routine)
             except Exception as exc:  # noqa: BLE001 - a broken detector must not sink the pipeline
                 found = None
                 detection.notes.append(f"detector periodic_discharges failed: {exc}")

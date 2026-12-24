@@ -56,8 +56,8 @@ def model(configs):
     return load_model(configs.ml_model_path(configs.thresholds.periodic_routine_model))
 
 
-def run(configs, model, data, qrs=None):
-    return shapes.detect(rereference(apply_filters(build_signal(data, FS), configs.filters), scheme="average"), model, configs.thresholds, qrs)
+def run(configs, model, data, qrs=None, **kw):
+    return shapes.detect(rereference(apply_filters(build_signal(data, FS), configs.filters), scheme="average"), model, configs.thresholds, qrs, **kw)
 
 
 def test_model_file_names_its_features_and_thresholds(model):
@@ -173,8 +173,11 @@ def test_pipeline_routine_only_and_the_conclusion_keeps_its_input(configs):
     assert all(e.metadata.get("detector") is None for e in pds(old))
     assert new.result_json["record_summary"] == old.result_json["record_summary"]
     assert (new.result_json["record_score"] or {}).get("probability") == (old.result_json["record_score"] or {}).get("probability")
-    long_term = analysed(configs, data, setting="long_term")
+    long_term = analysed(configs, data, setting="long_term", periodic_longterm=False)
     assert all(e.metadata.get("detector") is None for e in pds(long_term))
+    long_term = analysed(configs, data, setting="long_term", periodic_longterm=True)
+    assert [e.metadata.get("detector") for e in pds(long_term)] == ["repeating_shape"]
+    assert "periodic_discharges" in [f.code for f in long_term.report.critical_findings]
 
 
 def test_training_refuses_features_with_a_different_rounding():
@@ -190,3 +193,40 @@ def test_training_refuses_features_with_a_different_rounding():
     full = [{"chains": [{"x": list(v)} for v in x]}]
     rounded = [{"chains": [{"x": [round(float(q), 5) for q in v]} for v in x]}]
     assert last_digits(full) < .01 < .99 < last_digits(rounded)
+
+
+def test_pieces_cover_a_long_recording():
+    assert shapes.pieces(900.0) == [(0.0, 900.0)] and shapes.pieces(1500.0) == [(0.0, 1500.0)]
+    for d in (2700.0, 5000.0, 50000.5):
+        p = shapes.pieces(d)
+        assert p[0][0] == 0 and p[-1][1] == d and all(400 <= b - a <= 1600 for a, b in p)
+        assert all(q[0] == a[1] - shapes.COMMON_S for a, q in zip(p, p[1:]))
+
+
+def test_long_recording_piece_by_piece(configs, model):
+    """A train across the border of two pieces is one event at the right time; one in the last piece keeps the time of the recording."""
+    data = add(add(background(1700, 11), train(1.2, 1130, 1200), 80, 90, "T3", .5), train(.9, 1600, 1640), 80, 90, "T4", .5)
+    ev = run(configs, model, data, long=True)
+    assert [e.localization.lateralization for e in ev] == ["left", "right"]
+    assert abs(ev[0].t_start - 1130) < 10 and abs(ev[0].t_end - 1200) < 10 and abs(ev[1].t_start - 1600) < 10
+
+
+def test_unused_inputs_do_not_spread_over_the_head(configs, model):
+    """Siena PN10: twelve unused inputs with one and the same pulse; through the common average it looked like GPDs."""
+    data = background(180, 21)
+    pulse = add({c: np.zeros(int(180 * FS)) for c in ("T3",)}, train(1.2, 30, 90), 70, 90, "T3", .5)["T3"]
+    names = ["FC1", "FC2", "FC5", "FC6", "CP1", "CP2", "CP5", "CP6", "F9", "F10", "P9", "P10"]
+    sig = build_signal(data, FS)
+    sig = sig.model_copy(update={"signal": np.vstack([sig.signal, np.tile(pulse, (12, 1))]).astype(np.float32),
+                                 "channel_names": [*sig.channel_names, *names]})
+    x = shapes.prepare(rereference(sig, scheme="average"))
+    assert np.abs(x.mean(0)).max() < 1e-6
+    assert shapes.detect(rereference(apply_filters(sig, configs.filters), scheme="average"), model, configs.thresholds) == []
+
+
+def test_horizontal_eye_movements_are_not_discharges():
+    f = dict.fromkeys(shapes.CHANNELS, 0.0)
+    field = lambda **k: [{**f, **k}[c] for c in shapes.CHANNELS]  # noqa: E731
+    assert shapes.eye_movement(field(F7=1.0, F8=-.8, FP1=.2, FP2=-.1)) and shapes.eye_movement(field(F7=.7, F8=-1.0))
+    assert not shapes.eye_movement(field(F7=1.0, F8=-.3, T3=.8))                # a focus on the left with the usual far pole
+    assert not shapes.eye_movement(field(F7=.9, F8=.9, FP1=1.0)) and not shapes.eye_movement(field(T3=1.0, F7=.8, F8=-.8))

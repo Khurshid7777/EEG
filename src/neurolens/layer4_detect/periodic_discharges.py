@@ -1,4 +1,4 @@
-"""Periodic discharges on routine EEG, second detector (increment 156, D206).
+"""Periodic discharges, second detector (increment 156, D206: routine EEG; increment 157: long-term recordings, piece by piece).
 
 The first one (``periodic.py``) looks for sharp bends between neighbouring samples; it sees heartbeats and misses waves of
 ordinary width (3% of imitated discharges, increment 155). This one looks for a *shape that repeats*:
@@ -22,6 +22,7 @@ import numpy as np
 from scipy.signal import butter, find_peaks, oaconvolve, resample_poly, sosfiltfilt
 
 from ..contracts.events import AcnsModifiers, Event, EventEvidence, Localization
+from ..layer1_ingest.electrodes import is_eeg_channel
 from .base import LABELS
 
 FS = 128.0
@@ -350,12 +351,16 @@ def _describe(yy, r, mask, p, v, score, path, missing, start, background):
 
 # -- from a recording to events --------------------------------------------
 def prepare(sig) -> np.ndarray | None:
-    """19 scalp channels at 128 Hz, or None when one is absent."""
+    """19 scalp channels at 128 Hz, or None when one is absent. With electrodes beyond these and the ears the average is taken
+    again over the 19: unused inputs of the amplifier all carry one and the same signal, and the common average spreads it over the
+    head (Siena PN10, increment 157)."""
     up = [c.upper() for c in sig.channel_names]
     if any(c not in up for c in CHANNELS):
         return None
     ratio = Fraction(int(FS), int(round(sig.sampling_rate_hz)))
     x = sig.signal[[up.index(c) for c in CHANNELS]].astype(np.float64)
+    if any(is_eeg_channel(c) and c.upper() not in (*CHANNELS, "A1", "A2", "M1", "M2") for c in sig.channel_names):
+        x = x - x.mean(0)
     return resample_poly(x, ratio.numerator, ratio.denominator, axis=1)
 
 
@@ -368,6 +373,42 @@ def find_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None
     if beats is None:
         beats = find_heartbeat(x, heart_band)
     return [c for c in chains(x if beats is None else subtract_heartbeat(x, beats)) if c["hz"] <= MAX_HZ]
+
+
+PIECE_S, COMMON_S = 1200.0, 60.0
+
+
+def pieces(duration_s: float) -> list[tuple[float, float]]:
+    """A long recording in pieces of 20 min (about the length the detector was trained on) with 1 min in common; a remainder
+    shorter than a third of a piece joins the last one."""
+    out, t = [], 0.0
+    while duration_s - (t + PIECE_S) >= PIECE_S / 3:
+        out.append((t, t + PIECE_S))
+        t += PIECE_S - COMMON_S
+    return out + [(t, duration_s)]
+
+
+def eye_movement(field, opposite: float = .5) -> bool:
+    """Horizontal eye movements: the largest deflection at F7 or F8, the other one of opposite sign and at least half as large.
+    Rare in routine EEG with the eyes closed; steady for minutes when a patient under monitoring reads or looks around."""
+    f = np.asarray(field, float)
+    k, a, b = int(np.argmax(np.abs(f))), CHANNELS.index("F7"), CHANNELS.index("F8")
+    return k in (a, b) and f[b if k == a else a] / f[k] <= -opposite
+
+
+def piece_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None) -> list[dict]:
+    """One piece of a long-term recording."""
+    return [c for c in find_chains(x, heart_band, qrs_times_s) if not eye_movement(c["field"])]
+
+
+def find_chains_long(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None) -> list[dict]:
+    """``piece_chains`` piece by piece: the pulse, the background and the sleep stage change over the hours (increment 157)."""
+    out, qrs = [], None if qrs_times_s is None else np.asarray(qrs_times_s, float)
+    for a, b in pieces(x.shape[1] / FS):
+        beats = None if qrs is None else qrs[(qrs >= a) & (qrs < b)] - a
+        for c in piece_chains(x[:, int(a * FS):int(b * FS)], heart_band, beats):
+            out.append({**c, "t0": c["t0"] + a, "t1": c["t1"] + a})
+    return out
 
 
 def heart_band(age_years: float | None) -> tuple[float, float]:
@@ -425,14 +466,14 @@ def merge_chains(found: list[dict]) -> list[dict]:
     return out
 
 
-def detect(sig, model, thr, qrs_times_s=None, duration_s: float | None = None) -> list[Event] | None:
+def detect(sig, model, thr, qrs_times_s=None, duration_s: float | None = None, long: bool = False) -> list[Event] | None:
     """Events on the average-reference signal; ``None`` when the 19 scalp channels are not all there. Events between the two
-    thresholds carry ``periodic_doubt`` = "unsure"."""
+    thresholds carry ``periodic_doubt`` = "unsure". ``long``: piece by piece, for long-term recordings."""
     x = prepare(sig)
     if x is None:
         return None
     review, critical = model.meta["review_threshold"], model.meta["critical_threshold"]
-    found = find_chains(x, heart_band(sig.patient.age_years), qrs_times_s)
+    found = (find_chains_long if long else find_chains)(x, heart_band(sig.patient.age_years), qrs_times_s)
     if found:
         for c, s in zip(found, model.decision(np.array([c["x"] for c in found]))):
             c["score"] = float(s)
