@@ -83,7 +83,7 @@ PhysioNet I-CARE, vepiset). Следующие проверки требуют �
 | **TUH** (TUAB/TUSZ/TUEV) | `isip.piconepress.com` открыт | Заполнить и подписать PDF-форму со страницы TUH EEG Corpus и отправить на help@nedcdata.org (тема «Download The TUH EEG Corpus»); после регистрации ключей SSH загрузка по rsync — **на вашем компьютере**, затем подключить папку через Remote Control | Клиент `datasets/tuab.py`, `scripts/run_tuab_eval.py`, пре-регистрация инкремента 32 |
 | **NCH Sleep DataBank** (3 984 детских ПСГ) | physionet.org открыт, файлы отдают 403 | Аккредитация PhysioNet (CITI-курс + соглашение), затем «credentialed access» к проекту `nch-sleep` | Пока ничего: нужна новая модель сна у детей (старая даёт каппу 0.17), пре-регистрация и разработка — после доступа |
 | **BDSP** (GROND, IIIC, Pediatric SleepNet, Sleep Commons) | `bdsp.io` открыт; AWS-домены доступа не проверялись | Аккредитация BDSP (соглашение + курс); ключи AWS я не использую и не запрашиваю без вашего прямого «да» | Метки IIIC/SPaRCNet и план проверки периодических паттернов (раздел 5) |
-| **Kaggle HMS** | `www.kaggle.com` закрыт (код 000) | Учётная запись Kaggle, правила соревнования, токен | Нужно открыть `www.kaggle.com`, `storage.googleapis.com` |
+| **Kaggle HMS** | Ключ API не принят (401, 24.12.2026), скачать сюда не удалось | Учётная запись Kaggle и принятые правила конкурса | Проверка идёт на самом Kaggle: блокнот из `scripts/kaggle_hms_notebook.py`, сюда приходят только итоги (инкремент 158) |
 | **NSRR** (SHHS и др.) | `sleepdata.org` закрыт (код 000) | Соглашение NSRR на ваше имя | Нужно открыть `sleepdata.org` |
 
 Текст запроса для NMT-4K (поле «purpose»):

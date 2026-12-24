@@ -13,7 +13,7 @@ authors = [{ name = "NeuroLens Team" }]
 
 # Core dependencies (lean, auditable, offline-testable core).
 dependencies = [
-    "numpy>=1.24",
+    "numpy>=2.0",
     "scipy>=1.10",
     "pyedflib>=0.1.30",
     "networkx>=3.0",
