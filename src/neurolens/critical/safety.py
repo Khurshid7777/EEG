@@ -36,6 +36,16 @@ def _places(events: list[Event]) -> str:
     return ", ".join(f"{int(e.t_start) // 60}:{int(e.t_start) % 60:02d}" for e in best)
 
 
+def _starts(events: list[Event]) -> tuple[str, str, str]:
+    """``_places`` with its unit in Russian, Uzbek and English; with hours in a long-term recording (increment 157)."""
+    if all(e.t_start < 3600 for e in events):
+        p = _places(events)
+        return f"мин:с: {p}", f"daq:s: {p}", f"min:s: {p}"
+    p = ", ".join(f"{(t := int(e.t_start)) // 3600}:{t // 60 % 60:02d}:{t % 60:02d}"
+                  for e in sorted(events, key=lambda e: (-_probability(e), e.t_start))[:N_PLACES])
+    return f"ч:мин:с: {p}", f"soat:daq:s: {p}", f"h:min:s: {p}"
+
+
 def scan_review_findings(detection: DetectionResult, candidate_min_probability: float | None = None) -> list[CriticalFinding]:
     """Not critical, but always shown next to the critical findings. Increment 154: seizure candidates below the critical
     probability (most real seizures of the test sets fall here). Increment 155: doubtful periodic patterns."""
@@ -43,15 +53,15 @@ def scan_review_findings(detection: DetectionResult, candidate_min_probability: 
            if e.metadata.get("periodic_doubt") in ("heartbeat", "brief") and e.acns and e.acns.iic]
     unsure = [e for e in detection.events if e.metadata.get("periodic_doubt") == "unsure"]
     if unsure:                                                # increment 156
-        n, places = len(unsure), _places(unsure)
+        n, (p_ru, p_uz, p_en) = len(unsure), _starts(unsure)
         out.append(CriticalFinding(
             code="periodic_review",
             text=Bilingual(
-                ru=(f"Волны похожей формы повторяются через равное время ({n}; начало, мин:с: {places}). Отметка слабая: такое бывает "
+                ru=(f"Волны похожей формы повторяются через равное время ({n}; начало, {p_ru}). Отметка слабая: такое бывает "
                     "и на нормальных записях. Посмотрите, разряды это или помехи."),
-                uz=(f"O‘xshash shakldagi to‘lqinlar teng vaqt oralig‘ida takrorlanadi ({n}; boshlanishi, daq:s: {places}). Belgi zaif: bu "
+                uz=(f"O‘xshash shakldagi to‘lqinlar teng vaqt oralig‘ida takrorlanadi ({n}; boshlanishi, {p_uz}). Belgi zaif: bu "
                     "normal yozuvlarda ham uchraydi. Razryadlarmi yoki xalaqitmi, ko‘rib chiqing."),
-                en=(f"Waves of a similar shape repeat at equal intervals ({n}; start, min:s: {places}). The mark is weak: this also happens "
+                en=(f"Waves of a similar shape repeat at equal intervals ({n}; start, {p_en}). The mark is weak: this also happens "
                     "in normal recordings. Check whether these are discharges or interference.")),
             grounding_refs=sorted({e.code for e in unsure})))
     weak = _split_candidates(detection, candidate_min_probability)[1]
@@ -101,15 +111,15 @@ def _periodic_discharges(events: list[Event]) -> CriticalFinding:
     """Increment 156: urgent at any rate: periodic discharges mean an acute lesion or a high risk of seizures."""
     e = max(events, key=lambda e: e.confidence)
     (ru, uz, en), hz = _SIDES[e.localization.lateralization], e.acns.frequency_hz
-    n, places, iic = len(events), _places(events), any(q.acns.iic for q in events)
+    n, (p_ru, p_uz, p_en), iic = len(events), _starts(events), any(q.acns.iic for q in events)
     return CriticalFinding(code="periodic_discharges", grounding_refs=sorted({q.code for q in events}), text=Bilingual(
-        ru=(f"Похоже на периодические разряды {ru}, около {hz} в секунду ({n}; начало, мин:с: {places}). Так бывает при остром поражении "
+        ru=(f"Похоже на периодические разряды {ru}, около {hz} в секунду ({n}; начало, {p_ru}). Так бывает при остром поражении "
             "мозга и высоком риске приступов: запись нужно посмотреть срочно."
             + (" При такой частоте рисунок стоит на границе с приступом." if iic else "")),
-        uz=(f"Davriy razryadlarga o‘xshaydi: {uz}, sekundiga taxminan {hz} ({n}; boshlanishi, daq:s: {places}). Bunday holat miyaning o‘tkir "
+        uz=(f"Davriy razryadlarga o‘xshaydi: {uz}, sekundiga taxminan {hz} ({n}; boshlanishi, {p_uz}). Bunday holat miyaning o‘tkir "
             "shikastlanishida va tutqanoq xavfi yuqori bo‘lganda uchraydi: yozuvni zudlik bilan ko‘rib chiqish kerak."
             + (" Bunday chastotada naqsh tutqanoq chegarasida turadi." if iic else "")),
-        en=(f"Looks like periodic discharges {en}, about {hz} per second ({n}; start, min:s: {places}). This happens with acute brain injury "
+        en=(f"Looks like periodic discharges {en}, about {hz} per second ({n}; start, {p_en}). This happens with acute brain injury "
             "and a high risk of seizures: the recording needs urgent review."
             + (" At this rate the pattern is on the border with a seizure." if iic else ""))))
 

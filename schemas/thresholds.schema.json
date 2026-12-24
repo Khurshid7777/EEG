@@ -187,6 +187,18 @@
       "description": "Increment 156: tree model of the detector that looks for a repeating shape (layer4_detect/periodic_discharges.py). On routine EEG its events replace those of the first detector in the report; the conclusion models still read the first one. None = off.",
       "title": "Periodic Routine Model"
     },
+    "periodic_longterm": {
+      "default": false,
+      "description": "Increment 157: the detector of ``periodic_routine_model`` also replaces the first one on long-term recordings (pieces of 20 min). Not in the real-time monitor.",
+      "title": "Periodic Longterm",
+      "type": "boolean"
+    },
+    "periodic_longterm_min_age_years": {
+      "default": 18.0,
+      "description": "Below this age long-term recordings keep the first detector: the second one was not checked on them.",
+      "title": "Periodic Longterm Min Age Years",
+      "type": "number"
+    },
     "periodic_routine_doubt": {
       "default": true,
       "description": "Increment 155: on routine EEG a periodic pattern without one unbroken run of pd_min_duration_s, or with the rate, regularity and width of a heartbeat, is shown for review and is not critical.",

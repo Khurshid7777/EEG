@@ -51,8 +51,8 @@ ictal_ml_routine_uncertain: true
 # increment 156 (D206), routine EEG only: periodic discharges are looked for as a shape that repeats, after the heartbeat is
 # removed. The thresholds (review, critical) are frozen in the model file. null = back to the detector above.
 periodic_routine_model: configs/models/periodic_shape_gbm_v2.json
-# increment 157: the same detector on long-term recordings, in pieces of 20 min. Set by the pre-registered decision.
-periodic_longterm: false
+# increment 157: the same detector on long-term recordings of adults, in pieces of 20 min (pre-registered check passed, D207).
+periodic_longterm: true
 periodic_longterm_min_age_years: 18.0       # not checked on children: the only open set with such recordings was out of reach
 # increment 154 (D204): on routine EEG a seizure candidate is critical ('seizure_candidate', red) from this mean model
 # probability; the others are shown right below as 'seizure_review' (yellow). Chosen by the owner: at 0.5 (D104) the

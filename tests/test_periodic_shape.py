@@ -232,3 +232,13 @@ def test_horizontal_eye_movements_are_not_discharges():
     assert shapes.eye_movement(field(F7=1.0, F8=-.8, FP1=.2, FP2=-.1)) and shapes.eye_movement(field(F7=.7, F8=-1.0))
     assert not shapes.eye_movement(field(F7=1.0, F8=-.3, T3=.8))                # a focus on the left with the usual far pole
     assert not shapes.eye_movement(field(F7=.9, F8=.9, FP1=1.0)) and not shapes.eye_movement(field(T3=1.0, F7=.8, F8=-.8))
+
+
+def test_places_of_a_long_recording_have_hours(configs, model):
+    from neurolens.critical.safety import _periodic_discharges
+
+    e = run(configs, model, add(background(180), train(1.2, 60, 100), 80, 90, "T3", .5))[0]
+    late = e.model_copy(update={"t_start": 8795.0, "t_end": 8811.0})
+    assert f"начало, мин:с: {int(e.t_start) // 60}:{int(e.t_start) % 60:02d})" in _periodic_discharges([e]).text.ru
+    text = _periodic_discharges([late]).text
+    assert "начало, ч:мин:с: 2:26:35)" in text.ru and "h:min:s: 2:26:35)" in text.en
