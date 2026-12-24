@@ -273,8 +273,8 @@ entries:
       ru: Разряды одной формы, повторяющиеся почти как метроном. Чаще встречаются у тяжёлых пациентов.
       uz: Deyarli metronomdek takrorlanadigan bir shakldagi razryadlar. Ko‘proq og‘ir bemorlarda uchraydi.
       en: "Discharges of the same shape that repeat almost like a metronome. Seen more often in severely ill patients."
-    reliability: failed
-    evidence: docs/increment155_report.md
+    reliability: not_checked
+    evidence: null
   lpds:
     title:
       ru: Повторяющиеся разряды с одной стороны
@@ -300,8 +300,8 @@ entries:
       ru: Периодические разряды только с одной стороны обычно говорят об остром поражении этой стороны и повышенном риске приступов.
       uz: Faqat bir tomondagi davriy razryadlar odatda shu tomonning o‘tkir shikastlanishi va xuruj xavfi yuqoriligini bildiradi.
       en: "Periodic discharges on one side only usually indicate acute injury on that side and a higher risk of seizures."
-    reliability: failed
-    evidence: docs/increment155_report.md
+    reliability: not_checked
+    evidence: null
   bipds:
     title:
       ru: Разряды с двух сторон, независимые
@@ -327,8 +327,8 @@ entries:
       ru: Два источника повторяющихся разрядов, по одному с каждой стороны, со своим ритмом.
       uz: Har tomonda bittadan, o‘z ritmiga ega ikki takrorlanuvchi razryad manbai.
       en: "Two sources of repeating discharges, one on each side, each with its own rhythm."
-    reliability: failed
-    evidence: docs/increment155_report.md
+    reliability: not_checked
+    evidence: null
   grda:
     title:
       ru: Ритмичные медленные волны с обеих сторон

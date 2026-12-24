@@ -1,0 +1,1870 @@
+{
+ "errors": [],
+ "without_19_channels": 0,
+ "normals:nmt/normal": {
+  "red": [
+   0.0176,
+   0.0099,
+   0.0289,
+   15,
+   850
+  ],
+  "any": [
+   0.0576,
+   0.0429,
+   0.0755,
+   49,
+   850
+  ],
+  "red_records": [
+   {
+    "id": 579,
+    "age": 27.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 316.6,
+      "t1": 355.8,
+      "hz": 1.3,
+      "red": true,
+      "score": 4.54
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 368.3,
+      "t1": 380.2,
+      "hz": 1.4,
+      "red": false,
+      "score": 3.6
+     }
+    ]
+   },
+   {
+    "id": 602,
+    "age": 43.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 417.2,
+      "t1": 430.7,
+      "hz": 2.2,
+      "red": true,
+      "score": 4.6
+     }
+    ]
+   },
+   {
+    "id": 1028,
+    "age": 36.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 312.4,
+      "t1": 324.1,
+      "hz": 0.6,
+      "red": false,
+      "score": 3.89
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 540.0,
+      "t1": 551.9,
+      "hz": 0.6,
+      "red": true,
+      "score": 5.27
+     }
+    ]
+   },
+   {
+    "id": 1278,
+    "age": 5.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 393.8,
+      "t1": 419.8,
+      "hz": 2.2,
+      "red": true,
+      "score": 4.88
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 532.3,
+      "t1": 543.9,
+      "hz": 2.2,
+      "red": false,
+      "score": 4.18
+     }
+    ]
+   },
+   {
+    "id": 1303,
+    "age": 15.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 960.2,
+      "t1": 975.5,
+      "hz": 2.4,
+      "red": true,
+      "score": 4.36
+     }
+    ]
+   },
+   {
+    "id": 1305,
+    "age": 35.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 268.5,
+      "t1": 278.3,
+      "hz": 1.1,
+      "red": true,
+      "score": 5.31
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 292.6,
+      "t1": 306.1,
+      "hz": 1.2,
+      "red": true,
+      "score": 4.42
+     }
+    ]
+   },
+   {
+    "id": 1492,
+    "age": 21.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 109.5,
+      "t1": 139.5,
+      "hz": 2.4,
+      "red": false,
+      "score": 3.94
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 252.1,
+      "t1": 262.3,
+      "hz": 2.5,
+      "red": true,
+      "score": 4.43
+     }
+    ]
+   },
+   {
+    "id": 1592,
+    "age": 25.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 207.1,
+      "t1": 242.0,
+      "hz": 0.7,
+      "red": true,
+      "score": 4.52
+     }
+    ]
+   },
+   {
+    "id": 1692,
+    "age": 0.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 181.0,
+      "t1": 191.4,
+      "hz": 1.3,
+      "red": false,
+      "score": 3.92
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 284.1,
+      "t1": 299.7,
+      "hz": 1.3,
+      "red": true,
+      "score": 4.36
+     }
+    ]
+   },
+   {
+    "id": 1698,
+    "age": 14.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 515.0,
+      "t1": 544.2,
+      "hz": 1.2,
+      "red": true,
+      "score": 6.25
+     }
+    ]
+   },
+   {
+    "id": 1767,
+    "age": 55.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 128.8,
+      "t1": 140.1,
+      "hz": 1.7,
+      "red": false,
+      "score": 3.24
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 452.8,
+      "t1": 471.6,
+      "hz": 1.9,
+      "red": true,
+      "score": 6.22
+     }
+    ]
+   },
+   {
+    "id": 1950,
+    "age": 3.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 374.7,
+      "t1": 385.2,
+      "hz": 1.5,
+      "red": true,
+      "score": 5.03
+     }
+    ]
+   },
+   {
+    "id": 2083,
+    "age": 35.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 198.0,
+      "t1": 211.7,
+      "hz": 0.5,
+      "red": false,
+      "score": 3.2
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 329.3,
+      "t1": 344.9,
+      "hz": 0.5,
+      "red": true,
+      "score": 4.64
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 383.8,
+      "t1": 399.5,
+      "hz": 0.5,
+      "red": false,
+      "score": 3.61
+     }
+    ]
+   },
+   {
+    "id": 2337,
+    "age": 28.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 492.1,
+      "t1": 506.5,
+      "hz": 1.4,
+      "red": true,
+      "score": 4.25
+     }
+    ]
+   },
+   {
+    "id": 2354,
+    "age": 10.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 202.9,
+      "t1": 215.4,
+      "hz": 1.5,
+      "red": true,
+      "score": 4.76
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 436.4,
+      "t1": 454.4,
+      "hz": 1.5,
+      "red": true,
+      "score": 5.88
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 473.1,
+      "t1": 510.3,
+      "hz": 1.4,
+      "red": false,
+      "score": 4.01
+     }
+    ]
+   }
+  ]
+ },
+ "rehearsal:rehearsal/abnormal": {
+  "red": [
+   0.0833,
+   0.0312,
+   0.1726,
+   6,
+   72
+  ],
+  "any": [
+   0.2222,
+   0.1327,
+   0.3356,
+   16,
+   72
+  ],
+  "red_records": [
+   {
+    "id": 866,
+    "age": 14.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 440.5,
+      "t1": 460.6,
+      "hz": 2.5,
+      "red": true,
+      "score": 5.09
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 544.1,
+      "t1": 553.7,
+      "hz": 2.6,
+      "red": false,
+      "score": 4.19
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 1501.1,
+      "t1": 1511.5,
+      "hz": 2.6,
+      "red": false,
+      "score": 3.67
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 1528.6,
+      "t1": 1538.8,
+      "hz": 2.2,
+      "red": false,
+      "score": 4.18
+     }
+    ]
+   },
+   {
+    "id": 1333,
+    "age": 10.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 36.3,
+      "t1": 58.6,
+      "hz": 0.8,
+      "red": false,
+      "score": 4.06
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 128.8,
+      "t1": 141.4,
+      "hz": 1.1,
+      "red": false,
+      "score": 4.02
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 160.8,
+      "t1": 183.7,
+      "hz": 1.1,
+      "red": false,
+      "score": 4.13
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 258.0,
+      "t1": 275.3,
+      "hz": 0.7,
+      "red": false,
+      "score": 4.03
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 422.8,
+      "t1": 434.9,
+      "hz": 0.9,
+      "red": false,
+      "score": 3.3
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 465.8,
+      "t1": 478.7,
+      "hz": 0.9,
+      "red": false,
+      "score": 3.69
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 515.0,
+      "t1": 525.5,
+      "hz": 0.8,
+      "red": false,
+      "score": 3.54
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 887.6,
+      "t1": 898.9,
+      "hz": 1.0,
+      "red": true,
+      "score": 4.81
+     }
+    ]
+   },
+   {
+    "id": 283,
+    "age": 6.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 648.3,
+      "t1": 669.4,
+      "hz": 1.0,
+      "red": true,
+      "score": 4.22
+     }
+    ]
+   },
+   {
+    "id": 573,
+    "age": 75.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 41.0,
+      "t1": 79.6,
+      "hz": 1.8,
+      "red": false,
+      "score": 3.6
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 264.1,
+      "t1": 395.5,
+      "hz": 2.1,
+      "red": true,
+      "score": 7.21
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 454.2,
+      "t1": 486.8,
+      "hz": 1.8,
+      "red": true,
+      "score": 5.59
+     }
+    ]
+   },
+   {
+    "id": 1616,
+    "age": 13.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 616.3,
+      "t1": 628.8,
+      "hz": 2.6,
+      "red": true,
+      "score": 5.61
+     }
+    ]
+   },
+   {
+    "id": 2249,
+    "age": 17.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 25.5,
+      "t1": 38.9,
+      "hz": 1.0,
+      "red": true,
+      "score": 4.25
+     }
+    ]
+   }
+  ]
+ },
+ "rehearsal:rehearsal/normal": {
+  "red": [
+   0.0175,
+   0.0048,
+   0.0443,
+   4,
+   228
+  ],
+  "any": [
+   0.0833,
+   0.0509,
+   0.1271,
+   19,
+   228
+  ],
+  "red_records": [
+   {
+    "id": 1264,
+    "age": 10.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 115.6,
+      "t1": 151.7,
+      "hz": 1.4,
+      "red": true,
+      "score": 4.93
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 164.3,
+      "t1": 174.4,
+      "hz": 1.4,
+      "red": false,
+      "score": 3.63
+     }
+    ]
+   },
+   {
+    "id": 2005,
+    "age": 21.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 1676.8,
+      "t1": 1710.9,
+      "hz": 1.0,
+      "red": true,
+      "score": 4.68
+     }
+    ]
+   },
+   {
+    "id": 1087,
+    "age": 65.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 80.7,
+      "t1": 115.1,
+      "hz": 1.2,
+      "red": true,
+      "score": 4.33
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 152.9,
+      "t1": 171.2,
+      "hz": 1.1,
+      "red": false,
+      "score": 4.09
+     }
+    ]
+   },
+   {
+    "id": 1062,
+    "age": 70.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 53.4,
+      "t1": 63.2,
+      "hz": 1.8,
+      "red": true,
+      "score": 5.03
+     }
+    ]
+   }
+  ]
+ },
+ "others:ds003775/C": {
+  "red": [
+   0.0,
+   0.0,
+   0.0327,
+   0,
+   111
+  ],
+  "any": [
+   0.018,
+   0.0022,
+   0.0636,
+   2,
+   111
+  ],
+  "red_records": []
+ },
+ "others:ds004504/A": {
+  "red": [
+   0.0,
+   0.0,
+   0.0974,
+   0,
+   36
+  ],
+  "any": [
+   0.0,
+   0.0,
+   0.0974,
+   0,
+   36
+  ],
+  "red_records": []
+ },
+ "others:ds004504/C": {
+  "red": [
+   0.0,
+   0.0,
+   0.1194,
+   0,
+   29
+  ],
+  "any": [
+   0.0,
+   0.0,
+   0.1194,
+   0,
+   29
+  ],
+  "red_records": []
+ },
+ "others:ds004504/F": {
+  "red": [
+   0.0,
+   0.0,
+   0.1482,
+   0,
+   23
+  ],
+  "any": [
+   0.0,
+   0.0,
+   0.1482,
+   0,
+   23
+  ],
+  "red_records": []
+ },
+ "abnormal:nmt/abnormal": {
+  "red": [
+   0.0615,
+   0.038,
+   0.0934,
+   20,
+   325
+  ],
+  "any": [
+   0.1662,
+   0.1274,
+   0.2112,
+   54,
+   325
+  ],
+  "red_records": [
+   {
+    "id": 71,
+    "age": 7.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 304.3,
+      "t1": 326.0,
+      "hz": 2.5,
+      "red": true,
+      "score": 4.69
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 368.4,
+      "t1": 383.8,
+      "hz": 2.4,
+      "red": false,
+      "score": 4.05
+     }
+    ]
+   },
+   {
+    "id": 88,
+    "age": 40.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 415.2,
+      "t1": 427.2,
+      "hz": 2.3,
+      "red": true,
+      "score": 5.1
+     }
+    ]
+   },
+   {
+    "id": 90,
+    "age": 6.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 8.1,
+      "t1": 21.9,
+      "hz": 2.5,
+      "red": true,
+      "score": 6.07
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 44.2,
+      "t1": 53.9,
+      "hz": 2.5,
+      "red": true,
+      "score": 5.74
+     }
+    ]
+   },
+   {
+    "id": 151,
+    "age": 7.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 440.7,
+      "t1": 451.3,
+      "hz": 2.5,
+      "red": true,
+      "score": 4.89
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 1019.3,
+      "t1": 1030.3,
+      "hz": 2.5,
+      "red": false,
+      "score": 3.47
+     }
+    ]
+   },
+   {
+    "id": 224,
+    "age": 59.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 661.6,
+      "t1": 671.4,
+      "hz": 1.7,
+      "red": true,
+      "score": 4.6
+     }
+    ]
+   },
+   {
+    "id": 332,
+    "age": 4.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 77.0,
+      "t1": 106.9,
+      "hz": 1.2,
+      "red": true,
+      "score": 4.25
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 132.6,
+      "t1": 150.3,
+      "hz": 1.0,
+      "red": false,
+      "score": 3.73
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 180.5,
+      "t1": 206.2,
+      "hz": 0.9,
+      "red": true,
+      "score": 4.35
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 368.7,
+      "t1": 378.7,
+      "hz": 0.9,
+      "red": false,
+      "score": 3.29
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 468.2,
+      "t1": 480.5,
+      "hz": 1.1,
+      "red": true,
+      "score": 4.23
+     }
+    ]
+   },
+   {
+    "id": 871,
+    "age": 30.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 324.3,
+      "t1": 346.1,
+      "hz": 2.6,
+      "red": true,
+      "score": 4.86
+     }
+    ]
+   },
+   {
+    "id": 1099,
+    "age": 23.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 120.2,
+      "t1": 135.6,
+      "hz": 1.8,
+      "red": true,
+      "score": 5.91
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 285.4,
+      "t1": 295.4,
+      "hz": 2.0,
+      "red": true,
+      "score": 6.38
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 408.2,
+      "t1": 431.5,
+      "hz": 2.0,
+      "red": true,
+      "score": 6.8
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 472.6,
+      "t1": 487.7,
+      "hz": 2.2,
+      "red": true,
+      "score": 4.64
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 540.2,
+      "t1": 555.8,
+      "hz": 1.9,
+      "red": true,
+      "score": 5.79
+     }
+    ]
+   },
+   {
+    "id": 1127,
+    "age": 10.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 32.5,
+      "t1": 53.4,
+      "hz": 0.9,
+      "red": true,
+      "score": 4.25
+     }
+    ]
+   },
+   {
+    "id": 1160,
+    "age": 10.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 310.5,
+      "t1": 391.4,
+      "hz": 2.4,
+      "red": true,
+      "score": 5.68
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 401.9,
+      "t1": 435.0,
+      "hz": 2.3,
+      "red": false,
+      "score": 4.18
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 479.9,
+      "t1": 491.7,
+      "hz": 2.5,
+      "red": false,
+      "score": 3.98
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 505.3,
+      "t1": 547.7,
+      "hz": 2.4,
+      "red": false,
+      "score": 4.06
+     }
+    ]
+   },
+   {
+    "id": 1399,
+    "age": 6.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 252.4,
+      "t1": 267.6,
+      "hz": 2.2,
+      "red": false,
+      "score": 3.56
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 345.5,
+      "t1": 358.6,
+      "hz": 2.2,
+      "red": true,
+      "score": 4.4
+     }
+    ]
+   },
+   {
+    "id": 1497,
+    "age": 15.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 248.4,
+      "t1": 267.8,
+      "hz": 2.4,
+      "red": true,
+      "score": 4.9
+     }
+    ]
+   },
+   {
+    "id": 1882,
+    "age": 7.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 111.7,
+      "t1": 123.6,
+      "hz": 1.2,
+      "red": false,
+      "score": 3.41
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 176.4,
+      "t1": 190.8,
+      "hz": 2.6,
+      "red": true,
+      "score": 5.6
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 278.8,
+      "t1": 307.1,
+      "hz": 1.3,
+      "red": false,
+      "score": 3.99
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 356.8,
+      "t1": 368.5,
+      "hz": 1.0,
+      "red": false,
+      "score": 3.21
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 408.7,
+      "t1": 454.4,
+      "hz": 2.5,
+      "red": true,
+      "score": 4.73
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 512.6,
+      "t1": 527.8,
+      "hz": 1.4,
+      "red": false,
+      "score": 3.89
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 541.7,
+      "t1": 555.4,
+      "hz": 1.3,
+      "red": false,
+      "score": 3.69
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 573.3,
+      "t1": 591.3,
+      "hz": 1.1,
+      "red": false,
+      "score": 3.82
+     }
+    ]
+   },
+   {
+    "id": 2008,
+    "age": 21.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 597.4,
+      "t1": 614.3,
+      "hz": 1.4,
+      "red": false,
+      "score": 4.17
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 984.4,
+      "t1": 1001.9,
+      "hz": 2.5,
+      "red": true,
+      "score": 4.61
+     }
+    ]
+   },
+   {
+    "id": 2057,
+    "age": 9.0,
+    "events": [
+     {
+      "code": "bipds",
+      "side": "bilateral_independent",
+      "t0": 185.7,
+      "t1": 208.5,
+      "hz": 1.3,
+      "red": true,
+      "score": 4.97
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 457.8,
+      "t1": 499.8,
+      "hz": 2.3,
+      "red": true,
+      "score": 4.88
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 513.5,
+      "t1": 524.7,
+      "hz": 1.0,
+      "red": false,
+      "score": 3.71
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 548.3,
+      "t1": 571.8,
+      "hz": 0.8,
+      "red": true,
+      "score": 4.33
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 607.4,
+      "t1": 618.7,
+      "hz": 1.0,
+      "red": true,
+      "score": 4.8
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 635.6,
+      "t1": 660.5,
+      "hz": 1.3,
+      "red": true,
+      "score": 4.39
+     }
+    ]
+   },
+   {
+    "id": 2136,
+    "age": 20.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 446.6,
+      "t1": 471.5,
+      "hz": 1.5,
+      "red": true,
+      "score": 4.2
+     }
+    ]
+   },
+   {
+    "id": 2201,
+    "age": 4.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 156.7,
+      "t1": 201.9,
+      "hz": 2.0,
+      "red": true,
+      "score": 5.68
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 224.2,
+      "t1": 270.6,
+      "hz": 2.0,
+      "red": true,
+      "score": 5.24
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 303.4,
+      "t1": 351.9,
+      "hz": 2.0,
+      "red": true,
+      "score": 4.9
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 404.6,
+      "t1": 539.7,
+      "hz": 2.0,
+      "red": true,
+      "score": 5.68
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 563.9,
+      "t1": 591.2,
+      "hz": 2.0,
+      "red": true,
+      "score": 5.94
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 601.3,
+      "t1": 627.5,
+      "hz": 2.0,
+      "red": true,
+      "score": 5.05
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 664.6,
+      "t1": 788.5,
+      "hz": 2.0,
+      "red": true,
+      "score": 5.48
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 808.6,
+      "t1": 850.9,
+      "hz": 2.0,
+      "red": true,
+      "score": 4.91
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 864.9,
+      "t1": 883.3,
+      "hz": 2.0,
+      "red": true,
+      "score": 5.11
+     }
+    ]
+   },
+   {
+    "id": 2312,
+    "age": 10.0,
+    "events": [
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 52.5,
+      "t1": 79.8,
+      "hz": 1.5,
+      "red": true,
+      "score": 4.76
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 380.7,
+      "t1": 395.5,
+      "hz": 1.4,
+      "red": false,
+      "score": 3.21
+     },
+     {
+      "code": "lpds",
+      "side": "right",
+      "t0": 1012.9,
+      "t1": 1023.8,
+      "hz": 1.6,
+      "red": false,
+      "score": 3.88
+     }
+    ]
+   },
+   {
+    "id": 2387,
+    "age": 4.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 4.7,
+      "t1": 59.3,
+      "hz": 1.6,
+      "red": false,
+      "score": 4.09
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 93.9,
+      "t1": 121.6,
+      "hz": 1.6,
+      "red": true,
+      "score": 4.75
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 133.2,
+      "t1": 183.9,
+      "hz": 1.7,
+      "red": false,
+      "score": 4.01
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 196.4,
+      "t1": 283.6,
+      "hz": 1.6,
+      "red": true,
+      "score": 5.06
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 364.2,
+      "t1": 373.8,
+      "hz": 1.9,
+      "red": false,
+      "score": 4.07
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 440.3,
+      "t1": 452.4,
+      "hz": 1.9,
+      "red": false,
+      "score": 3.49
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 488.7,
+      "t1": 503.8,
+      "hz": 1.9,
+      "red": false,
+      "score": 3.91
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 533.3,
+      "t1": 546.1,
+      "hz": 1.9,
+      "red": false,
+      "score": 3.73
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 572.8,
+      "t1": 591.1,
+      "hz": 1.8,
+      "red": true,
+      "score": 4.65
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 604.5,
+      "t1": 659.3,
+      "hz": 1.8,
+      "red": true,
+      "score": 4.45
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 688.3,
+      "t1": 704.9,
+      "hz": 1.8,
+      "red": true,
+      "score": 4.72
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 736.3,
+      "t1": 759.8,
+      "hz": 1.8,
+      "red": false,
+      "score": 4.08
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 880.8,
+      "t1": 1003.7,
+      "hz": 1.8,
+      "red": true,
+      "score": 5.05
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 1016.3,
+      "t1": 1039.8,
+      "hz": 1.8,
+      "red": false,
+      "score": 3.76
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 1068.7,
+      "t1": 1187.6,
+      "hz": 1.8,
+      "red": true,
+      "score": 5.09
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 1212.1,
+      "t1": 1259.7,
+      "hz": 1.8,
+      "red": true,
+      "score": 4.57
+     }
+    ]
+   },
+   {
+    "id": 2417,
+    "age": 10.0,
+    "events": [
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 351.1,
+      "t1": 385.2,
+      "hz": 1.7,
+      "red": true,
+      "score": 4.52
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 525.8,
+      "t1": 539.7,
+      "hz": 1.2,
+      "red": false,
+      "score": 3.62
+     },
+     {
+      "code": "lpds",
+      "side": "left",
+      "t0": 697.4,
+      "t1": 725.8,
+      "hz": 0.9,
+      "red": false,
+      "score": 3.84
+     },
+     {
+      "code": "bipds",
+      "side": "bilateral_independent",
+      "t0": 736.4,
+      "t1": 863.7,
+      "hz": 1.1,
+      "red": true,
+      "score": 4.89
+     },
+     {
+      "code": "gpds",
+      "side": "generalized",
+      "t0": 993.1,
+      "t1": 1003.8,
+      "hz": 1.7,
+      "red": false,
+      "score": 3.75
+     }
+    ]
+   }
+  ]
+ },
+ "imitation": {
+  "real_visible": {
+   "red": [
+    0.553,
+    0.434,
+    0.667,
+    126,
+    228
+   ],
+   "any": [
+    0.715,
+    0.604,
+    0.811,
+    163,
+    228
+   ],
+   "first_detector": [
+    0.11,
+    0.062,
+    0.174,
+    25,
+    228
+   ]
+  },
+  "real_visible_17s": {
+   "red": [
+    0.592,
+    0.452,
+    0.724,
+    93,
+    157
+   ],
+   "any": [
+    0.752,
+    0.63,
+    0.857,
+    118,
+    157
+   ],
+   "first_detector": [
+    0.127,
+    0.058,
+    0.217,
+    20,
+    157
+   ]
+  },
+  "real_faint": {
+   "red": [
+    0.132,
+    0.068,
+    0.225,
+    29,
+    219
+   ],
+   "any": [
+    0.192,
+    0.111,
+    0.302,
+    42,
+    219
+   ],
+   "first_detector": [
+    0.037,
+    0.015,
+    0.058,
+    8,
+    219
+   ]
+  },
+  "drawn_visible": {
+   "red": [
+    0.865,
+    0.787,
+    0.939,
+    64,
+    74
+   ],
+   "any": [
+    0.892,
+    0.831,
+    0.955,
+    66,
+    74
+   ],
+   "first_detector": [
+    0.0,
+    0.0,
+    0.0,
+    0,
+    74
+   ]
+  },
+  "drawn_faint": {
+   "red": [
+    0.375,
+    0.231,
+    0.52,
+    27,
+    72
+   ],
+   "any": [
+    0.431,
+    0.284,
+    0.574,
+    31,
+    72
+   ],
+   "first_detector": [
+    0.0,
+    0.0,
+    0.0,
+    0,
+    72
+   ]
+  },
+  "control": {
+   "red": [
+    0.007,
+    0.0,
+    0.021,
+    1,
+    151
+   ],
+   "any": [
+    0.026,
+    0.0,
+    0.055,
+    4,
+    151
+   ],
+   "first_detector": [
+    0.0,
+    0.0,
+    0.0,
+    0,
+    151
+   ]
+  },
+  "real_visible_by_patient": {
+   "23": [
+    3,
+    7,
+    12
+   ],
+   "26": [
+    2,
+    5,
+    17
+   ],
+   "31": [
+    16,
+    20,
+    24
+   ],
+   "33": [
+    4,
+    7,
+    7
+   ],
+   "35": [
+    6,
+    9,
+    11
+   ],
+   "40": [
+    8,
+    12,
+    16
+   ],
+   "42": [
+    8,
+    9,
+    11
+   ],
+   "48": [
+    3,
+    8,
+    14
+   ],
+   "51": [
+    15,
+    16,
+    18
+   ],
+   "53": [
+    5,
+    7,
+    11
+   ],
+   "55": [
+    13,
+    14,
+    20
+   ],
+   "58": [
+    10,
+    12,
+    16
+   ],
+   "61": [
+    3,
+    3,
+    5
+   ],
+   "63": [
+    9,
+    10,
+    10
+   ],
+   "65": [
+    0,
+    0,
+    9
+   ],
+   "67": [
+    9,
+    10,
+    13
+   ],
+   "70": [
+    12,
+    14,
+    14
+   ]
+  },
+  "real_visible_by_rate": {
+   "0.4-0.8": [
+    0.672,
+    0.554,
+    0.786,
+    41,
+    61
+   ],
+   "0.8-1.5": [
+    0.8,
+    0.671,
+    0.891,
+    72,
+    90
+   ],
+   "1.5-2.6": [
+    0.649,
+    0.493,
+    0.769,
+    50,
+    77
+   ]
+  },
+  "rate_within_20pct": {
+   "real": [
+    0.9415,
+    0.9,
+    0.9694,
+    193,
+    205
+   ],
+   "synth": [
+    0.9691,
+    0.9123,
+    0.9936,
+    94,
+    97
+   ]
+  },
+  "side_drawn": {
+   "0.45": [
+    0.95,
+    0.7513,
+    0.9987,
+    19,
+    20
+   ],
+   "0.7": [
+    1.0,
+    0.8677,
+    1.0,
+    26,
+    26
+   ],
+   "1.2": [
+    0.7742,
+    0.589,
+    0.9041,
+    24,
+    31
+   ],
+   "1.3": [
+    1.0,
+    0.8316,
+    1.0,
+    20,
+    20
+   ]
+  }
+ },
+ "decision": {
+  "H1_red_normals": true,
+  "H1b_red_new_normals": true,
+  "H2_any_normals": true,
+  "H3_other_centres": true,
+  "H4_real_red": true,
+  "H5_real_any": true,
+  "H6_control": true,
+  "H7_rate_and_side": true,
+  "H8_conclusions": true
+ },
+ "conclusions_on_rehearsal": {
+  "records": 24,
+  "score": 24,
+  "summary": 24,
+  "verdict": 24
+ }
+}

@@ -175,3 +175,18 @@ def test_pipeline_routine_only_and_the_conclusion_keeps_its_input(configs):
     assert (new.result_json["record_score"] or {}).get("probability") == (old.result_json["record_score"] or {}).get("probability")
     long_term = analysed(configs, data, setting="long_term")
     assert all(e.metadata.get("detector") is None for e in pds(long_term))
+
+
+def test_training_refuses_features_with_a_different_rounding():
+    """The leak of v1: one source stored with five digits. Trees tell the source by the last digits, and cross-validation looks too good."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from train_periodic_shape import last_digits
+
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(200, len(shapes.FEATURES)))
+    full = [{"chains": [{"x": list(v)} for v in x]}]
+    rounded = [{"chains": [{"x": [round(float(q), 5) for q in v]} for v in x]}]
+    assert last_digits(full) < .01 < .99 < last_digits(rounded)
