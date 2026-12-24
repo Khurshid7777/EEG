@@ -103,6 +103,12 @@ class Thresholds(BaseModel):
     pd_mimic_uncertain: bool = Field(
         default=True, description="Mark periodic patterns matching an ECG/ocular mimic as "
                                   "artifact hypotheses (increment 18; switched by its decision).")
+    periodic_routine_doubt: bool = Field(
+        default=True, description="Increment 155: on routine EEG a periodic pattern without one unbroken run of "
+                                  "pd_min_duration_s, or with the rate, regularity and width of a heartbeat, is shown "
+                                  "for review and is not critical.")
+    pd_ecg_width_ms_max: float = Field(
+        default=50.0, gt=0, description="Heartbeat in the EEG: width of the average discharge at half height, not above this.")
     pd_ecg_freq_hz: tuple[float, float] = Field(
         default=(0.75, 2.0), description="Cardiac rate range (45-120 /min) for the ECG-mimic check.")
     pd_ecg_isi_cv_max: float = Field(

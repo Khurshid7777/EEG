@@ -79,13 +79,15 @@ def alarm_samples():
         DetectionResult(events=[ev("ictal_rhythm", "ictal", 900)]),
         DetectionResult(events=[ev("ictal_ml", "ictal", 900, metadata={"status_intervals": []})]),
         DetectionResult(events=[ev("ictal_ml", "ictal", 40, metadata={"review_candidate": "routine_eeg_unvalidated"})]),
+        *(DetectionResult(events=[ev("lpds", "periodic", 60, acns=AcnsModifiers(frequency_hz=1.2, iic=True),
+                                     metadata={"periodic_doubt": d, "longest_run_s": 3.0})]) for d in ("heartbeat", "brief")),
         DetectionResult(events=[ev("ictal_rhythm", "ictal", 40)],
                         seizure_burden=SeizureBurden(n_seizures=3, seizure_fraction=0.2, seizures_per_hour=9.0)),
     ]
     found = {}
     for d in cases:
         for f in scan_critical_findings(d) + scan_review_findings(d, 0.8):
-            found.setdefault(f.code, f)
+            found.setdefault((f.code, f.text.ru) if f.code == "periodic_review" else f.code, f)
     return list(found.values())
 
 

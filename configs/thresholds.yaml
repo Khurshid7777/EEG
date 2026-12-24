@@ -41,6 +41,10 @@ pd_ecg_freq_hz_by_age:             # [age below (years), lo Hz, hi Hz]
   - [4, 1.15, 2.4]                 # 70-142 /min
   - [8, 1.0, 2.2]                  # 59-131 /min
 pd_ecg_isi_cv_max: 0.10
+# increment 155 (D205), routine EEG only: a periodic pattern is not critical (yellow 'periodic_review' instead) when no
+# unbroken run lasts pd_min_duration_s, or when an ECG mimic also has the width of a QRS complex.
+periodic_routine_doubt: true
+pd_ecg_width_ms_max: 50.0
 # increment 20: the learned seizure detector was validated on long-term monitoring only; on
 # routine-length EEG its events are candidates for review. Set by prereg20.apply_decision.
 ictal_ml_routine_uncertain: true

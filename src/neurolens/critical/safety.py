@@ -37,11 +37,13 @@ def _places(events: list[Event]) -> str:
 
 
 def scan_review_findings(detection: DetectionResult, candidate_min_probability: float | None = None) -> list[CriticalFinding]:
-    """Increment 154: seizure candidates below the critical probability. Not critical, but always shown next to the
-    critical findings: most real seizures of the test sets fall here."""
+    """Not critical, but always shown next to the critical findings. Increment 154: seizure candidates below the critical
+    probability (most real seizures of the test sets fall here). Increment 155: doubtful periodic patterns."""
+    out = [_periodic_review(e) for e in detection.events
+           if e.metadata.get("periodic_doubt") and e.acns and e.acns.iic]
     weak = _split_candidates(detection, candidate_min_probability)[1]
     if not weak:
-        return []
+        return _merge_by_code(out)
     places, n = _places(weak), len(weak)
     return [CriticalFinding(
         code="seizure_review",
@@ -54,7 +56,27 @@ def scan_review_findings(detection: DetectionResult, candidate_min_probability: 
                 "wrong on routine EEG: most normal recordings also get such a mark. But “not critical” does not mean “no seizure”."),
         ),
         grounding_refs=sorted({e.code for e in weak}),
-    )]
+    )] + _merge_by_code(out)
+
+
+def _periodic_review(e: Event) -> CriticalFinding:
+    if e.metadata["periodic_doubt"] == "heartbeat":
+        f = e.acns.frequency_hz
+        text = Bilingual(
+            ru=f"Ритмичные узкие волны, {f} в секунду: похоже на удары сердца, а не на периодические разряды. Сверьте с ЭКГ.",
+            uz=(f"Ritmik tor to‘lqinlar, sekundiga {f}: davriy razryadlarga emas, yurak urishiga o‘xshaydi. "
+                "EKG bilan solishtiring."),
+            en=f"Rhythmic narrow waves, {f} per second: they look like heartbeats, not periodic discharges. Compare with the ECG.")
+    else:
+        s = f"{e.metadata['longest_run_s']:.0f}"
+        text = Bilingual(
+            ru=(f"Короткие серии острых волн, самая длинная {s} с. Для периодических разрядов нужно 10 с подряд; "
+                "проверьте, не продолжаются ли они."),
+            uz=(f"O‘tkir to‘lqinlarning qisqa seriyalari, eng uzuni {s} s. Davriy razryadlar uchun ketma-ket 10 s kerak; "
+                "ular davom etmayaptimi, tekshiring."),
+            en=(f"Short runs of sharp waves, the longest {s} s. Periodic discharges need 10 s without a break; "
+                "check whether the runs go on."))
+    return CriticalFinding(code="periodic_review", text=text, grounding_refs=[e.code])
 
 
 def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
@@ -195,7 +217,7 @@ def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
             if plus:
                 modifiers.append(plus)
             mod_str = f" ({'; '.join(modifiers)})" if modifiers else ""
-            if not iic:
+            if not iic or ev.metadata.get("periodic_doubt"):      # increment 155: see scan_review_findings
                 continue
             findings.append(
                 CriticalFinding(

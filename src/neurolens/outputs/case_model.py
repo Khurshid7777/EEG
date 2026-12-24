@@ -153,8 +153,9 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
              "reliability": entry["reliability"] if entry else "not_checked",
              "urgent": best.get("group") in NEVER_MINOR, **_places(es)}
         f["times"] = [] if f["whole_record"] else _thin(sorted(float(e.get("t_start") or 0) for e in es))
-        f["focal_evidence"] = f["reliability"] != "failed" and (f["conf_best"] >= MINOR_CONF or code in PERIODIC_CODES)
-        weak = code == "wicket" or (f["conf_best"] < MINOR_CONF and best.get("group") not in NEVER_MINOR)
+        doubtful = all((e.get("metadata") or {}).get("periodic_doubt") for e in es)       # a heartbeat is no urgent finding (D205)
+        f["focal_evidence"] = f["reliability"] != "failed" and not doubtful and (f["conf_best"] >= MINOR_CONF or code in PERIODIC_CODES)
+        weak = doubtful or code == "wicket" or (f["conf_best"] < MINOR_CONF and best.get("group") not in NEVER_MINOR)
         case["minor" if weak else "findings"].append(f)
     case["findings"].sort(key=lambda f: (f["reliability"] == "failed", not f["urgent"], -f["conf_best"]))
     if not case["findings"]:

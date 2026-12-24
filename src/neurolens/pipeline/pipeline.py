@@ -77,6 +77,26 @@ def mark_routine_ictal_candidates(detection, duration_s: float, patient, thr,
     return n
 
 
+def mark_routine_periodic_doubt(detection, duration_s: float, patient, thr, setting: str | None = None) -> int:
+    """Increment 155: the 'periodic discharges' of normal routine EEGs were heartbeats, or runs of a few seconds from
+    different minutes reported as one long pattern (ACNS: at least 10 s). Such events stay in the report with the reason
+    in ``periodic_doubt``; they are not critical and not urgent. What the conclusion is based on does not change."""
+    if (not thr.periodic_routine_doubt or patient.postmenstrual_age_weeks is not None
+            or not is_routine_recording(duration_s, thr, setting)):
+        return 0
+    n = 0
+    for e in detection.events:
+        run, width = e.metadata.get("longest_run_s"), e.metadata.get("discharge_width_ms")
+        if e.code not in ("lpds", "bipds", "gpds") or run is None:
+            continue
+        if e.metadata.get("artifact_hypothesis") == "ecg" and width is not None and width <= thr.pd_ecg_width_ms_max:
+            e.metadata["periodic_doubt"] = "heartbeat"
+        elif run < thr.pd_min_duration_s:
+            e.metadata["periodic_doubt"] = "brief"
+        n += "periodic_doubt" in e.metadata
+    return n
+
+
 def _rule_findings(imp) -> tuple[str, str, str | None]:
     """Rule-based impression text without its own "conclusion" heading, so that the final
     text carries exactly one conclusion (increment 151)."""
@@ -486,6 +506,9 @@ class Pipeline:
             calibrator.apply_to_detection(detection)
         mark_routine_ictal_candidates(detection, features.duration_s, analysis.patient, cfg.thresholds,
                                       setting=analysis.context.recording_setting)
+
+        mark_routine_periodic_doubt(detection, features.duration_s, analysis.patient, cfg.thresholds,
+                                    setting=analysis.context.recording_setting)
 
         # --- Layer 5: causal reasoning ---
         graph = build_causal_graph(

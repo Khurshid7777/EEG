@@ -109,6 +109,7 @@ class PeriodicPatternDetector(Detector):
                 for c in members:
                     counts[c] = counts.get(c, 0) + 1
             run["channels"] = sorted(c for c, k in counts.items() if k >= 0.5 * len(in_run))
+            run["times"] = [d[0] for d in in_run]
             return run
 
         # ear/mastoid electrodes are reference sites (and carry the ECG field most
@@ -191,6 +192,10 @@ class PeriodicPatternDetector(Detector):
                 and has_field([c for c in chans if _side(c) != "left"])):
             mimic = "no_field"
 
+        # Increment 155: t_start..t_end above spans every run, and the runs may be minutes apart
+        longest = max(periodic.values(), key=lambda r: r["t1"] - r["t0"])
+        width = _discharge_width_ms(data[[names.index(c) for c in eeg]], fs, longest["times"])
+
         ru, uz = self.labels(code)
         return [
             Event(
@@ -219,6 +224,7 @@ class PeriodicPatternDetector(Detector):
                                   channels=[dominant]),
                 ],
                 metadata={"prevalence": prevalence, "iic": iic, "dominant_channel": dominant,
+                          "longest_run_s": round(float(longest["t1"] - longest["t0"]), 1), "discharge_width_ms": width,
                           **({"artifact_hypothesis": mimic} if mimic else {})},
             )
         ]
@@ -350,6 +356,37 @@ def _discharge_times(x: np.ndarray, fs: float, z_thr: float = 6.0, min_dist_s: f
 
 
 PD_LOCK_S = 0.05
+
+
+def _discharge_width_ms(x: np.ndarray, fs: float, times, half_s: float = 0.2) -> float | None:
+    """Width of the average discharge at half height, from the spread over the scalp (channels, samples).
+    A heartbeat seen in the EEG is a QRS complex, 25-45 ms wide here; sharp waves are wider."""
+    x = x - x.mean(axis=0)
+    spread = x.std(axis=0)
+    h, lock = int(half_s * fs), int(PD_LOCK_S * fs)
+    cut = []
+    for t in times:
+        i = int(round(t * fs))
+        if i - h - lock < 0 or i + h + lock + 1 > x.shape[1]:
+            continue
+        i += int(np.argmax(spread[i - lock:i + lock + 1])) - lock
+        cut.append(x[:, i - h:i + h + 1])
+    if len(cut) < 4:
+        return None
+    g = np.mean(cut, axis=0).std(axis=0)
+    p = h - lock + int(np.argmax(g[h - lock:h + lock + 1]))
+    if g[p] <= np.median(g):
+        return None                      # the discharges do not add up to one shape
+    level = (g[p] + np.median(g)) / 2
+    a = b = p
+    while a > 0 and g[a - 1] > level:
+        a -= 1
+    while b < g.size - 1 and g[b + 1] > level:
+        b += 1
+
+    def cross(i, j):                     # where the line between samples i (above) and j (below) meets the level
+        return i + (j - i) * (g[i] - level) / (g[i] - g[j]) if 0 <= j < g.size and g[i] != g[j] else i
+    return round(float((cross(b, b + 1) - cross(a, a - 1)) / fs * 1000), 1)
 
 
 def _consensus_discharges(times_by_ch: dict[str, np.ndarray], lock_s: float = PD_LOCK_S,

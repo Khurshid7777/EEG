@@ -198,6 +198,10 @@ class DeterministicProvider(LLMProvider):
             cand = bool((e.get("metadata") or {}).get("review_candidate"))
             pre_ru = "Кандидат (не подтверждён, модель не проверена на рутинной ЭЭГ): " if cand else ""
             pre_uz = "Nomzod (tasdiqlanmagan, model rutin EEGda tekshirilmagan): " if cand else ""
+            doubt = (e.get("metadata") or {}).get("periodic_doubt")          # increment 155
+            if doubt:
+                pre_ru = ("Скорее удары сердца, чем " if doubt == "heartbeat" else "Только короткие серии (меньше 10 с), не ") + "паттерн: "
+                pre_uz = ("Naqshdan ko‘ra yurak urishiga o‘xshaydi: " if doubt == "heartbeat" else "Faqat qisqa seriyalar (10 s dan kam), naqsh emas: ")
             sections.append(
                 ReportSection(
                     key="ictal_acns",
