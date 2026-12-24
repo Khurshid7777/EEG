@@ -23,6 +23,7 @@ XY = {"FP1": (-.3, .95), "FP2": (.3, .95), "F7": (-.8, .6), "F3": (-.4, .5), "FZ
       "T3": (-1, 0), "C3": (-.5, 0), "CZ": (0, 0), "C4": (.5, 0), "T4": (1, 0), "T5": (-.8, -.6), "P3": (-.4, -.5), "PZ": (0, -.5),
       "P4": (.4, -.5), "T6": (.8, -.6), "O1": (-.3, -.95), "O2": (.3, -.95)}
 PRE, POST = int(.2 * 128), int(.5 * 128)
+MIRROR = {a: b for q in ("FP1 FP2", "F7 F8", "F3 F4", "T3 T4", "C3 C4", "T5 T6", "P3 P4", "O1 O2") for a, b in (q.split(), q.split()[::-1])}
 
 
 def patients(part):
@@ -134,6 +135,35 @@ def insert(x, rng, library, kinds):
         out.append({"kind": kind, "hz": hz, "cv": cv, "dur": float(times[-1]), "n": len(times), "uv": uv, "level": level, "t0": t0,
                     "t1": t0 + float(times[-1]), **info})
     return y, out, alone
+
+
+def lasting(x, rng, library, seconds, low=.5, high=2.5, level_ratio=(7, 15), drawn_share=.25, both_share=.3):
+    """x: (19, n) at 128 Hz. One train that goes on for ``seconds`` at a random place (increment 159: status epilepticus, where the
+    discharges fill the recording). ``both_share`` of the real ones are made bilateral by adding their mirror image -> (the train alone, description with the times of the discharges)."""
+    pats = [f[1:] for f in library if f[0] == "e"]
+    level = float(np.median(np.std(sosfiltfilt(shapes._BAND, x, axis=1), axis=1)))
+    hz, cv = float(np.exp(rng.uniform(np.log(low), np.log(high)))), float(rng.choice([.05, .1, .2]))
+    uv, t0 = level * float(rng.uniform(*level_ratio)), float(rng.uniform(0, max(0, x.shape[1] / 128 - seconds)))
+    times, info = t0 + .5 + train_times(rng, hz, cv, seconds - 1), {"kind": "real"}
+    if rng.random() < drawn_share:
+        info = {"kind": "synth", "width_ms": float(rng.uniform(35, 120))}
+        e, _, _ = drawn(rng, info["width_ms"], uv, str(rng.choice(["sharp", "biph", "tri"])))
+        epochs = [e * rng.uniform(.75, 1.25) for _ in times]
+    else:
+        info["patient"] = p = str(rng.choice(pats))
+        lib, line, ramp = library["e" + p], np.linspace(0, 1, PRE + POST), np.arange(PRE + POST)
+        if rng.random() < both_share:
+            info["kind"], lib = "both", lib + lib[:, [shapes.CHANNELS.index(MIRROR.get(c, c)) for c in shapes.CHANNELS]]
+        scale, taper = uv / np.median(np.ptp(np.median(lib, 0), axis=1).max()), np.minimum(1, np.minimum(ramp, ramp[::-1]) / 12.)
+        epochs = [(e - (e[:, :3].mean(1)[:, None] * (1 - line) + e[:, -3:].mean(1)[:, None] * line)) * taper * scale
+                  for e in lib[rng.integers(0, len(lib), len(times))]]
+    one, kept = np.zeros_like(x), []
+    for t, e in zip(times, epochs):
+        i = int(t * 128)
+        if i >= PRE and i + POST <= x.shape[1]:
+            one[:, i - PRE:i + POST] += e
+            kept.append(i / 128)
+    return one, {**info, "hz": hz, "cv": cv, "uv": uv, "level": level, "t0": kept[0], "t1": kept[-1], "times": kept}
 
 
 def overlaps(e0, e1, t):

@@ -43,6 +43,7 @@ _PRE, _POST = int(.11 * FS), int(.17 * FS)                   # template: 0.11 s 
 _LEN = _PRE + _POST + 1
 _PERIODS = np.exp(np.linspace(np.log(.4), np.log(2.3), 12))
 _BAND = butter(2, [2.0, 30], btype="band", fs=FS, output="sos")
+_WIDE_BAND = butter(2, [1.0, 40], btype="band", fs=FS, output="sos")
 _HEART_BAND = butter(2, [8, 40], btype="band", fs=FS, output="sos")
 
 FEATURES = ("log_n", "interval_cv", "missing_share", "score_per_discharge", "log_score", "extra_share", "strong_extra_share",
@@ -94,9 +95,53 @@ def _steady_seconds(p: np.ndarray, lo: float, hi: float) -> float:
     return float(d[ok].sum())
 
 
+def beat_shape(x: np.ndarray, p: np.ndarray) -> dict | None:
+    """What the average "beat" looks like in the unfiltered EEG (1-40 Hz): ``width_ms`` of its spike at half height; ``sides``, the mean
+    deflection of the weaker half of the head over that of the stronger one, with a minus when the signs differ; ``after``, the slow wave
+    behind the spike over the spike; ``uneven``, the spread of the size from beat to beat beyond the noise; ``share`` of channels."""
+    a, b, h = int(.2 * FS), int(.45 * FS), int(.07 * FS)
+    p = np.asarray(p)
+    p = p[(p >= a) & (p + b + 1 < x.shape[1])]
+    if p.size < 15:
+        return None
+    y = sosfiltfilt(_WIDE_BAND, x, axis=1)
+    seg = np.stack([y[:, q - a:q + b + 1] for q in p])
+    m = np.median(seg, 0)
+    m = m - np.median(m, 1, keepdims=True)
+    spike = slice(a - h, a + h + 1)
+    size = np.ptp(m[:, spike], axis=1)
+    ch = int(np.argmax(size))
+    k = int(np.argmax(np.abs(m[ch, spike]))) + a - h
+    g, i, j = m[ch] * np.sign(m[ch, k]), k, k
+    while i > 0 and g[i] > g[k] / 2:
+        i -= 1
+    while j < g.size - 1 and g[j] > g[k] / 2:
+        j += 1
+    lo = i + (g[k] / 2 - g[i]) / (g[i + 1] - g[i] + 1e-9) if g[i] <= g[k] / 2 else i
+    hi = j - (g[k] / 2 - g[j]) / (g[j - 1] - g[j] + 1e-9) if g[j] <= g[k] / 2 else j
+    own = size >= .45 * size[ch]
+    t = m[own][:, spike] - m[own][:, spike].mean(1, keepdims=True)
+    at = np.linspace(h, x.shape[1] - h - 1, 400).astype(int)                        # the same measure anywhere: the noise
+    beats, noise = ((c * t).sum((1, 2)) / ((t ** 2).sum() + 1e-9) for c in (seg[:, own][:, :, spike], np.stack([y[own, q - h:q + h + 1] for q in at])))
+    left, right = m[_LEFT, k].mean(), m[_RIGHT, k].mean()
+    small, large = sorted((abs(left), abs(right)))
+    return {"width_ms": float((hi - lo) / FS * 1000), "sides": float(np.sign(left * right) * small / (large + 1e-9)),
+            "after": float(np.abs(m[:, a + int(.1 * FS):a + int(.36 * FS)]).max() / (np.abs(m[:, spike]).max() + 1e-9)),
+            "uneven": float(np.sqrt(max(beats.var() - noise.var(), 0))), "share": float(own.mean()), "amplitude": float(size[ch])}
+
+
+def discharge_not_beat(s: dict) -> float:
+    """> 0: this steady "beat" (see ``beat_shape``) is a train of periodic discharges. A heartbeat has a narrow spike of one and the same
+    size over most of the head, opposite in sign on the two sides, with next to no slow wave. Logistic regression on 180 heartbeats
+    (6 confirmed by an ECG channel) and 35 imitated trains, rounded (increment 159)."""
+    return float(4.8 + 1.9 * np.log(s["width_ms"] / 25) + 2.4 * s["sides"] + 1.2 * np.log(s["after"] + .05) + 2 * min(s["uneven"], 1)
+                 - 4.3 * s["share"])
+
+
 def find_heartbeat(x: np.ndarray, band: tuple[float, float]) -> np.ndarray | None:
     """Heartbeat positions (samples) from the EEG itself: a narrow shape at a cardiac rate through half of the recording.
-    In 14 of 19 Beijing recordings with an ECG channel the beat is 17-25 ms wide at half height (too faint in the rest)."""
+    In 14 of 19 Beijing recordings with an ECG channel the beat is 17-25 ms wide at half height (too faint in the rest).
+    Periodic discharges that fill the recording are as steady; they are told apart by ``discharge_not_beat``."""
     y = sosfiltfilt(_HEART_BAND, x, axis=1)
     n, (lo, hi) = y.shape[1], band
     g, h, w, lag = np.sqrt((y ** 2).mean(0)), int(.06 * FS), int(10 * FS), np.arange(-2, 3)
@@ -129,22 +174,30 @@ def find_heartbeat(x: np.ndarray, band: tuple[float, float]) -> np.ndarray | Non
         return sum(_steady_seconds(peaks(q, t), lo, hi) for q in parts) / sum(q.shape[1] / FS for q in parts)
 
     first = [cover(t) for t in shapes]
-    best = None
-    for k in np.argsort(first)[::-1][:2]:
-        t = shapes[k]
+    order = np.argsort(first)[::-1]
+
+    def refined(t):
         for _ in range(2):
             cut = [q[:, v:v + 2 * h + 1] for q in parts for v in peaks(q, t)]
             if len(cut) < 15:
                 break
             t = np.median(np.stack(cut), 0)
-        c = cover(t)
-        if best is None or c > best[0]:
-            best = (c, t)
-    c, t = best
-    wd = width_ms(t)[0]
-    if not (c >= .5 and wd <= 40 or c >= .4 and wd <= 30):
-        return None
-    return peaks(y, t, .35) + h
+        return cover(t), t
+
+    for group in (order[:2], order[2:5]):                               # the next ones only when a train was found in the place of the beat
+        discharges = False
+        for c, t in sorted((refined(shapes[k]) for k in group), key=lambda a: -a[0]):
+            wd = width_ms(t)[0]
+            if not (c >= .5 and wd <= 40 or c >= .4 and wd <= 30):
+                if not discharges:
+                    return None
+                continue
+            p = peaks(y, t, .35) + h
+            s = beat_shape(x, p)
+            if s is None or discharge_not_beat(s) <= 0:
+                return p
+            discharges = True
+    return None
 
 
 def subtract_heartbeat(x: np.ndarray, p: np.ndarray) -> np.ndarray:
