@@ -178,6 +178,8 @@ def test_pipeline_routine_only_and_the_conclusion_keeps_its_input(configs):
     long_term = analysed(configs, data, setting="long_term", periodic_longterm=True)
     assert [e.metadata.get("detector") for e in pds(long_term)] == ["repeating_shape"]
     assert "periodic_discharges" in [f.code for f in long_term.report.critical_findings]
+    child = analysed(configs, data, setting="long_term", periodic_longterm=True, patient={"age_years": 9})
+    assert all(e.metadata.get("detector") is None for e in pds(child))
 
 
 def test_training_refuses_features_with_a_different_rounding():

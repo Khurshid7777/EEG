@@ -110,6 +110,8 @@ class Thresholds(BaseModel):
     periodic_longterm: bool = Field(
         default=False, description="Increment 157: the detector of ``periodic_routine_model`` also replaces the first one on "
                                    "long-term recordings (pieces of 20 min). Not in the real-time monitor.")
+    periodic_longterm_min_age_years: float = Field(
+        default=18.0, description="Below this age long-term recordings keep the first detector: the second one was not checked on them.")
     periodic_routine_doubt: bool = Field(
         default=True, description="Increment 155: on routine EEG a periodic pattern without one unbroken run of "
                                   "pd_min_duration_s, or with the rate, regularity and width of a heartbeat, is shown "

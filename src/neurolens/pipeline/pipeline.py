@@ -533,8 +533,9 @@ class Pipeline:
         # --- periodic discharges, second detector (increments 156, 157): what is shown changes, what the record models read does not ---
         first_detection, first_graph = detection, graph
         routine = is_routine_recording(features.duration_s, cfg.thresholds, analysis.context.recording_setting)
-        if (self.periodic_model is not None and analysis.patient.postmenstrual_age_weeks is None
-                and (routine or cfg.thresholds.periodic_longterm)):
+        age = analysis.patient.age_years
+        long_term = cfg.thresholds.periodic_longterm and (age is None or age >= cfg.thresholds.periodic_longterm_min_age_years)
+        if self.periodic_model is not None and analysis.patient.postmenstrual_age_weeks is None and (routine or long_term):
             from ..layer4_detect.periodic_discharges import detect as detect_periodic
 
             try:
