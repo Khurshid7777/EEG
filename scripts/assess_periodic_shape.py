@@ -1,6 +1,7 @@
-"""Increment 156: check of the detector of repeating shapes (docs/preregistration_increment156.md). One run, frozen model.
+"""Increment 156: check of the detector of repeating shapes (docs/preregistration_increment156.md, amendment 1).
 
     PYTHONPATH=src:scripts python scripts/assess_periodic_shape.py normals|others|abnormal|imitation DIR [LIB.npz]    # resumable
+    PYTHONPATH=src:scripts python scripts/assess_periodic_shape.py rehearsal DIR IN_DIR       # the files of pilot_rehearsal.py fetch
     PYTHONPATH=src:scripts python scripts/assess_periodic_shape.py summary DIR docs/increment156_assess.json
 
 The detector sees the same signal as in the pipeline. ``imitation``: 40 normal recordings that took no part in the training,
@@ -17,7 +18,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 import numpy as np  # noqa: E402
 
-KINDS, VARIANTS, SEED = ("real", "real", "real", "synth", "ctrl"), 4, 156
+KINDS, VARIANTS, SEED = ("real", "real", "real", "synth", "ctrl"), range(4, 8), 156      # 0-3: the first run, model v1
 VISIBLE = 7.0                                   # amplitude of the train / level of the background (SD at 2-30 Hz, median channel)
 _P = {}
 
@@ -28,7 +29,7 @@ def setup():
         from neurolens.pipeline.config_loader import load_configs
 
         _P["cfg"] = load_configs()
-        _P["model"] = load_model(_P["cfg"].ml_model_path("configs/models/periodic_shape_gbm_v1.json"))
+        _P["model"] = load_model(_P["cfg"].ml_model_path(_P["cfg"].thresholds.periodic_routine_model))
     return _P["cfg"], _P["model"]
 
 
@@ -45,6 +46,8 @@ def signal(kind, key):
         i, abnormal, age = key
         s = ingest(NMT / ("abnormal" if abnormal else "normal") / f"{i:07d}.edf")
         s = s.with_signal((s.signal * 100).astype(np.float32))
+    elif kind == "rehearsal":                                           # the units are already corrected in these files
+        s, age = ingest(key[3]), key[2]
     else:
         from assess_record_signal import clients
 
@@ -63,7 +66,7 @@ def recording(item):
     from neurolens.layer4_detect.periodic_discharges import detect
 
     kind, key = item
-    base = ({"set": kind, "id": key[0], "group": "abnormal" if key[1] else "normal", "age": key[2]} if kind == "nmt"
+    base = ({"set": kind, "id": key[0], "group": "abnormal" if key[1] else "normal", "age": key[2]} if kind in ("nmt", "rehearsal")
             else {"set": kind, "id": key.subject, "group": key.group, "age": key.age_years})
     try:
         cfg, model = setup()
@@ -136,7 +139,7 @@ def summary(folder, dst):
     rd = lambda k: [json.loads(x) for x in (Path(folder) / f"{k}.jsonl").read_text().splitlines()]  # noqa: E731
     out = {"errors": [], "without_19_channels": 0}
     red, mark = (lambda r: any(e["red"] for e in r["events"])), (lambda r: bool(r["events"]))
-    for kind in ("normals", "others", "abnormal"):
+    for kind in ("normals", "rehearsal", "others", "abnormal"):
         rows = rd(kind)
         out["errors"] += [r for r in rows if "error" in r]
         out["without_19_channels"] += sum(r.get("events", 0) is None for r in rows)
@@ -168,7 +171,8 @@ def summary(folder, dst):
                         for q in [[x for x in hit if x[0]["kind"] == "synth" and x[0]["spread"] == s]] if q}
     healthy = [out[k]["red"] for k in ("others:ds003775/C", "others:ds004504/C")]
     focal = [im["side_drawn"][k] for k in (".45", "0.45", "0.7") if k in im["side_drawn"]]
-    out["decision"] = {"H1_red_normals": out["normals:nmt/normal"]["red"][2] <= .03, "H2_any_normals": out["normals:nmt/normal"]["any"][2] <= .08,
+    out["decision"] = {"H1_red_normals": out["normals:nmt/normal"]["red"][2] <= .03, "H1b_red_new_normals": out["rehearsal:rehearsal/normal"]["red"][0] <= .03,
+                        "H2_any_normals": out["normals:nmt/normal"]["any"][2] <= .08,
                        "H3_other_centres": sum(x[3] for x in healthy) <= 7,
                        "H4_real_red": im["real_visible"]["red"][0] >= .5 and im["real_visible"]["red"][1] > im["real_visible"]["first_detector"][2],
                        "H5_real_any": im["real_visible"]["any"][0] >= .7,
@@ -176,6 +180,13 @@ def summary(folder, dst):
                        "H7_rate_and_side": im["rate_within_20pct"]["real"][0] >= .75 and sum(x[3] for x in focal) >= .9 * sum(x[4] for x in focal)}
     Path(dst).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: ({a: b for a, b in v.items() if a != "red_records"} if isinstance(v, dict) else v) for k, v in out.items()}, ensure_ascii=False, indent=0))
+
+
+def rehearsal(folder):
+    from assess_periodic import labels
+
+    ids, lab = json.loads((Path(__file__).resolve().parents[1] / "docs/increment152_ids.json").read_text())["record_ids"], labels()
+    return [("rehearsal", (i, lab[i].abnormal, lab[i].age_years, str(Path(folder) / f"eeg_{n:04d}.edf"))) for n, i in enumerate(ids, 1)]
 
 
 def main(argv):
@@ -189,10 +200,11 @@ def main(argv):
     rows = [json.loads(x) for x in dst.read_text().splitlines()] if dst.exists() else []
     if kind == "imitation":
         done = {(r["id"], r["variant"]) for r in rows}
-        fn, todo = imitation, [(k, v, argv[2]) for v in range(VARIANTS) for k in items(kind) if (k[1][0], v) not in done]
+        fn, todo = imitation, [(k, v, argv[2]) for v in VARIANTS for k in items(kind) if (k[1][0], v) not in done]
     else:
         done = {(r["set"], r["id"]) for r in rows}
-        fn, todo = recording, [x for x in items(kind) if (x[0], x[1][0] if x[0] == "nmt" else x[1].subject) not in done]
+        fn, todo = recording, [x for x in (rehearsal(argv[2]) if kind == "rehearsal" else items(kind))
+                           if (x[0], x[1][0] if x[0] in ("nmt", "rehearsal") else x[1].subject) not in done]
     print(len(todo), "to do", flush=True)
     with ProcessPoolExecutor(4) as ex, dst.open("a", encoding="utf-8") as o:
         for r in ex.map(fn, todo):
