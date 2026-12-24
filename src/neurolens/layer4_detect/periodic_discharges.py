@@ -130,6 +130,10 @@ def beat_shape(x: np.ndarray, p: np.ndarray) -> dict | None:
             "uneven": float(np.sqrt(max(beats.var() - noise.var(), 0)))}
 
 
+# Off: the check below did not pass (increment 159, D208). It finds continuous discharges more often, but loses the pulse of infants.
+CHECK_BEAT = False
+
+
 def discharge_not_beat(s: dict) -> float:
     """> 0: this steady "beat" (see ``beat_shape``) is a train of periodic discharges. A heartbeat has a narrow spike of one and the same
     size, opposite in sign on the two sides of the head, with next to no slow wave. Logistic regression on 160 heartbeats of normal NMT
@@ -141,7 +145,8 @@ def discharge_not_beat(s: dict) -> float:
 def find_heartbeat(x: np.ndarray, band: tuple[float, float]) -> np.ndarray | None:
     """Heartbeat positions (samples) from the EEG itself: a narrow shape at a cardiac rate through half of the recording.
     In 14 of 19 Beijing recordings with an ECG channel the beat is 17-25 ms wide at half height (too faint in the rest).
-    Periodic discharges that fill the recording are as steady; they are told apart by ``discharge_not_beat``."""
+    Known fault: periodic discharges that fill the recording at a cardiac rate can be taken for the beat when there is no readable ECG
+    channel; ``discharge_not_beat`` is to tell them apart and is switched off (``CHECK_BEAT``)."""
     y = sosfiltfilt(_HEART_BAND, x, axis=1)
     n, (lo, hi) = y.shape[1], band
     g, h, w, lag = np.sqrt((y ** 2).mean(0)), int(.06 * FS), int(10 * FS), np.arange(-2, 3)
@@ -193,7 +198,7 @@ def find_heartbeat(x: np.ndarray, band: tuple[float, float]) -> np.ndarray | Non
                     return None
                 continue
             p = peaks(y, t, .35) + h
-            s = beat_shape(x, p)
+            s = beat_shape(x, p) if CHECK_BEAT else None
             if s is None or discharge_not_beat(s) <= 0:
                 return p
             discharges = True

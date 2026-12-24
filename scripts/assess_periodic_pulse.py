@@ -31,12 +31,11 @@ BASE = "https://physionet-open.s3.amazonaws.com/siena-scalp-eeg/1.0.0/"
 def beats(x, band, check=True):
     from neurolens.layer4_detect import periodic_discharges as shapes
 
-    keep = shapes.discharge_not_beat
-    shapes.discharge_not_beat = keep if check else lambda s: -1.0
+    keep, shapes.CHECK_BEAT = shapes.CHECK_BEAT, check
     try:
         return shapes.find_heartbeat(x, band)
     finally:
-        shapes.discharge_not_beat = keep
+        shapes.CHECK_BEAT = keep
 
 
 def best(x, p, t0=0.0, t1=1e9, long=False):

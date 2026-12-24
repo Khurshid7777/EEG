@@ -95,21 +95,22 @@ def test_heartbeat_is_found_and_removed(configs, model):
     assert [(e.code, e.localization.lateralization) for e in both] == [("lpds", "right")]
 
 
-def test_discharges_that_fill_the_recording_are_not_the_heartbeat(configs, model, monkeypatch):
-    """Increment 159: a train at a cardiac rate from the first second to the last was subtracted as the pulse."""
+def test_discharges_that_fill_the_recording_and_the_heartbeat(configs, model, monkeypatch):
+    """Increment 159: a train at a cardiac rate from the first second to the last is taken for the pulse. The check of the beat did not
+    pass and is off; an ECG channel helps."""
     prepared = lambda d: shapes.prepare(rereference(apply_filters(build_signal(d, FS), configs.filters), scheme="average"))  # noqa: E731
     sick = background(180, 6)
     for part in range(12):                                              # sizes and widths differ from discharge to discharge
         times = train(1.5, 1, 179, cv=.08, seed=7)[part::12]
         sick = add(sick, times, 50 + 5 * (part % 4), 90 + 12 * (part % 5), "T4", .5)
-    assert shapes.find_heartbeat(prepared(sick), shapes.heart_band(40)) is None
-    after = run(configs, model, sick)
-    assert after and after[0].localization.lateralization == "right" and "periodic_doubt" not in after[0].metadata
-    beats = train(1.1, 0, 180, cv=.03)                                  # a visible pulse besides them is still found
+    beats = train(1.1, 0, 180, cv=.03)
+    assert shapes.CHECK_BEAT is False and shapes.find_heartbeat(prepared(sick), shapes.heart_band(40)) is not None      # the known fault
+    marked = lambda ev: bool(ev) and ev[0].localization.lateralization == "right" and "periodic_doubt" not in ev[0].metadata  # noqa: E731
+    assert marked(run(configs, model, sick, qrs=beats.tolist()))
+    monkeypatch.setattr(shapes, "CHECK_BEAT", True)
+    assert shapes.find_heartbeat(prepared(sick), shapes.heart_band(40)) is None and marked(run(configs, model, sick))
     both = shapes.find_heartbeat(prepared(add(sick, beats, 22, 90, (-.9, -.6), 1.2, slow=0)), shapes.heart_band(40))
     assert both is None or np.mean([np.abs(both / shapes.FS - b).min() < .05 for b in beats[2:-2]]) > .8
-    monkeypatch.setattr(shapes, "discharge_not_beat", lambda s: -1.0)
-    assert shapes.find_heartbeat(prepared(sick), shapes.heart_band(40)) is not None
 
 
 def test_missing_electrodes_leave_the_old_detector_in_charge(configs, model):
