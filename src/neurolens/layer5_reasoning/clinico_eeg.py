@@ -57,7 +57,8 @@ def _expected_sides(entry: Mapping, symptom: str, handedness: str) -> tuple[list
 
 
 # A symptom must not look confirmed by marks that are not trustworthy: the discharge detector failed
-# validation, and other low-confidence marks are candidates.  Periodic patterns are kept at any confidence.
+# validation, and other low-confidence marks are candidates.  Periodic patterns are kept at any confidence, except
+# heartbeats and runs of a few seconds (increment 155).
 UNVALIDATED_CODES = ("spike",)
 PERIODIC_CODES = ("lpds", "lrda", "bipds")
 MIN_EVIDENCE_CONF = 0.5
@@ -70,7 +71,7 @@ def eeg_findings(events: Sequence[Mapping], asymmetry: Mapping | None = None, mi
         if e.get("code") not in FOCAL_CODES or float(e.get("conf", e.get("confidence", 0)) or 0) < min_conf:
             continue
         conf = float(e.get("conf", e.get("confidence", 0)) or 0)
-        kind = "unreliable" if e["code"] in UNVALIDATED_CODES or (conf < MIN_EVIDENCE_CONF and e["code"] not in PERIODIC_CODES) else "event"
+        kind = "unreliable" if e["code"] in UNVALIDATED_CODES or e.get("periodic_doubt") or (conf < MIN_EVIDENCE_CONF and e["code"] not in PERIODIC_CODES) else "event"
         for w in e.get("where") or []:
             key = (w["region"], w["side"], kind)
             d = out.setdefault(key, {"region": w["region"], "side": w["side"], "kind": kind, "codes": {}, "n": 0})

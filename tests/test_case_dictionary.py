@@ -19,7 +19,8 @@ def test_every_adult_code_is_explained_in_both_languages():
             assert e["evidence"] is None, code
         else:
             assert (Path(__file__).resolve().parents[1] / e["evidence"]).exists(), code
-    assert d["entries"]["spike"]["reliability"] == "failed"
+    for code in ("spike", "lpds", "gpds", "bipds"):                # increment 155: 3% of imitated periodic discharges found
+        assert d["entries"][code]["reliability"] == "failed", code
 
 
 def test_seizure_detectors_are_not_checked_on_routine_eeg():

@@ -86,4 +86,33 @@ def test_doubtful_pattern_is_not_an_urgent_finding_of_the_case_page(configs):
         return [f["code"] for f in c["findings"]], [f["code"] for f in c["minor"]]
 
     assert case(pd()) == (["lpds"], [])
+    strong = pd().model_copy(update={"code": "focal_slowing", "group": "background", "confidence": 0.95})
+    r = {"recording": {"patient": {"age_years": 40}, "duration_s": 1200.0, "context": {}, "quality": {"flags": []}},
+         "events": [strong.model_dump(mode="json"), pd().model_dump(mode="json")], "report": {"impression": {"ru": "x", "uz": "x"}}}
+    first = build_case(r, load_dictionary(), configs.thresholds)["findings"][0]
+    assert first["code"] == "lpds" and first["focal_evidence"]      # a pattern that passed the check stays on top
     assert case(marks(configs, pd(hyp="ecg", width=25.0))[3].events[0]) == ([], ["lpds"])
+
+
+def test_a_heartbeat_does_not_support_a_symptom():
+    from neurolens.layer5_reasoning.clinico_eeg import clinico_eeg
+
+    e = {"code": "lpds", "conf": 0.7, "where": [{"ch": "T3", "region": "temporal", "side": "L"}]}
+    assert clinico_eeg(["афазия"], [e])["rows"][0]["verdict"] == "supports"
+    assert clinico_eeg(["афазия"], [{**e, "periodic_doubt": "heartbeat"}])["rows"][0]["verdict"] == "weak"
+
+
+@pytest.mark.parametrize("event,word", [(pd(hyp="ecg", width=25.0), "ЭКГ"), (pd(run=2.4), "10 с")])
+def test_the_card_of_a_doubtful_pattern_does_not_ask_for_urgent_imaging(configs, event, word):
+    from neurolens.outputs.case_dictionary import load_dictionary
+    from neurolens.outputs.case_model import build_case
+
+    e = marks(configs, event.model_copy(deep=True))[3].events[0]
+    r = {"recording": {"patient": {"age_years": 40}, "duration_s": 1200.0, "context": {}, "quality": {"flags": []}},
+         "events": [e.model_dump(mode="json")], "report": {"impression": {"ru": "x", "uz": "x"}}}
+    f = build_case(r, load_dictionary(), configs.thresholds)["minor"][0]
+    assert not f["urgent"] and word in f["entry"]["plain"]["ru"] + f["entry"]["ask_neurologist"]["ru"]
+    for g in ("ru", "uz", "en"):
+        assert f["entry"]["ask_neurologist"][g] and f["entry"]["plain"][g]
+    assert "Срочно" not in f["entry"]["ask_neurologist"]["ru"]
+    assert "Срочно" in load_dictionary()["entries"]["lpds"]["ask_neurologist"]["ru"]                 # the dictionary itself is unchanged

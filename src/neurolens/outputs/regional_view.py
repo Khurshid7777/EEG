@@ -232,7 +232,8 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         events.append({"code": e["code"], "label": labels.get(e["code"], EVENT_LABELS_RU.get(e["code"], e["code"])),
                        "t0": round(float(e["t_start"]), 2), "t1": round(float(e["t_end"]), 2),
                        "conf": round(float(e.get("confidence") or 0), 2), "channels": event_channels(e),
-                       "where": _event_regions(event_channels(e))})
+                       "where": _event_regions(event_channels(e)),
+                       **({"periodic_doubt": d} if (d := (e.get("metadata") or {}).get("periodic_doubt")) else {})})
     sleep = result_json.get("sleep_staging") or {}
     rep = result_json.get("report") or {}
     imp = (rep.get("impression") or {})

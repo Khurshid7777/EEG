@@ -42,6 +42,16 @@ TEXT = {
     "artifacts": _t("Больше половины записи занято артефактами.", "Yozuvning yarmidan ko‘pi artefakt.",
                     "More than half of the recording is artifact."),
     "artifact_marks": _t("Отметки, похожие на артефакт: {n}.", "Artefaktga o‘xshash belgilar: {n}.", "Marks that look like artifact: {n}."),
+    "heartbeat_plain": _t("Ритмичные узкие волны с частотой пульса. Скорее всего, это удары сердца, а не разряды мозга.",
+                          "Puls chastotasidagi ritmik tor to‘lqinlar. Katta ehtimol bilan bu miya razryadlari emas, yurak urishi.",
+                          "Rhythmic narrow waves at the pulse rate. Most likely these are heartbeats, not brain discharges."),
+    "heartbeat_ask": _t("Попросите сверить эти волны с ЭКГ.", "Bu to‘lqinlarni EKG bilan solishtirishni so‘rang.",
+                        "Ask to compare these waves with the ECG."),
+    "brief_plain": _t("Короткие серии острых волн. Для периодических разрядов нужно не меньше 10 с подряд.",
+                      "O‘tkir to‘lqinlarning qisqa seriyalari. Davriy razryadlar uchun ketma-ket kamida 10 s kerak.",
+                      "Short runs of sharp waves. Periodic discharges need at least 10 s without a break."),
+    "brief_ask": _t("Попросите посмотреть эти места записи.", "Yozuvning shu joylarini ko‘rib chiqishni so‘rang.",
+                    "Ask to look at these places of the recording."),
 }
 _SIDE = {"left": "L", "right": "R", "bilateral": "both"}
 
@@ -154,10 +164,14 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
              "urgent": best.get("group") in NEVER_MINOR, **_places(es)}
         f["times"] = [] if f["whole_record"] else _thin(sorted(float(e.get("t_start") or 0) for e in es))
         doubtful = all((e.get("metadata") or {}).get("periodic_doubt") for e in es)       # a heartbeat is no urgent finding (D205)
-        f["focal_evidence"] = f["reliability"] != "failed" and not doubtful and (f["conf_best"] >= MINOR_CONF or code in PERIODIC_CODES)
+        if doubtful:
+            why = best["metadata"]["periodic_doubt"]
+            f["urgent"] = False
+            f["entry"] = entry and {**entry, "plain": TEXT[why + "_plain"], "ask_neurologist": TEXT[why + "_ask"]}
+        f["focal_evidence"] = (f["reliability"] != "failed" or f["urgent"]) and not doubtful and (f["conf_best"] >= MINOR_CONF or code in PERIODIC_CODES)
         weak = doubtful or code == "wicket" or (f["conf_best"] < MINOR_CONF and best.get("group") not in NEVER_MINOR)
         case["minor" if weak else "findings"].append(f)
-    case["findings"].sort(key=lambda f: (f["reliability"] == "failed", not f["urgent"], -f["conf_best"]))
+    case["findings"].sort(key=lambda f: (f["reliability"] == "failed" and not f["urgent"], not f["urgent"], -f["conf_best"]))
     if not case["findings"]:
         case["empty_note"] = TEXT["empty_weak" if case["minor"] else "empty"]
 
