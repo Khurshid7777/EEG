@@ -89,9 +89,9 @@ def test_heartbeat_is_found_and_removed(configs, model):
     x = shapes.prepare(rereference(apply_filters(build_signal(pulse, FS), configs.filters), scheme="average"))
     found = shapes.find_heartbeat(x, shapes.heart_band(40)) / shapes.FS
     assert np.mean([np.abs(found - b).min() < .05 for b in beats[2:-2]]) > .9
-    assert run(configs, model, pulse) == []
+    assert {e.metadata.get("periodic_doubt") for e in run(configs, model, pulse)} <= {"no_ecg"}      # nobody checked it (increment 160)
     assert run(configs, model, pulse, qrs=beats.tolist()) == []                          # the same with the ECG channel
-    both = run(configs, model, add(pulse, train(1.7, 60, 100), 80, 90, "F8", .5))
+    both = [e for e in run(configs, model, add(pulse, train(1.7, 60, 100), 80, 90, "F8", .5)) if e.metadata.get("periodic_doubt") != "no_ecg"]
     assert [(e.code, e.localization.lateralization) for e in both] == [("lpds", "right")]
 
 
@@ -105,6 +105,15 @@ def test_discharges_that_fill_the_recording_and_the_heartbeat(configs, model, mo
         sick = add(sick, times, 50 + 5 * (part % 4), 90 + 12 * (part % 5), "T4", .5)
     beats = train(1.1, 0, 180, cv=.03)
     assert shapes.CHECK_BEAT is False and shapes.find_heartbeat(prepared(sick), shapes.heart_band(40)) is not None      # the known fault
+    doubt = run(configs, model, sick)                                   # increment 160: no ECG channel, so the reader is told
+    assert [e.metadata.get("periodic_doubt") for e in doubt] == ["no_ecg"] and doubt[0].confidence < .5
+    review = scan_review_findings(DetectionResult(events=doubt))
+    assert [f.code for f in review] == ["periodic_review"] and "пульс" in review[0].text.ru and "в минуту" in review[0].text.ru
+    assert not scan_critical_findings(DetectionResult(events=doubt))
+    n = [re.findall(r"\d+(?:[.:]\d+)?", s) for s in (review[0].text.ru, review[0].text.uz, review[0].text.en)]
+    assert n[0] == n[1] == n[2]
+    quiet = configs.thresholds.model_copy(update={"periodic_pulse_warning": False})
+    assert shapes.detect(rereference(apply_filters(build_signal(sick, FS), configs.filters), scheme="average"), model, quiet) == []
     marked = lambda ev: bool(ev) and ev[0].localization.lateralization == "right" and "periodic_doubt" not in ev[0].metadata  # noqa: E731
     assert marked(run(configs, model, sick, qrs=beats.tolist()))
     monkeypatch.setattr(shapes, "CHECK_BEAT", True)
@@ -166,6 +175,9 @@ def test_a_weak_mark_decides_nothing(configs):
 
     label = lambda e: PhysiologyEngine(NormsEngine(configs.norms)).label_event(e, PatientInfo(age_years=40)).value  # noqa: E731
     assert label(shape_event()) == "pathologic" and label(shape_event(False)) == "uncertain"
+    no_ecg = shape_event(False)
+    no_ecg.metadata["periodic_doubt"] = "no_ecg"
+    assert label(no_ecg) == "uncertain"
     r = {"recording": {"patient": {"age_years": 40}, "duration_s": 1200.0, "context": {}, "quality": {"flags": []}},
          "events": [shape_event(False).model_dump(mode="json")], "report": {"impression": {"ru": "x", "uz": "x"}}}
     c = build_case(r, load_dictionary(), configs.thresholds)

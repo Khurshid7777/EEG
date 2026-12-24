@@ -422,15 +422,26 @@ def prepare(sig) -> np.ndarray | None:
     return resample_poly(x, ratio.numerator, ratio.denominator, axis=1)
 
 
-def find_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None) -> list[dict]:
-    beats = None
+PULSE_RATE_TOLERANCE = .12
+
+
+def find_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None, pulse: bool = False) -> list[dict]:
+    """The chains after the subtraction of the heartbeat. ``pulse``: when the beat was found in the EEG itself (no readable ECG channel),
+    also the chains at the rate of that beat before the subtraction, with ``pulse`` True: heart or discharges, nobody checked
+    (increment 160)."""
+    beats, own = None, False
     if qrs_times_s is not None and len(qrs_times_s) >= 20:
         beats = np.round(np.asarray(qrs_times_s) * FS).astype(int)
         if _steady_seconds(beats, *heart_band) < .5 * x.shape[1] / FS:
             beats = None                                    # the ECG channel itself is unreadable
     if beats is None:
         beats = find_heartbeat(x, heart_band)
-    return [c for c in chains(x if beats is None else subtract_heartbeat(x, beats)) if c["hz"] <= MAX_HZ]
+        own = beats is not None
+    out = [c for c in chains(x if beats is None else subtract_heartbeat(x, beats)) if c["hz"] <= MAX_HZ]
+    if pulse and own:
+        rate = FS / float(np.median(np.diff(beats)))
+        out += [{**c, "pulse": True} for c in chains(x) if c["hz"] <= MAX_HZ and abs(c["hz"] / rate - 1) <= PULSE_RATE_TOLERANCE]
+    return out
 
 
 PIECE_S, COMMON_S = 1200.0, 60.0
@@ -454,17 +465,17 @@ def eye_movement(field, opposite: float = .5) -> bool:
     return k in (a, b) and f[b if k == a else a] / f[k] <= -opposite
 
 
-def piece_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None) -> list[dict]:
+def piece_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None, pulse: bool = False) -> list[dict]:
     """One piece of a long-term recording."""
-    return [c for c in find_chains(x, heart_band, qrs_times_s) if not eye_movement(c["field"])]
+    return [c for c in find_chains(x, heart_band, qrs_times_s, pulse) if not eye_movement(c["field"])]
 
 
-def find_chains_long(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None) -> list[dict]:
+def find_chains_long(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None, pulse: bool = False) -> list[dict]:
     """``piece_chains`` piece by piece: the pulse, the background and the sleep stage change over the hours (increment 157)."""
     out, qrs = [], None if qrs_times_s is None else np.asarray(qrs_times_s, float)
     for a, b in pieces(x.shape[1] / FS):
         beats = None if qrs is None else qrs[(qrs >= a) & (qrs < b)] - a
-        for c in piece_chains(x[:, int(a * FS):int(b * FS)], heart_band, beats):
+        for c in piece_chains(x[:, int(a * FS):int(b * FS)], heart_band, beats, pulse):
             out.append({**c, "t0": c["t0"] + a, "t1": c["t1"] + a})
     return out
 
@@ -526,29 +537,35 @@ def merge_chains(found: list[dict]) -> list[dict]:
 
 def detect(sig, model, thr, qrs_times_s=None, duration_s: float | None = None, long: bool = False) -> list[Event] | None:
     """Events on the average-reference signal; ``None`` when the 19 scalp channels are not all there. Events between the two
-    thresholds carry ``periodic_doubt`` = "unsure". ``long``: piece by piece, for long-term recordings."""
+    thresholds carry ``periodic_doubt`` = "unsure"; waves subtracted as the pulse without an ECG channel, though they score as high as
+    discharges, "no_ecg" (increment 160). ``long``: piece by piece, for long-term recordings."""
     x = prepare(sig)
     if x is None:
         return None
     review, critical = model.meta["review_threshold"], model.meta["critical_threshold"]
-    found = (find_chains_long if long else find_chains)(x, heart_band(sig.patient.age_years), qrs_times_s)
+    found = (find_chains_long if long else find_chains)(x, heart_band(sig.patient.age_years), qrs_times_s, pulse=thr.periodic_pulse_warning)
     if found:
         for c, s in zip(found, model.decision(np.array([c["x"] for c in found]))):
             c["score"] = float(s)
     duration = duration_s or x.shape[1] / FS
-    return [_event(p, review, critical, duration, thr) for p in merge_chains([c for c in found if c["score"] >= review])]
+    marks = merge_chains([c for c in found if c["score"] >= review and not c.get("pulse")])
+    red = [p for p in marks if p["score"] >= critical]
+    doubt = [p for p in merge_chains([c for c in found if c["score"] >= critical and c.get("pulse")])
+             if not any(min(p["t1"], m["t1"]) - max(p["t0"], m["t0"]) > 6 for m in red)]
+    return [_event(p, review, critical, duration, thr) for p in marks] + [_event(p, review, critical, duration, thr, "no_ecg") for p in doubt]
 
 
-def _event(p: dict, review: float, critical: float, duration: float, thr) -> Event:
+def _event(p: dict, review: float, critical: float, duration: float, thr, doubt: str | None = None) -> Event:
     from .periodic import _prevalence
 
     code = {"generalized": "gpds", "bilateral_independent": "bipds"}.get(p["side"], "lpds")
     region = {"gpds": "generalized", "bipds": "bilateral"}.get(code, "hemispheric")
     names = [_NAMES[c] for c in CHANNELS]
     chans = sorted(n for n, f in zip(names, p["field"]) if f >= .45) or [names[p["channel"]]]
-    sure = p["score"] >= critical
+    doubt = doubt or (None if p["score"] >= critical else "unsure")
+    sure = doubt is None
     # a place on the scale of the score, not a probability: 0.4 at the review threshold, 0.5 at the critical one
-    conf = min(.9, .5 + .1 * (p["score"] - critical)) if sure else .4 + .1 * (p["score"] - review) / (critical - review)
+    conf = min(.9, .5 + .1 * (p["score"] - critical)) if sure else .4 if doubt == "no_ecg" else .4 + .1 * (p["score"] - review) / (critical - review)
     hz = round(p["hz"], 1)
     iic = bool(thr.iic_freq_hz_min <= p["hz"] <= thr.iic_freq_hz_max)
     prevalence = _prevalence((p["t1"] - p["t0"]) / max(duration, 1e-9))
@@ -559,7 +576,7 @@ def _event(p: dict, review: float, critical: float, duration: float, thr) -> Eve
         acns=AcnsModifiers(frequency_hz=hz, prevalence=prevalence, plus_features=[], iic=iic),
         evidence=[EventEvidence(feature="pd_frequency_hz", value=hz, unit="Hz"),
                   EventEvidence(feature="pd_isi_cv", value=round(p["cv"], 3)),
-                  EventEvidence(feature="pd_shape_score", value=round(p["score"], 2), reference=f">= {critical}" if sure else f"{review}..{critical}"),
+                  EventEvidence(feature="pd_shape_score", value=round(p["score"], 2), reference=f"{review}..{critical}" if doubt == "unsure" else f">= {critical}"),
                   EventEvidence(feature="pd_dominant_channel_amp_uv", value=round(p["amplitude"], 1), unit="uV", channels=[names[p["channel"]]])],
         metadata={"prevalence": prevalence, "iic": iic, "dominant_channel": names[p["channel"]], "longest_run_s": round(p["longest_s"], 1),
-                  "discharge_width_ms": round(p["width_ms"]), "detector": "repeating_shape", **({} if sure else {"periodic_doubt": "unsure"})})
+                  "discharge_width_ms": round(p["width_ms"]), "detector": "repeating_shape", **({} if sure else {"periodic_doubt": doubt})})

@@ -84,7 +84,7 @@ class PhysiologyEngine:
         # periodic pattern matching an ECG / ocular mimic (increment 18): kept, for review
         if event.metadata.get("artifact_hypothesis") in ("ecg", "ocular", "no_field"):
             return PhysiologyLabel.UNCERTAIN
-        if event.metadata.get("periodic_doubt") == "unsure":      # increment 156: below the critical threshold
+        if event.metadata.get("periodic_doubt") in ("unsure", "no_ecg"):      # increments 156 (below the critical threshold), 160
             return PhysiologyLabel.UNCERTAIN
 
         # Neonatal background is physiologic iff appropriate for the PMA

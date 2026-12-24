@@ -203,6 +203,7 @@ class DeterministicProvider(LLMProvider):
                 pre_ru, pre_uz = {
                     "heartbeat": ("Скорее удары сердца, чем паттерн: ", "Naqshdan ko‘ra yurak urishiga o‘xshaydi: "),
                     "brief": ("Только короткие серии (меньше 10 с), не паттерн: ", "Faqat qisqa seriyalar (10 s dan kam), naqsh emas: "),
+                    "no_ecg": ("Принято за пульс, но без ЭКГ не проверено: ", "Puls deb olindi, lekin EKGsiz tekshirilmagan: "),
                     "unsure": ("Слабая отметка, нужно посмотреть: ", "Zaif belgi, ko‘rib chiqish kerak: ")}[doubt]
             sections.append(
                 ReportSection(

@@ -52,6 +52,7 @@ ictal_ml_routine_uncertain: true
 # removed. The thresholds (review, critical) are frozen in the model file. null = back to the detector above.
 periodic_routine_model: configs/models/periodic_shape_gbm_v2.json
 # increment 157: the same detector on long-term recordings of adults, in pieces of 20 min (pre-registered check passed, D207).
+periodic_pulse_warning: true                 # increment 160: pulse taken from the EEG without an ECG channel -> shown for review, yellow
 periodic_longterm: true
 periodic_longterm_min_age_years: 18.0       # not checked on children: the only open set with such recordings was out of reach
 # increment 154 (D204): on routine EEG a seizure candidate is critical ('seizure_candidate', red) from this mean model

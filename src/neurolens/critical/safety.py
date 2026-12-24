@@ -64,6 +64,8 @@ def scan_review_findings(detection: DetectionResult, candidate_min_probability: 
                 en=(f"Waves of a similar shape repeat at equal intervals ({n}; start, {p_en}). The mark is weak: this also happens "
                     "in normal recordings. Check whether these are discharges or interference.")),
             grounding_refs=sorted({e.code for e in unsure})))
+    if no_ecg := [e for e in detection.events if e.metadata.get("periodic_doubt") == "no_ecg"]:
+        out.append(_pulse_without_ecg(no_ecg))
     weak = _split_candidates(detection, candidate_min_probability)[1]
     if not weak:
         return _merge_by_code(out)
@@ -80,6 +82,22 @@ def scan_review_findings(detection: DetectionResult, candidate_min_probability: 
         ),
         grounding_refs=sorted({e.code for e in weak}),
     )] + _merge_by_code(out)
+
+
+def _pulse_without_ecg(events: list[Event]) -> CriticalFinding:
+    """Increment 160: steady waves were subtracted as the pulse, there is no readable ECG channel, and they look like discharges."""
+    f = max(events, key=lambda e: e.t_end - e.t_start).acns.frequency_hz
+    n, (p_ru, p_uz, p_en), bpm = len(events), _starts(events), round(f * 60)
+    return CriticalFinding(code="periodic_review", grounding_refs=sorted({e.code for e in events}), text=Bilingual(
+        ru=(f"Волны похожей формы повторяются ровно, около {bpm} в минуту ({n}; начало, {p_ru}). Программа приняла их за пульс, но "
+            "читаемого канала ЭКГ нет, и проверить это нельзя. Сравните с пульсом пациента: если частота другая, это могут быть "
+            "периодические разряды."),
+        uz=(f"O‘xshash shakldagi to‘lqinlar bir tekis takrorlanadi, daqiqasiga taxminan {bpm} ({n}; boshlanishi, {p_uz}). Dastur ularni "
+            "puls deb oldi, lekin o‘qiladigan EKG kanali yo‘q va buni tekshirib bo‘lmaydi. Bemorning pulsi bilan solishtiring: chastota "
+            "boshqa bo‘lsa, bu davriy razryadlar bo‘lishi mumkin."),
+        en=(f"Waves of a similar shape repeat steadily, about {bpm} per minute ({n}; start, {p_en}). The program took them for the pulse, "
+            "but there is no readable ECG channel to check this. Compare with the patient's pulse: if the rate differs, these may be "
+            "periodic discharges.")))
 
 
 def _periodic_review(e: Event) -> CriticalFinding:

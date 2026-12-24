@@ -107,6 +107,9 @@ class Thresholds(BaseModel):
         default=None, description="Increment 156: tree model of the detector that looks for a repeating shape "
                                   "(layer4_detect/periodic_discharges.py). On routine EEG its events replace those of the first "
                                   "detector in the report; the conclusion models still read the first one. None = off.")
+    periodic_pulse_warning: bool = Field(
+        False, description="Second periodic detector: steady waves taken for the pulse without a readable ECG channel, though they look like "
+                           "periodic discharges, are shown for review instead of being removed silently (increment 160)")
     periodic_longterm: bool = Field(
         default=False, description="Increment 157: the detector of ``periodic_routine_model`` also replaces the first one on "
                                    "long-term recordings (pieces of 20 min). Not in the real-time monitor.")

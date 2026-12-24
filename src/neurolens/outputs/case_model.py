@@ -52,6 +52,14 @@ TEXT = {
                       "Short runs of sharp waves. Periodic discharges need at least 10 s without a break."),
     "brief_ask": _t("Попросите посмотреть эти места записи.", "Yozuvning shu joylarini ko‘rib chiqishni so‘rang.",
                     "Ask to look at these places of the recording."),
+    "no_ecg_plain": _t("Ровно повторяющиеся волны. Программа приняла их за пульс, но без ЭКГ это не проверить: это могут быть и разряды мозга.",
+                       "Bir tekis takrorlanadigan to‘lqinlar. Dastur ularni puls deb oldi, lekin EKGsiz buni tekshirib bo‘lmaydi: bu miya "
+                       "razryadlari ham bo‘lishi mumkin.",
+                       "Waves repeating steadily. The program took them for the pulse, but without an ECG this cannot be checked: they may also "
+                       "be brain discharges."),
+    "no_ecg_ask": _t("Сравните частоту волн с пульсом пациента. Если она другая, попросите посмотреть запись.",
+                     "To‘lqinlar chastotasini bemorning pulsi bilan solishtiring. Farq qilsa, yozuvni ko‘rib chiqishni so‘rang.",
+                     "Compare the rate of the waves with the patient's pulse. If it differs, ask to look at the recording."),
     "unsure_plain": _t("Место, где волны похожей формы повторяются через равное время. Отметка слабая: это могут быть и помехи.",
                        "O‘xshash shakldagi to‘lqinlar teng vaqt oralig‘ida takrorlanadigan joy. Belgi zaif: bu xalaqit ham bo‘lishi mumkin.",
                        "A place where waves of a similar shape repeat at equal intervals. The mark is weak: it may also be interference."),
