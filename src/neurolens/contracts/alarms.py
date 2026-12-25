@@ -22,6 +22,10 @@ class AlarmType(str, Enum):
     IIC = "iic"  # ictal-interictal continuum pattern needing attention
     BURST_SUPPRESSION = "burst_suppression"
     SUPPRESSION = "suppression"
+    # increment 161, detector of repeating shapes (realtime/periodic_stream.py):
+    PERIODIC = "periodic_discharges"          # at any rate
+    PERIODIC_FAST = "periodic_fast"           # at the rates of the ictal-interictal continuum
+    PULSE_UNVERIFIED = "pulse_unverified"     # taken for the pulse, no readable ECG channel to check it
 
 
 class AlarmSeverity(str, Enum):
@@ -71,6 +75,30 @@ class ProbabilityTrace(BaseModel):
     note: str = "uncalibrated smoothed model output; not a seizure risk"
 
 
+class PeriodicPattern(BaseModel):
+    """A stretch of periodic discharges found by the monitor (increment 161)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    t_start: float = Field(ge=0)
+    t_end: float = Field(ge=0)
+    frequency_hz: float
+    lateralization: str
+    channels: list[str] = Field(default_factory=list)
+    level: str = Field(description="'sure' (alarm), 'review' (weak, no alarm), 'no_ecg' (taken for the pulse, not checked).")
+
+
+class PeriodicSearch(BaseModel):
+    """What the detector of repeating shapes did during the run."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    searched_s: float = Field(ge=0, description="Stream time that was searched; 0 until the first five minutes are there.")
+    patterns: list[PeriodicPattern] = Field(default_factory=list)
+    n_patterns: int = Field(default=0, ge=0, description="All of them; the list keeps the last 500.")
+
+
 class MonitorSummary(BaseModel):
     """Session summary of a streaming cEEG run (TZ §16 budgets)."""
 
@@ -93,6 +121,7 @@ class MonitorSummary(BaseModel):
     latency_ms_p95: float = 0.0
     realtime_feasible: bool = True  # per-window latency << step
     probability: Optional[ProbabilityTrace] = None  # increment 142 (learned detector only)
+    periodic: Optional[PeriodicSearch] = None  # increment 161; None: the first detector was used (30 s windows)
     seizure_detector: str = "threshold"  # "threshold" or the learned model file used
     warnings: list[str] = Field(default_factory=list)  # e.g. too few EEG channels analysed
     notes: list[Bilingual] = Field(default_factory=list)  # standing limits, e.g. of the status alarm (D89)

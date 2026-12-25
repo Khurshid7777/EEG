@@ -83,6 +83,12 @@
       "title": "Neonatal Background Alarms",
       "type": "string"
     },
+    "periodic_shapes": {
+      "default": false,
+      "description": "Increment 161: periodic discharges are looked for by the detector of ``thresholds.periodic_routine_model`` over the last 20 minutes instead of single windows. From ``periodic_longterm_min_age_years`` on, with all 19 electrodes.",
+      "title": "Periodic Shapes",
+      "type": "boolean"
+    },
     "alarms": {
       "additionalProperties": {
         "$ref": "#/$defs/AlarmRule"

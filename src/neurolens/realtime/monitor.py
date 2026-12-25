@@ -14,10 +14,11 @@ from typing import Optional
 
 import numpy as np
 
-from ..contracts.alarms import AlarmSeverity, AlarmType, MonitorSummary
-from ..contracts.events import DetectionResult, SeizureBurden
+from ..contracts.alarms import AlarmSeverity, AlarmType, MonitorSummary, PeriodicPattern, PeriodicSearch
+from ..contracts.events import DetectionResult, Event, SeizureBurden
 from ..contracts.report import Bilingual
 from ..contracts.signal import PatientInfo, UnifiedSignal
+from ..critical.safety import SIDES
 from ..layer2_preprocess.filters import apply_filters
 from ..layer2_preprocess.montage_engine import MontageEngine
 from ..layer2_preprocess.reref import rereference
@@ -67,6 +68,35 @@ STATUS_ALARM_NOTE = Bilingual(
        "shuning uchun status signalining yo‘qligi statusni istisno qilmaydi: uzoq tutqanoqqa "
        "shubha bo‘lsa, yozuvni ko‘zdan kechiring.",
 )
+
+
+# Increment 161: what the absence of an alarm about periodic discharges means.
+PERIODIC_NOTE = Bilingual(
+    ru="Периодические разряды программа начинает искать через 5 минут после начала записи. Отсутствие тревоги не означает, что разрядов нет: "
+       "на записях с разметкой врача поиск не проверен.",
+    uz="Davriy razryadlarni dastur yozuv boshlanganidan 5 daqiqa o‘tgach izlay boshlaydi. Signal yo‘qligi razryadlar yo‘q degani emas: "
+       "qidiruv shifokor belgilagan yozuvlarda tekshirilmagan.",
+    en="The search for periodic discharges starts 5 minutes into the recording. No alarm does not mean that there are none: "
+       "the search has not been checked on recordings marked by a physician.",
+)
+
+
+def periodic_message(e: Event) -> Bilingual:
+    (ru, uz, en), hz = SIDES[e.localization.lateralization], e.acns.frequency_hz
+    if e.metadata.get("periodic_doubt") == "no_ecg":
+        n = round(hz * 60)
+        return Bilingual(
+            ru=f"Волны повторяются ровно, около {n} в минуту. Они приняты за пульс, но читаемого канала ЭКГ нет. Сравните с пульсом пациента: "
+               "если частота другая, это могут быть периодические разряды.",
+            uz=f"To‘lqinlar bir tekis takrorlanadi, daqiqasiga taxminan {n}. Ular puls deb olindi, lekin o‘qiladigan EKG kanali yo‘q. Bemorning pulsi bilan "
+               "solishtiring: chastota boshqa bo‘lsa, bu davriy razryadlar bo‘lishi mumkin.",
+            en=f"Waves repeat steadily, about {n} per minute. They were taken for the pulse, but there is no readable ECG channel. Compare with the patient's "
+               "pulse: if the rate differs, these may be periodic discharges.")
+    fast = e.acns.iic
+    return Bilingual(
+        ru=f"Похоже на периодические разряды {ru}, около {hz} в секунду. " + ("При такой частоте возможен приступ. " if fast else "") + "Просмотрите запись.",
+        uz=f"Davriy razryadlarga o‘xshaydi {uz}, sekundiga taxminan {hz}. " + ("Bunday chastotada tutqanoq bo‘lishi mumkin. " if fast else "") + "Yozuvni ko‘rib chiqing.",
+        en=f"Looks like periodic discharges {en}, about {hz} per second. " + ("At this rate a seizure is possible. " if fast else "") + "Review the recording.")
 
 
 class RealtimeMonitor:
@@ -130,6 +160,16 @@ class RealtimeMonitor:
                 update={"persistence_windows": ml_mode.alarm_persistence_windows,
                         "min_confidence": 0.0})
             self._rt = self._rt.model_copy(update={"alarms": {**self._rt.alarms, AlarmType.SEIZURE.value: rule}})
+        # increment 161: periodic discharges over the last minutes instead of a single window
+        self._periodic_model = None
+        thr, age = self.cfg.thresholds, patient.age_years if patient is not None else None
+        if (self._rt.periodic_shapes and thr.periodic_routine_model and not neonate and (age is None or age >= thr.periodic_longterm_min_age_years)
+                and any(isinstance(d, PeriodicPatternDetector) for d in self.detectors)):
+            from ..layer4_detect.ml_ictal import load_model
+
+            self._periodic_model = load_model(self.cfg.ml_model_path(thr.periodic_routine_model))
+        self._periodic = None                    # StreamingPeriodic of the current run
+        self._window_detectors = self.detectors
         self.out_dir = Path(out_dir) if out_dir else None
         self._seizure_intervals: list[tuple[float, float]] = []
         # rolling per-channel amplitude baseline for streaming seizure detection
@@ -179,10 +219,27 @@ class RealtimeMonitor:
         from .selfcheck import StreamSelfCheck
         sc = StreamSelfCheck(names, fs) if self.selfcheck_enabled else None
         self.selfcheck_status = None
+        self._periodic, self._window_detectors = None, self.detectors
+        if self._periodic_model is not None:
+            from .periodic_stream import StreamingPeriodic
+
+            if StreamingPeriodic.readable(names):
+                self._periodic = StreamingPeriodic(self._periodic_model, self.cfg.thresholds, self.cfg.filters, names, fs, self._patient)
+                self._window_detectors = [d for d in self.detectors if not isinstance(d, PeriodicPatternDetector)]
+        waiting: list[AlarmCandidate] = []       # periodic patterns since the last window
+        search_ms = 0.0
 
         for chunk in source.chunks():
             if sc is not None:
                 sc.update(chunk.data if keep is None else chunk.data[keep], chunk.t_start, getattr(chunk, "wall_s", None))
+            if self._periodic is not None:
+                t_perf = perf_counter()
+                try:
+                    waiting += filter(None, map(_periodic_candidate, self._periodic.push(chunk.data if keep is None else chunk.data[keep])))
+                except Exception as exc:  # noqa: BLE001 - this search must not stop the seizure alarms
+                    self._set_warning = f"periodic_search_stopped at {chunk.t_start:.0f} s: {type(exc).__name__}: {exc}"
+                    self._periodic, self._window_detectors = None, self.detectors
+                search_ms += (perf_counter() - t_perf) * 1000.0
             for window_data, start_sample in buf.push(chunk.data if keep is None else chunk.data[keep]):
                 t0 = start_sample / fs
                 t1 = t0 + rt.window_s
@@ -192,13 +249,19 @@ class RealtimeMonitor:
                 det, analysis = self._analyze(window_data, source, t0)
                 if self.trace is not None:
                     self.trace[-1] = (t0, t1, *self.trace[-1])
-                latency_ms = (perf_counter() - t_perf) * 1000.0
+                latency_ms = (perf_counter() - t_perf) * 1000.0 + search_ms
+                search_ms = 0.0
                 latencies.append(latency_ms)
 
-                candidates = self._candidates(det, t0)
+                candidates = self._candidates(det, t0) + waiting
+                waiting = []
                 fired = mgr.process(candidates, n_windows, t0, t1, latency_ms)
                 for al in fired:
-                    self._attach_fragment(al, analysis, det, rt.window_s)
+                    if self._periodic is not None and al.type in _PERIODIC_TYPES:
+                        mid = (al.t_start + min(al.t_end, al.t_start + rt.window_s)) / 2
+                        self._attach_fragment(al, self._periodic.signal(mid - rt.window_s / 2, mid + rt.window_s / 2), DetectionResult(), rt.window_s)
+                    else:
+                        self._attach_fragment(al, analysis, det, rt.window_s)
                 alarms.extend(fired)
                 n_windows += 1
             if self.observer is not None:
@@ -234,7 +297,7 @@ class RealtimeMonitor:
         if self.trace is not None:
             self.trace.append((feats, self._baseline.copy()))
 
-        det = run_detectors(analysis, feats, self.thresholds, detectors=self.detectors)
+        det = run_detectors(analysis, feats, self.thresholds, detectors=self._window_detectors)
         if self._ml is not None and len(feats.eeg_channels) > 0:  # no EEG channels: nothing to score
             ml_events = self._ml.update(t0, feats)
             if self._ml_cal is not None:
@@ -336,11 +399,19 @@ class RealtimeMonitor:
             warnings.append(f"insufficient_eeg_channels:{n_eeg}<{MIN_EEG_CHANNELS}: seizure/background "
                             "analysis not performed - absence of alarms does not mean absence of seizures")
         prob = self._ml.probability_trace(getattr(self, "_ml_name", "learned")) if self._ml is not None else None
+        found = self._periodic.patterns() if self._periodic is not None else []
         return MonitorSummary(
             probability=prob,
+            periodic=None if self._periodic is None else PeriodicSearch(
+                searched_s=self._periodic.searched_s, n_patterns=len(found),
+                patterns=[PeriodicPattern(code=e.code, t_start=e.t_start, t_end=e.t_end, frequency_hz=e.acns.frequency_hz, channels=e.localization.channels,
+                                          lateralization=e.localization.lateralization,
+                                          level={None: "sure", "unsure": "review"}.get(e.metadata.get("periodic_doubt"), "no_ecg"))
+                          for e in sorted(found, key=lambda e: e.t_start)[-500:]]),
             seizure_detector=getattr(self, "_ml_name", None) or "threshold",
             warnings=warnings,
-            notes=[STATUS_ALARM_NOTE] if n_eeg >= MIN_EEG_CHANNELS and not self._neonate else [],  # adult/child criteria
+            notes=([STATUS_ALARM_NOTE] if n_eeg >= MIN_EEG_CHANNELS and not self._neonate else [])  # adult/child criteria
+            + ([PERIODIC_NOTE] if self._periodic is not None else []),
             source=getattr(source, "source_name", "stream"),
             montage=self.montage_name,
             duration_s=round(duration_s, 1),
@@ -358,6 +429,19 @@ class RealtimeMonitor:
             latency_ms_p95=round(p95, 1),
             realtime_feasible=p95 < rt.step_s * 1000.0,
         )
+
+
+_PERIODIC_TYPES = (AlarmType.PERIODIC, AlarmType.PERIODIC_FAST, AlarmType.PULSE_UNVERIFIED)
+
+
+def _periodic_candidate(e: Event) -> AlarmCandidate | None:
+    """A mark of the detector of repeating shapes; weak ones ("unsure") give no alarm, they are in the summary."""
+    doubt = e.metadata.get("periodic_doubt")
+    if doubt == "unsure":
+        return None
+    kind = AlarmType.PULSE_UNVERIFIED if doubt else AlarmType.PERIODIC_FAST if e.acns.iic else AlarmType.PERIODIC
+    return AlarmCandidate(type=kind, severity=AlarmSeverity.INFO if doubt else AlarmSeverity.WARNING, message=periodic_message(e), confidence=e.confidence,
+                          channels=e.localization.channels, evidence=[e.code], is_critical=not doubt, span=(e.t_start, e.t_end))
 
 
 def _merge(intervals: list[tuple[float, float]]) -> list[tuple[float, float]]:

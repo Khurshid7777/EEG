@@ -254,6 +254,10 @@ class RealtimeConfig(BaseModel):
         description="Neonatal burst-suppression / inactive alarms: critical, or a warning for review "
                     "(increment 28, decided by docs/preregistration_increment28.md).",
     )
+    periodic_shapes: bool = Field(
+        default=False,
+        description="Increment 161: periodic discharges are looked for by the detector of ``thresholds.periodic_routine_model`` over the last "
+                    "20 minutes instead of single windows. From ``periodic_longterm_min_age_years`` on, with all 19 electrodes.")
     alarms: dict[str, AlarmRule] = Field(
         default_factory=dict, description="Per-alarm-type rules keyed by AlarmType value."
     )

@@ -275,8 +275,9 @@ def _chain(t, r, period, tol=.33, miss_cost=.6, r0=.45):
     return score, path[::-1], missing
 
 
-def chains(x: np.ndarray) -> list[dict]:
-    """All chains of a repeating sharp shape in the recording (19 channels in ``CHANNELS`` order, uV, 128 Hz)."""
+def chains(x: np.ndarray, first: int = 0) -> list[dict]:
+    """All chains of a repeating sharp shape in the recording (19 channels in ``CHANNELS`` order, uV, 128 Hz). ``first``: only in the
+    windows from this sample on; what comes before still sets the background (the monitor, increment 161)."""
     y = sosfiltfilt(_BAND, x, axis=1)
     sharp = np.zeros_like(y)
     for k in _KERNELS:
@@ -289,7 +290,7 @@ def chains(x: np.ndarray) -> list[dict]:
     nf = int(2 ** np.ceil(np.log2(w + _LEN)))
     height = np.stack([np.sort(sharp[ix], 0)[-3:].mean(0) for ix in _SIDES])
     background, lag, around, out = np.median(np.abs(y), axis=1) / .6745 + 1e-6, np.arange(-3, 4), np.arange(-_PRE, _POST + 1), []
-    for s in np.arange(0, max(1, n - w + 1), int(HOP_S * FS)):
+    for s in np.arange(first, max(1, n - w + 1), int(HOP_S * FS)):
         yy, shapes, masks = y[:, s:s + w], [], []
         for g, ix in zip(height, _SIDES):
             gg = g[s:s + w]
@@ -425,10 +426,10 @@ def prepare(sig) -> np.ndarray | None:
 PULSE_RATE_TOLERANCE = .12
 
 
-def find_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None, pulse: bool = False) -> list[dict]:
+def find_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None, pulse: bool = False, first: int = 0) -> list[dict]:
     """The chains after the subtraction of the heartbeat. ``pulse``: when the beat was found in the EEG itself (no readable ECG channel),
     also the chains at the rate of that beat before the subtraction, with ``pulse`` True: heart or discharges, nobody checked
-    (increment 160)."""
+    (increment 160). ``first``: see ``chains``."""
     beats, own = None, False
     if qrs_times_s is not None and len(qrs_times_s) >= 20:
         beats = np.round(np.asarray(qrs_times_s) * FS).astype(int)
@@ -437,10 +438,10 @@ def find_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None
     if beats is None:
         beats = find_heartbeat(x, heart_band)
         own = beats is not None
-    out = [c for c in chains(x if beats is None else subtract_heartbeat(x, beats)) if c["hz"] <= MAX_HZ]
+    out = [c for c in chains(x if beats is None else subtract_heartbeat(x, beats), first) if c["hz"] <= MAX_HZ]
     if pulse and own:
         rate = FS / float(np.median(np.diff(beats)))
-        out += [{**c, "pulse": True} for c in chains(x) if c["hz"] <= MAX_HZ and abs(c["hz"] / rate - 1) <= PULSE_RATE_TOLERANCE]
+        out += [{**c, "pulse": True} for c in chains(x, first) if c["hz"] <= MAX_HZ and abs(c["hz"] / rate - 1) <= PULSE_RATE_TOLERANCE]
     return out
 
 
@@ -465,9 +466,9 @@ def eye_movement(field, opposite: float = .5) -> bool:
     return k in (a, b) and f[b if k == a else a] / f[k] <= -opposite
 
 
-def piece_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None, pulse: bool = False) -> list[dict]:
+def piece_chains(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None, pulse: bool = False, first: int = 0) -> list[dict]:
     """One piece of a long-term recording."""
-    return [c for c in find_chains(x, heart_band, qrs_times_s, pulse) if not eye_movement(c["field"])]
+    return [c for c in find_chains(x, heart_band, qrs_times_s, pulse, first) if not eye_movement(c["field"])]
 
 
 def find_chains_long(x: np.ndarray, heart_band: tuple[float, float], qrs_times_s=None, pulse: bool = False) -> list[dict]:
@@ -542,12 +543,20 @@ def detect(sig, model, thr, qrs_times_s=None, duration_s: float | None = None, l
     x = prepare(sig)
     if x is None:
         return None
-    review, critical = model.meta["review_threshold"], model.meta["critical_threshold"]
     found = (find_chains_long if long else find_chains)(x, heart_band(sig.patient.age_years), qrs_times_s, pulse=thr.periodic_pulse_warning)
+    return events(score(found, model), model, duration_s or x.shape[1] / FS, thr)
+
+
+def score(found: list[dict], model) -> list[dict]:
     if found:
         for c, s in zip(found, model.decision(np.array([c["x"] for c in found]))):
             c["score"] = float(s)
-    duration = duration_s or x.shape[1] / FS
+    return found
+
+
+def events(found: list[dict], model, duration: float, thr) -> list[Event]:
+    """Scored chains -> the marks: sure, "unsure" and "no_ecg" (see ``detect``)."""
+    review, critical = model.meta["review_threshold"], model.meta["critical_threshold"]
     marks = merge_chains([c for c in found if c["score"] >= review and not c.get("pulse")])
     red = [p for p in marks if p["score"] >= critical]
     doubt = [p for p in merge_chains([c for c in found if c["score"] >= critical and c.get("pulse")])

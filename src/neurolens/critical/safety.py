@@ -120,7 +120,7 @@ def _periodic_review(e: Event) -> CriticalFinding:
     return CriticalFinding(code="periodic_review", text=text, grounding_refs=[e.code])
 
 
-_SIDES = {"left": ("слева", "chapda", "on the left"), "right": ("справа", "o‘ngda", "on the right"),
+SIDES = {"left": ("слева", "chapda", "on the left"), "right": ("справа", "o‘ngda", "on the right"),
           "generalized": ("по всей голове", "butun boshda", "over the whole head"),
           "bilateral_independent": ("с двух сторон, независимо", "ikki tomonda, mustaqil", "on both sides, independently")}
 
@@ -128,7 +128,7 @@ _SIDES = {"left": ("слева", "chapda", "on the left"), "right": ("справ
 def _periodic_discharges(events: list[Event]) -> CriticalFinding:
     """Increment 156: urgent at any rate: periodic discharges mean an acute lesion or a high risk of seizures."""
     e = max(events, key=lambda e: e.confidence)
-    (ru, uz, en), hz = _SIDES[e.localization.lateralization], e.acns.frequency_hz
+    (ru, uz, en), hz = SIDES[e.localization.lateralization], e.acns.frequency_hz
     n, (p_ru, p_uz, p_en), iic = len(events), _starts(events), any(q.acns.iic for q in events)
     return CriticalFinding(code="periodic_discharges", grounding_refs=sorted({q.code for q in events}), text=Bilingual(
         ru=(f"Похоже на периодические разряды {ru}, около {hz} в секунду ({n}; начало, {p_ru}). Так бывает при остром поражении "

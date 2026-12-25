@@ -27,6 +27,7 @@ class AlarmCandidate:
     channels: list[str] = field(default_factory=list)
     evidence: list[str] = field(default_factory=list)
     is_critical: bool = True
+    span: tuple[float, float] | None = None       # where the finding is, when it is not the current window
 
 
 class AlarmManager:
@@ -79,8 +80,8 @@ class AlarmManager:
                 type=c.type,
                 severity=c.severity,
                 message=c.message,
-                t_start=round(t0, 2),
-                t_end=round(t1, 2),
+                t_start=round(c.span[0] if c.span else t0, 2),
+                t_end=round(c.span[1] if c.span else t1, 2),
                 channels=c.channels,
                 confidence=round(c.confidence, 3),
                 evidence=c.evidence,

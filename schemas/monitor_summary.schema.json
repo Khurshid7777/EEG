@@ -109,7 +109,10 @@
         "status_epilepticus",
         "iic",
         "burst_suppression",
-        "suppression"
+        "suppression",
+        "periodic_discharges",
+        "periodic_fast",
+        "pulse_unverified"
       ],
       "title": "AlarmType",
       "type": "string"
@@ -145,6 +148,87 @@
         "uz"
       ],
       "title": "Bilingual",
+      "type": "object"
+    },
+    "PeriodicPattern": {
+      "additionalProperties": false,
+      "description": "A stretch of periodic discharges found by the monitor (increment 161).",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "t_start": {
+          "minimum": 0,
+          "title": "T Start",
+          "type": "number"
+        },
+        "t_end": {
+          "minimum": 0,
+          "title": "T End",
+          "type": "number"
+        },
+        "frequency_hz": {
+          "title": "Frequency Hz",
+          "type": "number"
+        },
+        "lateralization": {
+          "title": "Lateralization",
+          "type": "string"
+        },
+        "channels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "level": {
+          "description": "'sure' (alarm), 'review' (weak, no alarm), 'no_ecg' (taken for the pulse, not checked).",
+          "title": "Level",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "t_start",
+        "t_end",
+        "frequency_hz",
+        "lateralization",
+        "level"
+      ],
+      "title": "PeriodicPattern",
+      "type": "object"
+    },
+    "PeriodicSearch": {
+      "additionalProperties": false,
+      "description": "What the detector of repeating shapes did during the run.",
+      "properties": {
+        "searched_s": {
+          "description": "Stream time that was searched; 0 until the first five minutes are there.",
+          "minimum": 0,
+          "title": "Searched S",
+          "type": "number"
+        },
+        "patterns": {
+          "items": {
+            "$ref": "#/$defs/PeriodicPattern"
+          },
+          "title": "Patterns",
+          "type": "array"
+        },
+        "n_patterns": {
+          "default": 0,
+          "description": "All of them; the list keeps the last 500.",
+          "minimum": 0,
+          "title": "N Patterns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "searched_s"
+      ],
+      "title": "PeriodicSearch",
       "type": "object"
     },
     "ProbabilityTrace": {
@@ -357,6 +441,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/ProbabilityTrace"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "periodic": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PeriodicSearch"
         },
         {
           "type": "null"

@@ -38,6 +38,31 @@ alarms:
     max_per_hour: 3.0
     critical: false
 
+  # Increment 161: the detector of repeating shapes decides by its own frozen score, so nothing is gated here by confidence or
+  # repetition; a pattern that goes on for hours is announced twice an hour, one at 1.5-2.5 per second on its own.
+  periodic_discharges:
+    min_confidence: 0.0
+    persistence_windows: 1
+    refractory_s: 1800.0
+    max_per_hour: 2.0
+    critical: true
+  periodic_fast:
+    min_confidence: 0.0
+    persistence_windows: 1
+    refractory_s: 1800.0
+    max_per_hour: 2.0
+    critical: true
+  pulse_unverified:             # information: taken for the pulse, no readable ECG channel; once compared, it need not come every hour
+    min_confidence: 0.0
+    persistence_windows: 1
+    refractory_s: 14400.0
+    max_per_hour: 1.0
+    critical: false
+
+# Increment 161: periodic discharges are looked for in the last 20 minutes with the detector of thresholds.yaml (periodic_routine_model),
+# adults with all 19 electrodes; false = the first detector in single windows (alarm "iic" only).
+periodic_shapes: false
+
 # Neonatal burst-suppression / inactive alarms: critical or "review" (warning).
 # Decided by the pre-registered increment 28 (docs/preregistration_increment28.md).
 neonatal_background_alarms: critical  # increment 28 (docs/preregistration_increment28.md)

@@ -15,7 +15,10 @@
         "status_epilepticus",
         "iic",
         "burst_suppression",
-        "suppression"
+        "suppression",
+        "periodic_discharges",
+        "periodic_fast",
+        "pulse_unverified"
       ],
       "title": "AlarmType",
       "type": "string"
