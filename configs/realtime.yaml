@@ -61,7 +61,7 @@ alarms:
 
 # Increment 161: periodic discharges are looked for in the last 20 minutes with the detector of thresholds.yaml (periodic_routine_model),
 # adults with all 19 electrodes; false = the first detector in single windows (alarm "iic" only).
-periodic_shapes: false
+periodic_shapes: true
 
 # Neonatal burst-suppression / inactive alarms: critical or "review" (warning).
 # Decided by the pre-registered increment 28 (docs/preregistration_increment28.md).
