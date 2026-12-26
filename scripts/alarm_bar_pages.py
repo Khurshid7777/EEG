@@ -1,4 +1,4 @@
-"""Pages of the live view for scripts/check_alarm_bar.js (increment 166): made-up signal, made-up alarms.
+"""Pages of the live view for scripts/check_alarm_bar.js (increments 166 and 168): made-up signal, made-up alarms.
 
     PYTHONPATH=src python scripts/alarm_bar_pages.py <DIR>
 """
@@ -51,3 +51,5 @@ if __name__ == "__main__":
     page(out / "old.html", 1700, seizure)
     page(out / "over.html", 1000, seizure, finished=True)
     page(out / "gap.html", 300, gap=True)
+    page(out / "flat.html", 300, [alarm(3, "seizure", 200, "critical")])                 # a seizure alarm, the heart stays at 72
+    page(out / "status.html", 1000, [alarm(4, "status_epilepticus", 990, "critical")])   # the rise was not checked for the status
