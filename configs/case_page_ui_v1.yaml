@@ -557,9 +557,9 @@ ui:
     uz: "EKG o‘qilmaydigan belgilar: {n}."
     en: "Marks where the ECG is not readable: {n}."
   hrchk:
-    ru: "На проверочных записях пульс подскочил у 26 из 28 приступов и у 24 из 177 ложных отметок программы."
-    uz: "Sinov yozuvlarida puls 28 ta tutqanoqdan 26 tasida va dasturning 177 ta yolg‘on belgisidan 24 tasida oshgan."
-    en: "In the test recordings the heart rate jumped in 26 of 28 seizures and at 24 of 177 false marks of the program."
+    ru: "На проверочных записях пульс подскочил у 400 из 600 приступов (112 пациентов) и у 24 из 177 ложных отметок программы. У каждого третьего приступа подъёма не было."
+    uz: "Sinov yozuvlarida puls 600 ta tutqanoqdan 400 tasida (112 bemor) va dasturning 177 ta yolg‘on belgisidan 24 tasida oshgan. Har uchinchi tutqanoqda oshmagan."
+    en: "In the test recordings the heart rate jumped in 400 of 600 seizures (112 patients) and at 24 of 177 false marks of the program. In every third seizure it did not jump."
   hrmark:
     ru: "Пунктир: отметка возможного приступа."
     uz: "Punktir: ehtimoliy tutqanoq belgisi."

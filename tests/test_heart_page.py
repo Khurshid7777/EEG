@@ -53,7 +53,8 @@ def test_page_gets_the_row_and_the_conclusion_stays(tmp_path, configs, with_hear
 
 def test_numbers_on_the_page_are_the_measured_ones():
     r = json.loads((ROOT / "docs/increment163_assess2.json").read_text(encoding="utf-8"))
-    want = [r["E3_seizures"]["yes"], r["E3_seizures"]["n"], r["E4"]["at_false"]["yes"], r["E4"]["at_false"]["n"]]
+    new = json.loads((ROOT / "docs/increment167_assess.json").read_text(encoding="utf-8"))["S3_seizures"]       # 125 new patients
+    want = [new["yes"], new["n"], new["patients"], r["E4"]["at_false"]["yes"], r["E4"]["at_false"]["n"]]
     for g, text in ((g, t["hrchk"]) for g, t in ui_texts().items()):
         assert sorted(int(v) for v in __import__("re").findall(r"\d+", text)) == sorted(want), g
 

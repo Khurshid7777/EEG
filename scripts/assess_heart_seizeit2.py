@@ -2,6 +2,7 @@
 python scripts/assess_heart_seizeit2.py META.json OUT.json [first N patients, to try the script: prints no results]
 META.json: {"size": {key: bytes}, "events": {key of events.tsv: text}}. Only the needed parts of the ECG files are read."""
 import collections
+import http.client
 import json
 import sys
 import urllib.request
@@ -22,7 +23,7 @@ def part(key, a, b):
                 if r.status != 206:
                     raise OSError(f"status {r.status}")
                 return r.read()
-        except OSError:
+        except (OSError, http.client.HTTPException):
             if k == 3:
                 raise
 

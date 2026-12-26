@@ -1,0 +1,319 @@
+{
+ "files": 378,
+ "errors": [],
+ "skipped": {
+  "too near the start": 19,
+  "soon after another": 145
+ },
+ "S1_readable": {
+  "n": 692,
+  "yes": 600,
+  "patients": 120,
+  "share": 0.867,
+  "ci95": [
+   0.802,
+   0.919
+  ]
+ },
+ "ordinary_readable": {
+  "n": 1449,
+  "yes": 1259,
+  "patients": 119,
+  "share": 0.869,
+  "ci95": [
+   0.819,
+   0.912
+  ]
+ },
+ "S2_ordinary": {
+  "n": 1259,
+  "yes": 77,
+  "patients": 118,
+  "share": 0.061,
+  "ci95": [
+   0.042,
+   0.085
+  ]
+ },
+ "S3_seizures": {
+  "n": 600,
+  "yes": 400,
+  "patients": 112,
+  "share": 0.667,
+  "ci95": [
+   0.543,
+   0.767
+  ]
+ },
+ "S4_ratio": {
+  "ratio": 10.83,
+  "ci95": [
+   7.95,
+   15.51
+  ]
+ },
+ "met": {
+  "S1": true,
+  "S2": true,
+  "S3": true,
+  "S4": true
+ },
+ "by_kind": {
+  "sz_foc_a_m_hyperkinetic": {
+   "n": 111,
+   "yes": 94,
+   "patients": 6,
+   "share": 0.847,
+   "ci95": [
+    0.622,
+    0.943
+   ]
+  },
+  "sz_foc_ia_m_hyperkinetic": {
+   "n": 65,
+   "yes": 48,
+   "patients": 17,
+   "share": 0.738,
+   "ci95": [
+    0.533,
+    0.926
+   ]
+  },
+  "sz_foc_ia_nm": {
+   "n": 78,
+   "yes": 45,
+   "patients": 17,
+   "share": 0.577,
+   "ci95": [
+    0.431,
+    0.78
+   ]
+  },
+  "sz_foc_a_nm": {
+   "n": 62,
+   "yes": 32,
+   "patients": 19,
+   "share": 0.516,
+   "ci95": [
+    0.366,
+    0.667
+   ]
+  },
+  "sz_foc_ia_m_automatisms": {
+   "n": 50,
+   "yes": 42,
+   "patients": 23,
+   "share": 0.84,
+   "ci95": [
+    0.676,
+    0.961
+   ]
+  },
+  "sz_foc_f2b": {
+   "n": 40,
+   "yes": 37,
+   "patients": 28,
+   "share": 0.925,
+   "ci95": [
+    0.838,
+    1.0
+   ]
+  },
+  "sz_foc_a_um": {
+   "n": 39,
+   "yes": 29,
+   "patients": 8,
+   "share": 0.744,
+   "ci95": [
+    0.29,
+    0.962
+   ]
+  },
+  "sz_foc_a_nm_behavior": {
+   "n": 33,
+   "yes": 1,
+   "patients": 4,
+   "share": 0.03,
+   "ci95": [
+    0.0,
+    0.6
+   ]
+  },
+  "sz_foc_ua_um": {
+   "n": 26,
+   "yes": 14,
+   "patients": 4,
+   "share": 0.538,
+   "ci95": [
+    0.0,
+    0.667
+   ]
+  },
+  "sz_foc_ua_nm": {
+   "n": 22,
+   "yes": 16,
+   "patients": 8,
+   "share": 0.727,
+   "ci95": [
+    0.333,
+    0.933
+   ]
+  },
+  "sz_foc_ia_m_tonic": {
+   "n": 20,
+   "yes": 12,
+   "patients": 8,
+   "share": 0.6,
+   "ci95": [
+    0.235,
+    0.8
+   ]
+  },
+  "sz_foc_ia": {
+   "n": 21,
+   "yes": 11,
+   "patients": 10,
+   "share": 0.524,
+   "ci95": [
+    0.24,
+    0.833
+   ]
+  },
+  "sz_foc_ua_nm_behavior": {
+   "n": 10,
+   "yes": 5,
+   "patients": 7,
+   "share": 0.5,
+   "ci95": [
+    0.143,
+    0.818
+   ]
+  },
+  "sz_foc_ia_um": {
+   "n": 6,
+   "yes": 4,
+   "patients": 3,
+   "share": 0.667,
+   "ci95": [
+    0.0,
+    1.0
+   ]
+  },
+  "sz_foc_a_m_automatisms": {
+   "n": 4,
+   "yes": 2,
+   "patients": 3,
+   "share": 0.5,
+   "ci95": [
+    0.0,
+    1.0
+   ]
+  },
+  "sz_foc_ua_m_hyperkinetic": {
+   "n": 3,
+   "yes": 3,
+   "patients": 3,
+   "share": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "sz_foc_ua_m": {
+   "n": 3,
+   "yes": 0,
+   "patients": 1,
+   "share": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "sz_foc_ua_m_tonic": {
+   "n": 1,
+   "yes": 1,
+   "patients": 1,
+   "share": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "sz_foc_ia_nm_behavior": {
+   "n": 2,
+   "yes": 1,
+   "patients": 2,
+   "share": 0.5,
+   "ci95": [
+    0.0,
+    1.0
+   ]
+  },
+  "sz_foc_ua_m_automatisms": {
+   "n": 2,
+   "yes": 2,
+   "patients": 1,
+   "share": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "sz_foc_ia_m_clonic": {
+   "n": 1,
+   "yes": 1,
+   "patients": 1,
+   "share": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "sz_uo_nm": {
+   "n": 1,
+   "yes": 0,
+   "patients": 1,
+   "share": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "by_vigilance": {
+  "awake": {
+   "n": 305,
+   "yes": 216,
+   "patients": 83,
+   "share": 0.708,
+   "ci95": [
+    0.617,
+    0.794
+   ]
+  },
+  "asleep": {
+   "n": 223,
+   "yes": 162,
+   "patients": 46,
+   "share": 0.726,
+   "ci95": [
+    0.591,
+    0.827
+   ]
+  },
+  "un": {
+   "n": 72,
+   "yes": 22,
+   "patients": 18,
+   "share": 0.306,
+   "ci95": [
+    0.104,
+    0.75
+   ]
+  }
+ },
+ "patients_with_a_rise": [
+  93,
+  112
+ ]
+}
