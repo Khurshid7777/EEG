@@ -75,7 +75,7 @@ def test_a_rise_below_twenty_is_steady():
 
 def test_lane_of_a_long_record_is_short_and_needs_an_ecg_channel():
     x, _ = ecg(80, 5000)
-    d = H.lane(np.stack([x, x]), ["C3", "EKG"], FS, [(1000, 1030)])
+    d = H.lane(np.stack([x, x]), ["C3", "EKG"], FS, [(1000, 1030, "ictal_ml")])
     assert len(d["lo"]) == len(d["hi"]) <= H.MAX_BINS and d["median"] in range(78, 83) and d["marks"][0]["state"] == "steady"
     assert H.lane(np.stack([x]), ["C3"], FS) is None
 

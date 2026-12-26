@@ -142,6 +142,26 @@ def ratio(true, false, seed=0, n=4000):
     return {"ratio": round(float(lr(a.sum(0))), 2), "ci95": [round(float(v), 2) for v in q]}
 
 
+def keep(argv):
+    """<siena> <folder>: the ECG at 200 Hz and the seizure marks of the test recordings, read again by `second`."""
+    from assess_periodic_monitor import length
+
+    root, dst = Path(argv[0]), Path(argv[1])
+    dst.mkdir(exist_ok=True)
+    work = [(f, t, min(t + PIECE_S, n)) for f in sorted(root.glob("PN*/*.edf")) if f.parent.name not in ("PN16", "PN17")
+            for n in [length(f)] for t in np.arange(0, n - 60, PIECE_S)]
+    parts = {}
+    with Pool(3) as pool:
+        for r in pool.imap_unordered(siena, work):
+            if "error" in r:
+                raise SystemExit(f"{r['file']}: {r['error']}")
+            parts.setdefault(r["file"], []).append(r)
+    for name, rs in parts.items():
+        rs.sort(key=lambda r: r["t0"])
+        np.save(dst / f"{name}.npy", np.concatenate([r["ecg"] for r in rs]))
+        (dst / f"{name}.json").write_text(json.dumps({"patient": rs[0]["patient"], "sz": rs[0]["sz"], "marks": [m for r in rs for m in r["marks"]]}))
+
+
 def second(argv):
     """<incartdb> <edb> <szdb> <kept Siena ECG and marks> <docs/increment163_assess2.json>"""
     from neurolens.layer3_features import heart_rate as H
@@ -228,4 +248,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    second(sys.argv[2:]) if sys.argv[1] == "second" else main(sys.argv[1:])
+    {"keep": keep, "second": second}.get(sys.argv[1], lambda _: main(sys.argv[1:]))(sys.argv[2:])

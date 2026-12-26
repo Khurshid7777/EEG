@@ -1,0 +1,1321 @@
+{
+ "incartdb": {
+  "records": 75,
+  "stretches": 24412,
+  "readable": 0.9582,
+  "close": 0.975,
+  "each": [
+   {
+    "record": "I01",
+    "stretches": 359,
+    "readable": 220,
+    "close": 204
+   },
+   {
+    "record": "I02",
+    "stretches": 359,
+    "readable": 344,
+    "close": 335
+   },
+   {
+    "record": "I03",
+    "stretches": 359,
+    "readable": 274,
+    "close": 270
+   },
+   {
+    "record": "I04",
+    "stretches": 0,
+    "readable": 0,
+    "close": 0
+   },
+   {
+    "record": "I05",
+    "stretches": 359,
+    "readable": 305,
+    "close": 290
+   },
+   {
+    "record": "I06",
+    "stretches": 359,
+    "readable": 359,
+    "close": 356
+   },
+   {
+    "record": "I07",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I08",
+    "stretches": 359,
+    "readable": 318,
+    "close": 314
+   },
+   {
+    "record": "I09",
+    "stretches": 359,
+    "readable": 350,
+    "close": 349
+   },
+   {
+    "record": "I10",
+    "stretches": 359,
+    "readable": 337,
+    "close": 299
+   },
+   {
+    "record": "I11",
+    "stretches": 359,
+    "readable": 359,
+    "close": 357
+   },
+   {
+    "record": "I12",
+    "stretches": 359,
+    "readable": 356,
+    "close": 352
+   },
+   {
+    "record": "I13",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I14",
+    "stretches": 359,
+    "readable": 355,
+    "close": 355
+   },
+   {
+    "record": "I15",
+    "stretches": 359,
+    "readable": 359,
+    "close": 357
+   },
+   {
+    "record": "I16",
+    "stretches": 359,
+    "readable": 317,
+    "close": 303
+   },
+   {
+    "record": "I17",
+    "stretches": 0,
+    "readable": 0,
+    "close": 0
+   },
+   {
+    "record": "I18",
+    "stretches": 359,
+    "readable": 351,
+    "close": 347
+   },
+   {
+    "record": "I19",
+    "stretches": 359,
+    "readable": 351,
+    "close": 338
+   },
+   {
+    "record": "I20",
+    "stretches": 359,
+    "readable": 355,
+    "close": 287
+   },
+   {
+    "record": "I21",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I22",
+    "stretches": 359,
+    "readable": 359,
+    "close": 242
+   },
+   {
+    "record": "I23",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I24",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I25",
+    "stretches": 359,
+    "readable": 317,
+    "close": 311
+   },
+   {
+    "record": "I26",
+    "stretches": 359,
+    "readable": 350,
+    "close": 347
+   },
+   {
+    "record": "I27",
+    "stretches": 359,
+    "readable": 357,
+    "close": 357
+   },
+   {
+    "record": "I28",
+    "stretches": 359,
+    "readable": 354,
+    "close": 354
+   },
+   {
+    "record": "I29",
+    "stretches": 359,
+    "readable": 324,
+    "close": 303
+   },
+   {
+    "record": "I30",
+    "stretches": 359,
+    "readable": 357,
+    "close": 350
+   },
+   {
+    "record": "I31",
+    "stretches": 359,
+    "readable": 340,
+    "close": 322
+   },
+   {
+    "record": "I32",
+    "stretches": 359,
+    "readable": 355,
+    "close": 353
+   },
+   {
+    "record": "I33",
+    "stretches": 359,
+    "readable": 351,
+    "close": 345
+   },
+   {
+    "record": "I34",
+    "stretches": 359,
+    "readable": 354,
+    "close": 332
+   },
+   {
+    "record": "I35",
+    "stretches": 0,
+    "readable": 0,
+    "close": 0
+   },
+   {
+    "record": "I36",
+    "stretches": 359,
+    "readable": 359,
+    "close": 355
+   },
+   {
+    "record": "I37",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I38",
+    "stretches": 359,
+    "readable": 359,
+    "close": 349
+   },
+   {
+    "record": "I39",
+    "stretches": 359,
+    "readable": 349,
+    "close": 346
+   },
+   {
+    "record": "I40",
+    "stretches": 359,
+    "readable": 308,
+    "close": 277
+   },
+   {
+    "record": "I41",
+    "stretches": 359,
+    "readable": 344,
+    "close": 344
+   },
+   {
+    "record": "I42",
+    "stretches": 359,
+    "readable": 359,
+    "close": 357
+   },
+   {
+    "record": "I43",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I44",
+    "stretches": 0,
+    "readable": 0,
+    "close": 0
+   },
+   {
+    "record": "I45",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I46",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I47",
+    "stretches": 359,
+    "readable": 347,
+    "close": 347
+   },
+   {
+    "record": "I48",
+    "stretches": 359,
+    "readable": 336,
+    "close": 336
+   },
+   {
+    "record": "I49",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I50",
+    "stretches": 359,
+    "readable": 358,
+    "close": 354
+   },
+   {
+    "record": "I51",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I52",
+    "stretches": 359,
+    "readable": 347,
+    "close": 347
+   },
+   {
+    "record": "I53",
+    "stretches": 359,
+    "readable": 352,
+    "close": 347
+   },
+   {
+    "record": "I54",
+    "stretches": 359,
+    "readable": 208,
+    "close": 186
+   },
+   {
+    "record": "I55",
+    "stretches": 359,
+    "readable": 354,
+    "close": 334
+   },
+   {
+    "record": "I56",
+    "stretches": 359,
+    "readable": 352,
+    "close": 349
+   },
+   {
+    "record": "I57",
+    "stretches": 0,
+    "readable": 0,
+    "close": 0
+   },
+   {
+    "record": "I58",
+    "stretches": 359,
+    "readable": 359,
+    "close": 357
+   },
+   {
+    "record": "I59",
+    "stretches": 359,
+    "readable": 345,
+    "close": 340
+   },
+   {
+    "record": "I60",
+    "stretches": 359,
+    "readable": 354,
+    "close": 352
+   },
+   {
+    "record": "I61",
+    "stretches": 359,
+    "readable": 347,
+    "close": 347
+   },
+   {
+    "record": "I62",
+    "stretches": 359,
+    "readable": 354,
+    "close": 345
+   },
+   {
+    "record": "I63",
+    "stretches": 359,
+    "readable": 347,
+    "close": 324
+   },
+   {
+    "record": "I64",
+    "stretches": 359,
+    "readable": 354,
+    "close": 347
+   },
+   {
+    "record": "I65",
+    "stretches": 359,
+    "readable": 357,
+    "close": 346
+   },
+   {
+    "record": "I66",
+    "stretches": 359,
+    "readable": 358,
+    "close": 351
+   },
+   {
+    "record": "I67",
+    "stretches": 359,
+    "readable": 355,
+    "close": 347
+   },
+   {
+    "record": "I68",
+    "stretches": 359,
+    "readable": 303,
+    "close": 298
+   },
+   {
+    "record": "I69",
+    "stretches": 359,
+    "readable": 355,
+    "close": 355
+   },
+   {
+    "record": "I70",
+    "stretches": 359,
+    "readable": 349,
+    "close": 347
+   },
+   {
+    "record": "I71",
+    "stretches": 359,
+    "readable": 327,
+    "close": 327
+   },
+   {
+    "record": "I72",
+    "stretches": 0,
+    "readable": 0,
+    "close": 0
+   },
+   {
+    "record": "I73",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   },
+   {
+    "record": "I74",
+    "stretches": 0,
+    "readable": 0,
+    "close": 0
+   },
+   {
+    "record": "I75",
+    "stretches": 359,
+    "readable": 359,
+    "close": 359
+   }
+  ]
+ },
+ "edb": {
+  "records": 90,
+  "stretches": 129502,
+  "readable": 0.9581,
+  "close": 0.9851,
+  "each": [
+   {
+    "record": "e0103",
+    "stretches": 1439,
+    "readable": 1434,
+    "close": 1411
+   },
+   {
+    "record": "e0104",
+    "stretches": 1439,
+    "readable": 1432,
+    "close": 1412
+   },
+   {
+    "record": "e0105",
+    "stretches": 1439,
+    "readable": 1395,
+    "close": 1386
+   },
+   {
+    "record": "e0106",
+    "stretches": 1439,
+    "readable": 1377,
+    "close": 1376
+   },
+   {
+    "record": "e0107",
+    "stretches": 1439,
+    "readable": 1420,
+    "close": 1404
+   },
+   {
+    "record": "e0108",
+    "stretches": 1439,
+    "readable": 1409,
+    "close": 1409
+   },
+   {
+    "record": "e0110",
+    "stretches": 1439,
+    "readable": 1410,
+    "close": 1402
+   },
+   {
+    "record": "e0111",
+    "stretches": 1439,
+    "readable": 1267,
+    "close": 1189
+   },
+   {
+    "record": "e0112",
+    "stretches": 1439,
+    "readable": 1215,
+    "close": 1125
+   },
+   {
+    "record": "e0113",
+    "stretches": 1439,
+    "readable": 1432,
+    "close": 1426
+   },
+   {
+    "record": "e0114",
+    "stretches": 1439,
+    "readable": 1432,
+    "close": 1417
+   },
+   {
+    "record": "e0115",
+    "stretches": 1439,
+    "readable": 1437,
+    "close": 1437
+   },
+   {
+    "record": "e0116",
+    "stretches": 1436,
+    "readable": 1373,
+    "close": 1326
+   },
+   {
+    "record": "e0118",
+    "stretches": 1438,
+    "readable": 1433,
+    "close": 1420
+   },
+   {
+    "record": "e0119",
+    "stretches": 1435,
+    "readable": 1419,
+    "close": 1389
+   },
+   {
+    "record": "e0121",
+    "stretches": 1439,
+    "readable": 1436,
+    "close": 1429
+   },
+   {
+    "record": "e0122",
+    "stretches": 1439,
+    "readable": 1438,
+    "close": 1436
+   },
+   {
+    "record": "e0123",
+    "stretches": 1439,
+    "readable": 1425,
+    "close": 1425
+   },
+   {
+    "record": "e0124",
+    "stretches": 1439,
+    "readable": 1428,
+    "close": 1428
+   },
+   {
+    "record": "e0125",
+    "stretches": 1439,
+    "readable": 1423,
+    "close": 1423
+   },
+   {
+    "record": "e0126",
+    "stretches": 1439,
+    "readable": 1434,
+    "close": 1434
+   },
+   {
+    "record": "e0127",
+    "stretches": 1439,
+    "readable": 1439,
+    "close": 1439
+   },
+   {
+    "record": "e0129",
+    "stretches": 1439,
+    "readable": 1191,
+    "close": 1163
+   },
+   {
+    "record": "e0133",
+    "stretches": 1439,
+    "readable": 1313,
+    "close": 1300
+   },
+   {
+    "record": "e0136",
+    "stretches": 1439,
+    "readable": 1347,
+    "close": 1329
+   },
+   {
+    "record": "e0139",
+    "stretches": 1439,
+    "readable": 1318,
+    "close": 1287
+   },
+   {
+    "record": "e0147",
+    "stretches": 1439,
+    "readable": 1398,
+    "close": 1396
+   },
+   {
+    "record": "e0148",
+    "stretches": 1439,
+    "readable": 1339,
+    "close": 1316
+   },
+   {
+    "record": "e0151",
+    "stretches": 1439,
+    "readable": 1415,
+    "close": 1415
+   },
+   {
+    "record": "e0154",
+    "stretches": 1439,
+    "readable": 1308,
+    "close": 1292
+   },
+   {
+    "record": "e0155",
+    "stretches": 1439,
+    "readable": 1040,
+    "close": 920
+   },
+   {
+    "record": "e0159",
+    "stretches": 1439,
+    "readable": 1043,
+    "close": 969
+   },
+   {
+    "record": "e0161",
+    "stretches": 1439,
+    "readable": 1439,
+    "close": 1437
+   },
+   {
+    "record": "e0162",
+    "stretches": 1439,
+    "readable": 1432,
+    "close": 1428
+   },
+   {
+    "record": "e0163",
+    "stretches": 1439,
+    "readable": 1397,
+    "close": 1377
+   },
+   {
+    "record": "e0166",
+    "stretches": 1439,
+    "readable": 1434,
+    "close": 1431
+   },
+   {
+    "record": "e0170",
+    "stretches": 1439,
+    "readable": 1439,
+    "close": 1434
+   },
+   {
+    "record": "e0202",
+    "stretches": 1439,
+    "readable": 1438,
+    "close": 1425
+   },
+   {
+    "record": "e0203",
+    "stretches": 1439,
+    "readable": 1438,
+    "close": 1435
+   },
+   {
+    "record": "e0204",
+    "stretches": 1439,
+    "readable": 1426,
+    "close": 1412
+   },
+   {
+    "record": "e0205",
+    "stretches": 1439,
+    "readable": 1421,
+    "close": 1417
+   },
+   {
+    "record": "e0206",
+    "stretches": 1439,
+    "readable": 1433,
+    "close": 1294
+   },
+   {
+    "record": "e0207",
+    "stretches": 1439,
+    "readable": 1404,
+    "close": 1401
+   },
+   {
+    "record": "e0208",
+    "stretches": 1439,
+    "readable": 1428,
+    "close": 1426
+   },
+   {
+    "record": "e0210",
+    "stretches": 1439,
+    "readable": 1432,
+    "close": 1427
+   },
+   {
+    "record": "e0211",
+    "stretches": 1439,
+    "readable": 1439,
+    "close": 1435
+   },
+   {
+    "record": "e0212",
+    "stretches": 1439,
+    "readable": 1436,
+    "close": 1434
+   },
+   {
+    "record": "e0213",
+    "stretches": 1439,
+    "readable": 1434,
+    "close": 1424
+   },
+   {
+    "record": "e0302",
+    "stretches": 1439,
+    "readable": 1262,
+    "close": 1234
+   },
+   {
+    "record": "e0303",
+    "stretches": 1439,
+    "readable": 1402,
+    "close": 1360
+   },
+   {
+    "record": "e0304",
+    "stretches": 1439,
+    "readable": 1322,
+    "close": 1232
+   },
+   {
+    "record": "e0305",
+    "stretches": 1439,
+    "readable": 439,
+    "close": 427
+   },
+   {
+    "record": "e0306",
+    "stretches": 1439,
+    "readable": 1405,
+    "close": 1392
+   },
+   {
+    "record": "e0403",
+    "stretches": 1439,
+    "readable": 1436,
+    "close": 1426
+   },
+   {
+    "record": "e0404",
+    "stretches": 1439,
+    "readable": 1425,
+    "close": 1425
+   },
+   {
+    "record": "e0405",
+    "stretches": 1439,
+    "readable": 1438,
+    "close": 1438
+   },
+   {
+    "record": "e0406",
+    "stretches": 1439,
+    "readable": 1421,
+    "close": 1401
+   },
+   {
+    "record": "e0408",
+    "stretches": 1439,
+    "readable": 1439,
+    "close": 1437
+   },
+   {
+    "record": "e0409",
+    "stretches": 1439,
+    "readable": 1439,
+    "close": 1437
+   },
+   {
+    "record": "e0410",
+    "stretches": 1439,
+    "readable": 1437,
+    "close": 1434
+   },
+   {
+    "record": "e0411",
+    "stretches": 1439,
+    "readable": 1410,
+    "close": 1245
+   },
+   {
+    "record": "e0413",
+    "stretches": 1439,
+    "readable": 1422,
+    "close": 1397
+   },
+   {
+    "record": "e0415",
+    "stretches": 1439,
+    "readable": 680,
+    "close": 648
+   },
+   {
+    "record": "e0417",
+    "stretches": 1439,
+    "readable": 1435,
+    "close": 1435
+   },
+   {
+    "record": "e0418",
+    "stretches": 1439,
+    "readable": 1439,
+    "close": 1439
+   },
+   {
+    "record": "e0501",
+    "stretches": 1439,
+    "readable": 1434,
+    "close": 1416
+   },
+   {
+    "record": "e0509",
+    "stretches": 1439,
+    "readable": 1433,
+    "close": 1402
+   },
+   {
+    "record": "e0515",
+    "stretches": 1439,
+    "readable": 1437,
+    "close": 1429
+   },
+   {
+    "record": "e0601",
+    "stretches": 1439,
+    "readable": 1414,
+    "close": 1411
+   },
+   {
+    "record": "e0602",
+    "stretches": 1439,
+    "readable": 1420,
+    "close": 1383
+   },
+   {
+    "record": "e0603",
+    "stretches": 1439,
+    "readable": 1406,
+    "close": 1405
+   },
+   {
+    "record": "e0604",
+    "stretches": 1439,
+    "readable": 1433,
+    "close": 1432
+   },
+   {
+    "record": "e0605",
+    "stretches": 1439,
+    "readable": 1434,
+    "close": 1428
+   },
+   {
+    "record": "e0606",
+    "stretches": 1439,
+    "readable": 1437,
+    "close": 1431
+   },
+   {
+    "record": "e0607",
+    "stretches": 1439,
+    "readable": 1439,
+    "close": 1439
+   },
+   {
+    "record": "e0609",
+    "stretches": 1439,
+    "readable": 1438,
+    "close": 1435
+   },
+   {
+    "record": "e0610",
+    "stretches": 1439,
+    "readable": 1431,
+    "close": 1428
+   },
+   {
+    "record": "e0611",
+    "stretches": 1439,
+    "readable": 1407,
+    "close": 1404
+   },
+   {
+    "record": "e0612",
+    "stretches": 1439,
+    "readable": 1406,
+    "close": 1402
+   },
+   {
+    "record": "e0613",
+    "stretches": 1439,
+    "readable": 1435,
+    "close": 1435
+   },
+   {
+    "record": "e0614",
+    "stretches": 1439,
+    "readable": 1417,
+    "close": 1292
+   },
+   {
+    "record": "e0615",
+    "stretches": 1439,
+    "readable": 1416,
+    "close": 1412
+   },
+   {
+    "record": "e0704",
+    "stretches": 1439,
+    "readable": 1416,
+    "close": 1390
+   },
+   {
+    "record": "e0801",
+    "stretches": 1439,
+    "readable": 1439,
+    "close": 1437
+   },
+   {
+    "record": "e0808",
+    "stretches": 1439,
+    "readable": 1334,
+    "close": 1317
+   },
+   {
+    "record": "e0817",
+    "stretches": 1439,
+    "readable": 1220,
+    "close": 1095
+   },
+   {
+    "record": "e0818",
+    "stretches": 1439,
+    "readable": 1439,
+    "close": 1439
+   },
+   {
+    "record": "e1301",
+    "stretches": 1439,
+    "readable": 1403,
+    "close": 1378
+   },
+   {
+    "record": "e1302",
+    "stretches": 1439,
+    "readable": 1430,
+    "close": 1420
+   },
+   {
+    "record": "e1304",
+    "stretches": 1439,
+    "readable": 1411,
+    "close": 1393
+   }
+  ]
+ },
+ "E2_ordinary": {
+  "n": 519,
+  "yes": 23,
+  "patients": 14,
+  "share": 0.044,
+  "ci95": [
+   0.011,
+   0.076
+  ]
+ },
+ "E3_seizures": {
+  "n": 28,
+  "yes": 26,
+  "patients": 14,
+  "share": 0.929,
+  "ci95": [
+   0.8,
+   1.0
+  ]
+ },
+ "readable_seizures": {
+  "n": 30,
+  "yes": 28,
+  "patients": 14,
+  "share": 0.933,
+  "ci95": [
+   0.806,
+   1.0
+  ]
+ },
+ "readable_ordinary": {
+  "n": 561,
+  "yes": 519,
+  "patients": 14,
+  "share": 0.925,
+  "ci95": [
+   0.79,
+   0.996
+  ]
+ },
+ "E4": {
+  "at_true": {
+   "n": 19,
+   "yes": 17,
+   "patients": 7,
+   "share": 0.895,
+   "ci95": [
+    0.625,
+    1.0
+   ]
+  },
+  "at_false": {
+   "n": 177,
+   "yes": 24,
+   "patients": 7,
+   "share": 0.136,
+   "ci95": [
+    0.081,
+    0.286
+   ]
+  },
+  "ratio": 6.36,
+  "ci95": [
+   2.6,
+   10.77
+  ],
+  "unreadable": {
+   "True": 2,
+   "False": 29
+  }
+ },
+ "seizures": [
+  {
+   "patient": "sz01",
+   "state": "rise",
+   "before": 78,
+   "peak": 129,
+   "start": 876,
+   "length": 96
+  },
+  {
+   "patient": "sz02",
+   "state": "rise",
+   "before": 67,
+   "peak": 90,
+   "start": 3763,
+   "length": 60
+  },
+  {
+   "patient": "sz02",
+   "state": "rise",
+   "before": 60,
+   "peak": 89,
+   "start": 10551,
+   "length": 25
+  },
+  {
+   "patient": "sz03",
+   "state": "rise",
+   "before": 64,
+   "peak": 109,
+   "start": 5074,
+   "length": 108
+  },
+  {
+   "patient": "sz03",
+   "state": "rise",
+   "before": 67,
+   "peak": 132,
+   "start": 9267,
+   "length": 110
+  },
+  {
+   "patient": "sz04",
+   "state": "rise",
+   "before": 63,
+   "peak": 117,
+   "start": 1210,
+   "length": 105
+  },
+  {
+   "patient": "sz05",
+   "state": "rise",
+   "before": 90,
+   "peak": 125,
+   "start": 1447,
+   "length": 83
+  },
+  {
+   "patient": "sz06",
+   "state": "rise",
+   "before": 68,
+   "peak": 89,
+   "start": 3085,
+   "length": 54
+  },
+  {
+   "patient": "sz06",
+   "state": "steady",
+   "before": 69,
+   "peak": 73,
+   "start": 7485,
+   "length": 85
+  },
+  {
+   "patient": "sz07",
+   "state": "rise",
+   "before": 74,
+   "peak": 133,
+   "start": 4082,
+   "length": 89
+  },
+  {
+   "patient": "PN00",
+   "state": "rise",
+   "before": 63,
+   "peak": 112,
+   "start": 1143,
+   "length": 70
+  },
+  {
+   "patient": "PN00",
+   "state": "rise",
+   "before": 60,
+   "peak": 100,
+   "start": 1220,
+   "length": 54
+  },
+  {
+   "patient": "PN00",
+   "state": "rise",
+   "before": 63,
+   "peak": 105,
+   "start": 765,
+   "length": 60
+  },
+  {
+   "patient": "PN00",
+   "state": "rise",
+   "before": 61,
+   "peak": 120,
+   "start": 1006,
+   "length": 74
+  },
+  {
+   "patient": "PN00",
+   "state": "rise",
+   "before": 61,
+   "peak": 101,
+   "start": 904,
+   "length": 67
+  },
+  {
+   "patient": "PN05",
+   "state": "rise",
+   "before": 72,
+   "peak": 93,
+   "start": 7163,
+   "length": 35
+  },
+  {
+   "patient": "PN05",
+   "state": "rise",
+   "before": 98,
+   "peak": 121,
+   "start": 6836,
+   "length": 30
+  },
+  {
+   "patient": "PN05",
+   "state": "rise",
+   "before": 83,
+   "peak": 113,
+   "start": 3608,
+   "length": 39
+  },
+  {
+   "patient": "PN07",
+   "state": "rise",
+   "before": 62,
+   "peak": 143,
+   "start": 22059,
+   "length": 62
+  },
+  {
+   "patient": "PN09",
+   "state": "rise",
+   "before": 73,
+   "peak": 118,
+   "start": 7249,
+   "length": 80
+  },
+  {
+   "patient": "PN09",
+   "state": "rise",
+   "before": 92,
+   "peak": 137,
+   "start": 7127,
+   "length": 59
+  },
+  {
+   "patient": "PN09",
+   "state": "rise",
+   "before": 89,
+   "peak": 136,
+   "start": 7221,
+   "length": 64
+  },
+  {
+   "patient": "PN11",
+   "state": "steady",
+   "before": 91,
+   "peak": 108,
+   "start": 7554,
+   "length": 55
+  },
+  {
+   "patient": "PN12",
+   "state": "rise",
+   "before": 58,
+   "peak": 134,
+   "start": 1312,
+   "length": 63
+  },
+  {
+   "patient": "PN12",
+   "state": "rise",
+   "before": 71,
+   "peak": 136,
+   "start": 9570,
+   "length": 68
+  },
+  {
+   "patient": "PN12",
+   "state": "unreadable",
+   "before": null,
+   "peak": null,
+   "start": 772,
+   "length": 96
+  },
+  {
+   "patient": "PN12",
+   "state": "unreadable",
+   "before": null,
+   "peak": null,
+   "start": 9812,
+   "length": 63
+  },
+  {
+   "patient": "PN13",
+   "state": "rise",
+   "before": 74,
+   "peak": 95,
+   "start": 7062,
+   "length": 48
+  },
+  {
+   "patient": "PN13",
+   "state": "rise",
+   "before": 84,
+   "peak": 112,
+   "start": 7249,
+   "length": 65
+  },
+  {
+   "patient": "PN13",
+   "state": "rise",
+   "before": 79,
+   "peak": 126,
+   "start": 7553,
+   "length": 151
+  }
+ ]
+}

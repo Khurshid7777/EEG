@@ -528,3 +528,39 @@ ui:
       ru: "симптом не распознан"
       uz: "simptom tanilmadi"
       en: "symptom not recognized"
+  hr:
+    ru: "Пульс по записи"
+    uz: "Yozuv bo‘yicha puls"
+    en: "Heart rate over the recording"
+  hrsum:
+    ru: "Обычно {m} ударов в минуту, от {lo} до {hi}. ЭКГ читается {r}% времени."
+    uz: "Odatda daqiqasiga {m} zarba, {lo} dan {hi} gacha. EKG vaqtning {r}% ida o‘qiladi."
+    en: "Usually {m} beats per minute, from {lo} to {hi}. The ECG is readable {r}% of the time."
+  hrgap:
+    ru: "Серая полоска внизу: ЭКГ не читается, частоты там нет."
+    uz: "Pastdagi kulrang chiziq: EKG o‘qilmaydi, u yerda chastota yo‘q."
+    en: "Gray line at the bottom: the ECG is not readable, there is no rate there."
+  hrby:
+    ru: "Пульс рядом с этими отметками"
+    uz: "Shu belgilar yonidagi puls"
+    en: "Heart rate near these marks"
+  hrup:
+    ru: "Подскочил у {k} из {n}, например с {b} до {p} ударов в минуту. Это довод за приступ, но не доказательство: так бывает и при движении, и при пробуждении."
+    uz: "{n} tadan {k} tasida oshgan, masalan daqiqasiga {b} dan {p} zarbaga. Bu tutqanoq foydasiga dalil, lekin isbot emas: harakatda va uyg‘onishda ham shunday bo‘ladi."
+    en: "It jumped at {k} of {n}, for example from {b} to {p} beats per minute. This speaks for a seizure but does not prove it: movement and waking up do the same."
+  hrno:
+    ru: "Не подскочил ни у одной из {n}. Приступ это не исключает."
+    uz: "{n} tadan birortasida ham oshmagan. Bu tutqanoqni inkor etmaydi."
+    en: "It did not jump at any of {n}. This does not rule out a seizure."
+  hrbad:
+    ru: "ЭКГ не читается у отметок: {n}."
+    uz: "EKG o‘qilmaydigan belgilar: {n}."
+    en: "Marks where the ECG is not readable: {n}."
+  hrchk:
+    ru: "На проверочных записях пульс подскочил у 26 из 28 приступов и у 24 из 177 ложных отметок программы."
+    uz: "Sinov yozuvlarida puls 28 ta tutqanoqdan 26 tasida va dasturning 177 ta yolg‘on belgisidan 24 tasida oshgan."
+    en: "In the test recordings the heart rate jumped in 26 of 28 seizures and at 24 of 177 false marks of the program."
+  hrmark:
+    ru: "Пунктир: отметка возможного приступа."
+    uz: "Punktir: ehtimoliy tutqanoq belgisi."
+    en: "Dashed line: a mark of a possible seizure."

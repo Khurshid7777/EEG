@@ -1,0 +1,1134 @@
+{
+ "people": 36,
+ "errors": [],
+ "trusted": {
+  "N9": {
+   "n": 36,
+   "yes": 34,
+   "patients": 36,
+   "share": 0.944,
+   "ci95": [
+    0.861,
+    1.0
+   ]
+  },
+  "N13": {
+   "n": 36,
+   "yes": 33,
+   "patients": 36,
+   "share": 0.917,
+   "ci95": [
+    0.833,
+    1.0
+   ]
+  },
+  "N20": {
+   "n": 36,
+   "yes": 33,
+   "patients": 36,
+   "share": 0.917,
+   "ci95": [
+    0.806,
+    1.0
+   ]
+  }
+ },
+ "A1_all_three": {
+  "n": 36,
+  "yes": 29,
+  "patients": 36,
+  "share": 0.806,
+  "ci95": [
+   0.667,
+   0.917
+  ]
+ },
+ "A2_order": {
+  "n": 29,
+  "yes": 29,
+  "patients": 29,
+  "share": 1.0,
+  "ci95": [
+   1.0,
+   1.0
+  ]
+ },
+ "A3_place": {
+  "n": 36,
+  "yes": 26,
+  "patients": 36,
+  "share": 0.722,
+  "ci95": [
+   0.583,
+   0.861
+  ]
+ },
+ "right_side": {
+  "n": 36,
+  "yes": 35,
+  "patients": 36,
+  "share": 0.972,
+  "ci95": [
+   0.917,
+   1.0
+  ]
+ },
+ "A3_halves_agree": {
+  "n": 36,
+  "yes": 20,
+  "patients": 36,
+  "share": 0.556,
+  "ci95": [
+   0.389,
+   0.722
+  ]
+ },
+ "A3_p_against_chance": 1.4049657250743248e-18,
+ "N9": {
+  "mean": 9.97,
+  "sd": 0.84,
+  "min": 8.7,
+  "max": 12.0,
+  "arm_length": {
+   "n": 34,
+   "rho": 0.85,
+   "p": 9.599388265795651e-11
+  }
+ },
+ "N13": {
+  "mean": 13.32,
+  "sd": 0.98,
+  "min": 11.4,
+  "max": 15.3,
+  "arm_length": {
+   "n": 33,
+   "rho": 0.85,
+   "p": 2.6632588461943444e-10
+  }
+ },
+ "N20": {
+  "mean": 19.15,
+  "sd": 1.09,
+  "min": 17.4,
+  "max": 21.4,
+  "arm_length": {
+   "n": 33,
+   "rho": 0.8,
+   "p": 8.713851049968273e-09
+  }
+ },
+ "N13_N20": {
+  "mean": 5.83,
+  "sd": 0.61
+ },
+ "rows": [
+  {
+   "person": 5,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.6,
+    "size": 4.124,
+    "noise": 0.244,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.7,
+    "size": 1.273,
+    "noise": 0.174,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.2,
+    "size": 2.512,
+    "noise": 0.067,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "Fp2",
+   "place_ms": 24.0,
+   "place_half1": "Fp2",
+   "place_half2": "F7"
+  },
+  {
+   "person": 6,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.3,
+    "size": 6.786,
+    "noise": 0.122,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.5,
+    "size": 1.97,
+    "noise": 0.121,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.2,
+    "size": 1.703,
+    "noise": 0.079,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "CP6",
+   "place_ms": 18.2,
+   "place_half1": "CP6",
+   "place_half2": "CP6"
+  },
+  {
+   "person": 7,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 11.3,
+    "size": 3.937,
+    "noise": 0.22,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 14.7,
+    "size": 2.265,
+    "noise": 0.158,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 21.0,
+    "size": 2.559,
+    "noise": 0.089,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "CP4",
+   "place_ms": 21.0,
+   "place_half1": "TP7",
+   "place_half2": "C5"
+  },
+  {
+   "person": 8,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 10.1,
+    "size": 5.236,
+    "noise": 0.199,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 13.5,
+    "size": 2.007,
+    "noise": 0.121,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 19.0,
+    "size": 1.986,
+    "noise": 0.073,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "C6",
+   "place_ms": 19.1,
+   "place_half1": "C6",
+   "place_half2": "CP4"
+  },
+  {
+   "person": 9,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.3,
+    "size": 5.923,
+    "noise": 0.307,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.5,
+    "size": 2.806,
+    "noise": 0.164,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.3,
+    "size": 1.441,
+    "noise": 0.318,
+    "trusted": false,
+    "electrode": "CP6"
+   },
+   "place": "F8",
+   "place_ms": 19.7,
+   "place_half1": "FC6",
+   "place_half2": "C6"
+  },
+  {
+   "person": 10,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 8.7,
+    "size": 2.633,
+    "noise": 0.338,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.0,
+    "size": 1.611,
+    "noise": 0.209,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.2,
+    "size": 1.876,
+    "noise": 0.061,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "FT8",
+   "place_ms": 20.1,
+   "place_half1": "F7",
+   "place_half2": "AF7"
+  },
+  {
+   "person": 11,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 11.6,
+    "size": 3.203,
+    "noise": 0.102,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 15.0,
+    "size": 2.301,
+    "noise": 0.139,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 20.9,
+    "size": 1.457,
+    "noise": 0.06,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "T8",
+   "place_ms": 20.7,
+   "place_half1": "T8",
+   "place_half2": "T8"
+  },
+  {
+   "person": 12,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.8,
+    "size": 7.802,
+    "noise": 0.456,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 13.1,
+    "size": 3.194,
+    "noise": 0.257,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 20.1,
+    "size": 1.466,
+    "noise": 0.074,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "C6",
+   "place_ms": 19.8,
+   "place_half1": "T7",
+   "place_half2": "T7"
+  },
+  {
+   "person": 13,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 8.8,
+    "size": 6.225,
+    "noise": 0.208,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 11.4,
+    "size": 1.725,
+    "noise": 0.246,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 17.4,
+    "size": 0.899,
+    "noise": 0.038,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "P4",
+   "place_ms": 17.6,
+   "place_half1": "P6",
+   "place_half2": "P4"
+  },
+  {
+   "person": 14,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.5,
+    "size": 4.044,
+    "noise": 0.198,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 13.2,
+    "size": 1.71,
+    "noise": 0.103,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 19.0,
+    "size": 3.588,
+    "noise": 0.071,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "CP4",
+   "place_ms": 18.9,
+   "place_half1": "CP4",
+   "place_half2": "CP4"
+  },
+  {
+   "person": 15,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.8,
+    "size": 2.076,
+    "noise": 0.23,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 15.0,
+    "size": 0.747,
+    "noise": 0.237,
+    "trusted": false
+   },
+   "N20": {
+    "ms": 19.9,
+    "size": 1.632,
+    "noise": 0.086,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "F5",
+   "place_ms": 23.1,
+   "place_half1": "F5",
+   "place_half2": "CP6"
+  },
+  {
+   "person": 16,
+   "stimuli": 487,
+   "electrodes": 59,
+   "N9": {
+    "ms": 11.0,
+    "size": 8.513,
+    "noise": 0.211,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 14.2,
+    "size": 2.529,
+    "noise": 0.133,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 20.2,
+    "size": 1.988,
+    "noise": 0.111,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "CP6",
+   "place_ms": 20.1,
+   "place_half1": "CP6",
+   "place_half2": "P4"
+  },
+  {
+   "person": 17,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.1,
+    "size": 5.315,
+    "noise": 0.134,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 11.9,
+    "size": 1.999,
+    "noise": 0.158,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.0,
+    "size": 2.466,
+    "noise": 0.077,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "CP4",
+   "place_ms": 17.9,
+   "place_half1": "CP4",
+   "place_half2": "CP4"
+  },
+  {
+   "person": 18,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 8.8,
+    "size": 1.52,
+    "noise": 0.178,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.9,
+    "size": 0.685,
+    "noise": 0.141,
+    "trusted": false
+   },
+   "N20": {
+    "ms": 17.6,
+    "size": 0.879,
+    "noise": 0.126,
+    "trusted": true,
+    "electrode": "C4"
+   },
+   "place": "T8",
+   "place_ms": 22.6,
+   "place_half1": "C4",
+   "place_half2": "FC5"
+  },
+  {
+   "person": 19,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.8,
+    "size": 4.575,
+    "noise": 0.241,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 13.6,
+    "size": 2.058,
+    "noise": 0.315,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.0,
+    "size": 1.785,
+    "noise": 0.058,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "C6",
+   "place_ms": 17.9,
+   "place_half1": "C6",
+   "place_half2": "C6"
+  },
+  {
+   "person": 20,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.6,
+    "size": 3.761,
+    "noise": 0.565,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.5,
+    "size": 2.733,
+    "noise": 0.242,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.1,
+    "size": 1.712,
+    "noise": 0.055,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "CP6",
+   "place_ms": 18.1,
+   "place_half1": "CP6",
+   "place_half2": "CP6"
+  },
+  {
+   "person": 21,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.2,
+    "size": 3.941,
+    "noise": 0.208,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.3,
+    "size": 1.094,
+    "noise": 0.111,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 17.9,
+    "size": 3.954,
+    "noise": 0.115,
+    "trusted": true,
+    "electrode": "C4"
+   },
+   "place": "C4",
+   "place_ms": 17.8,
+   "place_half1": "C4",
+   "place_half2": "C4"
+  },
+  {
+   "person": 22,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 10.0,
+    "size": 6.311,
+    "noise": 0.253,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.9,
+    "size": 2.726,
+    "noise": 0.129,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.0,
+    "size": 3.384,
+    "noise": 0.069,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "CP6",
+   "place_ms": 17.9,
+   "place_half1": "CP6",
+   "place_half2": "CP6"
+  },
+  {
+   "person": 23,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.3,
+    "size": 9.633,
+    "noise": 0.305,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.9,
+    "size": 2.084,
+    "noise": 0.106,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.5,
+    "size": 2.382,
+    "noise": 0.091,
+    "trusted": true,
+    "electrode": "C4"
+   },
+   "place": "C4",
+   "place_ms": 18.4,
+   "place_half1": "C4",
+   "place_half2": "C4"
+  },
+  {
+   "person": 24,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.9,
+    "size": 2.507,
+    "noise": 0.155,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 13.6,
+    "size": 0.704,
+    "noise": 0.2,
+    "trusted": false
+   },
+   "N20": {
+    "ms": 19.7,
+    "size": 0.833,
+    "noise": 0.06,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "CP4",
+   "place_ms": 19.5,
+   "place_half1": "CP4",
+   "place_half2": "CP4"
+  },
+  {
+   "person": 25,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 10.6,
+    "size": 3.23,
+    "noise": 0.721,
+    "trusted": false
+   },
+   "N13": {
+    "ms": 13.3,
+    "size": 2.04,
+    "noise": 0.325,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.9,
+    "size": 4.37,
+    "noise": 0.05,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "CP4",
+   "place_ms": 18.9,
+   "place_half1": "CP4",
+   "place_half2": "CP4"
+  },
+  {
+   "person": 26,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.6,
+    "size": 9.508,
+    "noise": 0.138,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.8,
+    "size": 2.628,
+    "noise": 0.195,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 19.6,
+    "size": 2.006,
+    "noise": 0.072,
+    "trusted": true,
+    "electrode": "C4"
+   },
+   "place": "CP4",
+   "place_ms": 22.7,
+   "place_half1": "CP4",
+   "place_half2": "CP4"
+  },
+  {
+   "person": 27,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 10.5,
+    "size": 6.709,
+    "noise": 0.163,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 13.7,
+    "size": 1.852,
+    "noise": 0.301,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 19.5,
+    "size": 2.606,
+    "noise": 0.059,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "CP6",
+   "place_ms": 19.5,
+   "place_half1": "CP6",
+   "place_half2": "CP6"
+  },
+  {
+   "person": 28,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 10.8,
+    "size": 5.712,
+    "noise": 0.155,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 14.0,
+    "size": 2.234,
+    "noise": 0.27,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 19.9,
+    "size": 2.217,
+    "noise": 0.136,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "C6",
+   "place_ms": 19.6,
+   "place_half1": "T8",
+   "place_half2": "C6"
+  },
+  {
+   "person": 29,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 10.5,
+    "size": 4.654,
+    "noise": 0.237,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 14.2,
+    "size": 2.084,
+    "noise": 0.286,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 20.0,
+    "size": 2.455,
+    "noise": 0.049,
+    "trusted": true,
+    "electrode": "C4"
+   },
+   "place": "C6",
+   "place_ms": 20.0,
+   "place_half1": "C6",
+   "place_half2": "C6"
+  },
+  {
+   "person": 30,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 10.5,
+    "size": 12.213,
+    "noise": 0.415,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 13.9,
+    "size": 3.436,
+    "noise": 0.258,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 20.7,
+    "size": 1.428,
+    "noise": 0.117,
+    "trusted": false,
+    "electrode": "CP6"
+   },
+   "place": "FT8",
+   "place_ms": 19.7,
+   "place_half1": "F6",
+   "place_half2": "FT8"
+  },
+  {
+   "person": 31,
+   "stimuli": 469,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.6,
+    "size": 10.679,
+    "noise": 0.149,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.8,
+    "size": 2.893,
+    "noise": 0.254,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 19.0,
+    "size": 4.321,
+    "noise": 0.078,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "CP6",
+   "place_ms": 19.1,
+   "place_half1": "CP6",
+   "place_half2": "CP6"
+  },
+  {
+   "person": 32,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 12.0,
+    "size": 4.111,
+    "noise": 0.134,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 15.3,
+    "size": 1.682,
+    "noise": 0.129,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 21.4,
+    "size": 0.983,
+    "noise": 0.085,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "CP4",
+   "place_ms": 21.2,
+   "place_half1": "CP4",
+   "place_half2": "F8"
+  },
+  {
+   "person": 33,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 10.8,
+    "size": 5.662,
+    "noise": 0.214,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 14.0,
+    "size": 2.972,
+    "noise": 0.131,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 19.5,
+    "size": 3.554,
+    "noise": 0.056,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "CP4",
+   "place_ms": 19.5,
+   "place_half1": "CP4",
+   "place_half2": "CP4"
+  },
+  {
+   "person": 34,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 10.6,
+    "size": 4.357,
+    "noise": 0.136,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 13.9,
+    "size": 2.139,
+    "noise": 0.223,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 19.9,
+    "size": 4.404,
+    "noise": 0.038,
+    "trusted": true,
+    "electrode": "C4"
+   },
+   "place": "CP4",
+   "place_ms": 20.1,
+   "place_half1": "CP4",
+   "place_half2": "CP4"
+  },
+  {
+   "person": 35,
+   "stimuli": 499,
+   "electrodes": 59,
+   "N9": {
+    "ms": 11.1,
+    "size": 2.82,
+    "noise": 0.146,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 15.3,
+    "size": 1.484,
+    "noise": 0.138,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 20.5,
+    "size": 0.997,
+    "noise": 0.043,
+    "trusted": true,
+    "electrode": "CP4"
+   },
+   "place": "CP4",
+   "place_ms": 20.6,
+   "place_half1": "CP4",
+   "place_half2": "CP4"
+  },
+  {
+   "person": 36,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.1,
+    "size": 10.047,
+    "noise": 0.263,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 11.8,
+    "size": 2.876,
+    "noise": 0.131,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.1,
+    "size": 1.022,
+    "noise": 0.054,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "CP6",
+   "place_ms": 18.2,
+   "place_half1": "CP4",
+   "place_half2": "T8"
+  },
+  {
+   "person": 37,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 10.7,
+    "size": 4.252,
+    "noise": 0.261,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 13.3,
+    "size": 2.572,
+    "noise": 0.334,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 20.6,
+    "size": 2.267,
+    "noise": 0.049,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "CP6",
+   "place_ms": 20.4,
+   "place_half1": "CP6",
+   "place_half2": "CP6"
+  },
+  {
+   "person": 38,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.8,
+    "size": 2.115,
+    "noise": 0.866,
+    "trusted": false
+   },
+   "N13": {
+    "ms": 13.3,
+    "size": 1.452,
+    "noise": 0.246,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.5,
+    "size": 1.659,
+    "noise": 0.326,
+    "trusted": false,
+    "electrode": "CP6"
+   },
+   "place": "FC6",
+   "place_ms": 23.7,
+   "place_half1": "FC6",
+   "place_half2": "F6"
+  },
+  {
+   "person": 39,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.6,
+    "size": 1.804,
+    "noise": 0.152,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 14.1,
+    "size": 0.784,
+    "noise": 0.11,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.9,
+    "size": 0.797,
+    "noise": 0.039,
+    "trusted": true,
+    "electrode": "C4"
+   },
+   "place": "C4",
+   "place_ms": 18.8,
+   "place_half1": "C4",
+   "place_half2": "CP4"
+  },
+  {
+   "person": 40,
+   "stimuli": 500,
+   "electrodes": 59,
+   "N9": {
+    "ms": 9.2,
+    "size": 3.086,
+    "noise": 0.364,
+    "trusted": true
+   },
+   "N13": {
+    "ms": 12.9,
+    "size": 3.791,
+    "noise": 0.49,
+    "trusted": true
+   },
+   "N20": {
+    "ms": 18.1,
+    "size": 1.837,
+    "noise": 0.093,
+    "trusted": true,
+    "electrode": "CP6"
+   },
+   "place": "AF4",
+   "place_ms": 20.9,
+   "place_half1": "AFz",
+   "place_half2": "T8"
+  }
+ ]
+}

@@ -134,6 +134,16 @@ function drawRisk(app,L,t){
   if(has()){const bar=el('div',null,'bar'),c=el('button',X.clear);c.id='risk-clear';c.onclick=()=>{for(const k in marksOf)if(k.startsWith('risk:'))delete marksOf[k];keep();draw();box.querySelector('summary').focus()};bar.append(c);body.append(bar)}
   body.append(el('div',store?L.store:L.nostore,'n'),...(R.reviewed_by_doctor?[]:[el('div',X.source,'n')]))};
  draw()}
+function drawHeart(app,L){
+ const H=C.heart,n=H.hi.length,end=C.map&&C.map.duration_s||H.t0+n*H.bin_s,ok=v=>v!==null,top=Math.max(120,...H.hi.filter(ok))+5,bot=Math.min(50,...H.lo.filter(ok))-5,X=v=>34+562*Math.min(1,v/end),Y=v=>4+56*(1-(v-bot)/(top-bot));
+ const box=el('div',null,'box');box.id='heart';box.append(el('b',L.hr),el('div',L.hrsum.replace('{m}',H.median).replace('{lo}',Math.min(...H.lo.filter(ok))).replace('{hi}',Math.max(...H.hi.filter(ok))).replace('{r}',Math.round(100*H.readable))));
+ const s=svg('svg',{viewBox:'0 0 600 78',role:'img','aria-label':L.hr,style:'width:100%;height:auto;margin-top:6px'});
+ for(const v of [60,100])s.append(svg('line',{x1:34,x2:596,y1:Y(v),y2:Y(v),stroke:'#d6dce3'}),svg('text',{x:28,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:'#52606d'},v));
+ const w=Math.max(1.5,562*H.bin_s/end);H.hi.forEach((h,i)=>{const x=X(H.t0+i*H.bin_s);s.append(h===null?svg('rect',{x,y:62,width:w,height:3,fill:'#9aa5b1'}):svg('rect',{x,y:Y(h)-1,width:w,height:Math.max(2,Y(H.lo[i])-Y(h)+2),fill:'#c2185b'}))});
+ const at=[...C.findings,...C.minor].filter(f=>f.heart).flatMap(f=>f.times);for(const v of at)s.append(svg('line',{x1:X(v),x2:X(v),y1:2,y2:66,stroke:'#8a1c7c','stroke-width':1.5,'stroke-dasharray':'3 2','data-mark':v}));
+ s.append(svg('text',{x:34,y:77,'font-size':11,fill:'#52606d'},'0'),svg('text',{x:596,y:77,'text-anchor':'end','font-size':11,fill:'#52606d'},`${Math.round(end/60)} ${L.min}`));
+ box.append(s);const legend=(at.length?[L.hrmark]:[]).concat(H.readable<.995?[L.hrgap]:[]);if(legend.length)box.append(el('div',legend.join(' '),'n'));app.append(box)}
+const pulseText=(p,L)=>{const a=[];if(p.rise)a.push(L.hrup.replace('{k}',p.rise).replace('{n}',p.judged).replace('{b}',p.before).replace('{p}',p.peak));else if(p.judged)a.push(L.hrno.replace('{n}',p.judged));if(p.unreadable)a.push(L.hrbad.replace('{n}',p.unreadable));return a.join(' ')};
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 function render(){
  const L=T[lang],t=t2,app=document.getElementById('app');app.textContent='';document.documentElement.lang=lang;document.title=L.h;
@@ -149,11 +159,13 @@ function render(){
  if(C.warnings.length){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.warn));for(const w of C.warnings)d.append(el('div',t(w)))}
  if(C.cortex){add(app,el('div',null,'box')).id='exam-summary';summary(L,t)}
  if(C.map)drawMap(app,L,t);
+ if(C.heart)drawHeart(app,L);
  const head=f=>`${t(f.title)} — ${L.side[f.side]}${f.regions.length?' ('+f.regions.map(r=>L.reg[r]||r).join(', ')+')':''}`;
  const card=f=>{const d=el('div',null,'box');d.append(el('b',head(f)));const e=f.entry,row=(k,v)=>d.append(el('div',k,'k'),el('div',v));
   if(e){row(L.plain,t(e.plain));row(L.not,t(e.not_means))}else d.append(el('p',L.noentry));
   row(L.rel,L.rl[f.reliability]+` · ${L.n}: ${f.n}`);
   if(e)row(L.ask,t(e.ask_neurologist));
+  if(f.heart){row(L.hrby,pulseText(f.heart,L));d.append(el('div',L.hrchk,'n'))}
   if(f.whole_record)d.append(el('p',L.whole,'n'));if(f.curve){const p=el('p');const a=el('a',L.show);a.href=f.curve.href;a.className='show';p.append(a);if(!f.curve.embedded)p.append(el('span',' — '+L.nocurve,'n'));d.append(p)}
   if(e){const x=el('details');x.append(el('summary',L.term+': '+t(e.term)),el('p',t(e.principle)));d.append(x)}return d};
  add(app,el('h2',L.find));

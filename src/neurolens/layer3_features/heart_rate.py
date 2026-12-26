@@ -144,7 +144,7 @@ MAX_BINS = 720
 
 
 def lane(signal: np.ndarray, channels, fs: float, marks=()) -> dict | None:
-    """Heart rate on the time axis of the pages, and what it did around the marks [(start, end)]; None without an ECG channel."""
+    """Heart rate on the time axis of the pages, and what it did around the marks [(start, end, code)]; None without an ECG channel."""
     i = next((k for k, n in enumerate(channels) if n.upper() in ("ECG", "EKG")), None)
     if i is None:
         return None
@@ -161,4 +161,4 @@ def lane(signal: np.ndarray, channels, fs: float, marks=()) -> dict | None:
     ok = np.isfinite(tr["bpm"])
     return {"bin_s": per * STEP_S, "t0": float(tr["t"][0] - STEP_S / 2), "lo": lo, "hi": hi, "readable": round(float(ok.mean()), 3),
             "median": round(float(np.nanmedian(tr["bpm"]))) if ok.any() else None,
-            "marks": [{"t0": round(float(a), 1), "t1": round(float(b), 1), **rise(tr, a, b)} for a, b in marks]}
+            "marks": [{"code": c, "t0": round(float(a), 1), **rise(tr, a, b)} for a, b, c in marks]}
