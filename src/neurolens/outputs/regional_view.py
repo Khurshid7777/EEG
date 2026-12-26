@@ -280,6 +280,13 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
             view["amp"] = amplitude_lane(signal, channels, fs, series)
         except Exception as exc:  # noqa: BLE001
             view["amp"], view["amp_error"] = None, str(exc)
+        try:  # increment 163: heart rate lane; a failure leaves only this lane out
+            from ..layer3_features.heart_rate import MARKS, lane
+
+            told = [e for e in events if e["code"] in MARKS] + [a for a in (view["monitor"] or {}).get("alarms", []) if a["type"] in MARKS]
+            view["heart"] = lane(signal, channels, fs, [(e["t0"], e["t1"]) for e in told])
+        except Exception as exc:  # noqa: BLE001
+            view["heart"], view["heart_error"] = None, str(exc)
         view["raw"] = raw_segments(signal, channels, fs, events, must=_best_event_times(events))
         view["spec"] = spectrogram_cells(signal, channels, fs)
         try:  # increment 143: connectivity matrix; a failure leaves only this card out

@@ -1,22 +1,22 @@
-"""Heart rate from the ECG channel, next to the EEG (increment 163).
+"""Heart rate from the ECG channel, next to the EEG (increment 163, second version).
 
-Beats: two moving averages on the squared 8-20 Hz signal (Elgendi 2013). A stretch of 10 s is readable by the published rules of
-Orphanidou 2015 (no long gaps, beats that look alike), with one change: instead of "no interval more than 2.2 times another", most
-of the stretch must be made of intervals close to the usual one, so that a single extra or missed beat does not hide the rate.
+Beats: two moving averages on the squared 8-20 Hz signal (Elgendi 2013). The rate of a 10-s stretch is the number of intervals over the
+time they take, as it is counted at the bedside, so it also holds for an uneven rhythm. A stretch is readable when a second, different
+finder of beats agrees with the first one (the idea of Li, Mark, Clifford 2008), the beats look alike and there is no long gap.
 An unreadable stretch gives no number, never a guess."""
 from __future__ import annotations
 
 import numpy as np
-from scipy.ndimage import uniform_filter1d
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
 from scipy.signal import butter, resample_poly, sosfiltfilt
 
 FS = 200.0
 WIN_S, STEP_S = 10.0, 5.0
 QRS_S, BEAT_S = 0.097, 0.611          # Elgendi 2013
 REFRACTORY_S = 0.25
-MIN_BPM, MAX_BPM = 30.0, 230.0        # Orphanidou stops at 180; a seizure can drive the heart faster
-MAX_GAP_S, MIN_LIKENESS = 3.0, 0.66
-EVEN, MIN_EVEN = 0.25, 0.70          # share of the time in intervals within 25% of the median one
+MIN_BPM, MAX_BPM = 30.0, 230.0        # a seizure can drive the heart faster than the usual limit of 180
+MAX_GAP_S, MIN_LIKENESS = 3.0, 0.50
+SAME_S, MIN_AGREE = 0.10, 0.95        # the two finders: same beat within this time, in this share of the beats
 MIN_SIZE = 0.35                       # a peak smaller than this part of its neighbours is no beat
 
 BEFORE_S = (120.0, 30.0)              # the rate before a mark: this long before its start
@@ -65,35 +65,48 @@ def beats(ecg: np.ndarray, fs: float) -> np.ndarray:
     return k / FS
 
 
+def _by_slope(x: np.ndarray) -> np.ndarray:
+    """The second finder: peaks of the smoothed slope of the 5-25 Hz signal, against the usual height of a beat around them."""
+    d = np.abs(np.gradient(sosfiltfilt(butter(2, (5.0, 25.0), "bandpass", fs=FS, output="sos"), x)))
+    m = int(2 * FS)                                       # two seconds hold at least one beat at 30 per minute
+
+    def heights(v):
+        return np.array([v[i:i + m].max() for i in range(0, max(1, len(v) - m // 2), m)])
+
+    e = uniform_filter1d(np.minimum(d, 3 * np.median(heights(d)) + 1e-12), 21)
+    h = heights(e)
+    usual = np.array([np.median(h[max(0, i - 5):i + 6]) for i in range(len(h))])
+    k = np.flatnonzero((e == maximum_filter1d(e, 51)) & (e > 0))
+    return k[e[k] >= .4 * usual[np.minimum(k // m, len(h) - 1)]] / FS
+
+
+def _agree(a: np.ndarray, b: np.ndarray) -> float:
+    if not len(a) or not len(b):
+        return 0.0
+    return 2 * int((np.abs(a[:, None] - b[None]).min(1) <= SAME_S).sum()) / (len(a) + len(b))
+
+
 def rate(ecg: np.ndarray, fs: float) -> dict:
     """{"t": centres of the 10-s stretches, every 5 s; "bpm": rate there, nan where the ECG cannot be read}."""
     x = _at_200(ecg, fs)
     n = int((len(x) / FS - WIN_S) // STEP_S) + 1
     if n < 1:
         return {"t": np.empty(0), "bpm": np.empty(0)}
-    b = beats(x, FS)
-    y = sosfiltfilt(butter(2, (1.0, 40.0), "bandpass", fs=FS, output="sos"), x) if len(b) else x
-    t, bpm = np.arange(n) * STEP_S + WIN_S / 2, np.full(n, np.nan)
+    t, bpm, b = np.arange(n) * STEP_S + WIN_S / 2, np.full(n, np.nan), beats(x, FS)
+    if len(b) < 3:
+        return {"t": t, "bpm": bpm}
+    c, y = _by_slope(x), sosfiltfilt(butter(2, (1.0, 40.0), "bandpass", fs=FS, output="sos"), x)
     for i in range(n):
         lo, hi = i * STEP_S, i * STEP_S + WIN_S
-        here = b[np.searchsorted(b, lo):np.searchsorted(b, hi)]
-        if len(here) < 4 or here[0] - lo > MAX_GAP_S or hi - here[-1] > MAX_GAP_S:
+        here, other = (v[np.searchsorted(v, lo):np.searchsorted(v, hi)] for v in (b, c))
+        if len(here) < 3:
             continue
         rr = np.diff(here)
-        usual = _usual(rr)
-        even = np.abs(rr - usual) <= EVEN * usual
-        if rr.max() > MAX_GAP_S or rr[even].sum() < MIN_EVEN * rr.sum():
-            continue
-        v = 60.0 / usual
-        if MIN_BPM <= v <= MAX_BPM and _alike(y, here[np.r_[even, False] | np.r_[False, even]], usual) >= MIN_LIKENESS:
+        v = 60.0 * len(rr) / (here[-1] - here[0])
+        if max(rr.max(), here[0] - lo, hi - here[-1]) <= MAX_GAP_S and MIN_BPM <= v <= MAX_BPM and _agree(here, other) >= MIN_AGREE \
+                and _alike(y, here, float(np.median(rr))) >= MIN_LIKENESS:
             bpm[i] = v
     return {"t": t, "bpm": bpm}
-
-
-def _usual(rr: np.ndarray) -> float:
-    """The interval that fills the most time, not the most frequent one: extra peaks make many short intervals."""
-    o = np.argsort(rr)
-    return float(rr[o][np.searchsorted(np.cumsum(rr[o]), rr.sum() / 2)])
 
 
 def _alike(y: np.ndarray, at: np.ndarray, rr: float) -> float:
@@ -124,3 +137,28 @@ def rise(track: dict, t0: float, t1: float) -> dict:
         if np.isfinite(dur).mean() >= .5 and np.isfinite(peak):
             return {"state": "steady", "before": round(before), "peak": round(peak)}
     return {"state": "unreadable", "before": None, "peak": None}
+
+
+MARKS = ("ictal_rhythm", "ictal_ml", "seizure", "status_epilepticus")          # events and alarms next to which the heart rate is told
+MAX_BINS = 720
+
+
+def lane(signal: np.ndarray, channels, fs: float, marks=()) -> dict | None:
+    """Heart rate on the time axis of the pages, and what it did around the marks [(start, end)]; None without an ECG channel."""
+    i = next((k for k, n in enumerate(channels) if n.upper() in ("ECG", "EKG")), None)
+    if i is None:
+        return None
+    tr = rate(signal[i], fs)
+    if not len(tr["t"]):
+        return None
+    per = int(np.ceil(len(tr["t"]) / MAX_BINS))
+    lo, hi = [], []
+    for k in range(0, len(tr["t"]), per):
+        v = tr["bpm"][k:k + per]
+        v = v[np.isfinite(v)]
+        lo.append(round(float(v.min())) if len(v) else None)
+        hi.append(round(float(v.max())) if len(v) else None)
+    ok = np.isfinite(tr["bpm"])
+    return {"bin_s": per * STEP_S, "t0": float(tr["t"][0] - STEP_S / 2), "lo": lo, "hi": hi, "readable": round(float(ok.mean()), 3),
+            "median": round(float(np.nanmedian(tr["bpm"]))) if ok.any() else None,
+            "marks": [{"t0": round(float(a), 1), "t1": round(float(b), 1), **rise(tr, a, b)} for a, b in marks]}

@@ -1,4 +1,5 @@
-"""Increment 163: heart rate next to the EEG, checked once (docs/preregistration_increment163.md).
+"""Increment 163: heart rate next to the EEG (docs/preregistration_increment163.md). `main` is the first run (version 1 of the method, commit
+e72948f); `second` is the check of version 2 on two new sets, with the marks of the first run kept by `keep`.
 
     PYTHONPATH=src python scripts/assess_heart_rate.py <siena> <mitdb> <szdb> <docs/increment163_assess.json>
 """
@@ -12,6 +13,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
+import ecg_sets  # noqa: E402
 from ecg_sets import mitdb, szdb, szdb_ecg  # noqa: E402
 
 PIECE_S, FAR_S, EVERY_S, USUAL_S = 1800.0, 600.0, 300.0, 60.0
@@ -42,6 +44,23 @@ def accuracy(item):
             err.append(abs(v - 60 / float(np.median(np.diff(here)))))
     return {"record": name, "stretches": n, "readable": len(err), "close": int(np.sum(np.asarray(err) <= CLOSE_BPM)),
             "found": round(float(near(true, found).mean()), 4), "right": round(float(near(found, true).mean()), 4)}
+
+
+def counted(item):
+    """Version 2: the true rate is counted from the beats of the experts in the same way."""
+    from neurolens.layer3_features import heart_rate as H
+
+    root, name, kind = item
+    x, fs, true, flutter = getattr(ecg_sets, kind)(root, name)
+    tr, err, n = H.rate(x, fs), [], 0
+    for t, v in zip(tr["t"], tr["bpm"]):
+        here = true[(true >= t - 5) & (true < t + 5)]
+        if len(here) < 4 or any(a - 5 < t < b + 5 for a, b in flutter):
+            continue
+        n += 1
+        if np.isfinite(v):
+            err.append(abs(v - 60 * (len(here) - 1) / (here[-1] - here[0])))
+    return {"record": name, "stretches": n, "readable": len(err), "close": int(np.sum(np.asarray(err) <= CLOSE_BPM))}
 
 
 def moments(track, sz, end):
@@ -123,6 +142,42 @@ def ratio(true, false, seed=0, n=4000):
     return {"ratio": round(float(lr(a.sum(0))), 2), "ci95": [round(float(v), 2) for v in q]}
 
 
+def second(argv):
+    """<incartdb> <edb> <szdb> <kept Siena ECG and marks> <docs/increment163_assess2.json>"""
+    from neurolens.layer3_features import heart_rate as H
+
+    inc, eur, bos, kept, dst = map(Path, argv)
+    res = {}
+    with Pool(4) as pool:
+        for kind, root in (("incartdb", inc), ("edb", eur)):
+            r = pool.map(counted, [(root, n, kind) for n in (root / "RECORDS").read_text().split()], chunksize=1)
+            n, ok, close = (sum(q[k] for q in r) for k in ("stretches", "readable", "close"))
+            res[kind] = {"records": len(r), "stretches": n, "readable": round(ok / n, 4), "close": round(close / ok, 4), "each": r}
+        people = pool.map(boston, [(bos, n) for n in sorted(szdb(bos))])
+    marks = {True: [], False: []}
+    for f in sorted(kept.glob("*.npy")):
+        d, x = json.loads(f.with_suffix(".json").read_text()), np.load(f)
+        tr = H.rate(x, 200.0)
+        people.append({"patient": d["patient"], "set": "siena", **moments(tr, d["sz"], len(x) / 200)})
+        for a, b in d["marks"]:
+            hit = any(a < e + 10 and b > s - 10 for s, e in d["sz"])
+            if hit or all(b < s - FAR_S or a > e + FAR_S for s, e in d["sz"]):
+                marks[hit].append((d["patient"], H.rise(tr, a, b)["state"]))
+    res |= told(people, marks)
+    dst.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps({k: ({a: b for a, b in v.items() if a != "each"} if isinstance(v, dict) else v) for k, v in res.items() if k != "seizures"}, ensure_ascii=False))
+
+
+def told(people, marks):
+    judged = lambda rows: [(p, s == "rise") for p, s in rows if s != "unreadable"]  # noqa: E731
+    seiz, usual = [(p["patient"], s["state"]) for p in people for s in p["seizures"]], [(p["patient"], s) for p in people for s in p["ordinary"]]
+    return {"E2_ordinary": share(judged(usual)), "E3_seizures": share(judged(seiz)),
+            "readable_seizures": share([(p, s != "unreadable") for p, s in seiz]), "readable_ordinary": share([(p, s != "unreadable") for p, s in usual]),
+            "E4": {"at_true": share(judged(marks[True])), "at_false": share(judged(marks[False])), **ratio(judged(marks[True]), judged(marks[False])),
+                   "unreadable": {str(k): sum(s == "unreadable" for _, s in v) for k, v in marks.items()}},
+            "seizures": [{"patient": p["patient"], **s} for p in people for s in p["seizures"]]}
+
+
 def main(argv):
     from neurolens.layer3_features import heart_rate as H
 
@@ -173,4 +228,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    second(sys.argv[2:]) if sys.argv[1] == "second" else main(sys.argv[1:])

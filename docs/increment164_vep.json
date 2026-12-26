@@ -1,0 +1,55 @@
+{
+ "answers": 58,
+ "with_cursor": 54,
+ "trusted": {
+  "n": 58,
+  "yes": 49,
+  "patients": 18,
+  "share": 0.845,
+  "ci95": [
+   0.732,
+   0.947
+  ]
+ },
+ "within5": {
+  "n": 46,
+  "yes": 43,
+  "patients": 18,
+  "share": 0.935,
+  "ci95": [
+   0.844,
+   1.0
+  ]
+ },
+ "median_error": 0.9,
+ "same_side_of_116.8": {
+  "n": 46,
+  "yes": 41,
+  "patients": 18,
+  "share": 0.891,
+  "ci95": [
+   0.78,
+   0.979
+  ]
+ },
+ "trusted_normal": {
+  "n": 42,
+  "yes": 39,
+  "patients": 15,
+  "share": 0.929,
+  "ci95": [
+   0.851,
+   1.0
+  ]
+ },
+ "trusted_pathological": {
+  "n": 16,
+  "yes": 10,
+  "patients": 4,
+  "share": 0.625,
+  "ci95": [
+   0.375,
+   0.889
+  ]
+ }
+}

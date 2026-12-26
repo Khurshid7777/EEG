@@ -1,0 +1,575 @@
+{
+ "errors": [],
+ "no_ecg": [
+  "PN16-1.edf",
+  "PN16-2.edf",
+  "PN17-1.edf",
+  "PN17-2.edf"
+ ],
+ "E1": {
+  "readable": 0.7508,
+  "close": 0.9471,
+  "stretches": 8963,
+  "records": [
+   {
+    "record": "200",
+    "stretches": 360,
+    "readable": 110,
+    "close": 105,
+    "found": 0.9981,
+    "right": 0.9992
+   },
+   {
+    "record": "201",
+    "stretches": 360,
+    "readable": 255,
+    "close": 216,
+    "found": 0.9659,
+    "right": 0.9989
+   },
+   {
+    "record": "202",
+    "stretches": 360,
+    "readable": 314,
+    "close": 287,
+    "found": 0.9958,
+    "right": 0.9995
+   },
+   {
+    "record": "203",
+    "stretches": 360,
+    "readable": 88,
+    "close": 39,
+    "found": 0.9856,
+    "right": 0.9959
+   },
+   {
+    "record": "205",
+    "stretches": 360,
+    "readable": 353,
+    "close": 353,
+    "found": 0.9985,
+    "right": 0.9996
+   },
+   {
+    "record": "207",
+    "stretches": 323,
+    "readable": 292,
+    "close": 285,
+    "found": 0.979,
+    "right": 0.8626
+   },
+   {
+    "record": "208",
+    "stretches": 360,
+    "readable": 177,
+    "close": 115,
+    "found": 0.8914,
+    "right": 0.9992
+   },
+   {
+    "record": "209",
+    "stretches": 360,
+    "readable": 343,
+    "close": 341,
+    "found": 1.0,
+    "right": 0.9997
+   },
+   {
+    "record": "210",
+    "stretches": 360,
+    "readable": 320,
+    "close": 286,
+    "found": 0.9845,
+    "right": 0.9989
+   },
+   {
+    "record": "212",
+    "stretches": 360,
+    "readable": 360,
+    "close": 360,
+    "found": 0.9996,
+    "right": 1.0
+   },
+   {
+    "record": "213",
+    "stretches": 360,
+    "readable": 355,
+    "close": 355,
+    "found": 0.9991,
+    "right": 1.0
+   },
+   {
+    "record": "214",
+    "stretches": 360,
+    "readable": 248,
+    "close": 245,
+    "found": 0.9969,
+    "right": 0.9996
+   },
+   {
+    "record": "215",
+    "stretches": 360,
+    "readable": 360,
+    "close": 360,
+    "found": 0.9994,
+    "right": 0.9997
+   },
+   {
+    "record": "217",
+    "stretches": 360,
+    "readable": 285,
+    "close": 285,
+    "found": 0.9982,
+    "right": 0.9986
+   },
+   {
+    "record": "219",
+    "stretches": 360,
+    "readable": 291,
+    "close": 273,
+    "found": 0.9995,
+    "right": 0.9995
+   },
+   {
+    "record": "220",
+    "stretches": 360,
+    "readable": 356,
+    "close": 355,
+    "found": 1.0,
+    "right": 1.0
+   },
+   {
+    "record": "221",
+    "stretches": 360,
+    "readable": 193,
+    "close": 147,
+    "found": 0.9934,
+    "right": 0.9996
+   },
+   {
+    "record": "222",
+    "stretches": 360,
+    "readable": 232,
+    "close": 192,
+    "found": 0.9996,
+    "right": 0.9988
+   },
+   {
+    "record": "223",
+    "stretches": 360,
+    "readable": 288,
+    "close": 280,
+    "found": 0.9958,
+    "right": 0.9996
+   },
+   {
+    "record": "228",
+    "stretches": 360,
+    "readable": 229,
+    "close": 218,
+    "found": 0.9976,
+    "right": 0.9903
+   },
+   {
+    "record": "230",
+    "stretches": 360,
+    "readable": 360,
+    "close": 360,
+    "found": 1.0,
+    "right": 0.9996
+   },
+   {
+    "record": "231",
+    "stretches": 360,
+    "readable": 351,
+    "close": 351,
+    "found": 1.0,
+    "right": 0.9987
+   },
+   {
+    "record": "232",
+    "stretches": 360,
+    "readable": 98,
+    "close": 95,
+    "found": 1.0,
+    "right": 0.9989
+   },
+   {
+    "record": "233",
+    "stretches": 360,
+    "readable": 112,
+    "close": 111,
+    "found": 0.9958,
+    "right": 1.0
+   },
+   {
+    "record": "234",
+    "stretches": 360,
+    "readable": 359,
+    "close": 359,
+    "found": 0.9989,
+    "right": 0.9996
+   }
+  ]
+ },
+ "E2_ordinary": {
+  "n": 517,
+  "yes": 30,
+  "patients": 14,
+  "share": 0.058,
+  "ci95": [
+   0.027,
+   0.087
+  ]
+ },
+ "E3_seizures": {
+  "n": 27,
+  "yes": 25,
+  "patients": 14,
+  "share": 0.926,
+  "ci95": [
+   0.792,
+   1.0
+  ]
+ },
+ "readable_seizures": {
+  "n": 30,
+  "yes": 27,
+  "patients": 14,
+  "share": 0.9,
+  "ci95": [
+   0.71,
+   1.0
+  ]
+ },
+ "readable_ordinary": {
+  "n": 561,
+  "yes": 517,
+  "patients": 14,
+  "share": 0.922,
+  "ci95": [
+   0.782,
+   0.994
+  ]
+ },
+ "E4": {
+  "at_true": {
+   "n": 17,
+   "yes": 15,
+   "patients": 7,
+   "share": 0.882,
+   "ci95": [
+    0.571,
+    1.0
+   ]
+  },
+  "at_false": {
+   "n": 177,
+   "yes": 22,
+   "patients": 7,
+   "share": 0.124,
+   "ci95": [
+    0.075,
+    0.281
+   ]
+  },
+  "ratio": 6.81,
+  "ci95": [
+   2.53,
+   11.8
+  ],
+  "unreadable": {
+   "True": 4,
+   "False": 29
+  }
+ },
+ "by_set": {
+  "szdb": {
+   "seizures": {
+    "n": 10,
+    "yes": 9,
+    "patients": 7,
+    "share": 0.9,
+    "ci95": [
+     0.727,
+     1.0
+    ]
+   },
+   "ordinary": {
+    "n": 153,
+    "yes": 7,
+    "patients": 7,
+    "share": 0.046,
+    "ci95": [
+     0.025,
+     0.062
+    ]
+   }
+  },
+  "siena": {
+   "seizures": {
+    "n": 17,
+    "yes": 16,
+    "patients": 7,
+    "share": 0.941,
+    "ci95": [
+     0.727,
+     1.0
+    ]
+   },
+   "ordinary": {
+    "n": 364,
+    "yes": 23,
+    "patients": 7,
+    "share": 0.063,
+    "ci95": [
+     0.017,
+     0.101
+    ]
+   }
+  }
+ },
+ "seizures": [
+  {
+   "patient": "sz01",
+   "state": "rise",
+   "before": 78,
+   "peak": 129,
+   "start": 876,
+   "length": 96
+  },
+  {
+   "patient": "sz02",
+   "state": "rise",
+   "before": 67,
+   "peak": 91,
+   "start": 3763,
+   "length": 60
+  },
+  {
+   "patient": "sz02",
+   "state": "rise",
+   "before": 61,
+   "peak": 91,
+   "start": 10551,
+   "length": 25
+  },
+  {
+   "patient": "sz03",
+   "state": "rise",
+   "before": 64,
+   "peak": 111,
+   "start": 5074,
+   "length": 108
+  },
+  {
+   "patient": "sz03",
+   "state": "rise",
+   "before": 67,
+   "peak": 132,
+   "start": 9267,
+   "length": 110
+  },
+  {
+   "patient": "sz04",
+   "state": "rise",
+   "before": 63,
+   "peak": 113,
+   "start": 1210,
+   "length": 105
+  },
+  {
+   "patient": "sz05",
+   "state": "rise",
+   "before": 90,
+   "peak": 140,
+   "start": 1447,
+   "length": 83
+  },
+  {
+   "patient": "sz06",
+   "state": "rise",
+   "before": 68,
+   "peak": 89,
+   "start": 3085,
+   "length": 54
+  },
+  {
+   "patient": "sz06",
+   "state": "steady",
+   "before": 69,
+   "peak": 72,
+   "start": 7485,
+   "length": 85
+  },
+  {
+   "patient": "sz07",
+   "state": "rise",
+   "before": 73,
+   "peak": 145,
+   "start": 4082,
+   "length": 89
+  },
+  {
+   "patient": "PN00",
+   "state": "rise",
+   "before": 62,
+   "peak": 112,
+   "start": 1143,
+   "length": 70
+  },
+  {
+   "patient": "PN00",
+   "state": "rise",
+   "before": 60,
+   "peak": 99,
+   "start": 1220,
+   "length": 54
+  },
+  {
+   "patient": "PN00",
+   "state": "rise",
+   "before": 62,
+   "peak": 106,
+   "start": 765,
+   "length": 60
+  },
+  {
+   "patient": "PN00",
+   "state": "rise",
+   "before": 60,
+   "peak": 121,
+   "start": 1006,
+   "length": 74
+  },
+  {
+   "patient": "PN00",
+   "state": "rise",
+   "before": 60,
+   "peak": 101,
+   "start": 904,
+   "length": 67
+  },
+  {
+   "patient": "PN05",
+   "state": "rise",
+   "before": 71,
+   "peak": 95,
+   "start": 7163,
+   "length": 35
+  },
+  {
+   "patient": "PN05",
+   "state": "rise",
+   "before": 98,
+   "peak": 121,
+   "start": 6836,
+   "length": 30
+  },
+  {
+   "patient": "PN05",
+   "state": "rise",
+   "before": 83,
+   "peak": 113,
+   "start": 3608,
+   "length": 39
+  },
+  {
+   "patient": "PN07",
+   "state": "rise",
+   "before": 62,
+   "peak": 143,
+   "start": 22059,
+   "length": 62
+  },
+  {
+   "patient": "PN09",
+   "state": "rise",
+   "before": 72,
+   "peak": 118,
+   "start": 7249,
+   "length": 80
+  },
+  {
+   "patient": "PN09",
+   "state": "rise",
+   "before": 92,
+   "peak": 138,
+   "start": 7127,
+   "length": 59
+  },
+  {
+   "patient": "PN09",
+   "state": "rise",
+   "before": 89,
+   "peak": 124,
+   "start": 7221,
+   "length": 64
+  },
+  {
+   "patient": "PN11",
+   "state": "steady",
+   "before": 98,
+   "peak": 114,
+   "start": 7554,
+   "length": 55
+  },
+  {
+   "patient": "PN12",
+   "state": "rise",
+   "before": 58,
+   "peak": 135,
+   "start": 1312,
+   "length": 63
+  },
+  {
+   "patient": "PN12",
+   "state": "unreadable",
+   "before": null,
+   "peak": null,
+   "start": 9570,
+   "length": 68
+  },
+  {
+   "patient": "PN12",
+   "state": "unreadable",
+   "before": null,
+   "peak": null,
+   "start": 772,
+   "length": 96
+  },
+  {
+   "patient": "PN12",
+   "state": "unreadable",
+   "before": null,
+   "peak": null,
+   "start": 9812,
+   "length": 63
+  },
+  {
+   "patient": "PN13",
+   "state": "rise",
+   "before": 75,
+   "peak": 95,
+   "start": 7062,
+   "length": 48
+  },
+  {
+   "patient": "PN13",
+   "state": "rise",
+   "before": 85,
+   "peak": 118,
+   "start": 7249,
+   "length": 65
+  },
+  {
+   "patient": "PN13",
+   "state": "rise",
+   "before": 78,
+   "peak": 126,
+   "start": 7553,
+   "length": 151
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-"""Readers of the two open ECG sets of PhysioNet used in increment 163 (WFDB files, no extra package)."""
+"""Readers of the open ECG sets of PhysioNet used in increment 163 (WFDB files, no extra package)."""
 from pathlib import Path
 
 import numpy as np
@@ -7,12 +7,17 @@ BEATS = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 25, 30, 34, 35, 38, 41}     
 MITDB_FLUTTER = {"207"}                                                          # the only record with ventricular flutter
 
 
-def mitdb(root, name):
-    """(first channel, fs, times of the marked beats, stretches of ventricular flutter)."""
-    b = np.fromfile(Path(root) / f"{name}.dat", np.uint8).astype(np.int32).reshape(-1, 3)
-    x = b[:, 0] + ((b[:, 1] & 15) << 8)                                          # format 212, two channels
-    x = np.where(x > 2047, x - 4096, x).astype(float)
-    a = np.fromfile(Path(root) / f"{name}.atr", "<u2")
+def format212(path):
+    """First of the two channels."""
+    b = np.fromfile(path, np.uint8).astype(np.int32)
+    b = b[: len(b) // 3 * 3].reshape(-1, 3)
+    x = b[:, 0] + ((b[:, 1] & 15) << 8)
+    return np.where(x > 2047, x - 4096, x).astype(float)
+
+
+def marks(path):
+    """Sample numbers of the marked beats and stretches of ventricular flutter."""
+    a = np.fromfile(path, "<u2")
     t, i, beats, flutter, on = 0, 0, [], [], None
     while i < len(a) and a[i]:
         code, step = int(a[i]) >> 10, int(a[i]) & 1023
@@ -31,8 +36,25 @@ def mitdb(root, name):
             elif code == 32:
                 on = t
             elif code == 33 and on is not None:
-                flutter.append((on / 360, t / 360))
-    return x, 360.0, np.asarray(beats) / 360, flutter
+                flutter.append((on, t))
+    return np.asarray(beats, float), flutter
+
+
+def mitdb(root, name, fs=360.0):
+    """(first channel, fs, times of the marked beats, stretches of ventricular flutter)."""
+    beats, flutter = marks(Path(root) / f"{name}.atr")
+    return format212(Path(root) / f"{name}.dat"), fs, beats / fs, [(a / fs, b / fs) for a, b in flutter]
+
+
+def edb(root, name):
+    """European ST-T database: the same files at 250 Hz."""
+    return mitdb(root, name, 250.0)
+
+
+def incartdb(root, name):
+    """St Petersburg INCART: lead II of twelve, 257 Hz."""
+    beats, flutter = marks(Path(root) / f"{name}.atr")
+    return np.fromfile(Path(root) / f"{name}.dat", "<i2").reshape(-1, 12)[:, 1].astype(float), 257.0, beats / 257, [(a / 257, b / 257) for a, b in flutter]
 
 
 def szdb(root):
