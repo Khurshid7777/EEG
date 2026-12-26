@@ -31,8 +31,30 @@ def stream_banner(st: dict) -> str:
     uz = html.escape("; ".join(st["reasons_uz"]))
     note = html.escape(st["note_ru"] + " / " + st["note_uz"]) if bad else ""
     col = "#c62828" if bad else "#b26a00"
-    return (f'<div id="streambar" role="alert" style="position:sticky;top:0;z-index:99;background:{col};color:#fff;padding:6px 12px;font:14px system-ui,sans-serif">'
+    return (f'<div id="streambar" role="alert" style="background:{col};color:#fff;padding:6px 12px;font:14px system-ui,sans-serif">'
             f"<b>{head}</b><br>{ru}<br><span style='opacity:.9'>{uz}</span>" + (f"<br><b>{note}</b>" if note else "") + "</div>")
+
+
+# Increment 166: the one alarm that is told in large type at the top of the page.
+RANK = {"status_epilepticus": 6, "seizure": 5, "burst_suppression": 4, "suppression": 4, "periodic_fast": 3, "iic": 3, "periodic_discharges": 2, "pulse_unverified": 1}
+RECENT_S = 600.0                      # an alarm of the last ten minutes goes before any older one
+
+
+def headline(alarms: list[dict], now: float) -> Optional[dict]:
+    """The most serious alarm of the last ten minutes, the latest of its kind; without one, the same choice among the older alarms.
+    A later but milder alarm must not hide a seizure: it is named in "others"."""
+    if not alarms:
+        return None
+    rank = lambda a: RANK.get(a["type"], 4 if a.get("severity") == "critical" else 0)  # noqa: E731
+    near = [a for a in alarms if now - a["t_end"] <= RECENT_S]
+    pool, last = near or alarms, {}
+    for a in sorted(pool, key=lambda a: a["t_end"]):
+        last[a["type"]] = a
+    order = sorted(last.values(), key=lambda a: (-rank(a), -a["t_end"]))
+    ago = lambda a: round(max(0.0, now - a["t_end"]), 1)  # noqa: E731
+    top = order[0]
+    return {"id": top.get("id", ""), "type": top["type"], "sev": top.get("severity", ""), "t0": round(top["t_start"], 1), "ago_s": ago(top), "recent": bool(near),
+            "n": sum(a["type"] == top["type"] for a in pool), "others": [{"type": a["type"], "ago_s": ago(a)} for a in order[1:]]}
 
 
 class LiveView:
@@ -78,9 +100,12 @@ class LiveView:
             except Exception as exc:      # noqa: BLE001  the diagnosis must never break the live page
                 self.error = f"selfcheck: {exc}"[:120]
 
+    def _n_seizure(self) -> int:
+        return sum(a["type"] in ("seizure", "status_epilepticus") for a in self._alarms)
+
     def state(self) -> dict:
         with self._lock:
-            return {"t_end_s": round(self._t_end, 1), "n_alarms": len(self._alarms), "finished": self.finished, "channels": len(self._names or []),
+            return {"t_end_s": round(self._t_end, 1), "n_alarms": len(self._alarms), "n_seizure": self._n_seizure(), "finished": self.finished, "channels": len(self._names or []),
                     "stream": self._sc.status() if self._sc is not None else None}
 
     def _snapshot(self):
@@ -98,7 +123,8 @@ class LiveView:
                 b["t_start"] = max(0.0, a["t_start"] - t0)
                 b["t_end"] = max(0.0, a["t_end"] - t0)
                 al.append(b)
-        return x, names, fs, t0, t_end, al, true
+            told = {"n_alarms": len(self._alarms), "n_seizure": self._n_seizure()}
+        return x, names, fs, t0, t_end, al, true, told
 
     def render(self, force: bool = False) -> str:
         now = time.time()
@@ -107,23 +133,29 @@ class LiveView:
         snap = self._snapshot()
         if snap is None:
             return "<!doctype html><meta charset=utf-8><body style='font-family:system-ui;padding:2em'>Ожидание данных потока…<script>setTimeout(()=>location.reload(),2000)</script>"
-        x, names, fs, t0, t_end, al, true = snap
+        x, names, fs, t0, t_end, al, true, told = snap
+        dur = x.shape[1] / fs
+        top = headline(al, dur)
+        # raw traces that must be on the page: the newest ones, those of the alarm at the top, then of the other alarms, latest first
+        must = [dur] + ([top["t0"], top["t0"] + 25.0] if top else []) + [a["t_start"] for a in reversed(al)]
         from ..outputs.regional_view import build_view, render_html
 
         try:
             view = build_view(x, names, fs, {}, win_s=self.win_s, title=self.title, age_years=self.age_years,
                               monitor={"alarms": al, "seizure_burden": None, "warnings": []} if al else None,
-                              live={"alarms": true, "heart": self._heart, "finished": self.finished})
+                              live={"alarms": true, "heart": self._heart, "finished": self.finished, "must": must})
         except ValueError as exc:      # e.g. fewer than 8 standard electrodes
             self.error = str(exc)
             return f"<!doctype html><meta charset=utf-8><body style='font-family:system-ui;padding:2em'>Региональная карта недоступна: {json.dumps(str(exc), ensure_ascii=False)[1:-1]}"
         for a in (view["monitor"] or {}).get("alarms", []):
             if a.get("heart") and a["heart"]["final"]:
                 self._heart[a["id"]] = a["heart"]
-        view["live"] = {"at": time.time(), "updated": time.strftime("%H:%M:%S"), "t_end_s": round(t_end, 1), "buffer_s": round(x.shape[1] / fs, 1),
+            if top and a["id"] == top["id"]:
+                top["heart"] = a.get("heart")
+        st = self.state()["stream"]
+        view["live"] = {"at": time.time(), "top": top, **told, "stream": st["status"] if st else "ok", "updated": time.strftime("%H:%M:%S"), "t_end_s": round(t_end, 1), "buffer_s": round(x.shape[1] / fs, 1),
                         "offset_s": round(t0, 1), "reload_s": self.reload_s, "finished": self.finished}
         page = render_html(view)
-        st = self.state()["stream"]
         if st and st["status"] != "ok" and "<body>" in page:
             page = page.replace("<body>", "<body>" + stream_banner(st), 1)
         self._html, self._html_t, self._html_tend = page, now, self._t_end

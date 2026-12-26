@@ -291,7 +291,7 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
                 a["heart"] = (live or {}).get("heart", {}).get(a["id"]) or h      # a final answer outlives the buffer
         except Exception as exc:  # noqa: BLE001
             view["heart"], view["heart_error"] = None, str(exc)
-        view["raw"] = raw_segments(signal, channels, fs, events, must=_best_event_times(events))
+        view["raw"] = raw_segments(signal, channels, fs, events, must=(live or {}).get("must") or _best_event_times(events))
         view["spec"] = spectrogram_cells(signal, channels, fs)
         try:  # increment 143: connectivity matrix; a failure leaves only this card out
             from .connectivity import cell_connectivity
