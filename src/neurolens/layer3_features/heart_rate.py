@@ -121,12 +121,14 @@ def _alike(y: np.ndarray, at: np.ndarray, rr: float) -> float:
     return float(np.mean(cut @ mean / (np.linalg.norm(cut, axis=1) * np.linalg.norm(mean) + 1e-12)))
 
 
-def rise(track: dict, t0: float, t1: float) -> dict:
+def rise(track: dict, t0: float, t1: float, first: float | None = None) -> dict:
     """What the heart did around a mark: {"state": "rise" | "steady" | "unreadable", "before", "peak"} (beats per minute).
+    `first`: start of the earliest of several alarms in a row; the rate "before" is taken there.
 
     A rise that is seen counts even if movement hides a part of the stretch; "steady" needs most of it to be readable."""
     t, v = track["t"], track["bpm"]
-    pre = v[(t >= t0 - BEFORE_S[0]) & (t <= t0 - BEFORE_S[1])]
+    b0 = t0 if first is None else first
+    pre = v[(t >= b0 - BEFORE_S[0]) & (t <= b0 - BEFORE_S[1])]
     dur = v[(t >= t0 - AROUND_S[0]) & (t <= min(t1 + AROUND_S[1], t0 + LONGEST_S))]
     if np.isfinite(pre).sum() >= MIN_BEFORE and len(dur) > 1:
         before = float(np.nanmedian(pre))
@@ -143,8 +145,35 @@ MARKS = ("ictal_rhythm", "ictal_ml", "seizure", "status_epilepticus")          #
 MAX_BINS = 720
 
 
-def lane(signal: np.ndarray, channels, fs: float, marks=()) -> dict | None:
-    """Heart rate on the time axis of the pages, and what it did around the marks [(start, end, code)]; None without an ECG channel."""
+OLDEST_S = 600.0                       # the rate before the first of several alarms in a row is used this long (increment 165)
+
+
+def at_alarms(track: dict, alarms, end: float | None = None) -> list[dict]:
+    """`rise` at the alarms of the monitor [(start, end)], in their order. Two more states: "pending", the stretch that is judged is not
+    recorded yet (`end`: the time reached by a running monitor), and "no_before", nothing to compare with: the recording has just begun or
+    the alarms go on for long. An alarm soon after another one is compared with the rate before the first of them: the reminder of a long
+    seizure would otherwise be compared with the seizure itself."""
+    out, first, last = [None] * len(alarms), None, -np.inf
+    for i in sorted(range(len(alarms)), key=lambda i: alarms[i][0]):
+        t0, t1 = alarms[i]
+        if t0 - BEFORE_S[0] >= last:
+            first = t0
+        last = max(last, t1)
+        base = first if t0 - first <= OLDEST_S else None
+        pre = 0 if base is None else int(((track["t"] >= base - BEFORE_S[0]) & (track["t"] <= base - BEFORE_S[1])).sum())
+        if pre < MIN_BEFORE:
+            out[i] = {"state": "no_before", "before": None, "peak": None}
+            continue
+        r = rise(track, t0, t1, base)
+        if r["state"] != "rise" and end is not None and end < min(t1 + AROUND_S[1], t0 + LONGEST_S) + WIN_S / 2:
+            r = {**r, "state": "pending"}
+        out[i] = r
+    return out
+
+
+def lane(signal: np.ndarray, channels, fs: float, marks=(), alarms=(), end: float | None = None) -> dict | None:
+    """Heart rate on the time axis of the pages, and what it did at the marks [(start, end, code)] and at the alarms [(start, end)];
+    None without an ECG channel."""
     i = next((k for k, n in enumerate(channels) if n.upper() in ("ECG", "EKG")), None)
     if i is None:
         return None
@@ -161,4 +190,5 @@ def lane(signal: np.ndarray, channels, fs: float, marks=()) -> dict | None:
     ok = np.isfinite(tr["bpm"])
     return {"bin_s": per * STEP_S, "t0": float(tr["t"][0] - STEP_S / 2), "lo": lo, "hi": hi, "readable": round(float(ok.mean()), 3),
             "median": round(float(np.nanmedian(tr["bpm"]))) if ok.any() else None,
-            "marks": [{"code": c, "t0": round(float(a), 1), **rise(tr, a, b)} for a, b, c in marks]}
+            "now": round(float(tr["bpm"][-1])) if ok[-1] else None,
+            "marks": [{"code": c, "t0": round(float(a), 1), **rise(tr, a, b)} for a, b, c in marks], "alarms": at_alarms(tr, alarms, end)}

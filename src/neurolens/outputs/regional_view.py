@@ -219,7 +219,7 @@ def _best_event_times(events: list[dict]) -> list[float]:
 
 def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: Mapping | None = None,
                win_s: float = 10.0, norms: Mapping | None = None, title: str = "", monitor: Mapping | None = None,
-               age_years: float | None = None, pma_weeks: float | None = None) -> dict:
+               age_years: float | None = None, pma_weeks: float | None = None, live: Mapping | None = None) -> dict:
     result_json = result_json or {}
     norms = norms or load_norms()
     series = regional_series(signal, channels, fs, win_s=win_s)
@@ -283,8 +283,12 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         try:  # increment 163: heart rate lane; a failure leaves only this lane out
             from ..layer3_features.heart_rate import MARKS, lane
 
-            told = [(e["t0"], e["t1"], e["code"]) for e in events] + [(a["t0"], a["t1"], a["type"]) for a in (view["monitor"] or {}).get("alarms", [])]
-            view["heart"] = lane(signal, channels, fs, [m for m in told if m[2] in MARKS])
+            told = [a for a in (view["monitor"] or {}).get("alarms", []) if a["type"] in MARKS]
+            true_times = (live or {}).get("alarms", {})       # increment 165: on the live page an alarm may begin before the buffer does
+            view["heart"] = lane(signal, channels, fs, [(e["t0"], e["t1"], e["code"]) for e in events if e["code"] in MARKS],
+                                 [true_times.get(a["id"], (a["t0"], a["t1"])) for a in told], None if not live or live["finished"] else signal.shape[1] / fs)
+            for a, h in zip(told, (view["heart"] or {}).pop("alarms", [])):
+                a["heart"] = (live or {}).get("heart", {}).get(a["id"]) or h      # a final answer outlives the buffer
         except Exception as exc:  # noqa: BLE001
             view["heart"], view["heart_error"] = None, str(exc)
         view["raw"] = raw_segments(signal, channels, fs, events, must=_best_event_times(events))

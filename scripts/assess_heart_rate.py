@@ -1,5 +1,6 @@
 """Increment 163: heart rate next to the EEG (docs/preregistration_increment163.md). `main` is the first run (version 1 of the method, commit
-e72948f); `second` is the check of version 2 on two new sets, with the marks of the first run kept by `keep`.
+e72948f); `second` is the check of version 2 on two new sets, with the marks of the first run kept by `keep`;
+`live` (increment 165) compares the live page with the whole recording.
 
     PYTHONPATH=src python scripts/assess_heart_rate.py <siena> <mitdb> <szdb> <docs/increment163_assess.json>
 """
@@ -188,6 +189,78 @@ def second(argv):
     print(json.dumps({k: ({a: b for a, b in v.items() if a != "each"} if isinstance(v, dict) else v) for k, v in res.items() if k != "seizures"}, ensure_ascii=False))
 
 
+BUFFER_S = 1800.0                     # memory of the live page
+
+
+def as_live(item):
+    """Increment 165: what the live page says, from the last 30 minutes only, against the count over the whole recording."""
+    from neurolens.layer3_features import heart_rate as H
+
+    who, x, sz, marks, seed = item
+    whole, n, rng = H.rate(x, 200.0), len(x) / 200, np.random.default_rng(seed)
+
+    def seen(end):                                        # the buffer that ends at this moment, on its own clock
+        a = max(0.0, end - BUFFER_S)
+        return a, H.rate(x[int(a * 200):int(end * 200)], 200.0)
+
+    now = []
+    for end in rng.choice(np.arange(60, n, 5.0), min(60, int(n / 5) - 12), replace=False):
+        true = whole["bpm"][np.argmin(abs(whole["t"] - (end - 5)))]
+        now.append((float(seen(end)[1]["bpm"][-1]), float(true)))
+    final, waits = [], []
+    for a, b, kind in [(a, b, "mark") for a, b in marks] + [(a, b, "seizure") for a, b in sz]:
+        if min(b + 60, a + 180) + 5 > n:
+            continue
+        told = H.at_alarms(whole, [(a, b)])[0]["state"]
+        for late in (0, 10, 20, 30, 40, 50, 65):
+            end = 5 * np.ceil((b + late) / 5)
+            t0, tr = seen(end)
+            state = H.at_alarms(tr, [(a - t0, b - t0)], end - t0)[0]["state"]
+            if state == "rise" and told == "rise":
+                waits.append(late)
+            if state != "pending":
+                break
+        final.append((kind, told, state))
+    again = []                                            # a reminder every minute of a long seizure
+    for a, b in sz:
+        alarms = [(t, t + 30.0) for t in np.arange(a, b, 60.0)]
+        r = [q["state"] for q in H.at_alarms(whole, alarms)]
+        if b - a > 60 and r[0] == "rise":
+            again += [(q, H.rise(whole, *k)["state"]) for q, k in zip(r[1:], alarms[1:])]
+    far = [t for t in np.arange(150 + 600, n - 200, EVERY_S) if all(t + USUAL_S < a - FAR_S or t - 600 > b + FAR_S for a, b in sz)]
+    return {"patient": who, "now": now, "final": final, "waits": waits, "again": again, "old": [H.rise(whole, t, t + USUAL_S, t - 600)["state"] for t in far]}
+
+
+def live(argv):
+    """<szdb or -> <kept Siena ECG and marks> <docs/increment165_assess.json>"""
+    bos, kept, dst = argv
+    items = []
+    for i, f in enumerate(sorted(Path(kept).glob("*.npy"))):
+        d = json.loads(f.with_suffix(".json").read_text())
+        items.append((d["patient"], np.load(f), [tuple(v) for v in d["sz"]], [tuple(v) for v in d["marks"]], i))
+    if bos != "-":
+        from neurolens.layer3_features.heart_rate import _at_200
+
+        for i, name in enumerate(sorted(szdb(Path(bos)))):
+            x, fs = szdb_ecg(Path(bos), name)
+            items.append((name, _at_200(x, fs), [tuple(v) for v in szdb(Path(bos))[name]], [], 100 + i))
+    with Pool(4) as pool:
+        rs = pool.map(as_live, items, chunksize=1)
+    pairs = np.array([p for r in rs for p in r["now"]])
+    shown, true = np.isfinite(pairs[:, 0]), np.isfinite(pairs[:, 1])
+    final, again, old = ([(r["patient"], v) for r in rs for v in r[k]] for k in ("final", "again", "old"))
+    waits = [w for r in rs for w in r["waits"]]
+    res = {"files": len(items), "L1": {"moments": len(pairs), "shown": int(shown.sum()), "right": round(float((abs(pairs[shown, 0] - pairs[shown, 1]) <= CLOSE_BPM).mean()), 4),
+                                       "shown_of_readable": round(float(shown[true].mean()), 4)},
+           "L2": {k: share([(p, a == b) for p, (kind, a, b) in final if kind == k]) for k in ("mark", "seizure")},
+           "L2_changed": [[p, *v] for p, v in final if v[1] != v[2]],
+           "L3": {"reminders": len(again), "rise": sum(a == "rise" for _, (a, _) in again), "rise_without_the_rule": sum(b == "rise" for _, (_, b) in again)},
+           "L4": share([(p, s == "rise") for p, s in old if s != "unreadable"]),
+           "rise_seen_s_after_the_end_of_the_mark": {str(k): waits.count(k) for k in sorted(set(waits))}}
+    Path(dst).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(res, ensure_ascii=False))
+
+
 def told(people, marks):
     judged = lambda rows: [(p, s == "rise") for p, s in rows if s != "unreadable"]  # noqa: E731
     seiz, usual = [(p["patient"], s["state"]) for p in people for s in p["seizures"]], [(p["patient"], s) for p in people for s in p["ordinary"]]
@@ -248,4 +321,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    {"keep": keep, "second": second}.get(sys.argv[1], lambda _: main(sys.argv[1:]))(sys.argv[2:])
+    {"keep": keep, "second": second, "live": live}.get(sys.argv[1], lambda _: main(sys.argv[1:]))(sys.argv[2:])
