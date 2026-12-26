@@ -105,7 +105,7 @@ def _places(events: list) -> dict:
     return {"zones": sorted(zones), "midline": sorted(midline), "whole_head": whole}
 
 
-def _side(e: Mapping) -> str:
+def side_of(e: Mapping) -> str:
     lat = (e.get("localization") or {}).get("lateralization")
     if lat == "generalized":                     # electrodes of a generalised event say nothing about a side
         return "none"
@@ -163,7 +163,7 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     groups: dict[tuple[str, str], list] = {}
     for e in events:
         if not (e.get("is_artifact_hypothesis") or e.get("code") == "ecg_artifact"):
-            groups.setdefault((e["code"], _side(e)), []).append(e)
+            groups.setdefault((e["code"], side_of(e)), []).append(e)
     for (code, side), es in groups.items():
         best = max(es, key=lambda e: float(e.get("confidence") or 0))
         entry = (dictionary.get("entries") or {}).get(code)

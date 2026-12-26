@@ -108,8 +108,32 @@ function summary(L,t){
  else{for(const [m,list] of [['impaired',bad],['preserved',good]])if(list.length){d.append(el('div',`${L.mk[m]}: ${list.length}`,'k'));for(const x of list){const p=el('p');p.append(el('span',name(x)),el('br'),el('span',said(x,L),'n'));d.append(p)}}
   d.append(el('p',rest.length?`${L.cnt}: ${rest.length}`:bad.length?'':L.allok));
   const why=i=>{const f=M.items[i];return M.whole_head.includes(i)?L.wh:M.unplaced.includes(i)?L.unpl:new Set(f.zones.map(z=>z.slice(-1))).size>1?L.side.both:!f.zones.length?L.midl:null},apart=M.items.map((f,i)=>[f,why(i)]).filter(x=>x[1]);if(apart.length)d.append(el('p',L.apart+': '+[...new Set(apart.map(([f,w])=>`${t(f.title)} (${w.toLowerCase()})`))].join('; '),'n'));
-  const bar=el('div',null,'bar'),c=el('button',L.clear),p=el('button',L.print);c.id='exam-clear';c.onclick=()=>{if(confirm(L.sure)){marksOf={};keep();render()}};p.onclick=()=>print();bar.append(c,p);d.append(bar)}
+  const bar=el('div',null,'bar'),c=el('button',L.clear),p=el('button',L.print);c.id='exam-clear';c.onclick=()=>{if(confirm(L.sure)){for(const k in marksOf)if(!k.startsWith('risk:'))delete marksOf[k];keep();render()}};p.onclick=()=>print();bar.append(c,p);d.append(bar)}
  d.append(el('div',store?L.store:L.nostore,'n'))}
+// 2HELPS2B: a doctor answers every item, the page adds up the answers and never its own marks
+const answer=k=>marksOf['risk:'+k];let riskOpen=null;
+function riskOf(get){
+ const R=C.risk,left=R.items.filter(i=>!get(i.id)).length,odd=R.items.some(i=>i.needs&&get(i.id)==='yes'&&get(i.needs)==='no');
+ return odd?{odd}:left?{left}:{score:R.items.reduce((s,i)=>s+(get(i.id)==='yes'?i.points:0),0)}}
+function drawRisk(app,L,t){
+ const R=C.risk,X={};for(const k in R.text)X[k]=t(R.text[k]);
+ const has=()=>Object.keys(marksOf).some(k=>k.startsWith('risk:')),box=el('details',null,'box'),body=el('div');box.id='risk';box.open=riskOpen===null?has():riskOpen;box.ontoggle=()=>{riskOpen=box.open};box.append(el('summary',X.title),body);app.append(box);
+ const pick=(into,key,options)=>{const bar=el('div',null,'bar');for(const [v,text] of options){const b=el('button',text);b.dataset.answer=v||'none';b.setAttribute('aria-pressed',String((answer(key)||'')===v));
+   b.onclick=()=>{if(v)marksOf['risk:'+key]=v;else delete marksOf['risk:'+key];keep();draw();body.querySelector(`[data-risk="${key}"] [data-answer="${v||'none'}"]`)?.focus()};bar.append(b)}into.append(bar)};
+ const hint=h=>{const d=el('div',null,'status');d.append(`${X.hint}: ${t(h.title)} — ${L.side[h.side]}${h.hz?`, ${h.hz} ${X.hz}`:''} · ${L.n}: ${h.n}${h.weak?` · ${L.weak}`:''} · ${L.rel}: ${L.rl[h.reliability]}`);if(h.curve){const a=el('a',L.show);a.href=h.curve.href;d.append(' ',a)}return d};
+ const draw=()=>{body.textContent='';body.append(el('p',X.intro,'n'));if(R.ictal)body.append(el('div',X.ictal,'box warn'));
+  const g=el('div',null,'test');g.dataset.risk='gate';g.append(el('b',X.gate),el('div',X.gate_what));pick(g,'gate',[['yes',X.fits],['no',X.not_fits],['',X.unset]]);body.append(g);
+  if(answer('gate')==='no')body.append(el('p',X.not_for));
+  if(answer('gate')==='yes'){
+   for(const who of ['eeg','clinic']){body.append(el('div',X['who_'+who],'k'));for(const i of R.items.filter(i=>i.who===who)){const d=el('div',null,'test');d.dataset.risk=i.id;
+     d.append(el('b',t(i.name)),el('div',t(i.what)),el('div',`${X.points}: ${i.points}`,'n'),...i.hints.map(hint));if(who==='eeg'&&!i.hints.length)d.append(el('div',i.searched?X.quiet:X.unsearched,'n'));pick(d,i.id,[['yes',X.yes],['no',X.no],['',X.unset]]);body.append(d)}}
+   const r=riskOf(answer),out=el('div',null,'box');out.id='risk-result';out.setAttribute('role','status');
+   if(r.odd)out.append(X.clash);else if(r.left)out.append(`${X.left}: ${r.left}`);
+   else{const row=R.table[r.score],p=[...R.plan].reverse().find(p=>r.score>=p.from);out.append(el('b',`${X.score}: ${r.score} ${X.of7}. ${X.risk}: ${t(p.level)}`),el('p',X.among.replace('{n}',t(row.risk))),el('p',X.enough.replace('{h}',p.hours).replace('{n}',p.later)),el('p',X.seen.replace('{n}',row.seen)+(r.score>4?' '+X.together:''),'n'),...(R.short?[el('p',X.short,'n')]:[]),el('p',X.limits,'n'));if(p.from>1)out.classList.add('warn')}
+   body.append(out)}
+  if(has()){const bar=el('div',null,'bar'),c=el('button',X.clear);c.id='risk-clear';c.onclick=()=>{for(const k in marksOf)if(k.startsWith('risk:'))delete marksOf[k];keep();draw();box.querySelector('summary').focus()};bar.append(c);body.append(bar)}
+  body.append(el('div',store?L.store:L.nostore,'n'),...(R.reviewed_by_doctor?[]:[el('div',X.source,'n')]))};
+ draw()}
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 function render(){
  const L=T[lang],t=t2,app=document.getElementById('app');app.textContent='';document.documentElement.lang=lang;document.title=L.h;
@@ -134,6 +158,7 @@ function render(){
   if(e){const x=el('details');x.append(el('summary',L.term+': '+t(e.term)),el('p',t(e.principle)));d.append(x)}return d};
  add(app,el('h2',L.find));
  if(C.empty_note)add(app,el('p',t(C.empty_note)));for(const f of C.findings)app.append(card(f));
+ if(C.risk)drawRisk(app,L,t);
  if(C.clinic){add(app,el('h2',L.sym));const d=add(app,el('div',null,'box'));d.append(el('div',L.symnote,'n'));
   for(const r of C.clinic.rows||[]){d.append(el('p',`${r.symptom}: ${L.verdict[r.verdict]||r.verdict}${r.note?' — '+r.note:''}`));}
   if(C.unexplained_symptoms.length)d.append(el('p',L.unex+': '+C.unexplained_symptoms.join('; ')));

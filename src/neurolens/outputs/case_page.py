@@ -6,10 +6,11 @@ from collections.abc import Mapping
 from pathlib import Path
 from uuid import uuid4
 
-from .case_dictionary import load_bedside, load_centers, load_dictionary, load_zones, ui_texts
+from .case_dictionary import load_bedside, load_centers, load_dictionary, load_risk, load_zones, ui_texts
 from .case_model import build_case
 from .cortex import build_cortex
 from .findings_map import build_map
+from .seizure_risk import build_risk
 
 
 def _curve(view: Mapping | None, finding: Mapping) -> dict | None:
@@ -43,6 +44,7 @@ def write_case(out_dir: str | Path, result_json: Mapping, view: Mapping | None, 
         f["curve"] = _curve(view, f)
     case["map"] = build_map(case, result_json, view, load_zones())
     case["cortex"] = build_cortex(case["map"], load_centers(), load_bedside())
+    case["risk"] = build_risk(case, result_json, load_risk(), lambda f: _curve(view, f))
     case["page_id"] = uuid4().hex                            # bedside marks are kept under it, so never reuse one
     p = Path(out_dir) / "case.html"
     p.write_text(render_case(case), encoding="utf-8")

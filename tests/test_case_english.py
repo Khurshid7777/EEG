@@ -8,7 +8,7 @@ import pytest
 from neurolens.contracts.signal import ClinicalContext, PatientInfo
 from neurolens.contracts.report import Bilingual
 from neurolens.layer4_detect.base import LABELS, LABELS_EN
-from neurolens.outputs.case_dictionary import load_bedside, load_centers, load_dictionary, load_ui, load_zones, ui_texts
+from neurolens.outputs.case_dictionary import load_bedside, load_centers, load_dictionary, load_risk, load_ui, load_zones, ui_texts
 from neurolens.outputs.case_model import build_case
 from neurolens.outputs.case_page import write_case
 from neurolens.pipeline import Pipeline
@@ -29,7 +29,7 @@ def leaves(x, path=""):
             yield from leaves(v, f"{path}[{i}]")
 
 
-@pytest.mark.parametrize("load", [load_dictionary, load_zones, load_centers, load_bedside, load_ui])
+@pytest.mark.parametrize("load", [load_dictionary, load_zones, load_centers, load_bedside, load_ui, load_risk])
 def test_every_text_has_english(load):
     found = list(leaves(load()))
     assert len(found) >= 20
@@ -154,7 +154,7 @@ def test_english_review_sheet_holds_every_text(tmp_path):
     subprocess.run([sys.executable, str(ROOT / "scripts/dictionary_review_sheet.py"), "--lang", "en", str(out)], check=True)
     d = docx.Document(str(out))
     text = "\n".join([p.text for p in d.paragraphs] + [c.text for t in d.tables for r in t.rows for c in r.cells])
-    for load in (load_dictionary, load_zones, load_centers, load_bedside, load_ui):
+    for load in (load_dictionary, load_zones, load_centers, load_bedside, load_ui, load_risk):
         for path, x in leaves(load()):
             assert x["en"].replace("{opp}", "right") in text and x["ru"].replace("{opp}", "правой") in text, path
     assert not any(CYRILLIC.search(p.text) for p in d.paragraphs)

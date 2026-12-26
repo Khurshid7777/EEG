@@ -38,3 +38,8 @@ def ui_texts() -> dict:
 def load_bedside() -> dict:
     """Short bedside checks per zone (unreviewed until a doctor says otherwise)."""
     return yaml.safe_load(_PATH.with_name("bedside_tests_v1.yaml").read_text(encoding="utf-8"))
+
+
+def load_risk() -> dict:
+    """2HELPS2B seizure risk score: items, published risks and texts (unreviewed until a doctor says otherwise)."""
+    return yaml.safe_load(_PATH.with_name("seizure_risk_v1.yaml").read_text(encoding="utf-8"))

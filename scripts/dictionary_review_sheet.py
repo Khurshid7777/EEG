@@ -15,7 +15,7 @@ from docx.oxml.ns import qn
 from docx.shared import Mm, Pt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from neurolens.outputs.case_dictionary import load_bedside, load_centers, load_dictionary, load_ui, load_zones  # noqa: E402
+from neurolens.outputs.case_dictionary import load_bedside, load_centers, load_dictionary, load_risk, load_ui, load_zones  # noqa: E402
 from neurolens.layer5_reasoning.rules_engine import CAVEATS  # noqa: E402
 
 FIELDS = (("title", "Название"), ("plain", "Простыми словами"), ("not_means", "Чего это не значит"),
@@ -133,6 +133,13 @@ def model_samples():
             [(r.id, " ".join(r.effect_ru.split()), r.effect_en) for r in adult])
 
 
+def risk_rows():
+    """Texts of the seizure risk block: (where, text in all languages)."""
+    r = load_risk()
+    return ([x for i in r["items"] for x in ((f"{i['id']}", i["name"]), (f"{i['id']}, {i['points']}", i["what"]))]
+            + [(f"{n}", x["risk"]) for n, x in enumerate(r["table"])] + [(f">= {p['from']}", p["level"]) for p in r["plan"]] + list(r["text"].items()))
+
+
 def page(doc):
     s = doc.sections[0]
     s.orientation, s.page_width, s.page_height = WD_ORIENT.LANDSCAPE, Mm(297), Mm(210)
@@ -174,6 +181,10 @@ def build_en(path):
              + ([("Check of the link with EEG", c["evidence"]["result"])] if c["evidence"] else []))
     doc.add_heading("Head zones (findings map)", 1)
     rows([x for z in zones.values() for x in (("Name", z["name"]), ("What it does", z["does"]))])
+    doc.add_heading("Seizure risk block (2HELPS2B score)", 1)
+    doc.add_paragraph("The points and risks are from the published papers (Struck 2017 and 2020); the wording is ours. Please check that the short "
+                      "definitions are right and that the result does not sound like a prognosis or an order.")
+    rows(risk_rows(), "Place")
     doc.add_heading("Explanations of EEG findings", 1)
     for n, (code, e) in enumerate(load_dictionary()["entries"].items(), 1):
         doc.add_heading(f"{n}. {e['title']['en']}  ({code})", 2)
@@ -216,6 +227,10 @@ def build(path):
     table(doc, [("Зона", "Русский", "O‘zbekcha", "Правка")]
           + [(z["name"]["ru"] + " / " + z["name"]["uz"], z["does"]["ru"], z["does"]["uz"], "") for z in load_zones()["zones"].values()],
           (34, 80, 80, 67))
+    doc.add_heading("Риск приступов (шкала 2HELPS2B)", 1)
+    doc.add_paragraph("Баллы и риски взяты из опубликованных работ (Struck 2017 и 2020), слова наши. Проверьте, верны ли короткие определения и не звучит "
+                      "ли итог как прогноз или назначение.")
+    table(doc, [("Место", "Русский", "O‘zbekcha", "Правка")] + [(k, x["ru"], x["uz"], "") for k, x in risk_rows()], (34, 80, 80, 67), whole=False)
     doc.add_heading("Корковые центры", 1)
     for c in load_centers()["centers"].values():
         rows = [("Название", c["name"]), ("За что отвечает", c["does"])]

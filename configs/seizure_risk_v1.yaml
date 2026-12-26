@@ -1,0 +1,87 @@
+# 2HELPS2B seizure risk score on the case page. Rules of the items: validation paper (Struck 2020, PMC6990873); the predicted risk:
+# derivation paper (Struck 2017, PMC5822188). Wording is our own. The program only points to its marks; a doctor answers every item.
+# codes: marks shown as a hint. min_hz: only marks faster than this. Items without codes are not searched for by the program.
+reviewed_by_doctor: false
+items:
+  - id: lateral
+    points: 1
+    who: eeg
+    codes: [lpds, bipds, lrda]
+    name: {ru: "Периодические разряды или ритмичная дельта с одной стороны", uz: "Bir tomondagi davriy razryadlar yoki ritmik delta", en: "Periodic discharges or rhythmic delta on one side"}
+    what: {ru: "LPD, BIPD или LRDA: волны похожей формы повторяются над одним полушарием или независимо над каждым.", uz: "LPD, BIPD yoki LRDA: o‘xshash shakldagi to‘lqinlar bir yarim shar ustida yoki har birida mustaqil takrorlanadi.", en: "LPDs, BIPDs or LRDA: waves of a similar shape repeat over one hemisphere, or independently over each."}
+  - id: sporadic
+    points: 1
+    who: eeg
+    codes: [spike]
+    name: {ru: "Отдельные эпилептиформные разряды", uz: "Alohida epileptiform razryadlar", en: "Sporadic epileptiform discharges"}
+    what: {ru: "Одиночные спайки или острые волны, которые не повторяются через равное время.", uz: "Teng vaqt oralig‘ida takrorlanmaydigan yakka spayklar yoki o‘tkir to‘lqinlar.", en: "Single spikes or sharp waves that do not repeat at equal intervals."}
+  - id: fast
+    points: 1
+    who: eeg
+    codes: [lpds, bipds, gpds, lrda]
+    min_hz: 2.0
+    name: {ru: "Частота больше 2 в секунду", uz: "Chastotasi sekundiga 2 tadan ko‘p", en: "Frequency above 2 per second"}
+    what: {ru: "Периодические разряды (в том числе по всей голове, GPD) или LRDA чаще 2 Гц. Ритмичная дельта по всей голове (GRDA) не считается.", uz: "Davriy razryadlar (butun bosh bo‘ylab, GPD ham) yoki LRDA 2 Hz dan tez. Butun bosh bo‘ylab ritmik delta (GRDA) hisobga olinmaydi.", en: "Periodic discharges (including those over the whole head, GPDs) or LRDA faster than 2 Hz. Rhythmic delta over the whole head (GRDA) does not count."}
+  - id: plus
+    points: 1
+    who: eeg
+    needs: lateral
+    name: {ru: "Признак «плюс»", uz: "«Plyus» belgisi", en: "“Plus” feature"}
+    what: {ru: "На LPD, BIPD или LRDA накладывается быстрая, ритмичная или острая активность. На узорах по всей голове не считается.", uz: "LPD, BIPD yoki LRDA ustiga tez, ritmik yoki o‘tkir faollik qo‘shiladi. Butun bosh bo‘ylab naqshlarda hisobga olinmaydi.", en: "Fast, rhythmic or sharp activity is superimposed on LPDs, BIPDs or LRDA. It does not count on patterns over the whole head."}
+  - id: birds
+    points: 2
+    who: eeg
+    name: {ru: "Короткие серии быстрых ритмичных волн (BIRD)", uz: "Tez ritmik to‘lqinlarning qisqa seriyalari (BIRD)", en: "Brief runs of fast rhythmic waves (BIRDs)"}
+    what: {ru: "Чаще 4 в секунду, не меньше 6 волн подряд, от 0,5 до 10 секунд. Волны острые, или серия меняется по ходу, или похожа на другие разряды этого пациента. Обычные варианты и вспышка-подавление не считаются.", uz: "Sekundiga 4 tadan tez, ketma-ket kamida 6 to‘lqin, 0,5 dan 10 sekundgacha. To‘lqinlar o‘tkir, yoki seriya davomida o‘zgaradi, yoki shu bemorning boshqa razryadlariga o‘xshaydi. Oddiy variantlar va portlash-bostirish hisobga olinmaydi.", en: "Faster than 4 per second, at least 6 waves in a row, from 0.5 to 10 seconds. The waves are sharp, or the run changes as it goes, or it resembles this patient's other discharges. Normal variants and burst suppression do not count."}
+  - id: prior
+    points: 1
+    who: clinic
+    name: {ru: "Приступы раньше", uz: "Ilgari xuruj bo‘lgan", en: "Earlier seizures"}
+    what: {ru: "Эпилепсия в прошлом или недавний эпизод, похожий на приступ.", uz: "O‘tmishda epilepsiya yoki yaqinda xurujga o‘xshash holat.", en: "Epilepsy in the past, or a recent event that looked like a seizure."}
+# index = score; seen: share with a seizure among the 2111 patients of the validation (5 and more were counted together)
+table:
+  - {risk: {ru: "меньше чем у 5", uz: "5 tadan kamida", en: "fewer than 5"}, seen: 4}
+  - {risk: {ru: "примерно у 12", uz: "taxminan 12 tasida", en: "about 12"}, seen: 15}
+  - {risk: {ru: "примерно у 27", uz: "taxminan 27 tasida", en: "about 27"}, seen: 34}
+  - {risk: {ru: "примерно у 50", uz: "taxminan 50 tasida", en: "about 50"}, seen: 55}
+  - {risk: {ru: "примерно у 73", uz: "taxminan 73 tasida", en: "about 73"}, seen: 75}
+  - {risk: {ru: "примерно у 88", uz: "taxminan 88 tasida", en: "about 88"}, seen: 93}
+  - {risk: {ru: "больше чем у 95", uz: "95 tadan ko‘pida", en: "more than 95"}, seen: 93}
+  - {risk: {ru: "больше чем у 95", uz: "95 tadan ko‘pida", en: "more than 95"}, seen: 93}
+# from this score on: hours of EEG in the validation paper and how many of 100 had a seizure later, within 72 hours
+plan:
+  - {from: 0, hours: 1, later: 3, level: {ru: "низкий", uz: "past", en: "low"}}
+  - {from: 1, hours: 12, later: 4, level: {ru: "средний", uz: "o‘rta", en: "medium"}}
+  - {from: 2, hours: 24, later: 3, level: {ru: "высокий", uz: "yuqori", en: "high"}}
+text:
+  title: {ru: "Риск приступов у пациента в больнице (шкала 2HELPS2B)", uz: "Shifoxonadagi bemorda xuruj xavfi (2HELPS2B shkalasi)", en: "Seizure risk of a patient in hospital (2HELPS2B score)"}
+  intro: {ru: "Программа только показывает свои отметки. На каждый вопрос отвечает врач, балл считается по его ответам.", uz: "Dastur faqat o‘z belgilarini ko‘rsatadi. Har bir savolga shifokor javob beradi, ball uning javoblari bo‘yicha hisoblanadi.", en: "The program only shows its marks. A doctor answers every question, and the score is counted from those answers."}
+  gate: {ru: "Подходит ли шкала этому пациенту?", uz: "Shkala shu bemorga to‘g‘ri keladimi?", en: "Does the score fit this patient?"}
+  gate_what: {ru: "Она для взрослых, которые лежат в больнице и у которых есть повод для длительной ЭЭГ, например нарушено сознание. Не для амбулаторных пациентов и не для прогноза после остановки сердца.", uz: "U shifoxonada yotgan va uzoq EEG uchun sabab bor kattalar uchun, masalan, ong buzilganda. Ambulator bemorlar uchun emas va yurak to‘xtashidan keyingi prognoz uchun emas.", en: "It is for adults who are in hospital and have a reason for a long EEG, for example impaired consciousness. Not for outpatients and not for prognosis after cardiac arrest."}
+  fits: {ru: "подходит", uz: "to‘g‘ri keladi", en: "fits"}
+  not_fits: {ru: "не подходит", uz: "to‘g‘ri kelmaydi", en: "does not fit"}
+  not_for: {ru: "Для этого пациента балл не считаем.", uz: "Bu bemor uchun ball hisoblanmaydi.", en: "No score is counted for this patient."}
+  ictal: {ru: "Программа отметила возможный приступ на этой записи. Сначала посмотрите его: если это приступ, шкала не нужна, это срочная находка.", uz: "Dastur bu yozuvda ehtimoliy xurujni belgiladi. Avval uni ko‘ring: agar bu xuruj bo‘lsa, shkala kerak emas, bu shoshilinch topilma.", en: "The program marked a possible seizure in this recording. Look at it first: if it is a seizure, the score is not needed, it is an urgent finding."}
+  who_eeg: {ru: "Отвечает нейрофизиолог, глядя на запись", uz: "Neyrofiziolog yozuvga qarab javob beradi", en: "Answered by the neurophysiologist, looking at the recording"}
+  who_clinic: {ru: "Отвечает невролог", uz: "Nevrolog javob beradi", en: "Answered by the neurologist"}
+  "yes": {ru: "да", uz: "ha", en: "yes"}
+  "no": {ru: "нет", uz: "yo‘q", en: "no"}
+  unset: {ru: "нет ответа", uz: "javob yo‘q", en: "no answer"}
+  points: {ru: "Баллы за «да»", uz: "«Ha» uchun ball", en: "Points for “yes”"}
+  hint: {ru: "Программа отметила", uz: "Dastur belgiladi", en: "The program marked"}
+  hz: {ru: "в секунду", uz: "sekundiga", en: "per second"}
+  quiet: {ru: "Программа этого не отметила. Это не ответ «нет»: она находит не всё.", uz: "Dastur buni belgilamadi. Bu «yo‘q» degan javob emas: u hammasini topmaydi.", en: "The program did not mark this. That is not a “no”: it does not find everything."}
+  unsearched: {ru: "Программа этот признак не ищет.", uz: "Dastur bu belgini qidirmaydi.", en: "The program does not look for this feature."}
+  left: {ru: "Балла пока нет. Осталось ответить", uz: "Hozircha ball yo‘q. Javob berish qoldi", en: "No score yet. Answers still missing"}
+  clash: {ru: "Ответы не сходятся: «плюс» бывает только у LPD, BIPD или LRDA. Проверьте эти два пункта, балл пока не считаем.", uz: "Javoblar mos kelmaydi: «plyus» faqat LPD, BIPD yoki LRDA da bo‘ladi. Shu ikki bandni tekshiring, ball hozircha hisoblanmaydi.", en: "The answers do not fit together: “plus” exists only with LPDs, BIPDs or LRDA. Check these two items; no score is counted yet."}
+  score: {ru: "Балл", uz: "Ball", en: "Score"}
+  of7: {ru: "из 7", uz: "/ 7", en: "of 7"}
+  risk: {ru: "Риск приступа", uz: "Xuruj xavfi", en: "Seizure risk"}
+  among: {ru: "Из 100 таких пациентов приступ на длительной ЭЭГ бывает {n}.", uz: "100 nafar shunday bemordan {n} uzoq EEGda xuruj bo‘ladi.", en: "Of 100 such patients, {n} have a seizure on a long EEG."}
+  seen: {ru: "При проверке шкалы на 2111 пациентах было {n} из 100.", uz: "Shkala 2111 bemorda tekshirilganda 100 tadan {n} tasida bo‘lgan.", en: "When the score was checked in 2111 patients, it was {n} of 100."}
+  together: {ru: "Баллы от 5 и выше там считали вместе.", uz: "U yerda 5 va undan yuqori ballar birga hisoblangan.", en: "Scores of 5 and above were counted together there."}
+  enough: {ru: "Сколько записывать: в исследовании при таком балле смотрели не меньше {h} ч. Если за это время приступа не было, в первые 72 часа он появлялся ещё примерно у {n} из 100.", uz: "Qancha yozish kerak: tadqiqotda bunday ballda kamida {h} soat kuzatilgan. Shu vaqtda xuruj bo‘lmasa, dastlabki 72 soatda u yana 100 tadan taxminan {n} tasida paydo bo‘lgan.", en: "How long to record: in the study, a score like this meant at least {h} h. If there was no seizure in that time, one still appeared within the first 72 hours in about {n} of 100."}
+  short: {ru: "Эта запись короче часа, а в исследовании балл считали по первому часу. Часть признаков могла не успеть появиться.", uz: "Bu yozuv bir soatdan qisqa, tadqiqotda esa ball birinchi soat bo‘yicha hisoblangan. Ba’zi belgilar paydo bo‘lishga ulgurmagan bo‘lishi mumkin.", en: "This recording is shorter than an hour, while the study counted the score from the first hour. Some features may not have had time to appear."}
+  limits: {ru: "Это риск приступа на ЭЭГ, а не прогноз жизни или восстановления. Седация может скрыть признаки. Нужна ли длительная запись, решает врач.", uz: "Bu EEGdagi xuruj xavfi, hayot yoki tiklanish prognozi emas. Sedatsiya belgilarni yashirishi mumkin. Uzoq yozuv kerakligini shifokor hal qiladi.", en: "This is the risk of a seizure on EEG, not a prognosis for life or recovery. Sedation may hide the features. The doctor decides whether a long recording is needed."}
+  source: {ru: "Источник: Struck и соавт., JAMA Neurology, 2017 и 2020. Тексты этого блока врач не проверял.", uz: "Manba: Struck va hammualliflar, JAMA Neurology, 2017 va 2020. Bu blok matnlarini shifokor tekshirmagan.", en: "Source: Struck et al., JAMA Neurology, 2017 and 2020. The texts of this block have not been reviewed by a doctor."}
+  clear: {ru: "Стереть ответы", uz: "Javoblarni o‘chirish", en: "Erase answers"}
