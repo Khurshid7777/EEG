@@ -152,7 +152,7 @@ def at_alarms(track: dict, alarms, end: float | None = None) -> list[dict]:
     """`rise` at the alarms of the monitor [(start, end)], in their order. Two more states: "pending", the stretch that is judged is not
     recorded yet (`end`: the time reached by a running monitor), and "no_before", nothing to compare with: the recording has just begun or
     the alarms go on for long. An alarm soon after another one is compared with the rate before the first of them: the reminder of a long
-    seizure would otherwise be compared with the seizure itself."""
+    seizure would otherwise be compared with the seizure itself. "final": the answer will not change any more."""
     out, first, last = [None] * len(alarms), None, -np.inf
     for i in sorted(range(len(alarms)), key=lambda i: alarms[i][0]):
         t0, t1 = alarms[i]
@@ -161,13 +161,11 @@ def at_alarms(track: dict, alarms, end: float | None = None) -> list[dict]:
         last = max(last, t1)
         base = first if t0 - first <= OLDEST_S else None
         pre = 0 if base is None else int(((track["t"] >= base - BEFORE_S[0]) & (track["t"] <= base - BEFORE_S[1])).sum())
-        if pre < MIN_BEFORE:
-            out[i] = {"state": "no_before", "before": None, "peak": None}
-            continue
-        r = rise(track, t0, t1, base)
-        if r["state"] != "rise" and end is not None and end < min(t1 + AROUND_S[1], t0 + LONGEST_S) + WIN_S / 2:
-            r = {**r, "state": "pending"}
-        out[i] = r
+        final = end is None or end >= min(t1 + AROUND_S[1], t0 + LONGEST_S) + WIN_S / 2
+        r = rise(track, t0, t1, base) if pre >= MIN_BEFORE else {"state": "no_before", "before": None, "peak": None}
+        if not final and r["state"] in ("steady", "unreadable"):
+            r["state"] = "pending"
+        out[i] = r | {"final": final}
     return out
 
 

@@ -107,3 +107,13 @@ def test_monitor_integration_warns_on_faulty_stream(tmp_path):
     summ = mon.run(Src(True))
     assert mon.selfcheck_status["status"] == "unreliable"
     assert any(w.startswith("stream_unreliable") for w in summ.warnings)
+
+
+def test_offset_of_the_ecg_is_no_fault_but_a_lost_lead_is():
+    names = ["Fp1", "ECG"]
+    x = np.random.default_rng(0).normal(0, 20, (2, 3000))
+    x[1] = 60 * x[1] + 60000.0
+    ok, lost = StreamSelfCheck(names, FS), StreamSelfCheck(names, FS)
+    ok.update(x, 0.0)
+    lost.update(np.vstack([x[0], np.zeros(3000)]), 0.0)
+    assert ok.status()["status"] == "ok" and lost.status()["bad_channels"] == ["ECG"]

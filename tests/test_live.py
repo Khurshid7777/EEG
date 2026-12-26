@@ -48,7 +48,7 @@ def test_buffer_trim_shifts_alarm_times_and_drops_old():
     old = dict(alarm, id="o", t_start=2.0, t_end=8.0)
     for k in range(12):           # 60 s in 5 s chunks, buffer keeps 30 s
         live(5 * rng.standard_normal((len(names), 1000)), names, fs, 5.0 * (k + 1), [old, alarm])
-    x, n, f, t0, t_end, al = live._snapshot()
+    x, n, f, t0, t_end, al, true = live._snapshot()
     assert x.shape[1] == 6000 and abs(t0 - 30.0) < 1e-6 and t_end == 60.0
     assert [a["id"] for a in al] == ["a"] and al[0]["t_start"] == 20.0 and al[0]["t_end"] == 30.0
 

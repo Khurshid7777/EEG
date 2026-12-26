@@ -96,6 +96,8 @@ class StreamSelfCheck:
             sd = float(np.std(x))
             if sd < L["flat_sd_uv"]:
                 self._add("channel_flat", self._t_now, ch, once=True)
+            elif ch.upper() in ("ECG", "EKG"):
+                continue      # increment 165: the two limits below are for the EEG; an ECG often has a large offset, and the page says itself when it cannot be read
             elif float(np.median(np.abs(x))) > L["sat_abs_uv"]:
                 self._add("channel_saturated", self._t_now, ch, once=True)
             elif sd > L["noisy_sd_uv"]:

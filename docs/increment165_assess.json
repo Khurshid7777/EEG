@@ -1,0 +1,63 @@
+{
+ "files": 26,
+ "L1": {
+  "moments": 1560,
+  "shown": 1364,
+  "right": 0.9963,
+  "shown_of_readable": 0.9942
+ },
+ "L2": {
+  "mark": {
+   "n": 264,
+   "yes": 263,
+   "patients": 7,
+   "share": 0.996,
+   "ci95": [
+    0.989,
+    1.0
+   ]
+  },
+  "seizure": {
+   "n": 30,
+   "yes": 30,
+   "patients": 14,
+   "share": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "L2_changed": [
+  [
+   "PN13",
+   "mark",
+   "steady",
+   "unreadable"
+  ]
+ ],
+ "L3": {
+  "reminders": 17,
+  "rise": 17,
+  "rise_without_the_rule": 15
+ },
+ "L4": {
+  "n": 435,
+  "yes": 39,
+  "patients": 14,
+  "share": 0.09,
+  "ci95": [
+   0.032,
+   0.132
+  ]
+ },
+ "rise_seen_s_after_the_end_of_the_mark": {
+  "0": 46,
+  "10": 6,
+  "20": 7,
+  "30": 1,
+  "40": 1,
+  "50": 3,
+  "65": 3
+ }
+}

@@ -51,6 +51,7 @@ class LiveView:
         self._html_tend = -1.0
         self.error: Optional[str] = None
         self.finished = False
+        self._heart: dict[str, dict] = {}     # increment 165: final answers about the heart rate, by alarm
         self._sc = None                 # increment 132: own stream self-check (neurolens.realtime.selfcheck) fed from the observer calls
 
     # observer for RealtimeMonitor
@@ -88,15 +89,16 @@ class LiveView:
                 return None
             x = np.concatenate(self._chunks, axis=1)
             names, fs, t0, t_end = list(self._names), self._fs, self._t_buf0, self._t_end
-            al = []
+            al, true = [], {}
             for a in self._alarms:
+                true[a.get("id", "")] = (a["t_start"] - t0, a["t_end"] - t0)
                 if a["t_end"] <= t0:
                     continue
                 b = dict(a)
                 b["t_start"] = max(0.0, a["t_start"] - t0)
                 b["t_end"] = max(0.0, a["t_end"] - t0)
                 al.append(b)
-        return x, names, fs, t0, t_end, al
+        return x, names, fs, t0, t_end, al, true
 
     def render(self, force: bool = False) -> str:
         now = time.time()
@@ -105,16 +107,20 @@ class LiveView:
         snap = self._snapshot()
         if snap is None:
             return "<!doctype html><meta charset=utf-8><body style='font-family:system-ui;padding:2em'>Ожидание данных потока…<script>setTimeout(()=>location.reload(),2000)</script>"
-        x, names, fs, t0, t_end, al = snap
+        x, names, fs, t0, t_end, al, true = snap
         from ..outputs.regional_view import build_view, render_html
 
         try:
             view = build_view(x, names, fs, {}, win_s=self.win_s, title=self.title, age_years=self.age_years,
-                              monitor={"alarms": al, "seizure_burden": None, "warnings": []} if al else None)
+                              monitor={"alarms": al, "seizure_burden": None, "warnings": []} if al else None,
+                              live={"alarms": true, "heart": self._heart, "finished": self.finished})
         except ValueError as exc:      # e.g. fewer than 8 standard electrodes
             self.error = str(exc)
             return f"<!doctype html><meta charset=utf-8><body style='font-family:system-ui;padding:2em'>Региональная карта недоступна: {json.dumps(str(exc), ensure_ascii=False)[1:-1]}"
-        view["live"] = {"updated": time.strftime("%H:%M:%S"), "t_end_s": round(t_end, 1), "buffer_s": round(x.shape[1] / fs, 1),
+        for a in (view["monitor"] or {}).get("alarms", []):
+            if a.get("heart") and a["heart"]["final"]:
+                self._heart[a["id"]] = a["heart"]
+        view["live"] = {"at": time.time(), "updated": time.strftime("%H:%M:%S"), "t_end_s": round(t_end, 1), "buffer_s": round(x.shape[1] / fs, 1),
                         "offset_s": round(t0, 1), "reload_s": self.reload_s, "finished": self.finished}
         page = render_html(view)
         st = self.state()["stream"]
