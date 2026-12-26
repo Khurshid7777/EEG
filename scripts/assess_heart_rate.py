@@ -1,0 +1,176 @@
+"""Increment 163: heart rate next to the EEG, checked once (docs/preregistration_increment163.md).
+
+    PYTHONPATH=src python scripts/assess_heart_rate.py <siena> <mitdb> <szdb> <docs/increment163_assess.json>
+"""
+import json
+import os
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import numpy as np  # noqa: E402
+
+from ecg_sets import mitdb, szdb, szdb_ecg  # noqa: E402
+
+PIECE_S, FAR_S, EVERY_S, USUAL_S = 1800.0, 600.0, 300.0, 60.0
+TOLERANCE_S, CLOSE_BPM = .15, 5.0
+
+
+def near(a, b):
+    """For every time in a: is there one in b within the tolerance?"""
+    if not len(b):
+        return np.zeros(len(a), bool)
+    j = np.searchsorted(b, a).clip(1, max(1, len(b) - 1))
+    return np.minimum(np.abs(a - b[j - 1]), np.abs(a - b[np.minimum(j, len(b) - 1)])) <= TOLERANCE_S
+
+
+def accuracy(item):
+    from neurolens.layer3_features import heart_rate as H
+
+    root, name = item
+    x, fs, true, flutter = mitdb(root, name)
+    tr, found, err, n = H.rate(x, fs), H.beats(x, fs), [], 0
+    away = lambda t: not any(a - 5 < t < b + 5 for a, b in flutter)  # noqa: E731
+    for t, v in zip(tr["t"], tr["bpm"]):
+        here = true[(true >= t - 5) & (true < t + 5)]
+        if len(here) < 4 or not away(t):
+            continue
+        n += 1
+        if np.isfinite(v):
+            err.append(abs(v - 60 / float(np.median(np.diff(here)))))
+    return {"record": name, "stretches": n, "readable": len(err), "close": int(np.sum(np.asarray(err) <= CLOSE_BPM)),
+            "found": round(float(near(true, found).mean()), 4), "right": round(float(near(found, true).mean()), 4)}
+
+
+def moments(track, sz, end):
+    """Seizures and ordinary moments (every 5 minutes, at least 10 minutes from a seizure)."""
+    from neurolens.layer3_features import heart_rate as H
+
+    far = [t for t in np.arange(150, end - 200, EVERY_S) if all(t + USUAL_S < a - FAR_S or t > b + FAR_S for a, b in sz)]
+    return {"seizures": [H.rise(track, a, b) | {"start": round(a), "length": round(b - a)} for a, b in sz],
+            "ordinary": [H.rise(track, t, t + USUAL_S)["state"] for t in far]}
+
+
+def boston(item):
+    from neurolens.layer3_features import heart_rate as H
+
+    root, name = item
+    x, fs = szdb_ecg(root, name)
+    return {"patient": name, "set": "szdb", **moments(H.rate(x, fs), szdb(root)[name], len(x) / fs)}
+
+
+_DET = {}
+
+
+def marks_of(sig):
+    """Marks of the seizure detector of the program (offline model and working point of configs/ml.yaml)."""
+    from neurolens.layer2_preprocess.filters import apply_filters
+    from neurolens.layer2_preprocess.reref import rereference
+    from neurolens.layer3_features.feature_set import compute_features
+    from neurolens.pipeline import Pipeline
+
+    if not _DET:
+        _DET["p"] = Pipeline(provider_pref="deterministic")
+    p = _DET["p"]
+    analysis = rereference(apply_filters(sig, p.cfg.filters), "average")
+    f = compute_features(analysis, p.cfg.filters, rhythm=bool(getattr(p._ml_detector, "needs_rhythm", False) or getattr(p._ml_detector.model, "needs_rhythm", False)))
+    return [(float(e.t_start), float(e.t_end)) for e in p._ml_detector.detect(analysis, f, p.cfg.thresholds)]
+
+
+def siena(item):
+    from assess_periodic_longterm import AGES  # noqa: F401 - ages are needed by piece()
+    from assess_periodic_longterm import piece, plain, seizures
+
+    path, t0, t1 = item
+    try:
+        s = piece(path, t0, t1)
+        ecg = next((i for i, c in enumerate(s.channel_names) if c.upper() in ("ECG", "EKG")), None)
+        from scipy.signal import resample_poly
+
+        out = {"file": path.name, "patient": path.parent.name, "t0": t0, "marks": [(a + t0, b + t0) for a, b in marks_of(s)],
+               "sz": seizures(path.parent.parent).get(plain(path.name), [])}
+        out["ecg"] = None if ecg is None else resample_poly(s.signal[ecg].astype(np.float32), 25, 64).astype(np.float32)
+        return out if s.sampling_rate_hz == 512 else {**out, "error": f"{s.sampling_rate_hz} Hz"}
+    except Exception as exc:  # noqa: BLE001 - listed in the result
+        return {"file": path.name, "patient": path.parent.name, "t0": t0, "error": f"{type(exc).__name__}: {exc}"}
+
+
+def share(rows, seed=0, n=4000):
+    """Share of True with a 95% interval; patients are drawn, not single moments. rows: [(patient, bool)]."""
+    if not rows:
+        return {"n": 0}
+    by = {}
+    for p, v in rows:
+        by.setdefault(p, []).append(bool(v))
+    k, m = np.array([sum(v) for v in by.values()]), np.array([len(v) for v in by.values()])
+    pick = np.random.default_rng(seed).integers(0, len(k), (n, len(k)))
+    q = np.percentile(k[pick].sum(1) / m[pick].sum(1), [2.5, 97.5])
+    return {"n": int(m.sum()), "yes": int(k.sum()), "patients": len(by), "share": round(float(k.sum() / m.sum()), 3), "ci95": [round(float(v), 3) for v in q]}
+
+
+def ratio(true, false, seed=0, n=4000):
+    """How many times more often the rate rises at true marks than at false ones, with a 95% interval over patients."""
+    names = sorted({p for p, _ in true + false})
+    c = {p: [sum(v for q, v in r if q == p) if i == 0 else sum(q == p for q, _ in r) for r in (true, false) for i in (0, 1)] for p in names}
+    a = np.array([c[p] for p in names], float)
+
+    def lr(s):
+        return ((s[..., 0] + .5) / (s[..., 1] + 1)) / ((s[..., 2] + .5) / (s[..., 3] + 1))
+    pick = np.random.default_rng(seed).integers(0, len(names), (n, len(names)))
+    q = np.percentile(lr(a[pick].sum(1)), [2.5, 97.5])
+    return {"ratio": round(float(lr(a.sum(0))), 2), "ci95": [round(float(v), 2) for v in q]}
+
+
+def main(argv):
+    from neurolens.layer3_features import heart_rate as H
+
+    from assess_periodic_monitor import length
+
+    root, mit, bos, dst = Path(argv[0]), Path(argv[1]), Path(argv[2]), Path(argv[3])
+    names = [r for r in (mit / "RECORDS").read_text().split() if r.startswith("2")]
+    files = [(f, length(f)) for f in sorted(root.glob("PN*/*.edf"))]
+    work = [(f, t, min(t + PIECE_S, n)) for f, n in files for t in np.arange(0, n - 60, PIECE_S)]
+    with Pool(4) as pool:
+        acc = pool.map(accuracy, [(mit, n) for n in names])
+        people = pool.map(boston, [(bos, n) for n in sorted(szdb(bos))])
+        parts = {}
+        for r in pool.imap_unordered(siena, work):
+            parts.setdefault(r["file"], []).append(r)
+    errors, marks, no_ecg = [], {True: [], False: []}, []
+    for name, rs in sorted(parts.items()):
+        rs.sort(key=lambda r: r["t0"])
+        errors += [{k: r.get(k) for k in ("file", "t0", "error")} for r in rs if "error" in r]
+        if any("error" in r for r in rs):
+            continue
+        if any(r["ecg"] is None for r in rs):
+            no_ecg.append(name)
+            continue
+        x = np.concatenate([r["ecg"] for r in rs])
+        tr, sz, who = H.rate(x, 200.0), rs[0]["sz"], rs[0]["patient"]
+        people.append({"patient": who, "file": name, "set": "siena", "readable": round(float(np.isfinite(tr["bpm"]).mean()), 3),
+                       **moments(tr, sz, len(x) / 200)})
+        for a, b in (m for r in rs for m in r["marks"]):
+            hit = any(a < e + 10 and b > s - 10 for s, e in sz)
+            if hit or all(b < s - FAR_S or a > e + FAR_S for s, e in sz):
+                marks[hit].append((who, H.rise(tr, a, b)["state"]))
+    n, ok, close = (sum(r[k] for r in acc) for k in ("stretches", "readable", "close"))
+    judged = lambda rows: [(p, s == "rise") for p, s in rows if s != "unreadable"]  # noqa: E731
+    seiz = [(p["patient"], s["state"]) for p in people for s in p["seizures"]]
+    usual = [(p["patient"], s) for p in people for s in p["ordinary"]]
+    res = {"errors": errors, "no_ecg": no_ecg,
+           "E1": {"readable": round(ok / n, 4), "close": round(close / ok, 4), "stretches": n, "records": acc},
+           "E2_ordinary": share(judged(usual)), "E3_seizures": share(judged(seiz)),
+           "readable_seizures": share([(p, s != "unreadable") for p, s in seiz]), "readable_ordinary": share([(p, s != "unreadable") for p, s in usual]),
+           "E4": {"at_true": share(judged(marks[True])), "at_false": share(judged(marks[False])), **ratio(judged(marks[True]), judged(marks[False])),
+                  "unreadable": {str(k): sum(s == "unreadable" for _, s in v) for k, v in marks.items()}},
+           "by_set": {k: {"seizures": share(judged([(p["patient"], s["state"]) for p in people if p["set"] == k for s in p["seizures"]])),
+                          "ordinary": share(judged([(p["patient"], s) for p in people if p["set"] == k for s in p["ordinary"]]))} for k in ("szdb", "siena")},
+           "seizures": [{"patient": p["patient"], **s} for p in people for s in p["seizures"]]}
+    dst.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps({k: v for k, v in res.items() if k not in ("seizures", "E1")}, ensure_ascii=False, indent=1), res["E1"]["readable"], res["E1"]["close"])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
