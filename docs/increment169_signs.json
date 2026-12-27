@@ -1,0 +1,137 @@
+{
+ "recordings": 183,
+ "by_set": {
+  "nmt_normal": 50,
+  "nmt_abnormal": 50,
+  "oslo": 40,
+  "greek": 43
+ },
+ "B1": {
+  "D1": [
+   179,
+   183
+  ],
+  "D2": [
+   182,
+   183
+  ],
+  "D3": [
+   181,
+   183
+  ],
+  "D4": [
+   182,
+   183
+  ]
+ },
+ "B1_by_set": {
+  "D1": {
+   "nmt_normal": [
+    49,
+    50
+   ],
+   "nmt_abnormal": [
+    50,
+    50
+   ],
+   "oslo": [
+    39,
+    40
+   ],
+   "greek": [
+    41,
+    43
+   ]
+  },
+  "D2": {
+   "nmt_normal": [
+    49,
+    50
+   ],
+   "nmt_abnormal": [
+    50,
+    50
+   ],
+   "oslo": [
+    40,
+    40
+   ],
+   "greek": [
+    43,
+    43
+   ]
+  },
+  "D3": {
+   "nmt_normal": [
+    49,
+    50
+   ],
+   "nmt_abnormal": [
+    50,
+    50
+   ],
+   "oslo": [
+    39,
+    40
+   ],
+   "greek": [
+    43,
+    43
+   ]
+  },
+  "D4": {
+   "nmt_normal": [
+    49,
+    50
+   ],
+   "nmt_abnormal": [
+    50,
+    50
+   ],
+   "oslo": [
+    40,
+    40
+   ],
+   "greek": [
+    43,
+    43
+   ]
+  }
+ },
+ "B2": {
+  "slow_weak": [
+   0,
+   83
+  ],
+  "delta_cut": [
+   0,
+   83
+  ],
+  "fast_weak": [
+   0,
+   83
+  ],
+  "beta_cut": [
+   0,
+   83
+  ]
+ },
+ "nmt_as_stored": {
+  "slow_weak": [
+   99,
+   100
+  ],
+  "delta_cut": [
+   0,
+   100
+  ],
+  "fast_weak": [
+   99,
+   100
+  ],
+  "beta_cut": [
+   0,
+   100
+  ]
+ }
+}

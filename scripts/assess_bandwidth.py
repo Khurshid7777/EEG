@@ -42,7 +42,8 @@ def load(item):
     from neurolens.layer1_ingest.registry import get_ingestor
 
     path = ROOT / item["path"]
-    sig = get_ingestor(path).read(path, patient=PatientInfo(age_years=item["age"]), include=lambda c: c in STANDARD_1020 or c in ("A1", "A2", "ECG"))
+    keep = {"include": lambda c: c in STANDARD_1020 or c in ("A1", "A2", "ECG")} if path.suffix.lower() == ".edf" else {}   # only EDF can skip channels
+    sig = get_ingestor(path).read(path, patient=PatientInfo(age_years=item["age"]), **keep)
     if item["set"].startswith("nmt"):
         from neurolens.datasets.nmt_events import AMPLITUDE_SCALE
 
