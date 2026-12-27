@@ -19,7 +19,7 @@ from typing import Literal
 import numpy as np
 
 from ..contracts.signal import PatientInfo, UnifiedSignal
-from .bandwidth import band_passport
+from .bandwidth import STRONG, band_passport
 from .edf_lock import one_edf_at_a_time
 
 STANDARD_1020 = ("Fp1", "Fp2", "F7", "F3", "Fz", "F4", "F8", "T3", "C3", "Cz", "C4", "T4",
@@ -114,6 +114,8 @@ def _export_filters(sig: UnifiedSignal, eeg: list[int], hdr: dict) -> tuple:
         msg = f"в заголовке указано LP {lp:g} Гц, но по сигналу эти частоты на месте: проверьте настройки экспорта"
     elif header_low:
         msg = "экспорт с LP ниже 60 Гц срезает спайки и бета-ритм: экспортируйте без фильтров просмотра"
+    elif set(flags) & set(STRONG):
+        msg = "по сигналу полоса сильно урезана, заключение не будет выведено: экспортируйте запись без фильтров"
     elif flags:
         msg = "по сигналу полоса урезана прибором или выгрузкой: по возможности экспортируйте запись без фильтров"
     else:

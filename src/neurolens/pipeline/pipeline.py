@@ -21,6 +21,7 @@ from ..contracts.events import DetectionResult
 from ..contracts.report import LLMReport, OperatingMode
 from ..contracts.signal import ClinicalContext, PatientInfo, UnifiedSignal
 from ..critical.safety import scan_critical_findings, scan_review_findings
+from ..layer1_ingest.bandwidth import STRONG
 from ..layer1_ingest.registry import ingest
 from ..layer2_preprocess.artifacts import ArtifactReport, ICAStep, flag_artifacts
 from ..layer2_preprocess.bad_channels import detect_bad_channels
@@ -267,6 +268,28 @@ def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None 
 
 
 MIN_EEG_CHANNELS = 4  # below this, seizure/background detectors are not considered run
+
+
+def _withhold_conclusion(report, record_score: dict | None, strong: list[str]) -> None:
+    """D219: after a strong cut of the band no conclusion is given, in any output. Findings and alerts stay; the interpretations of
+    the findings ("severe damage or a reversible cause") are conclusions and go too."""
+    from ..contracts.report import Bilingual, Confidence
+
+    what = {"delta_cut": ("медленнее 4 Гц", "4 Gs dan sekin", "below 4 Hz"), "beta_cut": ("выше 20 Гц", "20 Gs dan yuqori", "above 20 Hz")}
+    ru, uz, en = (", ".join(what[c][i] for c in strong) for i in range(3))
+    report.impression = Bilingual(
+        ru=f"Заключение не выведено: прибор или выгрузка срезали часть частот ({ru}), и по такой записи оно ненадёжно. "
+           "Выгрузите запись заново без фильтров; отдельные находки считайте предварительными.",
+        uz=f"Xulosa chiqarilmadi: asbob yoki eksport chastotalarning bir qismini kesib tashlagan ({uz}), bunday yozuvda u ishonchsiz. "
+           "Yozuvni filtrlarsiz qayta eksport qiling; alohida topilmalarga dastlabki deb qarang.",
+        en=f"No conclusion is given: the device or the export has cut a part of the frequencies ({en}), and on such a recording it is "
+           "unreliable. Export the recording again without filters; treat the separate findings as preliminary.")
+    report.escalation_reason = report.impression
+    report.overall_confidence = Confidence(value=0.0, label_ru="низкая", label_uz="past")
+    report.sections = [s for s in report.sections if s.key != "causal"]
+    report.reasoning_trace = [t for t in report.reasoning_trace if not t.startswith("Правило ")]
+    if record_score:
+        record_score["withheld"] = "band_cut"
 
 
 def _band_cut(signal: UnifiedSignal) -> list[str]:
@@ -675,6 +698,8 @@ class Pipeline:
                 report.impression, cfg.impression,
                 decided_by_record_model=bool(record_score and record_score.get("decides")),
                 by_signal=bool(record_score and self.record_signal and record_score["model"] == self.record_signal.meta["name"]))
+        if not limited and (strong := [c for c in cut if c in STRONG]):
+            _withhold_conclusion(report, record_score, strong)
 
         result_json = build_result_json(
             analysis, features, detection, graph, report, gate, montage_name

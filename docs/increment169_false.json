@@ -1,0 +1,30 @@
+{
+ "nmt": {
+  "recordings": 1996,
+  "checked": 1989,
+  "delta_cut": 7,
+  "beta_cut": 3,
+  "errors": 0
+ },
+ "oslo": {
+  "recordings": 111,
+  "checked": 111,
+  "delta_cut": 0,
+  "beta_cut": 0,
+  "errors": 0
+ },
+ "greek": {
+  "recordings": 88,
+  "checked": 88,
+  "delta_cut": 0,
+  "beta_cut": 0,
+  "errors": 0
+ },
+ "siena": {
+  "recordings": 18,
+  "checked": 18,
+  "delta_cut": 0,
+  "beta_cut": 0,
+  "errors": 0
+ }
+}

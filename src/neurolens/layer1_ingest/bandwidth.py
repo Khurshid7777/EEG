@@ -10,6 +10,8 @@ SIGNS = {"slow_weak": ((.5, 1.0), (2.0, 4.0), 6.0),      # the slowest waves (be
          "delta_cut": ((1.0, 2.0), (4.0, 8.0), -4.5),    # waves below ~4 Hz are cut
          "fast_weak": ((40.0, 46.0), (20.0, 30.0), -12.0),  # above ~40 Hz is cut; 46: clear of the 50 Hz mains
          "beta_cut": ((30.0, 40.0), (12.0, 20.0), -24.0)}   # above ~20 Hz is cut
+# After these the program's conclusion was often different (>= 10% of recordings, increment 169), so none is given.
+STRONG = ("delta_cut", "beta_cut")
 
 
 def band_passport(x: np.ndarray, fs: float) -> dict:

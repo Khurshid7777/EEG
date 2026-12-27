@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from ..contracts.events import event_channels
+from ..layer1_ingest.bandwidth import STRONG
 from ..layer4_detect.base import LABELS, LABELS_EN
 from ..layer5_reasoning.clinico_eeg import PERIODIC_CODES
 from ..pipeline.pipeline import is_routine_recording
@@ -22,15 +23,18 @@ TEXT = {
     "band_slow_weak": _t("Самые медленные волны (медленнее 1 Гц) в этой записи ослаблены прибором или выгрузкой. Замедление может быть пропущено: отсутствие такой находки его не исключает.",
                          "Bu yozuvdagi eng sekin to‘lqinlar (1 Gs dan sekin) asbob yoki eksport tufayli susaygan. Sekinlashish o‘tkazib yuborilgan bo‘lishi mumkin: bunday topilma yo‘qligi uni inkor etmaydi.",
                          "The slowest waves (below 1 Hz) are weakened in this recording by the device or the export. Slowing may be missed: no such finding does not rule it out."),
-    "band_delta_cut": _t("Прибор или выгрузка срезали волны медленнее 4 Гц. Замедление по этой записи чаще всего не видно и отклонения могут быть пропущены, а отметки ритмичных и периодических волн могут быть ложными.",
-                         "Asbob yoki eksport 4 Gs dan sekin to‘lqinlarni kesib tashlagan. Bu yozuvda sekinlashish ko‘pincha ko‘rinmaydi va og‘ishlar o‘tkazib yuborilishi mumkin, ritmik va davriy to‘lqin belgilari esa yolg‘on bo‘lishi mumkin.",
-                         "The device or the export has cut waves below 4 Hz. Slowing is mostly not visible and abnormalities may be missed, and marks of rhythmic and periodic waves may be false."),
+    "band_delta_cut": _t("Прибор или выгрузка срезали волны медленнее 4 Гц. Замедление по этой записи чаще всего не видно, а отметки ритмичных и периодических волн могут быть ложными.",
+                         "Asbob yoki eksport 4 Gs dan sekin to‘lqinlarni kesib tashlagan. Bu yozuvda sekinlashish ko‘pincha ko‘rinmaydi, ritmik va davriy to‘lqin belgilari esa yolg‘on bo‘lishi mumkin.",
+                         "The device or the export has cut waves below 4 Hz. Slowing is mostly not visible, and marks of rhythmic and periodic waves may be false."),
     "band_fast_weak": _t("Частоты выше 40 Гц в этой записи срезаны. Отметка о похожем на приступ может быть ложной: проверьте по кривым.",
                          "Bu yozuvda 40 Gs dan yuqori chastotalar kesilgan. Xurujga o‘xshash belgi yolg‘on bo‘lishi mumkin: egri chiziqlarda tekshiring.",
                          "Frequencies above 40 Hz are cut in this recording. A mark of a seizure-like pattern may be false: check it on the traces."),
-    "band_beta_cut": _t("Прибор или выгрузка срезали частоты выше 20 Гц. Вывод «отклонения» и отметка о замедлении могут быть ложными: программа может принять здоровую запись за запись с отклонениями. Похожее на приступ может быть пропущено.",
-                        "Asbob yoki eksport 20 Gs dan yuqori chastotalarni kesib tashlagan. «Og‘ishlar» xulosasi va sekinlashish belgisi yolg‘on bo‘lishi mumkin: dastur sog‘lom yozuvni og‘ishli deb qabul qilishi mumkin. Xurujga o‘xshash holat o‘tkazib yuborilishi mumkin.",
-                        "The device or the export has cut frequencies above 20 Hz. An “abnormal” conclusion and a mark of slowing may be false: the program may take a healthy recording for an abnormal one. A seizure-like pattern may be missed."),
+    "band_beta_cut": _t("Прибор или выгрузка срезали частоты выше 20 Гц. Отметка о замедлении может быть ложной, а похожее на приступ пропущено.",
+                        "Asbob yoki eksport 20 Gs dan yuqori chastotalarni kesib tashlagan. Sekinlashish belgisi yolg‘on bo‘lishi, xurujga o‘xshash holat esa o‘tkazib yuborilishi mumkin.",
+                        "The device or the export has cut frequencies above 20 Hz. A mark of slowing may be false, and a seizure-like pattern may be missed."),
+    "band_withheld": _t("Заключение не выводится: прибор или выгрузка срезали часть частот, и по такой записи оно ненадёжно. Выгрузите запись заново без фильтров.",
+                        "Xulosa chiqarilmaydi: asbob yoki eksport chastotalarning bir qismini kesib tashlagan, bunday yozuvda u ishonchsiz. Yozuvni filtrlarsiz qayta eksport qiling.",
+                        "No conclusion is given: the device or the export has cut a part of the frequencies, and on such a recording it is unreliable. Export the recording again without filters."),
     "band_advice": _t("Если можно, выгрузите запись заново без фильтров.", "Iloji bo‘lsa, yozuvni filtrlarsiz qayta eksport qiling.",
                       "If possible, export the recording again without filters."),
     "mri": _t("МРТ", "MRT", "MRI"),
@@ -84,9 +88,13 @@ TEXT = {
 _SIDE = {"left": "L", "right": "R", "bilateral": "both"}
 
 
+def _cut_of(flags: list) -> list[str]:
+    return next((f.split(":", 1)[1].split(",") for f in flags if f.startswith("band_cut:")), [])
+
+
 def _band_lines(flags: list, result_json: Mapping) -> list[dict]:
     """What the cut of the band means for this page. On each side only the stronger sign is said."""
-    cut = next((f.split(":", 1)[1].split(",") for f in flags if f.startswith("band_cut:")), [])
+    cut = _cut_of(flags)
     lines = [TEXT["band_" + s] for s in ("delta_cut", "slow_weak") if s in cut][:1]
     codes = [str(e.get("code")) for k in ("events", "critical_findings", "review_findings") for e in result_json.get(k) or []]
     if "beta_cut" in cut:
@@ -173,6 +181,8 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
         case["blocked_reason"] = TEXT["few_channels"]
     elif any(f.startswith("amplitude_implausible:") for f in flags):
         case["blocked_reason"] = TEXT["amplitude"]
+    elif set(_cut_of(flags)) & set(STRONG):
+        case["blocked_reason"] = TEXT["band_withheld"]
     else:
         case["verdict"], case["verdict_basis"] = _split_verdict((result_json.get("report") or {}).get("impression"))
 

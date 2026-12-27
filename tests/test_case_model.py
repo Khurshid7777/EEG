@@ -1,3 +1,5 @@
+import pytest
+
 from neurolens.outputs.case_dictionary import load_dictionary
 from neurolens.outputs.case_model import build_case
 
@@ -105,6 +107,18 @@ def test_what_the_device_cut_is_said_on_the_page(configs):      # increment 169
 
 def test_the_stronger_cut_replaces_the_milder_one(configs):
     low, high = band(configs, "band_cut:slow_weak,delta_cut"), band(configs, "band_cut:fast_weak,beta_cut", [event("ictal_ml", group="ictal")])
-    assert "медленнее 4 Гц" in low and "медленнее 1 Гц" not in low and "отклонения могут быть пропущены" in low
-    # measured: cut above ~20 Hz turns healthy recordings into "abnormal", it does not hide abnormal ones
-    assert "выше 20 Гц" in high and "выше 40 Гц" not in high and "здоровую запись за запись с отклонениями" in high and "отклонения могут быть пропущены" not in high
+    assert "медленнее 4 Гц" in low and "медленнее 1 Гц" not in low
+    assert "выше 20 Гц" in high and "выше 40 Гц" not in high
+
+
+@pytest.mark.parametrize("cut", ["delta_cut", "beta_cut"])
+def test_no_conclusion_is_shown_after_a_strong_cut(configs, cut):
+    c = case(configs, flags=[f"band_cut:{cut}"], critical=["seizure_candidate"])
+    assert c["verdict"] is None and c["verdict_basis"] is None
+    assert "Заключение не выводится" in c["blocked_reason"]["ru"] and c["blocked_reason"]["uz"] and c["blocked_reason"]["en"]
+    assert c["critical"][0]["code"] == "seizure_candidate"              # an alert is never hidden
+
+
+def test_a_mild_cut_keeps_the_conclusion(configs):
+    c = case(configs, flags=["band_cut:slow_weak,fast_weak"])
+    assert c["blocked_reason"] is None and c["verdict"]["ru"] == "Заключение: x."

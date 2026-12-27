@@ -88,5 +88,39 @@ def test_the_file_check_reads_the_band_from_the_signal_not_only_the_header(tmp_p
     assert ok.status == "ok" and "по сигналу полоса не урезана" in ok.message_ru
     silent = filter_check(edf_file(tmp_path / "cut.edf", cut(x, 4, 15.0, "lowpass"), ""))       # the header says nothing
     assert silent.status == "warning" and "выше 20 Гц" in silent.value and "выше 40" not in silent.value
+    assert "заключение не будет выведено" in silent.message_ru
     wrong = filter_check(edf_file(tmp_path / "wrong.edf", x, "LP:30Hz"))                        # the header says more than was done
     assert wrong.status == "warning" and "по сигналу эти частоты на месте" in wrong.message_ru
+
+
+def analysed(x, ica=False):
+    from neurolens.contracts.signal import PatientInfo, UnifiedSignal
+    from neurolens.layer1_ingest.file_check import STANDARD_1020
+    from neurolens.pipeline import Pipeline
+
+    sig = UnifiedSignal(signal=x * (20.0 / x.std()), sampling_rate_hz=FS, channel_names=list(STANDARD_1020), patient=PatientInfo(age_years=40))
+    return Pipeline(provider_pref="deterministic", run_ica=ica).analyze_signal(sig)
+
+
+def test_a_strong_cut_leaves_no_conclusion_in_any_output():
+    from neurolens.layer6_interpret.protocol import render_protocol
+
+    x = np.concatenate([eeg_like(60, seed=k) for k in range(3)])[:19]
+    out = analysed(cut(x, 4, 15.0, "lowpass"))
+    rep = out.result_json["report"]
+    assert rep["impression"]["ru"].startswith("Заключение не выведено") and "выше 20 Гц" in rep["impression"]["ru"]
+    assert rep["impression"]["uz"].startswith("Xulosa chiqarilmadi") and rep["impression"]["en"].startswith("No conclusion")
+    assert rep["escalation_reason"]["ru"] and rep["overall_confidence"]["label_ru"] == "низкая"
+    assert not [s for s in rep["sections"] if s["key"] == "causal"]      # interpretations of the findings are conclusions too
+    assert not [t for t in rep["reasoning_trace"] if t.startswith("Правило ")]
+    text = render_protocol(out.report)
+    assert "Заключение не выведено" in text and "Тяжёлое диффузное повреждение" not in text
+    score = out.result_json["record_score"]
+    assert score is None or score["withheld"] == "band_cut"
+
+
+def test_a_wide_band_recording_keeps_its_conclusion():
+    x = np.concatenate([eeg_like(60, seed=k) for k in range(3)])[:19]
+    result = analysed(x).result_json
+    assert not result["report"]["impression"]["ru"].startswith("Заключение не выведено")
+    assert not (result["record_score"] or {}).get("withheld")
