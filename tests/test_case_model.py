@@ -105,5 +105,6 @@ def test_what_the_device_cut_is_said_on_the_page(configs):      # increment 169
 
 def test_the_stronger_cut_replaces_the_milder_one(configs):
     low, high = band(configs, "band_cut:slow_weak,delta_cut"), band(configs, "band_cut:fast_weak,beta_cut", [event("ictal_ml", group="ictal")])
-    assert "медленнее 4 Гц" in low and "медленнее 1 Гц" not in low and "заключение может быть неверным" in low
-    assert "выше 20 Гц" in high and "выше 40 Гц" not in high and "пропущены" in high
+    assert "медленнее 4 Гц" in low and "медленнее 1 Гц" not in low and "отклонения могут быть пропущены" in low
+    # measured: cut above ~20 Hz turns healthy recordings into "abnormal", it does not hide abnormal ones
+    assert "выше 20 Гц" in high and "выше 40 Гц" not in high and "здоровую запись за запись с отклонениями" in high and "отклонения могут быть пропущены" not in high

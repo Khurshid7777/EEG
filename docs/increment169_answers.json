@@ -1,0 +1,354 @@
+{
+ "recordings": 140,
+ "errors": [],
+ "devices": {
+  "D1": {
+   "verdict": {
+    "changed": 7,
+    "share": 0.05,
+    "to_abnormal": 5,
+    "affects": false,
+    "shown_class_changed": 16,
+    "nmt_normal": [
+     3,
+     3,
+     50
+    ],
+    "nmt_abnormal": [
+     45,
+     49,
+     50
+    ],
+    "oslo": [
+     1,
+     0,
+     40
+    ]
+   },
+   "findings": {
+    "slowing": {
+     "had": 39,
+     "lost": 10,
+     "without": 101,
+     "appeared": 0,
+     "disappears": true,
+     "appears_falsely": false
+    },
+    "discharges": {
+     "had": 106,
+     "lost": 0,
+     "without": 34,
+     "appeared": 0,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "seizure": {
+     "had": 63,
+     "lost": 2,
+     "without": 77,
+     "appeared": 1,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "periodic": {
+     "had": 11,
+     "lost": 1,
+     "without": 129,
+     "appeared": 1,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "suppression": {
+     "had": 1,
+     "lost": 0,
+     "without": 139,
+     "appeared": 2,
+     "disappears": null,
+     "appears_falsely": false
+    }
+   },
+   "blocked_new": 0
+  },
+  "D2": {
+   "verdict": {
+    "changed": 15,
+    "share": 0.107,
+    "to_abnormal": 4,
+    "affects": true,
+    "shown_class_changed": 37,
+    "nmt_normal": [
+     3,
+     3,
+     50
+    ],
+    "nmt_abnormal": [
+     45,
+     38,
+     50
+    ],
+    "oslo": [
+     1,
+     1,
+     40
+    ]
+   },
+   "findings": {
+    "slowing": {
+     "had": 39,
+     "lost": 27,
+     "without": 101,
+     "appeared": 0,
+     "disappears": true,
+     "appears_falsely": false
+    },
+    "discharges": {
+     "had": 106,
+     "lost": 1,
+     "without": 34,
+     "appeared": 0,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "seizure": {
+     "had": 63,
+     "lost": 10,
+     "without": 77,
+     "appeared": 3,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "periodic": {
+     "had": 11,
+     "lost": 2,
+     "without": 129,
+     "appeared": 14,
+     "disappears": false,
+     "appears_falsely": true
+    },
+    "suppression": {
+     "had": 1,
+     "lost": 0,
+     "without": 139,
+     "appeared": 3,
+     "disappears": null,
+     "appears_falsely": false
+    }
+   },
+   "blocked_new": 0
+  },
+  "D3": {
+   "verdict": {
+    "changed": 7,
+    "share": 0.05,
+    "to_abnormal": 7,
+    "affects": false,
+    "shown_class_changed": 10,
+    "nmt_normal": [
+     3,
+     5,
+     50
+    ],
+    "nmt_abnormal": [
+     45,
+     47,
+     50
+    ],
+    "oslo": [
+     1,
+     4,
+     40
+    ]
+   },
+   "findings": {
+    "slowing": {
+     "had": 39,
+     "lost": 3,
+     "without": 101,
+     "appeared": 4,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "discharges": {
+     "had": 106,
+     "lost": 1,
+     "without": 34,
+     "appeared": 0,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "seizure": {
+     "had": 63,
+     "lost": 6,
+     "without": 77,
+     "appeared": 7,
+     "disappears": false,
+     "appears_falsely": true
+    },
+    "periodic": {
+     "had": 11,
+     "lost": 0,
+     "without": 129,
+     "appeared": 2,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "suppression": {
+     "had": 1,
+     "lost": 0,
+     "without": 139,
+     "appeared": 0,
+     "disappears": null,
+     "appears_falsely": false
+    }
+   },
+   "blocked_new": 0
+  },
+  "D4": {
+   "verdict": {
+    "changed": 32,
+    "share": 0.229,
+    "to_abnormal": 32,
+    "affects": true,
+    "shown_class_changed": 58,
+    "nmt_normal": [
+     3,
+     19,
+     50
+    ],
+    "nmt_abnormal": [
+     45,
+     48,
+     50
+    ],
+    "oslo": [
+     1,
+     14,
+     40
+    ]
+   },
+   "findings": {
+    "slowing": {
+     "had": 39,
+     "lost": 1,
+     "without": 101,
+     "appeared": 21,
+     "disappears": false,
+     "appears_falsely": true
+    },
+    "discharges": {
+     "had": 106,
+     "lost": 1,
+     "without": 34,
+     "appeared": 0,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "seizure": {
+     "had": 63,
+     "lost": 14,
+     "without": 77,
+     "appeared": 0,
+     "disappears": true,
+     "appears_falsely": false
+    },
+    "periodic": {
+     "had": 11,
+     "lost": 1,
+     "without": 129,
+     "appeared": 2,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "suppression": {
+     "had": 1,
+     "lost": 0,
+     "without": 139,
+     "appeared": 4,
+     "disappears": null,
+     "appears_falsely": false
+    }
+   },
+   "blocked_new": 0
+  },
+  "D5": {
+   "verdict": {
+    "changed": 2,
+    "share": 0.014,
+    "to_abnormal": 2,
+    "affects": false,
+    "shown_class_changed": 6,
+    "nmt_normal": [
+     3,
+     4,
+     50
+    ],
+    "nmt_abnormal": [
+     45,
+     45,
+     50
+    ],
+    "oslo": [
+     1,
+     2,
+     40
+    ]
+   },
+   "findings": {
+    "slowing": {
+     "had": 39,
+     "lost": 1,
+     "without": 101,
+     "appeared": 0,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "discharges": {
+     "had": 106,
+     "lost": 0,
+     "without": 34,
+     "appeared": 0,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "seizure": {
+     "had": 63,
+     "lost": 1,
+     "without": 77,
+     "appeared": 0,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "periodic": {
+     "had": 11,
+     "lost": 0,
+     "without": 129,
+     "appeared": 0,
+     "disappears": false,
+     "appears_falsely": false
+    },
+    "suppression": {
+     "had": 1,
+     "lost": 0,
+     "without": 139,
+     "appeared": 0,
+     "disappears": null,
+     "appears_falsely": false
+    }
+   },
+   "blocked_new": 0
+  }
+ },
+ "codes_seen": [
+  "burst_suppression",
+  "diffuse_slowing",
+  "extreme_delta_brush",
+  "focal_slowing",
+  "gpds",
+  "grda",
+  "ictal_ml",
+  "lpds",
+  "lrda",
+  "spike",
+  "wicket"
+ ]
+}
