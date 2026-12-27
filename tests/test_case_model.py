@@ -83,3 +83,27 @@ def test_verdict_statistics_are_kept_apart_from_the_verdict(configs):
     c = build_case(r, load_dictionary(), configs.thresholds)
     assert c["verdict"] == {"ru": "Заключение: y.", "uz": "Xulosa: y.", "en": None}
     assert c["verdict_basis"]["ru"].startswith("(Разделение") and c["verdict_basis"]["uz"].startswith("(Rutin")
+
+
+def band(configs, flag, events=()):
+    c = case(configs, flags=[flag] if flag else [], events=events)
+    return " | ".join(w["ru"] for w in c["warnings"])
+
+
+def test_what_the_device_cut_is_said_on_the_page(configs):      # increment 169
+    assert band(configs, None) == ""
+    assert "медленнее 1 Гц" in band(configs, "band_cut:slow_weak") and "пропущено" in band(configs, "band_cut:slow_weak")
+    mark = [event("ictal_ml", group="ictal")]
+    assert "выше 40 Гц" in band(configs, "band_cut:fast_weak", mark) and "может быть ложной" in band(configs, "band_cut:fast_weak", mark)
+    assert band(configs, "band_cut:fast_weak") == ""                     # no seizure-like mark: nothing that could be false
+    assert "выше 40 Гц" not in band(configs, "band_cut:slow_weak,fast_weak")
+    both = band(configs, "band_cut:slow_weak,fast_weak", mark)
+    assert "медленнее 1 Гц" in both and "выше 40 Гц" in both and "без фильтров" in both
+    c = case(configs, flags=["band_cut:slow_weak"])
+    assert all(w["uz"] and w["en"] for w in c["warnings"])
+
+
+def test_the_stronger_cut_replaces_the_milder_one(configs):
+    low, high = band(configs, "band_cut:slow_weak,delta_cut"), band(configs, "band_cut:fast_weak,beta_cut", [event("ictal_ml", group="ictal")])
+    assert "медленнее 4 Гц" in low and "медленнее 1 Гц" not in low and "заключение может быть неверным" in low
+    assert "выше 20 Гц" in high and "выше 40 Гц" not in high and "пропущены" in high

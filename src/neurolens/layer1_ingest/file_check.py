@@ -19,6 +19,7 @@ from typing import Literal
 import numpy as np
 
 from ..contracts.signal import PatientInfo, UnifiedSignal
+from .bandwidth import band_passport
 from .edf_lock import one_edf_at_a_time
 
 STANDARD_1020 = ("Fp1", "Fp2", "F7", "F3", "Fz", "F4", "F8", "T3", "C3", "Cz", "C4", "T4",
@@ -33,6 +34,9 @@ FLAT_RELATIVE = 0.05             # ... or quieter than 5% of the median channel
 MAX_FLAT = 3
 MIN_LOWPASS_HZ = 60.0            # a hardware/export low-pass below this cuts spikes and beta
 LINE_RATIO_WARN = 0.5            # 50/60 Hz power over 1-40 Hz power
+
+CUT_RU = {"slow_weak": "ослаблены волны медленнее 1 Гц", "delta_cut": "срезаны волны медленнее 4 Гц",
+          "fast_weak": "срезаны частоты выше 40 Гц", "beta_cut": "срезаны частоты выше 20 Гц"}
 
 Status = Literal["ok", "warning", "reject"]
 
@@ -93,6 +97,29 @@ def _line_ratio(sig: UnifiedSignal) -> float:
     band = p[(f >= 1) & (f <= 40)].sum()
     line = max(p[(f >= lo - 1) & (f <= lo + 1)].sum() for lo in (50.0, 60.0) if lo < sig.sampling_rate_hz / 2)
     return float(line / band) if band > 0 else float("inf")
+
+
+def _export_filters(sig: UnifiedSignal, eeg: list[int], hdr: dict) -> tuple:
+    """The header note on filters can be silent or wrong, so the signal itself is looked at too (increment 169)."""
+    lps = [v for v in (_lowpass_hz(p) for p in hdr.get("prefilter", [])) if v]
+    lp = min(lps) if lps else None
+    newborn = sig.patient.postmenstrual_age_weeks is not None
+    got = band_passport(np.asarray(sig.signal)[eeg, :int(600 * sig.sampling_rate_hz)], sig.sampling_rate_hz) if eeg and not newborn else {"checked": False, "flags": []}
+    flags = [f for f in got["flags"] if not (f == "slow_weak" and "delta_cut" in got["flags"] or f == "fast_weak" and "beta_cut" in got["flags"])]
+    header_low = lp is not None and lp < MIN_LOWPASS_HZ
+    value = f"LP {lp:g} Гц" if lp else "не указаны"
+    if flags:
+        value += "; по сигналу: " + ", ".join(CUT_RU[f] for f in flags)
+    if header_low and got["checked"] and not {"fast_weak", "beta_cut"} & set(flags):
+        msg = f"в заголовке указано LP {lp:g} Гц, но по сигналу эти частоты на месте: проверьте настройки экспорта"
+    elif header_low:
+        msg = "экспорт с LP ниже 60 Гц срезает спайки и бета-ритм: экспортируйте без фильтров просмотра"
+    elif flags:
+        msg = "по сигналу полоса урезана прибором или выгрузкой: по возможности экспортируйте запись без фильтров"
+    else:
+        msg = "фильтры экспорта не мешают анализу (по сигналу полоса не урезана)" if got["checked"] else "по сигналу полоса не проверялась"
+    return ("export_filters", "warning" if header_low or flags else "ok", value,
+            f"верхняя граница полосы (LP) ≥ {MIN_LOWPASS_HZ:g} Гц или фильтр выключен", msg)
 
 
 def check_recording(path: str | Path, patient: PatientInfo | None = None) -> FileReport:
@@ -157,13 +184,7 @@ def check_recording(path: str | Path, patient: PatientInfo | None = None) -> Fil
         "плоских каналов нет" if not flat else
         f"плоские (отключённые) каналы: {', '.join(flat)} — проверьте электроды и сопротивление")
 
-    lps = [v for v in (_lowpass_hz(p) for p in hdr.get("prefilter", [])) if v]
-    lp = min(lps) if lps else None
-    st = "warning" if lp is not None and lp < MIN_LOWPASS_HZ else "ok"
-    add("export_filters", st, f"LP {lp:g} Гц" if lp else "не указаны",
-        f"верхняя граница полосы (LP) ≥ {MIN_LOWPASS_HZ:g} Гц или фильтр выключен",
-        "экспорт с LP ниже 60 Гц срезает спайки и бета-ритм: экспортируйте без фильтров "
-        "просмотра" if st == "warning" else "фильтры экспорта не мешают анализу")
+    add(*_export_filters(sig, eeg, hdr))
 
     lr = _line_ratio(sig)
     st = "warning" if lr > LINE_RATIO_WARN else "ok"

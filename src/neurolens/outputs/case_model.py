@@ -18,6 +18,21 @@ def _t(ru: str, uz: str, en: str) -> dict:
 
 
 TEXT = {
+    # increment 169: what the device or the export has cut; each line says what was measured to change (docs/increment169_report.md)
+    "band_slow_weak": _t("Самые медленные волны (медленнее 1 Гц) в этой записи ослаблены прибором или выгрузкой. Замедление может быть пропущено: отсутствие такой находки его не исключает.",
+                         "Bu yozuvdagi eng sekin to‘lqinlar (1 Gs dan sekin) asbob yoki eksport tufayli susaygan. Sekinlashish o‘tkazib yuborilgan bo‘lishi mumkin: bunday topilma yo‘qligi uni inkor etmaydi.",
+                         "The slowest waves (below 1 Hz) are weakened in this recording by the device or the export. Slowing may be missed: no such finding does not rule it out."),
+    "band_delta_cut": _t("Прибор или выгрузка срезали волны медленнее 4 Гц. Замедление по этой записи чаще всего не видно, заключение может быть неверным, а отметки ритмичных и периодических волн могут быть ложными.",
+                         "Asbob yoki eksport 4 Gs dan sekin to‘lqinlarni kesib tashlagan. Bu yozuvda sekinlashish ko‘pincha ko‘rinmaydi, xulosa noto‘g‘ri bo‘lishi mumkin, ritmik va davriy to‘lqin belgilari esa yolg‘on bo‘lishi mumkin.",
+                         "The device or the export has cut waves below 4 Hz. Slowing is mostly not visible in this recording, the conclusion may be wrong, and marks of rhythmic and periodic waves may be false."),
+    "band_fast_weak": _t("Частоты выше 40 Гц в этой записи срезаны. Отметка о похожем на приступ может быть ложной: проверьте по кривым.",
+                         "Bu yozuvda 40 Gs dan yuqori chastotalar kesilgan. Xurujga o‘xshash belgi yolg‘on bo‘lishi mumkin: egri chiziqlarda tekshiring.",
+                         "Frequencies above 40 Hz are cut in this recording. A mark of a seizure-like pattern may be false: check it on the traces."),
+    "band_beta_cut": _t("Прибор или выгрузка срезали частоты выше 20 Гц. Отклонения и похожее на приступ могут быть пропущены, а замедление отмечено ложно.",
+                        "Asbob yoki eksport 20 Gs dan yuqori chastotalarni kesib tashlagan. Og‘ishlar va xurujga o‘xshash holatlar o‘tkazib yuborilishi, sekinlashish esa yolg‘on belgilanishi mumkin.",
+                        "The device or the export has cut frequencies above 20 Hz. Abnormalities and seizure-like patterns may be missed, and slowing may be marked falsely."),
+    "band_advice": _t("Если можно, выгрузите запись заново без фильтров.", "Iloji bo‘lsa, yozuvni filtrlarsiz qayta eksport qiling.",
+                      "If possible, export the recording again without filters."),
     "mri": _t("МРТ", "MRT", "MRI"),
     "video": _t("видео приступов", "xurujlar videosi", "video of seizures"),
     "neuropsychology": _t("нейропсихологическое обследование", "neyropsixologik tekshiruv", "neuropsychological examination"),
@@ -67,6 +82,18 @@ TEXT = {
                      "Ask to look at this place: discharges or interference."),
 }
 _SIDE = {"left": "L", "right": "R", "bilateral": "both"}
+
+
+def _band_lines(flags: list, result_json: Mapping) -> list[dict]:
+    """What the cut of the band means for this page. On each side only the stronger sign is said."""
+    cut = next((f.split(":", 1)[1].split(",") for f in flags if f.startswith("band_cut:")), [])
+    lines = [TEXT["band_" + s] for s in ("delta_cut", "slow_weak") if s in cut][:1]
+    codes = [str(e.get("code")) for k in ("events", "critical_findings", "review_findings") for e in result_json.get(k) or []]
+    if "beta_cut" in cut:
+        lines.append(TEXT["band_beta_cut"])
+    elif "fast_weak" in cut and any("ictal" in c or "seizure" in c for c in codes):   # its only measured harm: a false seizure-like mark
+        lines.append(TEXT["band_fast_weak"])
+    return lines + [TEXT["band_advice"]] if lines else []
 
 
 def _unsupported(rec: Mapping, thresholds) -> dict | None:
@@ -152,6 +179,7 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     events = result_json.get("events") or []
     if (result_json.get("montage_check") or {}).get("suspect"):
         case["warnings"].append(TEXT["montage"])
+    case["warnings"] += _band_lines(flags, result_json)
     if "digitized_from_image" in flags:
         case["warnings"].append(TEXT["from_image"])
     if ((result_json.get("regional") or {}).get("artefact_window_fraction") or 0) > 0.5:

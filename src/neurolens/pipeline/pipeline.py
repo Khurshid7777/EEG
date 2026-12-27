@@ -10,6 +10,8 @@ touching the others.
 
 from __future__ import annotations
 
+import numpy as np
+
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
@@ -267,6 +269,20 @@ def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None 
 MIN_EEG_CHANNELS = 4  # below this, seizure/background detectors are not considered run
 
 
+def _band_cut(signal: UnifiedSignal) -> list[str]:
+    """Signs that the device or the export has cut a part of the band. Not for newborns (their EEG is different and was not tested)
+    and not for traces digitized from a picture (they are redrawn, not recorded)."""
+    from ..layer1_ingest.bandwidth import band_passport
+    from ..layer1_ingest.file_check import STANDARD_1020
+
+    if signal.patient.postmenstrual_age_weeks is not None or (signal.provenance and signal.provenance.digitized):
+        return []
+    eeg = [i for i, c in enumerate(signal.channel_names) if c in STANDARD_1020]
+    if not eeg:
+        return []
+    return band_passport(np.asarray(signal.signal)[eeg, :int(600 * signal.sampling_rate_hz)], signal.sampling_rate_hz)["flags"]
+
+
 @dataclass
 class PipelineOutput:
     signal: UnifiedSignal
@@ -445,6 +461,9 @@ class Pipeline:
             filtered.quality.flags.append("digitized_from_image")
         if amp_flag:  # unit/gain error in the file: amplitude criteria are unreliable
             filtered.quality.flags.append(amp_flag)
+        cut = _band_cut(signal)     # increment 169: read from the recording as it came, before our own filters
+        if cut:
+            filtered.quality.flags.append("band_cut:" + ",".join(cut))
         bad = detect_bad_channels(filtered)
         if bad:
             filtered.quality.flags.append(f"bad_channels:{','.join(bad)}")
