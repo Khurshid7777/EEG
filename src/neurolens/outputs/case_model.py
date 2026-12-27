@@ -18,6 +18,11 @@ def _t(ru: str, uz: str, en: str) -> dict:
     return {"ru": ru, "uz": uz, "en": en}
 
 
+# increment 170 (tested under propofol only; docs/increment170_report.md)
+SEDATION_NOTE = _t("Указаны седативные препараты. Они меняют ЭЭГ: замедление и вывод «отклонения» или «пограничная оценка» могут быть действием препарата, а не болезни. В проверке под пропофолом «норму» получили только 3 здоровых из 20 (без препарата 11).",
+                   "Sedativ dorilar ko‘rsatilgan. Ular EEG ni o‘zgartiradi: sekinlashish hamda «og‘ish» yoki «chegaraviy» xulosasi kasallik emas, dori ta’siri bo‘lishi mumkin. Propofol bilan tekshiruvda 20 sog‘lom kishidan faqat 3 tasi «norma» oldi (dorisiz 11 tasi).",
+                   "Sedative drugs are stated. They change the EEG: slowing and an “abnormal” or “borderline” conclusion may be the effect of the drug, not of disease. Under propofol only 3 of 20 healthy people were called normal (11 without the drug).")
+
 TEXT = {
     # increment 169: what the device or the export has cut; each line says what was measured to change (docs/increment169_report.md)
     "band_slow_weak": _t("Самые медленные волны (медленнее 1 Гц) в этой записи ослаблены прибором или выгрузкой. Замедление может быть пропущено: отсутствие такой находки его не исключает.",
@@ -26,9 +31,10 @@ TEXT = {
     "band_delta_cut": _t("Прибор или выгрузка срезали волны медленнее 4 Гц. Замедление по этой записи чаще всего не видно, а отметки ритмичных и периодических волн могут быть ложными.",
                          "Asbob yoki eksport 4 Gs dan sekin to‘lqinlarni kesib tashlagan. Bu yozuvda sekinlashish ko‘pincha ko‘rinmaydi, ritmik va davriy to‘lqin belgilari esa yolg‘on bo‘lishi mumkin.",
                          "The device or the export has cut waves below 4 Hz. Slowing is mostly not visible, and marks of rhythmic and periodic waves may be false."),
-    "band_fast_weak": _t("Частоты выше 40 Гц в этой записи срезаны. Отметка о похожем на приступ может быть ложной: проверьте по кривым.",
-                         "Bu yozuvda 40 Gs dan yuqori chastotalar kesilgan. Xurujga o‘xshash belgi yolg‘on bo‘lishi mumkin: egri chiziqlarda tekshiring.",
-                         "Frequencies above 40 Hz are cut in this recording. A mark of a seizure-like pattern may be false: check it on the traces."),
+    "band_fast_weak": _t("Частот выше 40 Гц в этой записи почти нет: их срезал прибор, или это действие седативных препаратов. Отметка о похожем на приступ может быть ложной: проверьте по кривым.",
+                         "Bu yozuvda 40 Gs dan yuqori chastotalar deyarli yo‘q: ularni asbob kesgan yoki bu sedativ dorilar ta’siri. Xurujga o‘xshash belgi yolg‘on bo‘lishi mumkin: egri chiziqlarda tekshiring.",
+                         "There are almost no frequencies above 40 Hz in this recording: the device cut them, or it is the effect of sedative drugs. A mark of a seizure-like pattern may be false: check it on the traces."),
+    "sedatives": SEDATION_NOTE,
     "band_beta_cut": _t("Прибор или выгрузка срезали частоты выше 20 Гц. Отметка о замедлении может быть ложной, а похожее на приступ пропущено.",
                         "Asbob yoki eksport 20 Gs dan yuqori chastotalarni kesib tashlagan. Sekinlashish belgisi yolg‘on bo‘lishi, xurujga o‘xshash holat esa o‘tkazib yuborilishi mumkin.",
                         "The device or the export has cut frequencies above 20 Hz. A mark of slowing may be false, and a seizure-like pattern may be missed."),
@@ -54,8 +60,9 @@ TEXT = {
     "amplitude": _t("неправдоподобная амплитуда сигнала (ошибка файла или крайнее подавление)",
                     "signal amplitudasi haqiqatga to‘g‘ri kelmaydi (fayl xatosi yoki o‘ta bostirilish)",
                     "implausible signal amplitude (file error or extreme suppression)"),
-    "montage": _t("Возможно, перепутаны подписи электродов (монтаж).", "Elektrod nomlari chalkashgan bo‘lishi mumkin (montaj).",
-                  "Electrode labels may be mixed up (montage)."),
+    "montage": _t("Возможно, перепутаны подписи электродов (монтаж). Под седативными препаратами это предупреждение часто ложное (под пропофолом у 14 из 20 здоровых).",
+                  "Elektrod nomlari chalkashgan bo‘lishi mumkin (montaj). Sedativ dorilar ta’sirida bu ogohlantirish ko‘pincha yolg‘on bo‘ladi (propofol bilan 20 sog‘lom kishidan 14 tasida).",
+                  "The electrode labels may be swapped (montage). Under sedative drugs this warning is often false (in 14 of 20 healthy people under propofol)."),
     "from_image": _t("Сигнал восстановлен из изображения: только для просмотра.", "Signal rasmdan tiklangan: faqat ko‘rish uchun.",
                      "The signal was restored from an image: for viewing only."),
     "artifacts": _t("Больше половины записи занято артефактами.", "Yozuvning yarmidan ko‘pi artefakt.",
@@ -189,6 +196,8 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     events = result_json.get("events") or []
     if (result_json.get("montage_check") or {}).get("suspect"):
         case["warnings"].append(TEXT["montage"])
+    if (rec.get("context") or {}).get("sedatives"):
+        case["warnings"].append(TEXT["sedatives"])
     case["warnings"] += _band_lines(flags, result_json)
     if "digitized_from_image" in flags:
         case["warnings"].append(TEXT["from_image"])

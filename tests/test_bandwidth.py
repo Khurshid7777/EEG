@@ -139,3 +139,29 @@ def test_an_alert_after_a_strong_cut_says_it_may_be_false():
     assert text.ru.startswith("Вспышка-подавление.") and "может быть ложной" in text.ru and "проверьте по кривым" in text.ru
     assert text.uz.startswith("Uz.") and len(text.uz) > 20 and text.en.startswith("En.") and "may be false" in text.en
     assert len(report.critical_findings) == 1 and alert.text.ru == "Вспышка-подавление."       # kept, not changed in place
+
+
+def test_stated_sedatives_reach_the_protocol_too():
+    from neurolens.contracts.signal import ClinicalContext, PatientInfo, UnifiedSignal
+    from neurolens.layer1_ingest.file_check import STANDARD_1020
+    from neurolens.layer6_interpret.protocol import render_protocol
+    from neurolens.pipeline import Pipeline
+
+    x = np.concatenate([eeg_like(60, seed=k) for k in range(3)])[:19]
+    sig = UnifiedSignal(signal=x * (20.0 / x.std()), sampling_rate_hz=FS, channel_names=list(STANDARD_1020), patient=PatientInfo(age_years=40),
+                        context=ClinicalContext(sedatives=["propofol"]))
+    out = Pipeline(provider_pref="deterministic", run_ica=False).analyze_signal(sig)
+    assert "Указаны седативные препараты" in render_protocol(out.report)
+    assert "Указаны седативные препараты" not in render_protocol(analysed(x).report)
+
+
+def test_the_sedative_line_is_added_to_a_review_reason_that_is_already_there():
+    from neurolens.contracts.signal import ClinicalContext, PatientInfo, UnifiedSignal
+    from neurolens.layer6_interpret.protocol import render_protocol
+    from neurolens.pipeline import Pipeline
+
+    x = np.concatenate([eeg_like(60, seed=k) for k in range(3)])[:2]
+    sig = UnifiedSignal(signal=x * (20.0 / x.std()), sampling_rate_hz=FS, channel_names=["Fp1", "Fp2"], patient=PatientInfo(age_years=40),
+                        context=ClinicalContext(sedatives=["propofol"]))          # two channels already ask for the doctor
+    text = render_protocol(Pipeline(provider_pref="deterministic", run_ica=False).analyze_signal(sig).report)
+    assert "скальповых ЭЭГ-отведений" in text and "Указаны седативные препараты" in text

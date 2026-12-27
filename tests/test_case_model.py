@@ -97,6 +97,8 @@ def test_what_the_device_cut_is_said_on_the_page(configs):      # increment 169
     assert "медленнее 1 Гц" in band(configs, "band_cut:slow_weak") and "пропущено" in band(configs, "band_cut:slow_weak")
     mark = [event("ictal_ml", group="ictal")]
     assert "выше 40 Гц" in band(configs, "band_cut:fast_weak", mark) and "может быть ложной" in band(configs, "band_cut:fast_weak", mark)
+    # increment 170: propofol gives the same spectrum in 8 healthy people of 20, so a device is not the only possible cause
+    assert "действие седативных" in band(configs, "band_cut:fast_weak", mark)
     assert band(configs, "band_cut:fast_weak") == ""                     # no seizure-like mark: nothing that could be false
     assert "выше 40 Гц" not in band(configs, "band_cut:slow_weak,fast_weak")
     both = band(configs, "band_cut:slow_weak,fast_weak", mark)
@@ -122,3 +124,20 @@ def test_no_conclusion_is_shown_after_a_strong_cut(configs, cut):
 def test_a_mild_cut_keeps_the_conclusion(configs):
     c = case(configs, flags=["band_cut:slow_weak,fast_weak"])
     assert c["blocked_reason"] is None and c["verdict"]["ru"] == "Заключение: x."
+
+
+def test_stated_sedatives_are_named_next_to_the_conclusion(configs):
+    r = result()
+    assert build_case(r, load_dictionary(), configs.thresholds)["warnings"] == []
+    r["recording"]["context"]["sedatives"] = ["propofol"]
+    (w,) = build_case(r, load_dictionary(), configs.thresholds)["warnings"]
+    assert w["ru"].startswith("Указаны седативные препараты") and "3 здоровых из 20" in w["ru"] and "замедление" in w["ru"]
+    assert "20" in w["uz"] and "3 of 20" in w["en"]
+
+
+def test_the_electrode_swap_warning_says_it_is_often_false_under_sedatives(configs):
+    r = result()
+    r["montage_check"] = {"suspect": True}                       # increment 170: 14 of 20 healthy under propofol, 0 of 20 awake
+    (w,) = build_case(r, load_dictionary(), configs.thresholds)["warnings"]
+    assert "перепутаны подписи" in w["ru"] and "седативными" in w["ru"] and "14 из 20" in w["ru"]
+    assert "14" in w["uz"] and "14 of 20" in w["en"]

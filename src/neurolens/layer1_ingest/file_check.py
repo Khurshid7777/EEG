@@ -36,7 +36,7 @@ MIN_LOWPASS_HZ = 60.0            # a hardware/export low-pass below this cuts sp
 LINE_RATIO_WARN = 0.5            # 50/60 Hz power over 1-40 Hz power
 
 CUT_RU = {"slow_weak": "ослаблены волны медленнее 1 Гц", "delta_cut": "срезаны волны медленнее 4 Гц",
-          "fast_weak": "срезаны частоты выше 40 Гц", "beta_cut": "срезаны частоты выше 20 Гц"}
+          "fast_weak": "мало частот выше 40 Гц (срез или седативные препараты)", "beta_cut": "срезаны частоты выше 20 Гц"}
 
 Status = Literal["ok", "warning", "reject"]
 

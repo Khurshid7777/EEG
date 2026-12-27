@@ -703,6 +703,13 @@ class Pipeline:
                 report.impression, cfg.impression,
                 decided_by_record_model=bool(record_score and record_score.get("decides")),
                 by_signal=bool(record_score and self.record_signal and record_score["model"] == self.record_signal.meta["name"]))
+        if analysis.context.sedatives:      # increment 170: said in the PDF and the protocol too
+            from ..contracts.report import Bilingual
+            from ..outputs.case_model import SEDATION_NOTE
+
+            said = report.escalation_reason
+            report.escalation_reason = Bilingual(**SEDATION_NOTE) if said is None else Bilingual(
+                ru=f"{said.ru} {SEDATION_NOTE['ru']}", uz=f"{said.uz} {SEDATION_NOTE['uz']}", en=said.en and f"{said.en} {SEDATION_NOTE['en']}")
         if not limited and (strong := [c for c in cut if c in STRONG]):
             _withhold_conclusion(report, record_score, strong)
 

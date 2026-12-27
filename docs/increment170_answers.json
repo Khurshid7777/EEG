@@ -1,0 +1,92 @@
+{
+ "people": 20,
+ "errors": [],
+ "conclusion_abnormal": {
+  "awake": 4,
+  "sed": 10,
+  "sed_told": 10
+ },
+ "conclusion_class": {
+  "awake": {
+   "normal": 11,
+   "borderline": 8,
+   "abnormal": 1
+  },
+  "sed": {
+   "normal": 3,
+   "borderline": 14,
+   "abnormal": 3
+  },
+  "sed_told": {
+   "normal": 3,
+   "borderline": 14,
+   "abnormal": 3
+  }
+ },
+ "findings": {
+  "slowing": {
+   "awake": 5,
+   "sed": 8,
+   "sed_told": 8,
+   "appeared_in_sedation": 5
+  },
+  "discharges": {
+   "awake": 20,
+   "sed": 20,
+   "sed_told": 20,
+   "appeared_in_sedation": 0
+  },
+  "seizure": {
+   "awake": 4,
+   "sed": 3,
+   "sed_told": 3,
+   "appeared_in_sedation": 2
+  },
+  "periodic": {
+   "awake": 1,
+   "sed": 0,
+   "sed_told": 0,
+   "appeared_in_sedation": 0
+  },
+  "suppression": {
+   "awake": 0,
+   "sed": 0,
+   "sed_told": 0,
+   "appeared_in_sedation": 0
+  }
+ },
+ "critical": {},
+ "strong_cut": {
+  "awake": 0,
+  "sed": 0,
+  "sed_told": 0
+ },
+ "any_cut": {
+  "awake": {
+   "slow_weak": 0,
+   "delta_cut": 0,
+   "fast_weak": 0,
+   "beta_cut": 0
+  },
+  "sed": {
+   "slow_weak": 0,
+   "delta_cut": 0,
+   "fast_weak": 8,
+   "beta_cut": 0
+  },
+  "sed_told": {
+   "slow_weak": 0,
+   "delta_cut": 0,
+   "fast_weak": 8,
+   "beta_cut": 0
+  }
+ },
+ "rules": {
+  "conclusion_changes": true,
+  "stated_drug_still_abnormal": true,
+  "appear": [
+   "slowing"
+  ],
+  "strong_cut_under_sedation": false
+ }
+}
