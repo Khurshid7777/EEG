@@ -51,6 +51,16 @@ def load(item):
     return sig
 
 
+def verdict_of(result):
+    """(abnormal, the class the conclusion shows). The conclusion on the page is the record model's score when there is one
+    (amendment 2); `record_summary.impression_abnormal` is only what the rules alone would say."""
+    score = result.get("record_score")
+    if not score or not score.get("decides"):
+        rules = bool((result.get("record_summary") or {}).get("impression_abnormal"))
+        return rules, "abnormal" if rules else "normal"
+    return bool(score["abnormal"]), "borderline" if score.get("borderline") else "abnormal" if score["abnormal"] else "normal"
+
+
 def answers_of(result):
     from neurolens.outputs.case_dictionary import load_dictionary
     from neurolens.outputs.case_model import build_case
@@ -58,7 +68,8 @@ def answers_of(result):
 
     case = build_case(result, load_dictionary(), load_configs().thresholds)
     codes = sorted({f["code"] for f in case["findings"] + case["minor"]})
-    return {"abnormal": bool((result.get("record_summary") or {}).get("impression_abnormal")), "codes": codes, "blocked": bool(case["blocked_reason"]),
+    abnormal, shown = verdict_of(result)
+    return {"abnormal": abnormal, "verdict": shown, "codes": codes, "blocked": bool(case["blocked_reason"]),
             "shown": sorted({f["code"] for f in case["findings"]})}
 
 
@@ -169,7 +180,8 @@ def report(rows):
     for d in DEVICES[1:]:
         flips = [v for v in full if v[d]["abnormal"] != v["orig"]["abnormal"]]
         out = {"verdict": {"changed": len(flips), "share": round(len(flips) / len(full), 3), "to_abnormal": sum(v[d]["abnormal"] for v in flips),
-                           "affects": len(flips) / len(full) >= .10}, "findings": {}}
+                           "affects": len(flips) / len(full) >= .10, "shown_class_changed": sum(v[d].get("verdict") != v["orig"].get("verdict") for v in full)},
+               "findings": {}}
         for s in ("nmt_normal", "nmt_abnormal", "oslo"):
             sub = [v for v in full if v["orig"]["set"] == s]
             out["verdict"][s] = [sum(v["orig"]["abnormal"] for v in sub), sum(v[d]["abnormal"] for v in sub), len(sub)]
