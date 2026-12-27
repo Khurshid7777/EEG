@@ -1,7 +1,8 @@
 """Increment 169: which answers of the program change when a device cuts frequencies. docs/preregistration_increment169.md
     python scripts/assess_bandwidth.py pick PICK.json            choose the recordings and fetch the NMT ones
     python scripts/assess_bandwidth.py answers PICK.json OUT.jsonl   run the program on every recording and every device (resumes)
-    python scripts/assess_bandwidth.py report OUT.jsonl RESULT.json"""
+    python scripts/assess_bandwidth.py report OUT.jsonl RESULT.json
+    python scripts/assess_bandwidth.py signs PICK.json SPECTRA_SEEN.pkl RESULT.json   part B: the signs on recordings not seen when tuning"""
 import csv
 import json
 import pickle
@@ -80,6 +81,42 @@ def one(item):
     return out
 
 
+WANT = {"D1": "slow_weak", "D2": "delta_cut", "D3": "fast_weak", "D4": "beta_cut"}
+
+
+def signs_of(item):
+    """Signs of the recording as stored and behind each device."""
+    from neurolens.layer1_ingest.bandwidth import band_passport
+    from neurolens.layer1_ingest.file_check import STANDARD_1020
+
+    sig = load(item)
+    x = np.asarray(sig.signal, float)[[i for i, c in enumerate(sig.channel_names) if c in STANDARD_1020]]
+    x = x[:, :int(600 * sig.sampling_rate_hz)]
+    out = {"set": item["set"]}
+    for d in DEVICES[:5]:
+        y, fs = device(d, x, sig.sampling_rate_hz)
+        out[d] = band_passport(y, fs)["flags"]
+    return out
+
+
+def signs(pick_f, seen_f, out_f):
+    seen = {r[1] for r in pickle.loads(Path(seen_f).read_bytes())}
+    items = json.loads(Path(pick_f).read_text())
+    greek = [p for p in sorted((ROOT / "data/openneuro/ds004504").rglob("*.set")) if str(p.relative_to(ROOT)) not in seen]
+    items += [{"id": p.name, "set": "greek", "age": 65, "path": str(p.relative_to(ROOT))} for p in greek]
+    with ProcessPoolExecutor(2) as pool:
+        rows = list(pool.map(signs_of, items))
+    wide = [r for r in rows if r["set"] in ("oslo", "greek")]
+    res = {"recordings": len(rows), "by_set": {s: sum(r["set"] == s for r in rows) for s in ("nmt_normal", "nmt_abnormal", "oslo", "greek")},
+           "B1": {d: [sum(f in r[d] for r in rows), len(rows)] for d, f in WANT.items()},
+           "B1_by_set": {d: {s: [sum(f in r[d] for r in rows if r["set"] == s), sum(r["set"] == s for r in rows)] for s in ("nmt_normal", "nmt_abnormal", "oslo", "greek")}
+                         for d, f in WANT.items()},
+           "B2": {f: [sum(f in r["orig"] for r in wide), len(wide)] for f in WANT.values()},
+           "nmt_as_stored": {f: [sum(f in r["orig"] for r in rows if r["set"].startswith("nmt")), sum(r["set"].startswith("nmt") for r in rows)] for f in WANT.values()}}
+    Path(out_f).write_text(json.dumps(res, ensure_ascii=False, indent=1))
+    print(json.dumps(res, ensure_ascii=False))
+
+
 def pick(out):
     from neurolens.datasets.nmt import NMTClient
 
@@ -151,6 +188,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "pick":
         pick(sys.argv[2])
+    elif cmd == "signs":
+        signs(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "answers":
         run(sys.argv[2], sys.argv[3])
     else:
