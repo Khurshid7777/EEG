@@ -288,6 +288,11 @@ def _withhold_conclusion(report, record_score: dict | None, strong: list[str]) -
     report.overall_confidence = Confidence(value=0.0, label_ru="низкая", label_uz="past")
     report.sections = [s for s in report.sections if s.key != "causal"]
     report.reasoning_trace = [t for t in report.reasoning_trace if not t.startswith("Правило ")]
+    note = (" Запись урезана прибором или выгрузкой: эта отметка может быть ложной. Тревогу не отменяйте, проверьте по кривым.",
+            " Yozuv asbob yoki eksport tufayli kesilgan: bu belgi yolg‘on bo‘lishi mumkin. Signalni bekor qilmang, egri chiziqlarda tekshiring.",
+            " The recording is cut by the device or the export: this mark may be false. Do not dismiss the alarm; check it on the traces.")
+    report.critical_findings = [cf.model_copy(update={"text": Bilingual(ru=cf.text.ru + note[0], uz=cf.text.uz + note[1], en=cf.text.en and cf.text.en + note[2])})
+                                for cf in report.critical_findings]
     if record_score:
         record_score["withheld"] = "band_cut"
 

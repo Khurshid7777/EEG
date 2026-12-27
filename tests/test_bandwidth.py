@@ -124,3 +124,18 @@ def test_a_wide_band_recording_keeps_its_conclusion():
     result = analysed(x).result_json
     assert not result["report"]["impression"]["ru"].startswith("Заключение не выведено")
     assert not (result["record_score"] or {}).get("withheld")
+
+
+def test_an_alert_after_a_strong_cut_says_it_may_be_false():
+    from neurolens.contracts.report import Bilingual, CriticalFinding
+    from neurolens.pipeline.pipeline import _withhold_conclusion
+
+    out = analysed(np.concatenate([eeg_like(60, seed=k) for k in range(3)])[:19])
+    alert = CriticalFinding(code="burst_suppression", text=Bilingual(ru="Вспышка-подавление.", uz="Uz.", en="En."))
+    report = out.report.model_copy(deep=True)
+    report.critical_findings = [alert]
+    _withhold_conclusion(report, None, ["beta_cut"])
+    text = report.critical_findings[0].text
+    assert text.ru.startswith("Вспышка-подавление.") and "может быть ложной" in text.ru and "проверьте по кривым" in text.ru
+    assert text.uz.startswith("Uz.") and len(text.uz) > 20 and text.en.startswith("En.") and "may be false" in text.en
+    assert len(report.critical_findings) == 1 and alert.text.ru == "Вспышка-подавление."       # kept, not changed in place
