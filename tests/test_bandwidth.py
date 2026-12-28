@@ -165,3 +165,14 @@ def test_the_sedative_line_is_added_to_a_review_reason_that_is_already_there():
                         context=ClinicalContext(sedatives=["propofol"]))          # two channels already ask for the doctor
     text = render_protocol(Pipeline(provider_pref="deterministic", run_ica=False).analyze_signal(sig).report)
     assert "скальповых ЭЭГ-отведений" in text and "Указаны седативные препараты" in text
+
+
+def test_the_claimed_specificity_in_healthy_people_includes_the_worst_center_measured(configs):
+    from neurolens.contracts.report import Bilingual
+    from neurolens.pipeline.pipeline import _impression_with_validation
+
+    text = _impression_with_validation(Bilingual(ru="Заключение.", uz="Xulosa.", en="Conclusion."), configs.impression, by_signal=True)
+    for said in (text.ru, text.uz, text.en):        # increment 170: 16 of 20 awake healthy people of ds005620 were not called abnormal
+        assert "0.80–1.00" in said
+    fallback = _impression_with_validation(Bilingual(ru="Заключение.", uz="Xulosa.", en="Conclusion."), configs.impression)
+    assert "0.95–1.00" in fallback.ru       # the other model on the same 20 recordings: 19 not called abnormal
