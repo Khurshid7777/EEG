@@ -22,6 +22,12 @@ SHELL = """<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name
 <body><iframe id="f" src="/frame" title="live"></iframe></body></html>"""
 
 
+# increment 172: the narrowed promise is routine EEG of adults; the monitor says it is outside it
+RESEARCH_LINE = ('<div id="research" style="background:#eef1f4;color:#333;padding:4px 12px;font:13px system-ui,sans-serif">'
+                 "Монитор — исследовательская функция: он не заменяет наблюдение за пациентом. / "
+                 "Monitor — tadqiqot funksiyasi: bemorni kuzatish o‘rnini bosmaydi.</div>")
+
+
 def stream_banner(st: dict) -> str:
     """Banner shown above the live page when the input stream is degraded / unreliable (RU/UZ; colour is not the only carrier: text + sign)."""
     bad = st["status"] == "unreliable"
@@ -156,8 +162,8 @@ class LiveView:
         view["live"] = {"at": time.time(), "top": top, **told, "stream": st["status"] if st else "ok", "updated": time.strftime("%H:%M:%S"), "t_end_s": round(t_end, 1), "buffer_s": round(x.shape[1] / fs, 1),
                         "offset_s": round(t0, 1), "reload_s": self.reload_s, "finished": self.finished}
         page = render_html(view)
-        if st and st["status"] != "ok" and "<body>" in page:
-            page = page.replace("<body>", "<body>" + stream_banner(st), 1)
+        warn = stream_banner(st) if st and st["status"] != "ok" else ""
+        page = page.replace("<body>", "<body>" + warn + RESEARCH_LINE, 1)
         self._html, self._html_t, self._html_tend = page, now, self._t_end
         return self._html
 

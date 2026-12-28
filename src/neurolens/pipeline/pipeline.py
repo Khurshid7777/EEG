@@ -270,6 +270,20 @@ def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None 
 MIN_EEG_CHANNELS = 4  # below this, seizure/background detectors are not considered run
 
 
+NEWBORN_NOTE = {"ru": "Для новорождённых это исследовательская функция: программа находит около половины приступов.",
+                "uz": "Yangi tug‘ilganlar uchun bu tadqiqot funksiyasi: dastur tutqanoqlarning yarmiga yaqinini topadi.",
+                "en": "For newborns this is a research function: the program finds about half of the seizures."}
+
+
+def _add_reason(report, note: dict) -> None:
+    """Add a sentence to the reason for a doctor's look, keeping what is already said there."""
+    from ..contracts.report import Bilingual
+
+    said = report.escalation_reason
+    report.escalation_reason = Bilingual(**note) if said is None else Bilingual(
+        ru=f"{said.ru} {note['ru']}", uz=f"{said.uz} {note['uz']}", en=said.en and f"{said.en} {note['en']}")
+
+
 def _withhold_conclusion(report, record_score: dict | None, strong: list[str]) -> None:
     """D219: after a strong cut of the band no conclusion is given, in any output. Findings and alerts stay; the interpretations of
     the findings ("severe damage or a reversible cause") are conclusions and go too."""
@@ -704,12 +718,11 @@ class Pipeline:
                 decided_by_record_model=bool(record_score and record_score.get("decides")),
                 by_signal=bool(record_score and self.record_signal and record_score["model"] == self.record_signal.meta["name"]))
         if analysis.context.sedatives:      # increment 170: said in the PDF and the protocol too
-            from ..contracts.report import Bilingual
             from ..outputs.case_model import SEDATION_NOTE
 
-            said = report.escalation_reason
-            report.escalation_reason = Bilingual(**SEDATION_NOTE) if said is None else Bilingual(
-                ru=f"{said.ru} {SEDATION_NOTE['ru']}", uz=f"{said.uz} {SEDATION_NOTE['uz']}", en=said.en and f"{said.en} {SEDATION_NOTE['en']}")
+            _add_reason(report, SEDATION_NOTE)
+        if analysis.patient.postmenstrual_age_weeks is not None:      # increment 172: outside the narrowed promise
+            _add_reason(report, NEWBORN_NOTE)
         if not limited and (strong := [c for c in cut if c in STRONG]):
             _withhold_conclusion(report, record_score, strong)
 

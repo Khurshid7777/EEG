@@ -212,6 +212,14 @@ ui:
     ru: "ЭЭГ-находки без клинического объяснения"
     uz: "Klinik izohsiz EEG topilmalari"
     en: "EEG findings with no clinical explanation"
+  places:
+    ru: "Места, которые стоит посмотреть"
+    uz: "Ko‘rib chiqishga arziydigan joylar"
+    en: "Places worth a look"
+  placesnote:
+    ru: "Для нейрофизиолога. Этот поиск разрядов нашу проверку не прошёл: у здоровых такие отметки бывают не реже, чем у больных."
+    uz: "Neyrofiziolog uchun. Bu razryad qidiruvi tekshiruvimizdan o‘tmagan: bunday belgilar sog‘lom odamlarda bemorlardagidan kam uchramaydi."
+    en: "For a neurophysiologist. This search for discharges did not pass our check: healthy people have such marks no less often than ill people."
   minor:
     ru: "Слабые отметки и варианты нормы"
     uz: "Zaif belgilar va me’yor variantlari"

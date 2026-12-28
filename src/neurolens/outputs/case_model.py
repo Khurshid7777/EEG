@@ -7,6 +7,7 @@ from ..contracts.events import event_channels
 from ..layer1_ingest.bandwidth import STRONG
 from ..layer4_detect.base import LABELS, LABELS_EN
 from ..layer5_reasoning.clinico_eeg import PERIODIC_CODES
+from ..layer5_reasoning.physiology import doubtful_discharge
 from ..pipeline.pipeline import is_routine_recording
 from .regional_view import _event_regions
 
@@ -49,6 +50,9 @@ TEXT = {
     "empty": _t("Система не отметила отдельных событий. Это не то же самое, что «здоров».",
                 "Tizim alohida hodisalarni belgilamadi. Bu «sog‘lom» degani emas.",
                 "The system did not mark any separate events. This is not the same as “healthy”."),
+    "empty_places": _t("Находок нет, есть только места, которые стоит посмотреть нейрофизиологу (ниже). Это не то же самое, что «здоров».",
+                       "Topilmalar yo‘q, faqat neyrofiziolog ko‘rib chiqishi kerak bo‘lgan joylar bor (pastda). Bu «sog‘lom» degani emas.",
+                       "There are no findings, only places worth a look by a neurophysiologist (below). This is not the same as “healthy”."),
     "empty_weak": _t("Основных находок нет, есть слабые отметки и варианты (ниже). Это не то же самое, что «здоров».",
                      "Asosiy topilmalar yo‘q, zaif belgilar va variantlar bor (pastda). Bu «sog‘lom» degani emas.",
                      "There are no main findings, only weak marks and variants (below). This is not the same as “healthy”."),
@@ -178,7 +182,7 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     reason = _unsupported(rec, thresholds)
     case = {"supported": reason is None, "unsupported_reason": reason, "blocked_reason": None, "verdict_basis": None, "empty_note": None,
             "critical": list(result_json.get("critical_findings") or []), "review": list(result_json.get("review_findings") or []), "verdict": None, "warnings": [],
-            "findings": [], "minor": [], "unexplained_symptoms": [], "clinic": None, "surgeon_missing": [TEXT[k] for k in ("mri", "video", "neuropsychology")],
+            "findings": [], "minor": [], "places": [], "unexplained_symptoms": [], "clinic": None, "surgeon_missing": [TEXT[k] for k in ("mri", "video", "neuropsychology")],
             "asymmetry": (result_json.get("features") or {}).get("asymmetry_by_pair"),
             "reviewed_by_doctor": bool(dictionary.get("reviewed_by_doctor")), "uz_reviewed": bool(dictionary.get("uz_reviewed")), "en_reviewed": bool(dictionary.get("en_reviewed"))}
     if reason:
@@ -207,11 +211,12 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     if n_art:
         case["warnings"].append({g: x.format(n=n_art) for g, x in TEXT["artifact_marks"].items()})
 
-    groups: dict[tuple[str, str], list] = {}
+    groups: dict[tuple[str, str, bool], list] = {}
     for e in events:
         if not (e.get("is_artifact_hypothesis") or e.get("code") == "ecg_artifact"):
-            groups.setdefault((e["code"], side_of(e)), []).append(e)
-    for (code, side), es in groups.items():
+            place = e.get("code") == "spike" and doubtful_discharge(e.get("metadata") or {})          # increment 172
+            groups.setdefault((e["code"], side_of(e), place), []).append(e)
+    for (code, side, place), es in groups.items():
         best = max(es, key=lambda e: float(e.get("confidence") or 0))
         entry = (dictionary.get("entries") or {}).get(code)
         ru, uz = LABELS.get(code, (code, code))
@@ -230,10 +235,10 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
             f["entry"] = entry and {**entry, "plain": TEXT[why + "_plain"], "ask_neurologist": TEXT[why + "_ask"]}
         f["focal_evidence"] = (f["reliability"] != "failed" or f["urgent"]) and not doubtful and (f["conf_best"] >= MINOR_CONF or code in PERIODIC_CODES)
         weak = doubtful or code == "wicket" or (f["conf_best"] < MINOR_CONF and best.get("group") not in NEVER_MINOR)
-        case["minor" if weak else "findings"].append(f)
+        case["places" if place else "minor" if weak else "findings"].append(f)
     case["findings"].sort(key=lambda f: (f["reliability"] == "failed" and not f["urgent"], not f["urgent"], -f["conf_best"]))
     if not case["findings"]:
-        case["empty_note"] = TEXT["empty_weak" if case["minor"] else "empty"]
+        case["empty_note"] = TEXT["empty_weak" if case["minor"] else "empty_places" if case["places"] else "empty"]
 
     clinic = result_json.get("clinico_eeg")
     if clinic:

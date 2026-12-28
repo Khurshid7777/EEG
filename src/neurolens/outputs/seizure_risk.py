@@ -36,7 +36,7 @@ def build_risk(case: Mapping, result_json: Mapping, cfg: Mapping, link: Callable
         if hz and not e.get("is_artifact_hypothesis"):
             key = (e["code"], side_of(e))
             fastest[key] = max(fastest.get(key, (0.0, 0.0)), (float(hz), float(e.get("t_start") or 0)))
-    findings = [{**f, "weak": False} for f in case["findings"]] + [{**f, "weak": True} for f in case["minor"]]
+    findings = [{**f, "weak": False} for f in case["findings"]] + [{**f, "weak": True} for f in case["minor"] + case.get("places", [])]
     items = [{k: i[k] for k in ("id", "points", "who", "name", "what")} | {"needs": i.get("needs"), "searched": bool(i.get("codes")),
              "hints": _hints(i, findings, fastest, link) if i.get("codes") else []} for i in cfg["items"]]
     return {"items": items, "table": cfg["table"], "plan": cfg["plan"], "text": cfg["text"], "short": (rec.get("duration_s") or 0) < SHORT_S,

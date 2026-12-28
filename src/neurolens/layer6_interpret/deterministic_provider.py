@@ -35,6 +35,8 @@ def impression_text(nodes: list[dict]) -> Bilingual:
         labels = {n.get(f"label_{g}") for n in found}
         return None if None in labels else "; ".join(sorted(labels))
 
+    # increment 172: a doubtful discharge candidate (healthy people have it as often as ill ones) is not named at all
+    nodes = [n for n in nodes if not (n.get("event_code") == "spike" and n["physiology"] == "uncertain")]
     patho = [n for n in nodes if n["physiology"] == "pathologic"]
     if patho:
         en = names(patho, "en")

@@ -140,7 +140,7 @@ function drawHeart(app,L){
  const s=svg('svg',{viewBox:'0 0 600 78',role:'img','aria-label':L.hr,style:'width:100%;height:auto;margin-top:6px'});
  for(const v of [60,100])s.append(svg('line',{x1:34,x2:596,y1:Y(v),y2:Y(v),stroke:'#d6dce3'}),svg('text',{x:28,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:'#52606d'},v));
  const w=Math.max(1.5,562*H.bin_s/end);H.hi.forEach((h,i)=>{const x=X(H.t0+i*H.bin_s);s.append(h===null?svg('rect',{x,y:62,width:w,height:3,fill:'#9aa5b1'}):svg('rect',{x,y:Y(h)-1,width:w,height:Math.max(2,Y(H.lo[i])-Y(h)+2),fill:'#c2185b'}))});
- const at=[...C.findings,...C.minor].filter(f=>f.heart).flatMap(f=>f.times);for(const v of at)s.append(svg('line',{x1:X(v),x2:X(v),y1:2,y2:66,stroke:'#8a1c7c','stroke-width':1.5,'stroke-dasharray':'3 2','data-mark':v}));
+ const at=[...C.findings,...C.minor,...C.places].filter(f=>f.heart).flatMap(f=>f.times);for(const v of at)s.append(svg('line',{x1:X(v),x2:X(v),y1:2,y2:66,stroke:'#8a1c7c','stroke-width':1.5,'stroke-dasharray':'3 2','data-mark':v}));
  s.append(svg('text',{x:34,y:77,'font-size':11,fill:'#52606d'},'0'),svg('text',{x:596,y:77,'text-anchor':'end','font-size':11,fill:'#52606d'},`${Math.round(end/60)} ${L.min}`));
  box.append(s);const legend=(at.length?[L.hrmark]:[]).concat(H.readable<.995?[L.hrgap]:[]);if(legend.length)box.append(el('div',legend.join(' '),'n'));app.append(box)}
 const pulseText=(p,L)=>{const a=[];if(p.rise)a.push(L.hrup.replace('{k}',p.rise).replace('{n}',p.judged).replace('{b}',p.before).replace('{p}',p.peak));else if(p.judged)a.push(L.hrno.replace('{n}',p.judged));if(p.unreadable)a.push(L.hrbad.replace('{n}',p.unreadable));return a.join(' ')};
@@ -157,9 +157,6 @@ function render(){
  if(C.verdict){m.append(el('div',L.main,'k'),el('div',t(C.verdict)),...bare(C.verdict));if(C.verdict_basis)m.append(el('div',L.basis,'k'),el('div',t(C.verdict_basis),'n'))}else{m.append(el('b',L.blk),el('p',t(C.blocked_reason)))}
  if(notes.length)add(app,el('div',notes.join(' · '),'box warn'));
  if(C.warnings.length){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.warn));for(const w of C.warnings)d.append(el('div',t(w)))}
- if(C.cortex){add(app,el('div',null,'box')).id='exam-summary';summary(L,t)}
- if(C.map)drawMap(app,L,t);
- if(C.heart)drawHeart(app,L);
  const head=f=>`${t(f.title)} — ${L.side[f.side]}${f.regions.length?' ('+f.regions.map(r=>L.reg[r]||r).join(', ')+')':''}`;
  const card=f=>{const d=el('div',null,'box');d.append(el('b',head(f)));const e=f.entry,row=(k,v)=>d.append(el('div',k,'k'),el('div',v));
   if(e){row(L.plain,t(e.plain));row(L.not,t(e.not_means))}else d.append(el('p',L.noentry));
@@ -170,6 +167,10 @@ function render(){
   if(e){const x=el('details');x.append(el('summary',L.term+': '+t(e.term)),el('p',t(e.principle)));d.append(x)}return d};
  add(app,el('h2',L.find));
  if(C.empty_note)add(app,el('p',t(C.empty_note)));for(const f of C.findings)app.append(card(f));
+ if(C.places.length){const x=add(app,el('details',null,'box'));x.id='places';x.append(el('summary',`${L.places} (${C.places.reduce((s,f)=>s+f.n,0)})`),el('p',L.placesnote,'n'));for(const f of C.places)x.append(card(f))}
+ if(C.cortex){add(app,el('div',null,'box')).id='exam-summary';summary(L,t)}
+ if(C.map)drawMap(app,L,t);
+ if(C.heart)drawHeart(app,L);
  if(C.risk)drawRisk(app,L,t);
  if(C.clinic){add(app,el('h2',L.sym));const d=add(app,el('div',null,'box'));d.append(el('div',L.symnote,'n'));
   for(const r of C.clinic.rows||[]){d.append(el('p',`${r.symptom}: ${L.verdict[r.verdict]||r.verdict}${r.note?' — '+r.note:''}`));}
@@ -177,7 +178,7 @@ function render(){
   const u=C.clinic.unexplained||[];if(u.length)d.append(el('p',L.noeeg+': '+u.map(x=>[L.reg[x.region]||x.region,L.side[x.side]].filter(Boolean).join(' ')).join('; ')))}
  const fold=(title,build)=>{const x=add(app,el('details',null,'box'));x.append(el('summary',title));build(x)};
  if(C.minor.length)fold(`${L.minor} (${C.minor.reduce((s,f)=>s+f.n,0)})`,x=>{for(const f of C.minor)x.append(card(f))});
- const all=C.findings.concat(C.minor);
+ const all=C.findings.concat(C.minor,C.places);
  fold(L.nph,x=>{for(const f of all)x.append(el('p',`${f.code} · ${L.side[f.side]} · ${L.n}: ${f.n} · ${L.conf} ${f.conf_best.toFixed(2)}`));
   if(C.asymmetry)x.append(el('p',L.asym+': '+Object.entries(C.asymmetry).map(([k,v])=>`${k} ${typeof v==='number'?v.toFixed(2):''}`).join('; '),'n'))});
  fold(L.surg,x=>{const foc=C.findings.filter(f=>f.focal_evidence&&(f.side==='L'||f.side==='R'));x.append(el('div',L.focal,'k'));

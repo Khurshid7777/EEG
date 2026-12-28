@@ -4,12 +4,14 @@ from neurolens.outputs.case_model import build_case
 from neurolens.outputs.case_page import render_case
 from neurolens.outputs.dynamics import _segments_plan
 
+from test_case_model import CONFIRMED
+
 
 def ev(code, conf=0.8, group="ied", ch=("C3",), lat=None):
     loc = {"channels": list(ch)}
     if lat:
         loc["lateralization"] = lat
-    return {"code": code, "group": group, "confidence": conf, "t_start": 1.0, "t_end": 2.0, "localization": loc}
+    return {"metadata": CONFIRMED if code == "spike" else {}, "code": code, "group": group, "confidence": conf, "t_start": 1.0, "t_end": 2.0, "localization": loc}
 
 
 def case(configs, events):

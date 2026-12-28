@@ -49,6 +49,18 @@ _DEFAULT_PHYSIOLOGY = {
 
 
 LEARNED_IED_PATHOLOGIC = 0.95
+
+
+def doubtful_discharge(metadata) -> bool:
+    """A discharge candidate of the threshold detector is doubtful unless it recurs over the record (increment 19) or,
+    without that count, the learned model rates it high enough (increment 17). The case page lists doubtful ones apart (172)."""
+    if metadata.get("detector"):
+        return False
+    n_rec = metadata.get("learned_ied_recurrent_count")
+    if n_rec is not None:
+        return n_rec < metadata.get("learned_ied_recurrent_min", 2)
+    p = metadata.get("ied_probability_learned")
+    return p is None or p < LEARNED_IED_PATHOLOGIC
 ICTAL_ML_PATHOLOGIC = 0.5
 # Increment 65 (D106): delta brushes are a normal maturational pattern in preterm neonates; below this postmenstrual age
 # an 'extreme delta brush' is physiologic, from it onwards uncertain (not claimed pathologic without validation).
@@ -68,16 +80,8 @@ class PhysiologyEngine:
         # heuristic spike candidates (increments 15-16: ~1,800 false labels/h on normal
         # EEG) unless the learned model rates them >= 0.95, and learned seizure events
         # whose calibrated probability is < 0.5.
-        if event.code == "spike" and not event.metadata.get("detector"):
-            n_rec = event.metadata.get("learned_ied_recurrent_count")
-            if n_rec is not None:
-                # increment 19: recurrence over the whole record, not one candidate's score
-                if n_rec < event.metadata.get("learned_ied_recurrent_min", 2):
-                    return PhysiologyLabel.UNCERTAIN
-            else:
-                p = event.metadata.get("ied_probability_learned")
-                if p is None or p < LEARNED_IED_PATHOLOGIC:
-                    return PhysiologyLabel.UNCERTAIN
+        if event.code == "spike" and doubtful_discharge(event.metadata):
+            return PhysiologyLabel.UNCERTAIN
         if event.code == "ictal_ml" and (event.confidence < ICTAL_ML_PATHOLOGIC
                                          or event.metadata.get("review_candidate")):
             return PhysiologyLabel.UNCERTAIN  # increment 20: not validated on routine EEG

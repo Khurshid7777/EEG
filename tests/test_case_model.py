@@ -4,8 +4,12 @@ from neurolens.outputs.case_dictionary import load_dictionary
 from neurolens.outputs.case_model import build_case
 
 
+# a discharge the rules call pathologic (it recurs over the record); doubtful ones are in test_places_to_look.py
+CONFIRMED = {"learned_ied_recurrent_count": 3, "learned_ied_recurrent_min": 2}
+
+
 def event(code="spike", ch=("C3",), conf=0.8, t=10.0, group="ied", artefact=False, lat=None):
-    return {"code": code, "group": group, "confidence": conf, "t_start": t, "t_end": t + 1, "is_artifact_hypothesis": artefact,
+    return {"metadata": CONFIRMED if code == "spike" else {}, "code": code, "group": group, "confidence": conf, "t_start": t, "t_end": t + 1, "is_artifact_hypothesis": artefact,
             "localization": {"channels": list(ch), "lateralization": lat}}
 
 

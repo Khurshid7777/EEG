@@ -58,12 +58,12 @@ def sleep_text(sleep: dict) -> Bilingual:
                         "пробуждения и фрагментация сна могут быть скрыты — при подозрении на них смотрите запись",
             uz=val.uz + "; gipnogramma bosqichlar o‘tishi bo‘yicha tekislangan (kappa 0.63): qisqa uyg‘onishlar "
                         "va uyqu fragmentatsiyasi yashirilishi mumkin — shubha bo‘lsa yozuvni ko‘ring")
-    ru = (f"Автоматическое стадирование сна (AASM, эпохи {int(sleep['epoch_s'])} с): время в записи "
+    ru = (f"Исследовательская функция. Автоматическое стадирование сна (AASM, эпохи {int(sleep['epoch_s'])} с): время в записи "
           f"{_fmt(s['time_in_bed_min'], ' мин')}, сон {_fmt(s['total_sleep_min'], ' мин')}, эффективность {eff_s}, "
           f"латентность сна {_fmt(s['sleep_latency_min'], ' мин')}, латентность REM {_fmt(s['rem_latency_min'], ' мин')} (до первого REM ≥ 1.5 мин); "
           f"доли стадий: {stages_ru}. Производные — {sleep.get('derivations', 'midline')}; {val.ru}. "
           f"Стадия N1 определяется ненадёжно. Требует проверки специалистом.")
-    uz = (f"Uyquni avtomatik bosqichlash (AASM, {int(sleep['epoch_s'])} s davrlar): yozuv vaqti "
+    uz = (f"Tadqiqot funksiyasi. Uyquni avtomatik bosqichlash (AASM, {int(sleep['epoch_s'])} s davrlar): yozuv vaqti "
           f"{_fmt(s['time_in_bed_min'], ' daq')}, uyqu {_fmt(s['total_sleep_min'], ' daq')}, samaradorlik {eff_s}, "
           f"uyqu latentligi {_fmt(s['sleep_latency_min'], ' daq')}, REM latentligi {_fmt(s['rem_latency_min'], ' daq')} (≥ 1.5 daq birinchi REM gacha); "
           f"bosqichlar ulushi: {stages_ru}. Hosilalar — {sleep.get('derivations', 'midline')}; {val.uz}. "

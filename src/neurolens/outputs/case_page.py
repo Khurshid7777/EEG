@@ -58,7 +58,7 @@ def render_case(case: Mapping) -> str:
 
 def write_case(out_dir: str | Path, result_json: Mapping, view: Mapping | None, thresholds) -> Path:
     case = build_case(result_json, load_dictionary(), thresholds)
-    for f in case["findings"] + case["minor"]:
+    for f in case["findings"] + case["minor"] + case["places"]:
         f["curve"], f["heart"] = _curve(view, f), _heart(result_json, view, f)
     case["map"] = build_map(case, result_json, view, load_zones())
     case["cortex"] = build_cortex(case["map"], load_centers(), load_bedside())

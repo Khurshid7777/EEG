@@ -7,6 +7,8 @@ from neurolens.outputs.case_page import _curve, render_case
 from neurolens.outputs.export_events import write_events_edf
 
 
+from test_case_model import CONFIRMED
+
 def ev(code, conf, side="L", region="temporal"):
     return {"code": code, "conf": conf, "where": [{"ch": "T3", "region": region, "side": side}]}
 
@@ -31,7 +33,7 @@ def _case(configs, events):
 
 
 def _event(code="spike", conf=0.8, t0=10.0, t1=11.0):
-    return {"code": code, "group": "ied", "confidence": conf, "t_start": t0, "t_end": t1, "localization": {"channels": ["C3"]}}
+    return {"metadata": CONFIRMED if code == "spike" else {}, "code": code, "group": "ied", "confidence": conf, "t_start": t0, "t_end": t1, "localization": {"channels": ["C3"]}}
 
 
 def test_empty_note_only_when_true(configs):
