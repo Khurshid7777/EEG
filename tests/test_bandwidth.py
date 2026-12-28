@@ -176,3 +176,16 @@ def test_the_claimed_specificity_in_healthy_people_includes_the_worst_center_mea
         assert "0.80–1.00" in said
     fallback = _impression_with_validation(Bilingual(ru="Заключение.", uz="Xulosa.", en="Conclusion."), configs.impression)
     assert "0.95–1.00" in fallback.ru       # the other model on the same 20 recordings: 19 not called abnormal
+
+
+def test_no_artifact_removal_step_runs_or_is_claimed_by_default():
+    """Increment 171: the ICA step excluded no component, so it returned the signal unchanged and only said it had worked."""
+    from neurolens.contracts.signal import PatientInfo, UnifiedSignal
+    from neurolens.layer1_ingest.file_check import STANDARD_1020
+    from neurolens.pipeline import Pipeline
+
+    x = np.concatenate([eeg_like(60, seed=k) for k in range(3)])[:19]
+    sig = UnifiedSignal(signal=x * (20.0 / x.std()), sampling_rate_hz=FS, channel_names=list(STANDARD_1020), patient=PatientInfo(age_years=40))
+    pipe = Pipeline(provider_pref="deterministic")
+    assert pipe.run_ica is False
+    assert not [f for f in pipe.analyze_signal(sig).result_json["recording"]["quality"]["flags"] if f.startswith("ica")]

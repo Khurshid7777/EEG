@@ -146,6 +146,8 @@ class ICAStep(ArtifactStep):
     If ``mne`` is not installed, this is a no-op that records a TODO flag,
     keeping the skeleton runnable on the lean core. Full component
     auto-classification (ICLabel) is a v2 extension.
+
+    Not run by default (increment 171, D221): no component is picked for exclusion, so the signal comes back unchanged.
     """
 
     name = "ica"

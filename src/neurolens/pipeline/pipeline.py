@@ -335,7 +335,7 @@ class Pipeline:
         self,
         config: ConfigBundle | None = None,
         provider_pref: str = "auto",
-        run_ica: bool = True,
+        run_ica: bool = False,          # increment 171: ICAStep excludes no component, the signal comes back unchanged
         calibration_file: str | Path | None = None,
         learned: Optional[bool] = None,
     ):
