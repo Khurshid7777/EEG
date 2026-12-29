@@ -120,7 +120,7 @@ def test_a_strong_cut_leaves_no_conclusion_in_any_output():
 
 
 def test_a_wide_band_recording_keeps_its_conclusion():
-    x = np.concatenate([eeg_like(60, seed=k) for k in range(3)])[:19]
+    x = np.concatenate([eeg_like(180, seed=k) for k in range(3)])[:19]
     result = analysed(x).result_json
     assert not result["report"]["impression"]["ru"].startswith("Заключение не выведено")
     assert not (result["record_score"] or {}).get("withheld")

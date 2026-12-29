@@ -5,6 +5,7 @@ from collections.abc import Mapping
 
 from ..contracts.events import event_channels
 from ..layer1_ingest.bandwidth import STRONG
+from ..layer1_ingest.file_check import MIN_DURATION_MIN
 from ..layer4_detect.base import LABELS, LABELS_EN
 from ..layer5_reasoning.clinico_eeg import PERIODIC_CODES
 from ..layer5_reasoning.physiology import doubtful_discharge
@@ -23,6 +24,14 @@ def _t(ru: str, uz: str, en: str) -> dict:
 SEDATION_NOTE = _t("Указаны седативные препараты. Они меняют ЭЭГ: замедление и вывод «отклонения» или «пограничная оценка» могут быть действием препарата, а не болезни. В проверке под пропофолом «норму» получили только 3 здоровых из 20 (без препарата 11).",
                    "Sedativ dorilar ko‘rsatilgan. Ular EEG ni o‘zgartiradi: sekinlashish hamda «og‘ish» yoki «chegaraviy» xulosasi kasallik emas, dori ta’siri bo‘lishi mumkin. Propofol bilan tekshiruvda 20 sog‘lom kishidan faqat 3 tasi «norma» oldi (dorisiz 11 tasi).",
                    "Sedative drugs are stated. They change the EEG: slowing and an “abnormal” or “borderline” conclusion may be the effect of the drug, not of disease. Under propofol only 3 of 20 healthy people were called normal (11 without the drug).")
+
+def short_note(duration_s: float) -> dict:
+    n = f"{MIN_DURATION_MIN:g}"
+    t = _clock(duration_s)
+    return _t(f"Заключение не выведено: запись длится {t}, а нужно не меньше {n} мин. По такой короткой записи нельзя сказать ни «норма», ни «отклонения». Отдельные отметки считайте предварительными.",
+              f"Xulosa chiqarilmadi: yozuv {t} davom etadi, kamida {n} daqiqa kerak. Bunday qisqa yozuv bo‘yicha «norma» ham, «og‘ish» ham deb bo‘lmaydi. Alohida belgilarga dastlabki deb qarang.",
+              f"No conclusion is given: the recording lasts {t}, at least {n} min are needed. Such a short recording cannot be called normal or abnormal. Treat separate marks as preliminary.")
+
 
 PAUSE_LIST = 5
 
@@ -224,6 +233,8 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
         case["blocked_reason"] = TEXT["amplitude"]
     elif set(_cut_of(flags)) & set(STRONG):
         case["blocked_reason"] = TEXT["band_withheld"]
+    elif rec.get("duration_s") and rec["duration_s"] < MIN_DURATION_MIN * 60:
+        case["blocked_reason"] = short_note(rec["duration_s"])
     else:
         case["verdict"], case["verdict_basis"] = _split_verdict((result_json.get("report") or {}).get("impression"))
 

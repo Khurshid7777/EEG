@@ -22,6 +22,7 @@ from ..contracts.report import LLMReport, OperatingMode
 from ..contracts.signal import ClinicalContext, PatientInfo, UnifiedSignal
 from ..critical.safety import scan_critical_findings, scan_review_findings
 from ..layer1_ingest.bandwidth import STRONG
+from ..layer1_ingest.file_check import MIN_DURATION_MIN
 from ..layer1_ingest.registry import ingest
 from ..layer2_preprocess.artifacts import ArtifactReport, ICAStep, flag_artifacts
 from ..layer2_preprocess.bad_channels import detect_bad_channels
@@ -267,6 +268,7 @@ def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None 
     return Bilingual(ru=imp.ru + ru, uz=imp.uz + uz, en=imp.en and imp.en + en)
 
 
+MIN_SIGNAL_S = 4.0    # one analysis window
 MIN_EEG_CHANNELS = 4  # below this, seizure/background detectors are not considered run
 
 
@@ -298,17 +300,34 @@ def _withhold_conclusion(report, record_score: dict | None, strong: list[str]) -
            "Yozuvni filtrlarsiz qayta eksport qiling; alohida topilmalarga dastlabki deb qarang.",
         en=f"No conclusion is given: the device or the export has cut a part of the frequencies ({en}), and on such a recording it is "
            "unreliable. Export the recording again without filters; treat the separate findings as preliminary.")
-    report.escalation_reason = report.impression
-    report.overall_confidence = Confidence(value=0.0, label_ru="низкая", label_uz="past")
-    report.sections = [s for s in report.sections if s.key != "causal"]
-    report.reasoning_trace = [t for t in report.reasoning_trace if not t.startswith("Правило ")]
+    _drop_conclusion(report, record_score, "band_cut")
     note = (" Запись урезана прибором или выгрузкой: эта отметка может быть ложной. Тревогу не отменяйте, проверьте по кривым.",
             " Yozuv asbob yoki eksport tufayli kesilgan: bu belgi yolg‘on bo‘lishi mumkin. Signalni bekor qilmang, egri chiziqlarda tekshiring.",
             " The recording is cut by the device or the export: this mark may be false. Do not dismiss the alarm; check it on the traces.")
     report.critical_findings = [cf.model_copy(update={"text": Bilingual(ru=cf.text.ru + note[0], uz=cf.text.uz + note[1], en=cf.text.en and cf.text.en + note[2])})
                                 for cf in report.critical_findings]
+
+
+def _drop_conclusion(report, record_score: dict | None, why: str) -> None:
+    from ..contracts.report import Confidence
+
+    said, report.escalation_reason = report.escalation_reason, report.impression
+    if said is not None:                    # what was said about the drugs, the pauses or a newborn stays
+        _add_reason(report, {"ru": said.ru, "uz": said.uz, "en": said.en or ""})
+    report.overall_confidence = Confidence(value=0.0, label_ru="низкая", label_uz="past")
+    report.sections = [s for s in report.sections if s.key != "causal"]
+    report.reasoning_trace = [t for t in report.reasoning_trace if not t.startswith("Правило ")]
     if record_score:
-        record_score["withheld"] = "band_cut"
+        record_score["withheld"] = why
+
+
+def _withhold_short(report, record_score: dict | None, duration_s: float) -> None:
+    """Increment 176: a few seconds of signal must not read as a normal EEG. The limit is that of the recording regulation."""
+    from ..contracts.report import Bilingual
+    from ..outputs.case_model import short_note
+
+    report.impression = Bilingual(**short_note(duration_s))
+    _drop_conclusion(report, record_score, "too_short")
 
 
 def _band_cut(signal: UnifiedSignal) -> list[str]:
@@ -494,6 +513,9 @@ class Pipeline:
         montage_name: str = "double_banana",
     ) -> PipelineOutput:
         cfg = self.cfg
+        seconds = np.asarray(signal.signal).shape[1] / signal.sampling_rate_hz
+        if seconds < MIN_SIGNAL_S:
+            raise ValueError(f"запись слишком короткая для анализа: {seconds:.1f} с")
 
         # --- Layer 2: preprocess / quality / artifacts ---
         filtered = band_passed = apply_filters(signal, cfg.filters)
@@ -731,6 +753,8 @@ class Pipeline:
             _add_reason(report, pause_note(pauses))
         if not limited and (strong := [c for c in cut if c in STRONG]):
             _withhold_conclusion(report, record_score, strong)
+        elif not limited and features.duration_s < MIN_DURATION_MIN * 60:
+            _withhold_short(report, record_score, features.duration_s)
 
         result_json = build_result_json(
             analysis, features, detection, graph, report, gate, montage_name
