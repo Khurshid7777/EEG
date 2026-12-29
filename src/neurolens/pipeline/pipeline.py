@@ -321,6 +321,20 @@ def _drop_conclusion(report, record_score: dict | None, why: str) -> None:
         record_score["withheld"] = why
 
 
+def _withhold_unusable(report, record_score: dict | None, why: str) -> None:
+    """Increment 177: the page gave no conclusion on such a recording, the protocol and the PDF did. The alarms stay."""
+    from ..contracts.report import Bilingual
+
+    ru, uz, en = {
+        "few_channels": (f"слишком мало электродов ЭЭГ (нужно не менее {MIN_EEG_CHANNELS})", f"EEG elektrodlari juda kam (kamida {MIN_EEG_CHANNELS} kerak)",
+                         f"there are too few EEG electrodes (at least {MIN_EEG_CHANNELS} are needed)"),
+        "implausible_amplitude": ("амплитуда в файле неправдоподобна", "fayldagi amplituda ishonchsiz", "the amplitude in the file is implausible")}[why]
+    report.impression = Bilingual(ru=f"Заключение не выведено: {ru}. Отдельные отметки считайте предварительными.",
+                                  uz=f"Xulosa chiqarilmadi: {uz}. Alohida belgilarga dastlabki deb qarang.",
+                                  en=f"No conclusion is given: {en}. Treat separate marks as preliminary.")
+    _drop_conclusion(report, record_score, why)
+
+
 def _withhold_short(report, record_score: dict | None, duration_s: float) -> None:
     """Increment 176: a few seconds of signal must not read as a normal EEG. The limit is that of the recording regulation."""
     from ..contracts.report import Bilingual
@@ -751,9 +765,11 @@ class Pipeline:
         pauses = recording_pauses(signal.markers)
         if pauses:                                                     # increment 175: times in the PDF and the protocol
             _add_reason(report, pause_note(pauses))
-        if not limited and (strong := [c for c in cut if c in STRONG]):
+        if limited or amp_flag:
+            _withhold_unusable(report, record_score, "few_channels" if limited else "implausible_amplitude")
+        elif strong := [c for c in cut if c in STRONG]:
             _withhold_conclusion(report, record_score, strong)
-        elif not limited and features.duration_s < MIN_DURATION_MIN * 60:
+        elif features.duration_s < MIN_DURATION_MIN * 60:
             _withhold_short(report, record_score, features.duration_s)
 
         result_json = build_result_json(

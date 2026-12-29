@@ -51,3 +51,16 @@ def test_collect_end_to_end(tmp_path):
             w.writerow({k: r.get(k, "") for k in w.fieldnames})
     pc.main(["x", str(res), str(csvp), str(tmp_path / "o.md"), "--json", str(tmp_path / "o.json")])
     assert (tmp_path / "o.md").exists() and json.loads((tmp_path / "o.json").read_text())["n_reference"] == 3
+
+
+def test_an_answer_the_program_withheld_is_not_counted_as_its_answer():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from pilot_collect import collect, render
+
+    res = lambda **score: {"record_score": {"abnormal": True, **score}, "events": [], "recording": {"duration_s": 1200}}  # noqa: E731
+    out = collect({"P1": res(), "P2": res(withheld="band_cut")}, [{"id": "P1", "conclusion": "abnormal"}, {"id": "P2", "conclusion": "abnormal"}])
+    assert out["overall"]["n_abnormal"] == 1 and out["not_assessed_by_system"] == ["P2"]
+    assert "Заключение не выведено: ['P2']" in render(out)

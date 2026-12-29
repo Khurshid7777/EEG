@@ -52,7 +52,8 @@ def summarise(res):
     rs = res.get("record_score")
     hours = (res.get("recording", {}).get("duration_s") or 0) / 3600
     cf = {c.get("code") for c in res.get("critical_findings", [])}
-    return {"abnormal": (rs or {}).get("abnormal"), "has_epileptiform": any(c in EPILEPTIFORM for c in codes), "has_critical": bool(cf),
+    return {"abnormal": None if (rs or {}).get("withheld") else (rs or {}).get("abnormal"),      # a withheld answer is no answer (increment 177)
+            "has_epileptiform": any(c in EPILEPTIFORM for c in codes), "has_critical": bool(cf),
             "critical_seizure": bool(cf & SEIZURE), "yellow_seizure": any(c.get("code") == YELLOW for c in res.get("review_findings", [])),
             "sedatives": "да" if ((res.get("recording") or {}).get("context") or {}).get("sedatives") else "не указаны",
             "candidate_events": sum(c in SEIZURE or c in EPILEPTIFORM for c in codes), "hours": hours}
@@ -121,7 +122,7 @@ def render(o):
           f"- Критическая пометка приступа при заключении без приступов: {o['safety']['critical_seizure_but_no_seizure_in_conclusion']}",
           f"- Приступ в заключении без критической пометки: {o['safety']['seizure_in_conclusion_no_critical_seizure']}",
           f"  - из них с жёлтой пометкой «посмотреть»: {o['safety']['seizure_in_conclusion_only_yellow']}; без какой-либо пометки: {o['safety']['seizure_in_conclusion_no_mark_at_all']}",
-          f"- Нет результата по записям: {o['failed_or_missing']}", f"- Врач не смог оценить (исключены из первичной точки): {o['unreadable_by_doctor']}", "", "Порог успеха и состав когорт — по протоколу, подлежат утверждению клиницистами; отчёт описательный, не клиническое решение."]
+          f"- Заключение не выведено: {o['not_assessed_by_system']}", f"- Нет результата по записям: {o['failed_or_missing']}", f"- Врач не смог оценить (исключены из первичной точки): {o['unreadable_by_doctor']}", "", "Порог успеха и состав когорт — по протоколу, подлежат утверждению клиницистами; отчёт описательный, не клиническое решение."]
     return "\n".join(L) + "\n"
 
 
