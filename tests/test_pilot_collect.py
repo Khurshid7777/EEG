@@ -36,7 +36,7 @@ def test_collect_end_to_end(tmp_path):
     o = pc.collect(pc.load_results(res), ref)
     assert o["overall"]["tn"] == 36 and o["overall"]["tp"] == 27 and o["overall"]["specificity"] == 0.9
     assert o["failed_or_missing"] == ["missing"] and o["results_without_reference"] == ["extra"] and o["not_assessed_by_system"] == ["n_unassessed"]
-    assert o["by_age_group"]["<6"]["tp"] == 27 and o["by_device"]["A"]["tn"] == 36
+    assert o["by_age_group"]["<6"]["tp"] == 27 and o["by_device"]["№1"]["tn"] == 36
     assert o["review_lists"]["system_found_discharges_conclusion_normal"] == ["n0"]
     assert o["review_lists"]["doctor_found_discharges_system_normal"] == ["a27", "a28", "a29"]
     assert o["safety"]["critical_seizure_but_no_seizure_in_conclusion"] == ["a0"]

@@ -84,7 +84,10 @@ def collect(results, ref_rows):
 
     out["overall"] = block(ev)
     out["by_age_group"] = {g: block([r for r in ev if age_group(r.get("age_years")) == g]) for g in sorted({age_group(r.get("age_years")) for r in ev})}
-    out["by_device"] = {g: block([r for r in ev if (r.get("device") or "unknown") == g]) for g in sorted({(r.get("device") or "unknown") for r in ev})}
+    # the field is free text and the report leaves the clinic: the devices are numbered, not named
+    names = sorted({r["device"] for r in ev if r.get("device")})
+    number = lambda r: f"№{names.index(r['device']) + 1}" if r.get("device") else "не указан"  # noqa: E731
+    out["by_device"] = {g: block([r for r in ev if number(r) == g]) for g in sorted({number(r) for r in ev})}
     out["by_sedatives"] = {g: block([r for r in ev if r["sedatives"] == g]) for g in sorted({r["sedatives"] for r in ev})}
     o = out["overall"]
     out["primary_criterion"] = {"specificity_met": bool(o["spec_ci"] and o["specificity"] >= CRIT_SPEC and o["spec_ci"][0] >= CRIT_SPEC_LO),
@@ -122,6 +125,7 @@ def render(o):
           f"- Критическая пометка приступа при заключении без приступов: {o['safety']['critical_seizure_but_no_seizure_in_conclusion']}",
           f"- Приступ в заключении без критической пометки: {o['safety']['seizure_in_conclusion_no_critical_seizure']}",
           f"  - из них с жёлтой пометкой «посмотреть»: {o['safety']['seizure_in_conclusion_only_yellow']}; без какой-либо пометки: {o['safety']['seizure_in_conclusion_no_mark_at_all']}",
+          f"- Обработаны, но заключение врача не внесено ({len(o['results_without_reference'])}): {o['results_without_reference']}",
           f"- Заключение не выведено: {o['not_assessed_by_system']}", f"- Нет результата по записям: {o['failed_or_missing']}", f"- Врач не смог оценить (исключены из первичной точки): {o['unreadable_by_doctor']}", "", "Порог успеха и состав когорт — по протоколу, подлежат утверждению клиницистами; отчёт описательный, не клиническое решение."]
     return "\n".join(L) + "\n"
 

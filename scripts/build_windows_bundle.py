@@ -41,7 +41,7 @@ def main(out: Path) -> None:
     (out / "VERSION.txt").write_text(os.environ.get("GITHUB_SHA", "unknown") + "\n", encoding="utf-8")     # written into the pre-registration before the hand-over
     for d in ("records", "work"):
         (out / d).mkdir()
-    (out / "records" / "ages.csv").write_text("file;age_years;sedatives\n", encoding="utf-8-sig")
+    (out / "records" / "ages.csv").write_text("file;age_years;sedatives;repeat\n", encoding="utf-8-sig")
     (out / "1_run.bat").write_bytes(BAT.format(args="run records work --jobs 2").encode())
     (out / "2_report.bat").write_bytes(BAT.format(args="report work work\\conclusions.csv").encode())
 

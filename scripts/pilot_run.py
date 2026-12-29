@@ -13,11 +13,14 @@ from __future__ import annotations
 
 import argparse
 import csv
+import glob
 import hashlib
 import io
 import json
 import os
 import re
+import secrets
+import shutil
 import subprocess
 import sys
 import time
@@ -57,7 +60,10 @@ def assign(work: Path, files: list[str]) -> dict[str, str]:
 
 
 def write_form(work: Path, ids: dict[str, str], ages: dict[str, str] | None = None) -> None:
-    data = {"study": hashlib.sha256(str(work.resolve()).encode()).hexdigest()[:12],
+    sid = work / "study_id.txt"            # random: a new study in the same folder must not find the answers of the old one
+    if not sid.exists():
+        sid.write_text(secrets.token_hex(8), encoding="utf-8")
+    data = {"study": sid.read_text(encoding="utf-8").strip(),
             "records": [{"id": i, "file": f, "age_years": (ages or {}).get(f, "")} for f, i in sorted(ids.items(), key=lambda kv: kv[1])]}
     js = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     (work / "doctor_form.html").write_text((HERE / "pilot_form.html").read_text(encoding="utf-8").replace("/*DATA*/null", js), encoding="utf-8")
@@ -93,14 +99,24 @@ def load_sedatives(inp: Path) -> dict[str, list[str]]:
     out = {}
     for r in _info(inp):
         said = [x.strip() for x in re.split(r"[;,+]", r.get("sedatives", "")) if x.strip()]
-        said = [x for x in said if x.lower() not in ("нет", "no", "0", "-", "—")]
+        said = [x for x in said if x not in ("0", "-", "—") and not re.match(r"(нет|не|без|no|not|none)\b", x.lower())]     # "не было", "без седации"
         if said:
             out[r["file"]] = ["препарат не назван" if x.lower() in ("да", "yes", "1") else x for x in said]
     return out
 
 
+def load_repeats(inp: Path) -> set[str]:
+    """Optional column ``repeat``: another recording of a person who is already in the list."""
+    return {r["file"] for r in _info(inp) if r.get("repeat") and not re.match(r"(нет|не|no|0|-|—)\b|^[0—-]$", r["repeat"].lower())}
+
+
 def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Of the record with its data files: the text header of two BrainVision recordings can be the same."""
+    h = hashlib.sha256(path.read_bytes())
+    for p in sorted(path.parent.glob(glob.escape(path.stem) + ".*")):
+        if p != path and p.suffix.lower() in (".eeg", ".dat", ".fdt"):
+            h.update(p.read_bytes())
+    return h.hexdigest()
 
 
 def cut_short(path: Path) -> bool:
@@ -122,7 +138,7 @@ def file_problems(path: Path, age: str | None) -> list[str]:
         if age is not None:
             float(age)
     except ValueError:
-        return [f"возраст «{age}» не число: исправьте ages.csv и запустите ещё раз"]
+        return ["возраст записан не числом: исправьте ages.csv и запустите ещё раз"]          # the cell is not quoted: this text goes into the report
     from neurolens.layer1_ingest.file_check import check_recording
 
     try:
@@ -139,11 +155,19 @@ def file_problems(path: Path, age: str | None) -> list[str]:
     return bad
 
 
-def intake(inp: Path, files: list[str], ids: dict[str, str], ages: dict[str, str], done: set[str]) -> dict[str, str]:
+def intake(inp: Path, files: list[str], ids: dict[str, str], ages: dict[str, str], done: set[str], digests: dict[str, str], min_age: float | None) -> dict[str, str]:
     """File -> reason, for every record that is not analysed. A copy of an earlier record is not a second patient."""
-    first, why = {}, {}
+    first, why = {}, {f: "повторная запись того же человека" for f in load_repeats(inp) if f in files}
+    for f in files:
+        if min_age is not None and f not in why:
+            if f not in ages:
+                why[f] = "возраст не указан: впишите его в ages.csv и запустите ещё раз"
+            elif re.fullmatch(r"\d+(\.\d+)?", ages[f]) and float(ages[f]) < min_age:
+                why[f] = f"возраст меньше {min_age:g} лет: по условиям не включается"
     for f in sorted(files, key=ids.get):
-        h = digest(inp / f)
+        h = digests[f]
+        if f in why:
+            continue
         if h in first and f not in done:
             why[f] = f"копия записи {ids[first[h]]}"
         first.setdefault(h, f)
@@ -173,7 +197,7 @@ def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None, se
     return None
 
 
-def run(inp: Path, work: Path, timeout: float, jobs: int = 1) -> int:
+def run(inp: Path, work: Path, timeout: float, jobs: int = 1, min_age: float | None = None) -> int:
     files = find_records(inp)
     if not files:
         print("no EEG files in", inp)
@@ -183,15 +207,24 @@ def run(inp: Path, work: Path, timeout: float, jobs: int = 1) -> int:
     ages, drugs = load_ages(inp), load_sedatives(inp)
     status_f = work / "status.json"
     status = json.loads(status_f.read_text(encoding="utf-8")) if status_f.exists() else {}
+    digests = {f: digest(inp / f) for f in files}
+    used = {f: {"digest": digests[f], "age": ages.get(f), "sedatives": drugs.get(f, [])} for f in files}
+
     def one(f):
         t = time.monotonic()
         err = analyze_one(inp / f, work / "results" / ids[f], timeout, ages.get(f), **({"sedatives": drugs[f]} if f in drugs else {}))
-        return {"ok": err is None, "seconds": round(time.monotonic() - t, 1), "error": err}
+        return {"ok": err is None, "seconds": round(time.monotonic() - t, 1), "error": err, "used": used[f]}
 
-    done = {f for f in files if (work / "results" / ids[f] / "result.json").exists() and status.get(ids[f], {}).get("ok")}
+    done = {f for f in files if (work / "results" / ids[f] / "result.json").exists() and status.get(ids[f], {}).get("ok")
+            and status[ids[f]].get("used") == used[f]}          # a corrected age or a file exported again is analysed again
     if done:
         print(f"{len(done)} of {len(files)} already done")
-    refused = intake(inp, files, ids, ages, done)
+    refused = intake(inp, files, ids, ages, done, digests, min_age)
+    done -= set(refused)
+    for f in files:                                             # an answer to the earlier version of a record must not stay
+        if f not in done:
+            shutil.rmtree(work / "results" / ids[f], ignore_errors=True)
+    status = {p: s for p, s in status.items() if s["ok"] or p in {ids[f] for f in files}}      # refused earlier and taken away
     status.update({ids[f]: {"ok": False, "seconds": 0.0, "error": w, "refused": True} for f, w in refused.items()})
     status_f.write_text(json.dumps(status, indent=1), encoding="utf-8")
     notes = [(ids[f], f, w) for f, w in refused.items()] + [("", f, "есть в ages.csv, но такого файла нет") for f in ages if f not in files]
@@ -203,7 +236,10 @@ def run(inp: Path, work: Path, timeout: float, jobs: int = 1) -> int:
         w.writerows(sorted(notes))
     for i, f, w in sorted(notes):
         print(f"  ! {i or '-'} {f}: {w}")
-    write_form(work, {f: i for f, i in ids.items() if f not in refused}, ages)
+    here = set(files)
+    form = {f: i for f, i in ids.items() if f not in refused and (f in here or status.get(i, {}).get("ok"))}
+    known = {f: s["used"]["age"] for f, i in ids.items() if (s := status.get(i)) and s.get("used") and s["used"]["age"]}
+    write_form(work, form, {**known, **ages})
     todo = [f for f in files if f not in done and f not in refused]
     with ThreadPoolExecutor(jobs) as ex:
         running = {ex.submit(one, f): ids[f] for f in todo}
@@ -221,8 +257,14 @@ def run(inp: Path, work: Path, timeout: float, jobs: int = 1) -> int:
 def report(work: Path, ref_csv: Path) -> int:
     status = json.loads((work / "status.json").read_text(encoding="utf-8"))
     rows = read_table(ref_csv, "id")
+    seen = [r["id"] for r in rows]
+    if twice := sorted({i for i in seen if seen.count(i) > 1}):
+        raise SystemExit(f"{ref_csv.name}: номер встречается больше одного раза: {', '.join(twice)}. Оставьте по одной строке на запись.")
+    if alien := [i for i in seen if i not in status]:
+        raise SystemExit(f"{ref_csv.name}: таких номеров нет в этой проверке: {', '.join(alien)}")
     for r in rows:                     # processing time comes from the run, not from the doctor
         r["processing_s"] = status.get(r["id"], {}).get("seconds", "")
+        r["age_years"] = r.get("age_years") or (status[r["id"]].get("used") or {}).get("age") or ""
     joined = work / "reference_joined.csv"
     with open(joined, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["id", "conclusion"])
@@ -253,11 +295,12 @@ def main(argv=None) -> int:
     r.add_argument("work", type=Path)
     r.add_argument("--timeout", type=float, default=3600)
     r.add_argument("--jobs", type=int, default=1, help="records analysed at the same time (one processor core each)")
+    r.add_argument("--min-age", type=float, default=18, help="younger people and records without an age are not accepted; 0 switches the rule off")
     p = sub.add_parser("report")
     p.add_argument("work", type=Path)
     p.add_argument("conclusions", type=Path)
     a = ap.parse_args(argv)
-    return run(a.input, a.work, a.timeout, a.jobs) if a.cmd == "run" else report(a.work, a.conclusions)
+    return run(a.input, a.work, a.timeout, a.jobs, a.min_age or None) if a.cmd == "run" else report(a.work, a.conclusions)
 
 
 if __name__ == "__main__":

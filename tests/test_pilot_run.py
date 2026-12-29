@@ -134,7 +134,7 @@ def test_every_bad_input_is_named_and_none_stops_the_run(tmp_path, monkeypatch):
     assert done == ["good.edf"]
     ids, status = pr.load_map(work), json.loads((work / "status.json").read_text(encoding="utf-8"))
     why = {f: status[i]["error"] or "" for f, i in ids.items()}
-    for f, word in {"short.edf": "10 минут", "eight.edf": "электрод", "flat.edf": "амплитуда", "z_age.edf": "45 лет", "cut.edf": "обрезан",
+    for f, word in {"short.edf": "10 минут", "eight.edf": "электрод", "flat.edf": "амплитуда", "z_age.edf": "не числом", "cut.edf": "обрезан",
                     "garbage.edf": "не читается", "empty.edf": "не читается"}.items():
         assert word in why[f], (f, why[f])
     assert ids["good.edf"] in why["good_copy.edf"]
@@ -172,12 +172,12 @@ def test_conclusions_saved_again_by_excel_give_a_report(tmp_path):
         (work / "results" / pid).mkdir(parents=True)
         (work / "results" / pid / "result.json").write_text(json.dumps(
             {"record_score": {"abnormal": abnormal}, "events": [], "recording": {"duration_s": 1200, "context": {"sedatives": drugs}}}), encoding="utf-8")
-    (work / "status.json").write_text("{}")
+    (work / "status.json").write_text(json.dumps({p: {"ok": True, "seconds": 1.0} for p in ("P0001", "P0002")}))
     ref = tmp_path / "c.csv"
     ref.write_bytes("id;conclusion;age_years;device;epileptiform;seizure\r\nP0001;normal;40;Прибор;0;0\r\nP0002;normal;50;Прибор;0;0\r\n".encode("cp1251"))
     pr.report(work, ref)
     rep = (work / "report.md").read_text(encoding="utf-8")
-    assert "2 нормальных" in rep and "| прибор: Прибор | 2 |" in rep
+    assert "2 нормальных" in rep and "| прибор: №1 | 2 |" in rep and "Прибор" not in rep
     assert "| седативные: да | 1 | 0.0" in rep and "| седативные: не указаны | 1 | 1.0" in rep
 
 

@@ -45,6 +45,14 @@ def deidentify_result(result: dict[str, Any]) -> tuple[dict[str, Any], str]:
     for holder in (rec.get("context"), (out.get("report") or {}).get("context")):
         if isinstance(holder, dict):
             holder.update(scrub_context(holder) or {})
+    from ..layer3_features.procedures import classify          # texts typed into the recording may hold a name: only their meaning stays
+
+    for m in rec.get("markers") or []:
+        text = str(m.get("text") or "")
+        kind = classify(text)
+        m["text"] = text if text.startswith("boundary (") else kind[0] if kind else "[текст метки скрыт]"
+    if isinstance(out.get("procedures"), dict) and out["procedures"].get("unrecognized_examples"):
+        out["procedures"]["unrecognized_examples"] = []
     for row in (out.get("clinico_eeg") or {}).get("rows") or []:     # copies of the symptom text
         if row.get("symptom"):
             row["symptom"] = scrub_text(row["symptom"])
