@@ -26,7 +26,7 @@ from ..contracts.signal import (
 from .base import Ingestor
 from .bipolar import is_bipolar_recording, parse_bipolar_label, reconstruct_average_reference
 from .edf_lock import one_edf_at_a_time
-from .electrodes import cz_is_reference, detect_electrode_system, is_eeg_channel, normalize_channel_name
+from .electrodes import cz_is_reference, detect_electrode_system, clean_label, header_text, is_eeg_channel, normalize_channel_name
 
 # EDF physical-dimension strings -> multiplier to microvolts.
 _UNIT_TO_UV = {
@@ -35,12 +35,23 @@ _UNIT_TO_UV = {
     "μv": 1.0,
     "mv": 1e3,
     "v": 1e6,
+    "nv": 1e-3,
+    "uvolt": 1.0, "microv": 1.0, "mkv": 1.0,
+    "мкв": 1.0, "мв": 1e3, "в": 1e6, "нв": 1e-3,
 }
 
 
 def _to_microvolts(data: np.ndarray, dimension: str) -> np.ndarray:
-    mult = _UNIT_TO_UV.get(dimension.strip().lower(), 1.0)
-    return data * mult
+    return data * _UNIT_TO_UV.get(unit_key(dimension), 1.0)
+
+
+def unit_key(dimension: str) -> str:
+    return header_text(dimension).strip().lower()
+
+
+def unit_known(dimension: str) -> bool:
+    """An unknown unit is taken for microvolts; the file check says so (increment 174)."""
+    return unit_key(dimension) in _UNIT_TO_UV
 
 
 class EdfIngestor(Ingestor):
@@ -65,7 +76,7 @@ class EdfIngestor(Ingestor):
         reader = open_edf(path)
         try:
             n = reader.signals_in_file
-            labels = reader.getSignalLabels()
+            labels = [clean_label(lb) for lb in reader.getSignalLabels()]
             sample_rates = [reader.getSampleFrequency(i) for i in range(n)]
             dims = [reader.getPhysicalDimension(i) for i in range(n)]
             strip_cz = cz_is_reference(labels)
@@ -138,8 +149,9 @@ def _markers(reader) -> list[Marker]:
         on, dur, txt = reader.readAnnotations()
     except Exception:  # noqa: BLE001 - annotations are optional
         return []
-    return [Marker(onset_s=float(o), duration_s=max(0.0, float(d)) if d == d else 0.0, text=str(t).strip())
-            for o, d, t in zip(on, dur, txt) if str(t).strip()]
+    pauses = [Marker(onset_s=t, text=f"boundary (recording paused {gap:g} s)") for t, gap in getattr(reader, "pauses", list)()]
+    return pauses + [Marker(onset_s=float(o), duration_s=max(0.0, float(d)) if d == d else 0.0, text=str(t).strip())
+                     for o, d, t in zip(on, dur, txt) if str(t).strip()]
 
 
 def open_edf(path: str | Path):
@@ -152,10 +164,10 @@ def open_edf(path: str | Path):
 
 
 class PlainEdfReader:
-    """Minimal EDF reader (header + 16-bit data records), used only when pyedflib
+    """Minimal EDF/BDF reader (header + 16- or 24-bit data records), used only when pyedflib
     rejects a file whose samples are standard EDF but whose header is not strictly
-    compliant. Same subset of the pyedflib API as used above; 'EDF Annotations'
-    signals are skipped."""
+    compliant, or whose records are not contiguous (EDF+D). Same subset of the pyedflib
+    API as used above; annotation signals are skipped."""
 
     def __init__(self, path: str | Path):
         raw = Path(path).read_bytes()
@@ -170,23 +182,33 @@ class PlainEdfReader:
         # per-signal fields, each stored for all signals in turn (byte widths:
         # label 16, transducer 80, dimension 8, pmin/pmax/dmin/dmax 8, prefilter 80, samples 8)
         labels, dims = field(0, 16), field(96, 8)
-        pmin, pmax = [float(x) for x in field(104, 8)], [float(x) for x in field(112, 8)]
-        dmin, dmax = [float(x) for x in field(120, 8)], [float(x) for x in field(128, 8)]
+        number = lambda s: float(s.replace(",", "."))  # noqa: E731 - some devices write a decimal comma
+        pmin, pmax = [number(x) for x in field(104, 8)], [number(x) for x in field(112, 8)]
+        dmin, dmax = [number(x) for x in field(120, 8)], [number(x) for x in field(128, 8)]
         nsamp = [int(x) for x in field(216, 8)]
-        duration = float(raw[244:252].decode("ascii").strip() or 1.0)
+        duration = number(raw[244:252].decode("ascii").strip() or "1")
         rec_len = sum(nsamp)
-        avail = (len(raw) - hdr_bytes) // (2 * rec_len)
+        width = 3 if raw[:1] == b"\xff" else 2                  # BDF keeps 24-bit samples
+        avail = (len(raw) - hdr_bytes) // (width * rec_len)
         n_records = avail if n_records < 0 else min(n_records, avail)
-        data = np.frombuffer(raw, dtype="<i2", count=n_records * rec_len, offset=hdr_bytes)
-        data = data.reshape(n_records, rec_len)
-        keep = [i for i in range(ns) if labels[i] != "EDF Annotations"]
+        data = np.frombuffer(raw, dtype="u1", count=n_records * rec_len * width, offset=hdr_bytes).reshape(n_records, rec_len * width)
+
+        def samples(i: int) -> np.ndarray:
+            b = data[:, starts[i] * width:starts[i + 1] * width]
+            if width == 2:
+                return np.ascontiguousarray(b).view("<i2").reshape(-1).astype(np.float64)
+            b = b.reshape(-1, 3).astype(np.int32)
+            return (b[:, 0] | b[:, 1] << 8 | (b[:, 2] ^ 0x80) - 0x80 << 16).astype(np.float64)
+
+        notes = ("EDF Annotations", "BDF Annotations")
+        keep = [i for i in range(ns) if labels[i] not in notes]
         starts = np.concatenate([[0], np.cumsum(nsamp)])
         self._labels = [labels[i] for i in keep]
         self._dims = [dims[i] for i in keep]
         self._fs = [nsamp[i] / duration for i in keep]
         self._signals = []
         for i in keep:
-            dig = data[:, starts[i]:starts[i + 1]].reshape(-1).astype(np.float64)
+            dig = samples(i)
             gain = (pmax[i] - pmin[i]) / (dmax[i] - dmin[i])
             self._signals.append((dig - dmin[i]) * gain + pmin[i])
         self.signals_in_file = len(keep)
@@ -196,9 +218,9 @@ class PlainEdfReader:
         self.record_onsets: list[float] = []
         self._annotations: list[tuple[float, float, str]] = []
         for i in range(ns):
-            if labels[i] != "EDF Annotations":
+            if labels[i] not in notes:
                 continue
-            block = data[:, starts[i]:starts[i + 1]]
+            block = data[:, starts[i] * width:starts[i + 1] * width]
             for r in range(n_records):
                 onset, anns = parse_tal_record(block[r].tobytes())
                 if onset is not None and len(self.record_onsets) < n_records:
@@ -233,11 +255,20 @@ class PlainEdfReader:
     def readAnnotations(self):
         """(onsets, durations, texts) like pyedflib (timekeeping TALs excluded)."""
         a = sorted(self._annotations)
+        if self.is_discontinuous():                    # clock time -> place in the signal, whose records follow each other
+            o, d = np.array(self.record_onsets), self.record_duration_s
+            at = lambda t: (k := max(0, int(np.searchsorted(o, t + 1e-6, side="right")) - 1)) * d + min(max(0.0, t - o[k]), d) + o[0]  # noqa: E731
+            a = [(at(t), dur, text) for t, dur, text in a]
         return (np.array([x[0] for x in a]), np.array([x[1] for x in a]), [x[2] for x in a])
 
     def is_discontinuous(self, tol_s: float = 1e-3) -> bool:
         o = self.record_onsets
         return any(abs(o[k + 1] - o[k] - self.record_duration_s) > tol_s for k in range(len(o) - 1))
+
+    def pauses(self, tol_s: float = 1e-3) -> list[tuple[float, float]]:
+        """(place in the joined signal, length of the pause), seconds."""
+        o, d = self.record_onsets, self.record_duration_s
+        return [((k + 1) * d, round(o[k + 1] - o[k] - d, 3)) for k in range(len(o) - 1) if abs(o[k + 1] - o[k] - d) > tol_s]
 
     def close(self) -> None:
         self._signals = []

@@ -30,6 +30,36 @@ _EXTENDED_ONLY = {
 }
 
 
+_RU_WORDS = {"ЭЭГ": "EEG", "ЭКГ": "ECG", "ЭОГ": "EOG", "ЭМГ": "EMG"}
+_TWINS = str.maketrans("АВСЕНКМОРТХаеорсху", "ABCEHKMOPTXaeopcxy")      # Cyrillic letters that look like Latin ones
+
+
+def header_text(raw: str) -> str:
+    """Text of an EDF header as it was written: the reader takes every byte for Latin-1, Russian devices write cp1251."""
+    if any("\u00c0" <= c <= "\u00ff" for c in raw):
+        try:
+            b = raw.encode("latin-1")
+        except UnicodeEncodeError:
+            return raw
+        for enc in ("utf-8", "cp1251"):
+            try:
+                return b.decode(enc)
+            except UnicodeDecodeError:
+                continue
+    return raw
+
+
+def clean_label(raw: str) -> str:
+    """Russian words and look-alike letters in a channel label become Latin ("ЭЭГ С3-А1" -> "EEG C3-A1"); a running number and brackets go."""
+    s = header_text(raw).strip()
+    for ru, en in _RU_WORDS.items():
+        s = re.sub(ru, en, s, flags=re.IGNORECASE)
+    if not s.isascii() and (t := s.translate(_TWINS)).isascii():
+        s = t
+    s = re.sub(r"^\[(.*)\]$", r"\1", s)
+    return re.sub(r"^\d+[\s:._)-]+(?=[A-Za-z])", "", s)
+
+
 def normalize_channel_name(raw: str, strip_cz: bool = True) -> str:
     """Map a raw channel label to a canonical electrode name.
 
@@ -39,7 +69,7 @@ def normalize_channel_name(raw: str, strip_cz: bool = True) -> str:
     reference tag (vertex-referenced recording); with False, "Fpz-Cz" stays a
     bipolar label (PSG derivation) - see :func:`cz_is_reference`.
     """
-    s = raw.strip()
+    s = clean_label(raw)
     s = re.sub(r"(?i)^eeg[\s:]*", "", s)  # drop leading "EEG "
     # signal-type prefixes of Natus/Xltek ("E FP1-Ref" = EEG, "P EKG" = polygraphic) and
     # Nihon Kohden ("POL ECG") exports
@@ -47,8 +77,8 @@ def normalize_channel_name(raw: str, strip_cz: bool = True) -> str:
     # PSG exports that tag the acquisition system ("PSG_F4", "PSG_EOG"; BIDS PSG, e.g. OpenNeuro ds005555)
     s = re.sub(r"(?i)^psg[_\s]+(?=\S)", "", s)
     # Drop a trailing reference tag: "-Ref", "-REF", "-LE", "-A1", "-AVG"...
-    tags = "ref|le|avg|average|a1|a2|m1|m2|linked.*" + ("|cz" if strip_cz else "")
-    s = re.sub(rf"(?i)[-_ ]({tags})$", "", s)
+    tags = r"ref\d*|le|avg?|average|a1|a2|m1|m2|a1\s*[+/]?\s*a2|aa|n|g\d+|linked.*" + ("|cz" if strip_cz else "")
+    s = re.sub(rf"(?i)[-_: ]\s*({tags})$", "", s)
     s = s.strip(" -_.")  # BCI2000 EDF pads labels with dots ("O1..", "Fc5.")
 
     up = s.upper()

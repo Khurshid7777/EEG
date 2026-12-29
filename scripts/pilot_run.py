@@ -25,12 +25,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-EXT = {".edf", ".bdf"}
+EXT = {".edf", ".bdf", ".trc", ".lay", ".vhdr", ".set", ".eeg"}      # what the program reads; .eeg next to .vhdr is its data, not a record
+WARNINGS: dict[Path, list[str]] = {}      # what the file check only warns about
 MIN_MINUTES = 10.0   # protocol section 2: shorter records are not included
 
 
 def find_records(root: Path) -> list[str]:
-    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and p.suffix.lower() in EXT)
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and p.suffix.lower() in EXT
+                  and not (p.suffix.lower() == ".eeg" and p.with_suffix(".vhdr").exists()))
 
 
 def load_map(work: Path) -> dict[str, str]:
@@ -128,10 +130,11 @@ def file_problems(path: Path, age: str | None) -> list[str]:
     except Exception as exc:  # noqa: BLE001 - one odd file must not stop the batch
         return [f"файл не читается ({type(exc).__name__})"]
     bad = [c.message_ru for c in rep.checks if c.status == "reject"]
+    WARNINGS[path] = [c.message_ru for c in rep.checks if c.status == "warning" and c.name in ("amplitude_units", "pauses", "export_filters")]
     minutes = rep.summary.get("duration_min")
     if minutes is not None and minutes < MIN_MINUTES:
         bad.append(f"запись {minutes:g} мин: короче 10 минут, по протоколу не включается")
-    if minutes is not None and cut_short(path):
+    if minutes is not None and path.suffix.lower() in (".edf", ".bdf") and cut_short(path):
         bad.append("файл обрезан: данных меньше, чем указано в заголовке; скопируйте или экспортируйте заново")
     return bad
 
@@ -173,7 +176,7 @@ def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None, se
 def run(inp: Path, work: Path, timeout: float, jobs: int = 1) -> int:
     files = find_records(inp)
     if not files:
-        print("no .edf/.bdf files in", inp)
+        print("no EEG files in", inp)
         return 1
     (work / "results").mkdir(parents=True, exist_ok=True)
     ids = assign(work, files)
@@ -193,6 +196,7 @@ def run(inp: Path, work: Path, timeout: float, jobs: int = 1) -> int:
     status_f.write_text(json.dumps(status, indent=1), encoding="utf-8")
     notes = [(ids[f], f, w) for f, w in refused.items()] + [("", f, "есть в ages.csv, но такого файла нет") for f in ages if f not in files]
     notes += [(ids[f], f, "возраст не указан: проанализирована без порогов по возрасту") for f in files if f not in ages and f not in refused]
+    notes += [(ids[f], f, "принята; " + w) for f in files if f not in refused for w in WARNINGS.get(inp / f, [])]
     with open(work / "intake.csv", "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.writer(fh)
         w.writerow(["id", "file", "problem"])

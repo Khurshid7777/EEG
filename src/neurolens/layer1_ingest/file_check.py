@@ -20,7 +20,9 @@ import numpy as np
 
 from ..contracts.signal import PatientInfo, UnifiedSignal
 from .bandwidth import STRONG, band_passport
+from .edf import unit_known
 from .edf_lock import one_edf_at_a_time
+from .electrodes import header_text, is_eeg_channel, normalize_channel_name
 
 STANDARD_1020 = ("Fp1", "Fp2", "F7", "F3", "Fz", "F4", "F8", "T3", "C3", "Cz", "C4", "T4",
                  "T5", "P3", "Pz", "P4", "T6", "O1", "O2")
@@ -132,9 +134,13 @@ def check_recording(path: str | Path, patient: PatientInfo | None = None) -> Fil
     add = lambda *a: rep.checks.append(Check(*a))
     try:
         sig = get_ingestor(path).read(path, patient=patient)
+        empty = sig.signal.shape[-1] == 0
     except Exception as exc:  # noqa: BLE001 - unreadable is the finding
         add("format", "reject", path.suffix or "-", "EDF/EDF+/BDF, BrainVision .vhdr, Nihon Kohden .EEG, Micromed .TRC, Persyst .lay, EEGLAB .set, WFDB .hea",
             f"файл не читается ({type(exc).__name__}): экспортируйте запись в EDF+ (см. регламент §3)")
+        return rep
+    if empty:
+        add("format", "reject", path.suffix.lower(), "запись с данными", "в файле нет данных, только заголовок: экспортируйте запись заново")
         return rep
     hdr = _edf_header(path) if path.suffix.lower() in (".edf", ".bdf") else {}
     add("format", "ok", path.suffix.lower(), "EDF/EDF+/BDF, BrainVision .vhdr, Nihon Kohden .EEG, Micromed .TRC, Persyst .lay, EEGLAB .set, WFDB .hea", "формат читается")
@@ -168,6 +174,13 @@ def check_recording(path: str | Path, patient: PatientInfo | None = None) -> Fil
          "warning": "запись короче 20 мин: редкие разряды могут не попасть в запись",
          "reject": "запись слишком короткая: экспортируйте запись целиком, не фрагмент экрана"}[st])
 
+    joins = [m.text for m in sig.markers if m.text.startswith("boundary")]
+    gaps = [float(m.group(1)) for t in joins if (m := re.search(r"paused ([\d.]+) s", t))]
+    add("pauses", "warning" if joins else "ok", str(len(joins)), "запись без перерывов",
+        "перерывов в записи нет" if not joins else
+        f"в записи есть перерывы: {len(joins)}" + (f", всего {sum(gaps) / 60:.1f} мин" if gaps else "") +
+        "; части склеены, и время на странице идёт без перерывов")
+
     eeg = [i for i, c in enumerate(sig.channel_names) if c in STANDARD_1020]
     sd = np.std(np.asarray(sig.signal, dtype=np.float64)[eeg], axis=1) if eeg else np.array([])
     med = float(np.median(sd)) if sd.size else float("nan")
@@ -177,6 +190,12 @@ def check_recording(path: str | Path, patient: PatientInfo | None = None) -> Fil
         f"медиана СКО {AMPLITUDE_SD_UV[0]:g}–{AMPLITUDE_SD_UV[1]:g} мкВ",
         "амплитуда в микровольтах правдоподобна" if st == "ok" else
         "амплитуда неправдоподобна для мкВ: проверьте единицы (uV/mV) и калибровку при экспорте")
+    unknown = sorted({header_text(d).strip() or "не указаны" for lb, d in zip(hdr.get("labels", []), hdr.get("dims", []))
+                      if is_eeg_channel(normalize_channel_name(lb)) and not unit_known(d)})
+    if st == "ok" and unknown:
+        rep.checks[-1].status = "warning"
+        rep.checks[-1].message_ru = (f"единицы амплитуды в файле непонятны ({', '.join(unknown)}), приняты за мкВ: "
+                                     "сверьте размах волн с программой прибора")
 
     # absolute floor only when the scale is plausible; relative to the other channels always
     floor = max(FLAT_SD_UV if st == "ok" else 0.0, FLAT_RELATIVE * med) if sd.size else 0.0
