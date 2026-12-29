@@ -259,6 +259,13 @@ def probability_events(t0: np.ndarray, p: np.ndarray, threshold: float,
     return out
 
 
+def away_from_joins(sig, t0: np.ndarray) -> np.ndarray:
+    """Windows that do not touch a join of a recording with pauses."""
+    from .ied import clear_of_joins
+
+    return clear_of_joins(sig, t0, t0 + WIN_S)
+
+
 def annotate_candidates(model, sig, events, threshold: float, half_window_s: float = 0.5,
                         recurrent_threshold: Optional[float] = None) -> int:
     """Attach the learned IED probability to heuristic spike candidates (in place).
@@ -272,6 +279,7 @@ def annotate_candidates(model, sig, events, threshold: float, half_window_s: flo
     if X.shape[0] == 0:
         return 0
     p = model_probability(model, X)
+    p = np.where(away_from_joins(sig, t0), p, 0.0)
     # record-level recurrence (increment 19): number of separate learned detections
     n_rec = len(probability_events(t0, p, recurrent_threshold)) if recurrent_threshold is not None else None
     high = 0

@@ -24,6 +24,36 @@ SEDATION_NOTE = _t("Указаны седативные препараты. Он
                    "Sedativ dorilar ko‘rsatilgan. Ular EEG ni o‘zgartiradi: sekinlashish hamda «og‘ish» yoki «chegaraviy» xulosasi kasallik emas, dori ta’siri bo‘lishi mumkin. Propofol bilan tekshiruvda 20 sog‘lom kishidan faqat 3 tasi «norma» oldi (dorisiz 11 tasi).",
                    "Sedative drugs are stated. They change the EEG: slowing and an “abnormal” or “borderline” conclusion may be the effect of the drug, not of disease. Under propofol only 3 of 20 healthy people were called normal (11 without the drug).")
 
+PAUSE_LIST = 5
+
+
+def _clock(s: float) -> str:
+    s = round(s)
+    h, m = s // 3600, s % 3600 // 60
+    return f"{h}:{m:02d}:{s % 60:02d}" if h else f"{m}:{s % 60:02d}"
+
+
+def pause_note(pauses: list) -> dict | None:
+    """Parts of a recording with pauses are joined: the time on the page is not the time of the device (increment 175)."""
+    if not pauses:
+        return None
+    n, shown, rest = len(pauses), pauses[:PAUSE_LIST], len(pauses) - PAUSE_LIST
+    more = _t(f" и ещё {rest}", f" va yana {rest} ta", f" and {rest} more") if rest > 0 else _t("", "", "")
+    if any(p["gap_s"] is None for p in pauses):
+        at = ", ".join(_clock(p["at_s"]) for p in shown)
+        return _t(f"В записи есть перерывы ({n}), части склеены. Места на странице: {at}{more['ru']}. Длина перерывов в файле не указана, поэтому время здесь может не совпадать с временем на приборе: место ищите по самой кривой.",
+                  f"Yozuvda tanaffuslar bor ({n}), qismlar ulangan. Sahifadagi joylari: {at}{more['uz']}. Tanaffuslar davomiyligi faylda ko‘rsatilmagan, shuning uchun bu yerdagi vaqt asbobdagi vaqtga mos kelmasligi mumkin: joyni egri chiziqning o‘zidan qidiring.",
+                  f"The recording has pauses ({n}); its parts are joined. Places on this page: {at}{more['en']}. The file does not say how long the pauses were, so the time here may differ from the time on the device: look for the place by the trace itself.")
+    total, steps = 0.0, []
+    for p in shown:
+        total += p["gap_s"]
+        steps.append((_clock(p["at_s"]), _clock(total)))
+    ru, uz, en = ("; ".join(f.format(a, b) for a, b in steps) for f in ("после {} прибавьте {}", "{} dan keyin {} qo‘shing", "after {} add {}"))
+    return _t(f"В записи есть перерывы ({n}), части склеены, и время на странице идёт без них. Чтобы найти место на приборе, считая от начала записи: {ru}{more['ru']}.",
+              f"Yozuvda tanaffuslar bor ({n}), qismlar ulangan, sahifadagi vaqt ularsiz hisoblanadi. Joyni asbobda yozuv boshidan topish uchun: {uz}{more['uz']}.",
+              f"The recording has pauses ({n}); its parts are joined and the time on this page runs without them. To find a place on the device, counting from the start of the recording: {en}{more['en']}.")
+
+
 TEXT = {
     # increment 169: what the device or the export has cut; each line says what was measured to change (docs/increment169_report.md)
     "band_slow_weak": _t("Самые медленные волны (медленнее 1 Гц) в этой записи ослаблены прибором или выгрузкой. Замедление может быть пропущено: отсутствие такой находки его не исключает.",
@@ -200,6 +230,8 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     events = result_json.get("events") or []
     if (result_json.get("montage_check") or {}).get("suspect"):
         case["warnings"].append(TEXT["montage"])
+    if note := pause_note(result_json.get("pauses") or []):
+        case["warnings"].append(note)
     if (rec.get("context") or {}).get("sedatives"):
         case["warnings"].append(TEXT["sedatives"])
     case["warnings"] += _band_lines(flags, result_json)

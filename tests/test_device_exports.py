@@ -110,3 +110,65 @@ def test_the_pilot_takes_every_format_the_program_reads(tmp_path):
     for n in ("a.edf", "b.BDF", "c.TRC", "d.lay", "d.dat", "e.vhdr", "e.eeg", "e.vmrk", "f.EEG", "f.21E", "f.LOG", "g.set", "h.txt", "ages.csv"):
         (tmp_path / n).write_text(n)
     assert find_records(tmp_path) == ["a.edf", "b.BDF", "c.TRC", "d.lay", "e.vhdr", "f.EEG", "g.set"]
+
+
+def test_the_page_says_where_the_pauses_were_and_how_to_find_the_device_time(configs):
+    from neurolens.outputs.case_dictionary import load_dictionary
+    from neurolens.outputs.case_model import build_case
+    from test_case_model import result
+
+    def said(pauses):
+        return [w for w in build_case({**result(), "pauses": pauses}, load_dictionary(), configs.thresholds)["warnings"] if "перерыв" in w["ru"]]
+
+    w = said([{"at_s": 100.0, "gap_s": 60.0}, {"at_s": 4000.0, "gap_s": 3630.0}])
+    assert len(w) == 1 and "2" in w[0]["ru"] and "после 1:40 прибавьте 1:00" in w[0]["ru"] and "после 1:06:40 прибавьте 1:01:30" in w[0]["ru"]
+    assert "after 1:40 add 1:00" in w[0]["en"] and "1:40" in w[0]["uz"]
+    unknown = said([{"at_s": 100.0, "gap_s": None}])[0]["ru"]
+    assert "1:40" in unknown and "прибавьте" not in unknown and "не указана" in unknown
+    many = said([{"at_s": 60.0 * k, "gap_s": 1.0} for k in range(1, 21)])[0]["ru"]
+    assert "и ещё 15" in many and "7:00" not in many
+    assert said([]) == [] and not [w for w in build_case(result(), load_dictionary(), configs.thresholds)["warnings"] if "перерыв" in w["ru"]]
+
+
+def test_pauses_reach_the_result_and_the_protocol(tmp_path):
+    from neurolens.contracts.signal import PatientInfo
+    from neurolens.layer6_interpret.protocol import render_protocol
+    from neurolens.pipeline import Pipeline
+
+    p = write(tmp_path / "a.edf", STANDARD_1020, eeg(), onsets=[i + (60 if i >= 100 else 0) for i in range(SEC)])
+    out = Pipeline(provider_pref="deterministic").analyze_signal(ingest(p, patient=PatientInfo(age_years=40)))
+    assert out.result_json["pauses"] == [{"at_s": 100.0, "gap_s": 60.0}]
+    assert "после 1:40 прибавьте 1:00" in render_protocol(out.report)
+
+
+def _jumpy():
+    """Five joins with a level jump at each, and one sharp wave elsewhere."""
+    from neurolens.contracts.signal import Marker, PatientInfo, UnifiedSignal
+
+    x = eeg()
+    at = [40.0, 80.0, 120.0, 160.0, 200.0]
+    for k, t in enumerate(at):
+        x[:, int(t * FS):] += np.linspace(-300, 300, 19)[:, None] * (-1) ** k      # electrodes jump by different amounts
+    x[8, 100 * FS:100 * FS + 6] += np.array([60, 160, 220, 160, 60, 20.0])
+    return UnifiedSignal(signal=x.astype(np.float32), sampling_rate_hz=FS, channel_names=list(STANDARD_1020), patient=PatientInfo(age_years=40),
+                         markers=[Marker(onset_s=t, text="boundary (recording paused)") for t in at]), at
+
+
+def test_the_jump_where_parts_are_joined_is_no_discharge():
+    from neurolens.pipeline import Pipeline
+
+    sig, at = _jumpy()
+    pipe = Pipeline(provider_pref="deterministic")
+    spikes = lambda s: [e["t_start"] for e in pipe.analyze_signal(s).result_json["events"] if e["code"] == "spike"]  # noqa: E731
+    near = lambda ts: [t for t in ts if min(abs(t - a) for a in at) <= 1.0]  # noqa: E731
+    assert near(spikes(sig.model_copy(update={"markers": []})))           # without the marks the jumps are taken for discharges
+    got = spikes(sig)
+    assert not near(got) and any(abs(t - 100.0) < 0.2 for t in got)
+
+
+def test_joins_do_not_count_as_discharges_that_repeat():
+    from neurolens.layer4_detect.ied_ml import away_from_joins
+
+    sig, _ = _jumpy()
+    assert away_from_joins(sig, np.array([10.0, 37.0, 39.5, 40.5, 41.5, 60.0])).tolist() == [True, True, False, False, True, True]
+    assert away_from_joins(sig.model_copy(update={"markers": []}), np.array([40.0])).all()

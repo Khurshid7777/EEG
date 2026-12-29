@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -44,3 +45,13 @@ def require_digital(sig) -> None:
         raise DigitizedInputError(
             "Запись оцифрована с изображения: только для просмотра; анализ, пометки и заключение заблокированы "
             "(пороги подобраны на цифровых записях). / Tasvirdan raqamlashtirilgan yozuv: faqat ko'rish uchun, tahlil bloklangan.")
+
+
+def recording_pauses(markers) -> list[dict]:
+    """Joins of a recording made in parts: place in the joined signal and length of the pause (None when the file does not say)."""
+    out = []
+    for m in markers:
+        if m.text.startswith("boundary"):
+            gap = re.search(r"paused ([\d.]+) s", m.text)
+            out.append({"at_s": round(m.onset_s, 2), "gap_s": float(gap.group(1)) if gap else None})
+    return out

@@ -20,6 +20,7 @@ import numpy as np
 
 from ..contracts.signal import PatientInfo, UnifiedSignal
 from .bandwidth import STRONG, band_passport
+from .base import recording_pauses
 from .edf import unit_known
 from .edf_lock import one_edf_at_a_time
 from .electrodes import header_text, is_eeg_channel, normalize_channel_name
@@ -174,8 +175,8 @@ def check_recording(path: str | Path, patient: PatientInfo | None = None) -> Fil
          "warning": "запись короче 20 мин: редкие разряды могут не попасть в запись",
          "reject": "запись слишком короткая: экспортируйте запись целиком, не фрагмент экрана"}[st])
 
-    joins = [m.text for m in sig.markers if m.text.startswith("boundary")]
-    gaps = [float(m.group(1)) for t in joins if (m := re.search(r"paused ([\d.]+) s", t))]
+    joins = recording_pauses(sig.markers)
+    gaps = [p["gap_s"] for p in joins if p["gap_s"] is not None]
     add("pauses", "warning" if joins else "ok", str(len(joins)), "запись без перерывов",
         "перерывов в записи нет" if not joins else
         f"в записи есть перерывы: {len(joins)}" + (f", всего {sum(gaps) / 60:.1f} мин" if gaps else "") +

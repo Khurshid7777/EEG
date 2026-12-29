@@ -723,12 +723,19 @@ class Pipeline:
             _add_reason(report, SEDATION_NOTE)
         if analysis.patient.postmenstrual_age_weeks is not None:      # increment 172: outside the narrowed promise
             _add_reason(report, NEWBORN_NOTE)
+        from ..layer1_ingest.base import recording_pauses
+        from ..outputs.case_model import pause_note
+
+        pauses = recording_pauses(signal.markers)
+        if pauses:                                                     # increment 175: times in the PDF and the protocol
+            _add_reason(report, pause_note(pauses))
         if not limited and (strong := [c for c in cut if c in STRONG]):
             _withhold_conclusion(report, record_score, strong)
 
         result_json = build_result_json(
             analysis, features, detection, graph, report, gate, montage_name
         )
+        result_json["pauses"] = pauses
         result_json["record_summary"] = summary
         result_json["record_score"] = record_score
         result_json["calibration"] = {

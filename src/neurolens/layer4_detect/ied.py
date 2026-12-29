@@ -12,9 +12,24 @@ import numpy as np
 from scipy.signal import find_peaks
 
 from ..contracts.events import Event, EventEvidence, Localization
+from ..layer1_ingest.base import recording_pauses
 from ..layer1_ingest.electrodes import is_eeg_channel
 from ..layer4_detect.background_abn import _region_of
 from .base import Detector
+
+
+JOIN_MARGIN_S = 1.0
+
+
+def clear_of_joins(sig, start_s, end_s=None) -> np.ndarray:
+    """False where [start, end] lies within a second of a place where parts of a recording with pauses are joined: the level
+    jumps there, and the jump looks like a sharp wave (increment 175: 6 of 8 recordings got false discharges at the joins)."""
+    a = np.asarray(start_s, float)
+    b = a if end_s is None else np.asarray(end_s, float)
+    ok = np.ones(a.shape, dtype=bool)
+    for p in recording_pauses(getattr(sig, "markers", None) or []):
+        ok &= (b < p["at_s"] - JOIN_MARGIN_S) | (a > p["at_s"] + JOIN_MARGIN_S)
+    return ok
 
 
 class SpikeDetector(Detector):
@@ -43,7 +58,7 @@ class SpikeDetector(Detector):
             sd = np.std(d2) + 1e-9
             z = d2 / sd
             peaks, props = find_peaks(z, height=self.sharpness_z, distance=int(0.2 * fs))
-            for pk in peaks:
+            for pk in peaks[clear_of_joins(sig, peaks / fs)]:
                 # width check: sharp transient, not slow wave
                 lo = max(0, pk - max_width)
                 hi = min(len(x), pk + max_width)
