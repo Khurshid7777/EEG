@@ -10,6 +10,7 @@ OUT_DIR/work     results; stay in the clinic
 from __future__ import annotations
 
 import io
+import os
 import platform
 import shutil
 import subprocess
@@ -37,6 +38,7 @@ def main(out: Path) -> None:
     for f in SCRIPTS:
         shutil.copy(ROOT / "scripts" / f, app / "scripts" / f)
     shutil.copy(ROOT / "docs" / "clinic_windows_ru.txt", out / "README_RU.txt")
+    (out / "VERSION.txt").write_text(os.environ.get("GITHUB_SHA", "unknown") + "\n", encoding="utf-8")     # written into the pre-registration before the hand-over
     for d in ("records", "work"):
         (out / d).mkdir()
     (out / "records" / "ages.csv").write_text("file;age_years;sedatives\n", encoding="utf-8-sig")
