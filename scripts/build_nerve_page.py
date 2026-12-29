@@ -1,4 +1,4 @@
-"""Teaching page "from the hand to the cortex": a drawn body, the main nerves, the spinal cord and the average cortex (increment 178).
+"""Teaching page "nerves and cortex": a drawn body, bones, 14 nerves, the spinal cord and the average cortex (increments 178, 179).
 
     python scripts/build_nerve_page.py OUT.html
 
@@ -13,6 +13,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from nerve_atlas import BRAINSTEM, CAUDA, CORD, COURSE, PLEXUS, TEXT, WAYS, root  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/neurolens/outputs"
@@ -53,9 +56,9 @@ def body(p):
     arm = _join(_cone(q, (.175, 1.375, -.01), (.262, 1.115, -.005), .052, .039), _cone(q, (.262, 1.115, -.005), (.335, .885, .035), .041, .025), .02)
     arm = _join(arm, _ball(q, (.283, 1.05, .008), (.043, .085, .043)), .02)
     arm = _join(arm, _ball(q, (.352, .825, .045), (.040, .052, .019)), .018)
-    for dx, y, r in ((-.027, .722, .0085), (-.009, .708, .0088), (.009, .714, .0085), (.026, .735, .0078)):
+    for dx, y, r in ((.027, .722, .0085), (.009, .708, .0088), (-.009, .714, .0085), (-.026, .735, .0078)):          # palm forward: the little finger is inside
         arm = _join(arm, _cone(q, (.355 + dx, .795, .046), (.362 + dx * 1.35, y, .055), r + .002, r), .008)
-    arm = _join(arm, _cone(q, (.325, .85, .05), (.288, .775, .082), .013, .0095), .012)
+    arm = _join(arm, _cone(q, (.372, .85, .05), (.424, .78, .070), .013, .0095), .012)
     d = _join(d, arm, .03)
     leg = _join(_cone(q, (.088, .87, -.005), (.098, .50, .0), .086, .054), _cone(q, (.098, .50, .0), (.102, .10, -.022), .054, .034), .03)
     leg = _join(leg, _ball(q, (.102, .375, -.028), (.052, .115, .054)), .03)
@@ -109,16 +112,49 @@ def surface(f, lo, hi, h):
     return verts, grad, faces
 
 
-# The patient's left side; the right one is a mirror. Points run from the far end towards the spine.
-NERVES = {
-    "median": [[.352, .725, .06], [.35, .80, .058], [.333, .875, .048], [.300, .99, .038], [.262, 1.11, .028], [.222, 1.24, .008], [.185, 1.335, .0], [.125, 1.405, .0], [.06, 1.43, -.012], [.008, 1.45, -.03]],
-    "ulnar": [[.392, .755, .052], [.368, .82, .046], [.345, .885, .03], [.292, 1.01, .006], [.247, 1.115, -.026], [.212, 1.24, -.008], [.18, 1.332, -.006], [.12, 1.395, -.004], [.05, 1.41, -.016], [.008, 1.425, -.032]],
-    "radial": [[.305, .80, .072], [.330, .87, .055], [.318, .97, .04], [.292, 1.10, .015], [.262, 1.20, -.028], [.205, 1.31, -.03], [.13, 1.40, -.012], [.055, 1.42, -.018], [.008, 1.437, -.032]],
-    "tibial": [[.112, .028, .10], [.092, .045, .0], [.083, .095, -.030], [.098, .28, -.045], [.100, .44, -.046], [.099, .52, -.042], [.094, .70, -.045], [.086, .84, -.072], [.055, .93, -.072], [.008, 1.0, -.055]],
-    "fibular": [[.118, .058, .10], [.112, .11, .012], [.130, .28, .012], [.138, .44, -.008], [.112, .525, -.036], [.098, .70, -.047], [.089, .84, -.073], [.058, .935, -.073], [.008, 1.012, -.055]],
-    "femoral": [[.092, .52, .043], [.088, .68, .058], [.078, .84, .070], [.066, .92, .045], [.035, 1.0, -.012], [.008, 1.04, -.052]],
-}
-CORD = [[0, .99, -.056], [0, 1.09, -.056], [0, 1.22, -.052], [0, 1.34, -.045], [0, 1.45, -.034], [0, 1.53, -.02], [0, 1.585, -.012]]
+def bones(p):
+    """A sketch of the skeleton for orientation; no skull, so that the brain is seen."""
+    q = p.copy()
+    q[..., 0] = np.abs(q[..., 0])
+    parts = []
+    add = lambda f, *a: parts.append(f(q, *a))  # noqa: E731
+    for i in range(24):                                                   # vertebrae in front of the cord
+        y = .985 + i * .0235
+        z = np.interp(y, [.98, 1.09, 1.22, 1.34, 1.45, 1.54], [-.030, -.030, -.028, -.022, -.012, .002])
+        r = np.interp(y, [.98, 1.54], [.022, .012])
+        add(_ball, (0, y, z), (r, .0092, r * .8))
+        add(_cone, (0, y, z - .03), (0, y - .008, z - .048), .004, .003)
+    add(_cone, (0, .965, -.045), (0, .87, -.062), .030, .008)                # sacrum
+    add(_ball, (.082, .955, -.018), (.052, .052, .013))                       # iliac wing
+    add(_cone, (.105, .905, .0), (.012, .872, .045), .014, .010)
+    add(_cone, (.085, .895, -.02), (.055, .835, -.035), .017, .013)
+    for i in range(10):                                                    # ribs: half an ellipse from the spine to the front
+        y, w, dp = 1.385 - i * .029, np.interp(i, [0, 4, 9], [.062, .125, .118]), np.interp(i, [0, 4, 9], [.045, .078, .070])
+        ang = np.linspace(-1.45, 1.25 if i < 7 else .35, 9)
+        pts = [(w * np.cos(t), y - .032 * (t + 1.45) / 2.7, dp * np.sin(t)) for t in ang]
+        for u, v in zip(pts[:-1], pts[1:]):
+            add(_cone, u, v, .0042, .0042)
+    add(_cone, (0, 1.36, .055), (0, 1.22, .083), .012, .010)                  # breastbone
+    add(_cone, (.015, 1.385, .045), (.155, 1.405, .0), .0065, .0065)           # collar bone
+    add(_ball, (.115, 1.33, -.062), (.034, .055, .007))                       # shoulder blade
+    for a in ((_ball, (.172, 1.378, -.008), (.024, .024, .024)), (_cone, (.180, 1.36, -.008), (.256, 1.135, -.004), .0115, .0105), (_cone, (.238, 1.122, -.006), (.282, 1.122, -.002), .013, .013),
+              (_cone, (.276, 1.10, .0), (.350, .895, .036), .009, .0095), (_cone, (.255, 1.115, -.014), (.322, .895, .032), .011, .0065), (_cone, (.330, .872, .041), (.355, .868, .043), .010, .010)):
+        add(*a)
+    for dx, y in ((.027, .722), (.009, .708), (-.009, .714), (-.026, .735)):       # hand
+        k = (.355 + dx, .795, .046)
+        add(_cone, (.345 + dx * .55, .858, .043), k, .0045, .005)
+        add(_cone, k, (.362 + dx * 1.35, y + .004, .055), .0045, .003)
+    add(_cone, (.362, .862, .048), (.424, .783, .070), .005, .0035)
+    for a in ((_ball, (.090, .885, -.004), (.023, .023, .023)), (_cone, (.090, .885, -.004), (.132, .858, -.008), .012, .015), (_cone, (.128, .85, -.006), (.102, .53, .004), .0145, .0145),
+              (_cone, (.080, .512, -.004), (.122, .512, -.004), .021, .021), (_ball, (.100, .515, .038), (.017, .019, .008)), (_cone, (.082, .478, -.002), (.120, .478, -.002), .018, .018),
+              (_cone, (.096, .46, .004), (.094, .095, -.012), .0135, .0115), (_cone, (.134, .455, -.012), (.119, .085, -.022), .0065, .0075), (_cone, (.104, .062, -.02), (.106, .040, -.062), .019, .016),
+              (_cone, (.104, .062, -.015), (.110, .048, .035), .017, .013)):
+        add(*a)
+    for i in range(5):
+        x = .095 + i * .0105
+        add(_cone, (.103 + (i - 2) * .006, .044, .035), (x, .028, .105 - i * .006), .005, .0045)
+        add(_cone, (x, .028, .105 - i * .006), (x + .001, .025, .140 - i * .009), .0042, .0035)
+    return np.min(parts, axis=0)
 
 
 def b64(a, t):
@@ -126,7 +162,7 @@ def b64(a, t):
 
 
 def data() -> dict:
-    v, n, f = surface(body, (-.46, -.02, -.16), (.46, 1.78, .18), STEP)
+    v, n, f_ = surface(body, (-.46, -.02, -.16), (.46, 1.78, .18), STEP)
     if len(v) > 65535:
         raise ValueError("too many points for 16-bit indices")
     m = json.loads((OUT / "brain_mesh.json").read_text(encoding="utf-8"))
@@ -135,14 +171,32 @@ def data() -> dict:
     mid, half = (p.max(0) + p.min(0)) / 2, (p.max(0) - p.min(0)) / 2
     s = min(.068 / half[0], .078 / half[1], .088 / half[2])
     place = {"scale": s, "at": [0, 1.668, -.006], "mid": mid.tolist()}
-    sens = m["centers"].index("sensation") + 1
-    spot = {}
-    for side, on in (("left", p[:, 0] > 0), ("right", p[:, 0] < 0)):
-        q = p[(cen == sens) & on]
-        w = q[np.argmin(np.abs(q[:, 1] - np.quantile(q[:, 1], .72)))]          # the hand lies in the upper part of the strip
-        spot[side] = ((w - mid) * s + place["at"]).tolist()
-    return {"body": {"p": b64(np.round(v * 1e4), "<i2"), "n": b64(np.round(n * 127), "i1"), "f": b64(f, "<u2")},
-            "brain": {**{k: m[k] for k in "pfsc"}, "sens": sens, **place}, "nerves": NERVES, "cord": CORD, "spot": spot}
+    def spot(center: str, side: int, quantile: float | None):
+        """A point of the cortex strip: by height for the hand and the face, nearest to the midline for the leg."""
+        q = p[(cen == m["centers"].index(center) + 1) & (p[:, 0] * side > 0)]
+        w = q[np.argmin(np.abs(q[:, 1] - np.quantile(q[:, 1], quantile)))] if quantile is not None else q[np.argmin(np.abs(q[:, 0]) - .3 * q[:, 1])]
+        return ((w - mid) * s + place["at"]).tolist()
+
+    spots = {f"{c}_{part}_{name}": spot(c, side, qu) for c in ("sensation", "movement") for part, qu in (("hand", .72), ("leg", None), ("face", .3)) for name, side in (("left", 1), ("right", -1))}
+    inner = lambda q: [q[0] * .55, (1.64 + q[1]) / 2, q[2] * .5]  # noqa: E731
+    neck, loin = [[0, 1.45, -.034], *BRAINSTEM], [[.004, 1.09, -.056], [.003, 1.22, -.052], [.003, 1.34, -.045], [.003, 1.45, -.034], *BRAINSTEM]
+    over = [[-.008, 1.60, -.01], [-.015, 1.635, -.008]]                    # crosses to the other side in the brainstem
+    h, f = spots["sensation_hand_right"], spots["sensation_leg_right"]
+    mh, mf = spots["movement_hand_right"], spots["movement_leg_right"]
+    auto = {"up_hand": [root("C6"), *neck, *over, inner(h), h], "up_foot": [*loin, *over, inner(f), f],
+            "down_hand": [mh, inner(mh), *over[::-1], *neck[::-1], root("C8")], "down_foot": [mf, inner(mf), *over[::-1], *loin[::-1], root("L5")]}
+    ways = {}
+    for k, (name, pieces, stations, times, start, said) in WAYS.items():
+        pieces = [auto[x] if isinstance(x, str) else x for x in pieces]
+        ways[k] = {"name": name, "pieces": pieces, "stations": stations, "times": times, "start": [start[0], start[1] or pieces[0][0]], "said": said}
+    vb, nb, fb = surface(bones, (-.46, .0, -.12), (.46, 1.56, .16), .0075)
+    if len(vb) > 65535:
+        raise ValueError("too many points for 16-bit indices")
+    pack = lambda v, n, f: {"p": b64(np.round(v * 1e4), "<i2"), "n": b64(np.round(n * 127), "i1"), "f": b64(f, "<u2")}  # noqa: E731
+    keys = ("name", "roots", "moves", "feels", "test", "lost", "twin", "eeg")
+    nerves = {k: {**dict(zip(keys, TEXT[k])), "lines": c[0], "skin": c[1], "part": c[2]} for k, c in COURSE.items()}
+    return {"body": pack(v, n, f_), "bones": pack(vb, nb, fb), "brain": {**{k: m[k] for k in "pfsc"}, "sens": m["centers"].index("sensation") + 1, "mot": m["centers"].index("movement") + 1, **place},
+            "nerves": nerves, "plexus": PLEXUS, "cord": CORD, "cauda": CAUDA, "spots": spots, "ways": ways}
 
 
 def main(out: Path) -> None:
