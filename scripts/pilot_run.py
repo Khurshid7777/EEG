@@ -14,8 +14,10 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -59,13 +61,40 @@ def write_form(work: Path, ids: dict[str, str], ages: dict[str, str] | None = No
     (work / "doctor_form.html").write_text((HERE / "pilot_form.html").read_text(encoding="utf-8").replace("/*DATA*/null", js), encoding="utf-8")
 
 
-def load_ages(inp: Path) -> dict[str, str]:
-    """Optional INPUT_DIR/ages.csv (columns file,age_years): the system's thresholds depend on age."""
+def read_table(path: Path, need: str) -> list[dict[str, str]]:
+    """A CSV as people really save it: commas and UTF-8, or semicolons and cp1251 (Excel with Russian settings)."""
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("cp1251")
+    head = text.split("\n", 1)[0]
+    rows = [{(k or "").strip().lower(): v.strip() for k, v in r.items() if isinstance(v, str)}
+            for r in csv.DictReader(io.StringIO(text, newline=""), delimiter=max(",;\t", key=head.count))]
+    if rows and need not in rows[0]:
+        raise SystemExit(f"{path.name}: нет колонки {need}. Первая строка таблицы: {head.strip()}")
+    return rows
+
+
+def _info(inp: Path) -> list[dict[str, str]]:
     f = inp / "ages.csv"
-    if not f.exists():
-        return {}
-    with open(f, newline="", encoding="utf-8-sig") as fh:
-        return {r["file"].strip(): r["age_years"].strip() for r in csv.DictReader(fh) if (r.get("age_years") or "").strip()}
+    return read_table(f, "file") if f.exists() else []
+
+
+def load_ages(inp: Path) -> dict[str, str]:
+    """Optional INPUT_DIR/ages.csv (columns file,age_years[,sedatives]): the system's thresholds depend on age."""
+    return {r["file"]: re.sub(r"^(\d+),(\d+)$", r"\1.\2", r["age_years"]) for r in _info(inp) if r.get("age_years")}
+
+
+def load_sedatives(inp: Path) -> dict[str, list[str]]:
+    """Optional column ``sedatives``: names of the drugs, or just "да". Empty and "нет" mean none are known."""
+    out = {}
+    for r in _info(inp):
+        said = [x.strip() for x in re.split(r"[;,+]", r.get("sedatives", "")) if x.strip()]
+        said = [x for x in said if x.lower() not in ("нет", "no", "0", "-", "—")]
+        if said:
+            out[r["file"]] = ["препарат не назван" if x.lower() in ("да", "yes", "1") else x for x in said]
+    return out
 
 
 def digest(path: Path) -> str:
@@ -121,16 +150,18 @@ def intake(inp: Path, files: list[str], ids: dict[str, str], ages: dict[str, str
     return why
 
 
-def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None) -> str | None:
+def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None, sedatives: list[str] | None = None) -> str | None:
     """Run the CLI in its own process (a crash or a huge record cannot take the batch down). Returns an error text or None."""
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
     env.setdefault("OMP_NUM_THREADS", "1")   # records run side by side (--jobs), one core each
-    cmd = [sys.executable, "-m", "neurolens.cli", "analyze", str(src), "--out", str(out), "--deidentify", "--provider", "deterministic",
+    cmd = [sys.executable, "-X", "utf8", "-m", "neurolens.cli", "analyze", str(src), "--out", str(out), "--deidentify", "--provider", "deterministic",
            "--setting", "routine"]   # the pilot includes routine EEG only: without it records >= 45 min get no normal/abnormal verdict
     if age:
         cmd += ["--age", str(float(age))]
+    for drug in sedatives or []:
+        cmd += ["--sedative", drug]
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         return f"timeout after {timeout:.0f} s"
     if p.returncode != 0 or not (out / "result.json").exists():
@@ -146,12 +177,12 @@ def run(inp: Path, work: Path, timeout: float, jobs: int = 1) -> int:
         return 1
     (work / "results").mkdir(parents=True, exist_ok=True)
     ids = assign(work, files)
-    ages = load_ages(inp)
+    ages, drugs = load_ages(inp), load_sedatives(inp)
     status_f = work / "status.json"
     status = json.loads(status_f.read_text(encoding="utf-8")) if status_f.exists() else {}
     def one(f):
         t = time.monotonic()
-        err = analyze_one(inp / f, work / "results" / ids[f], timeout, ages.get(f))
+        err = analyze_one(inp / f, work / "results" / ids[f], timeout, ages.get(f), **({"sedatives": drugs[f]} if f in drugs else {}))
         return {"ok": err is None, "seconds": round(time.monotonic() - t, 1), "error": err}
 
     done = {f for f in files if (work / "results" / ids[f] / "result.json").exists() and status.get(ids[f], {}).get("ok")}
@@ -185,8 +216,7 @@ def run(inp: Path, work: Path, timeout: float, jobs: int = 1) -> int:
 
 def report(work: Path, ref_csv: Path) -> int:
     status = json.loads((work / "status.json").read_text(encoding="utf-8"))
-    with open(ref_csv, newline="", encoding="utf-8-sig") as fh:
-        rows = list(csv.DictReader(fh))
+    rows = read_table(ref_csv, "id")
     for r in rows:                     # processing time comes from the run, not from the doctor
         r["processing_s"] = status.get(r["id"], {}).get("seconds", "")
     joined = work / "reference_joined.csv"
@@ -194,9 +224,9 @@ def report(work: Path, ref_csv: Path) -> int:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["id", "conclusion"])
         w.writeheader()
         w.writerows(rows)
-    subprocess.run([sys.executable, str(HERE / "pilot_collect.py"), str(work / "results"), str(joined), str(work / "report.md"),
+    subprocess.run([sys.executable, "-X", "utf8", str(HERE / "pilot_collect.py"), str(work / "results"), str(joined), str(work / "report.md"),
                     "--json", str(work / "report.json")], check=True)
-    subprocess.run([sys.executable, str(HERE / "quality_panel.py"), str(work / "results"), str(work / "quality.html")], check=True)
+    subprocess.run([sys.executable, "-X", "utf8", str(HERE / "quality_panel.py"), str(work / "results"), str(work / "quality.html")], check=True)
     refused = {p: s["error"] for p, s in sorted(status.items()) if s.get("refused")}
     if refused:
         with open(work / "report.md", "a", encoding="utf-8") as fh:
@@ -209,6 +239,9 @@ def report(work: Path, ref_csv: Path) -> int:
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):                  # a Windows console may not know Cyrillic
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")

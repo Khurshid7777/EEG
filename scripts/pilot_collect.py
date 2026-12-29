@@ -54,6 +54,7 @@ def summarise(res):
     cf = {c.get("code") for c in res.get("critical_findings", [])}
     return {"abnormal": (rs or {}).get("abnormal"), "has_epileptiform": any(c in EPILEPTIFORM for c in codes), "has_critical": bool(cf),
             "critical_seizure": bool(cf & SEIZURE), "yellow_seizure": any(c.get("code") == YELLOW for c in res.get("review_findings", [])),
+            "sedatives": "да" if ((res.get("recording") or {}).get("context") or {}).get("sedatives") else "не указаны",
             "candidate_events": sum(c in SEIZURE or c in EPILEPTIFORM for c in codes), "hours": hours}
 
 
@@ -83,6 +84,7 @@ def collect(results, ref_rows):
     out["overall"] = block(ev)
     out["by_age_group"] = {g: block([r for r in ev if age_group(r.get("age_years")) == g]) for g in sorted({age_group(r.get("age_years")) for r in ev})}
     out["by_device"] = {g: block([r for r in ev if (r.get("device") or "unknown") == g]) for g in sorted({(r.get("device") or "unknown") for r in ev})}
+    out["by_sedatives"] = {g: block([r for r in ev if r["sedatives"] == g]) for g in sorted({r["sedatives"] for r in ev})}
     o = out["overall"]
     out["primary_criterion"] = {"specificity_met": bool(o["spec_ci"] and o["specificity"] >= CRIT_SPEC and o["spec_ci"][0] >= CRIT_SPEC_LO),
                                 "sensitivity_met": bool(o["sens_ci"] and o["sensitivity"] >= CRIT_SENS and o["sens_ci"][0] >= CRIT_SENS_LO),
@@ -109,7 +111,7 @@ def render(o):
     L = ["# Отчёт теневого пилота (автоматически собран)", "", f"Записей в списке: {o['n_reference']}; обработано: {o['n_processed']}; не обработано/нет результата: {len(o['failed_or_missing'])}; система не оценила норма/отклонение: {len(o['not_assessed_by_system'])}.", "",
          "## Первичная точка", f"- Специфичность: {p['specificity']} (ДИ {ci(p['spec_ci'])}) на {p['n_normal']} нормальных; критерий {'выполнен' if o['primary_criterion']['specificity_met'] else 'не выполнен'}.",
          f"- Чувствительность: {p['sensitivity']} (ДИ {ci(p['sens_ci'])}) на {p['n_abnormal']} патологических; критерий {'выполнен' if o['primary_criterion']['sensitivity_met'] else 'не выполнен'}.", "", "## По группам", "| группа | норм. | спец. (ДИ) | патол. | чувств. (ДИ) |", "|---|---|---|---|---|"]
-    for title, d in (("возраст", o["by_age_group"]), ("прибор", o["by_device"])):
+    for title, d in (("возраст", o["by_age_group"]), ("прибор", o["by_device"]), ("седативные", o["by_sedatives"])):
         for g, b in d.items():
             L.append(f"| {title}: {g} | {b['n_normal']} | {b['specificity']} ({ci(b['spec_ci'])}) | {b['n_abnormal']} | {b['sensitivity']} ({ci(b['sens_ci'])}) |")
     s = o["secondary"]

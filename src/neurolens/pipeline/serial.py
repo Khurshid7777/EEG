@@ -65,7 +65,7 @@ def load_limits(path: str | Path = LIMITS_PATH) -> dict | None:
     p = Path(path)
     if not p.exists():
         return None
-    return yaml.safe_load(p.read_text())
+    return yaml.safe_load(p.read_text(encoding="utf-8"))
 
 
 def compare(prior: dict, current: dict, limits: dict | None = None) -> dict:

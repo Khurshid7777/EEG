@@ -150,3 +150,51 @@ def test_every_bad_input_is_named_and_none_stops_the_run(tmp_path, monkeypatch):
     (inp / "ages.csv").write_text("file,age_years\ngood.edf,40\nz_age.edf,45\n", encoding="utf-8")   # the operator corrects the age
     pr.run(inp, work, 10)
     assert done == ["good.edf", "z_age.edf"] and "z_age.edf" in (work / "doctor_form.html").read_text(encoding="utf-8")
+
+
+def test_a_table_saved_by_russian_excel_is_read(tmp_path):
+    (tmp_path / "ages.csv").write_bytes("File;Age_years;Sedatives\r\nИванов 1.edf;45,5;диазепам, пропофол\r\nb.edf;60;нет\r\nc.edf;;да\r\n".encode("cp1251"))
+    assert pr.load_ages(tmp_path) == {"Иванов 1.edf": "45.5", "b.edf": "60"}
+    assert pr.load_sedatives(tmp_path) == {"Иванов 1.edf": ["диазепам", "пропофол"], "c.edf": ["препарат не назван"]}
+
+
+def test_a_table_without_the_file_column_is_explained(tmp_path):
+    import pytest
+
+    (tmp_path / "ages.csv").write_text("имя,возраст\na.edf,40\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="нет колонки file"):
+        pr.load_ages(tmp_path)
+
+
+def test_conclusions_saved_again_by_excel_give_a_report(tmp_path):
+    work = tmp_path / "w"
+    for pid, abnormal, drugs in (("P0001", False, []), ("P0002", True, ["диазепам"])):
+        (work / "results" / pid).mkdir(parents=True)
+        (work / "results" / pid / "result.json").write_text(json.dumps(
+            {"record_score": {"abnormal": abnormal}, "events": [], "recording": {"duration_s": 1200, "context": {"sedatives": drugs}}}), encoding="utf-8")
+    (work / "status.json").write_text("{}")
+    ref = tmp_path / "c.csv"
+    ref.write_bytes("id;conclusion;age_years;device;epileptiform;seizure\r\nP0001;normal;40;Прибор;0;0\r\nP0002;normal;50;Прибор;0;0\r\n".encode("cp1251"))
+    pr.report(work, ref)
+    rep = (work / "report.md").read_text(encoding="utf-8")
+    assert "2 нормальных" in rep and "| прибор: Прибор | 2 |" in rep
+    assert "| седативные: да | 1 | 0.0" in rep and "| седативные: не указаны | 1 | 1.0" in rep
+
+
+def test_real_run_with_a_russian_file_name(tmp_path):
+    """No stub: the whole way a clinic goes, also run on Windows by CI."""
+    import subprocess
+
+    inp, work = tmp_path / "записи клиники", tmp_path / "работа"
+    inp.mkdir()
+    _edf(inp / "a.edf")
+    (inp / "a.edf").rename(inp / "Иванов запись 1.edf")
+    (inp / "ages.csv").write_bytes("file;age_years;sedatives\r\nИванов запись 1.edf;45;диазепам\r\n".encode("cp1251"))
+    p = subprocess.run([sys.executable, str(Path(pr.__file__)), "run", str(inp), str(work)], capture_output=True)
+    assert p.returncode == 0, p.stderr.decode("utf-8", "replace")
+    assert json.loads((work / "status.json").read_text(encoding="utf-8"))["P0001"]["ok"], (work / "status.json").read_text(encoding="utf-8")
+    res = json.loads((work / "results" / "P0001" / "result.json").read_text(encoding="utf-8"))
+    assert res["recording"]["context"]["sedatives"] == ["диазепам"] and "Иванов" not in json.dumps(res, ensure_ascii=False)
+    (tmp_path / "c.csv").write_text("id,conclusion,age_years,device,epileptiform,seizure\nP0001,normal,45,A,0,0\n", encoding="utf-8")
+    p = subprocess.run([sys.executable, str(Path(pr.__file__)), "report", str(work), str(tmp_path / "c.csv")], capture_output=True)
+    assert p.returncode == 0 and (work / "report.md").exists() and (work / "quality.html").exists(), p.stderr.decode("utf-8", "replace")

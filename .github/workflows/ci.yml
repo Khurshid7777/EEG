@@ -35,3 +35,34 @@ jobs:
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/health && break; sleep 2; done
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/analyze)" = "401"
           docker logs nl
+
+  # the folder a clinic unzips and runs (increment 173): built and gone through on Windows, with the network closed for it
+  windows-clinic-folder:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build
+        run: |
+          pip install -r requirements.lock pytest
+          python scripts/build_windows_bundle.py clinic
+      - name: Pack
+        run: Compress-Archive -Path clinic\* -DestinationPath neurolens_clinic_windows.zip
+      - name: Go through it like a clinic, without network
+        run: |
+          $dir = "C:\Проверка ЭЭГ"
+          Expand-Archive neurolens_clinic_windows.zip $dir
+          New-NetFirewallRule -DisplayName "no network" -Direction Outbound -Program "$dir\python\python.exe" -Action Block | Out-Null
+          $env:PYTHONPATH = "src"
+          $env:PYTHONUTF8 = ""
+          python -X utf8 scripts/check_windows_bundle.py $dir
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neurolens_clinic_windows
+          path: neurolens_clinic_windows.zip
+          retention-days: 30
