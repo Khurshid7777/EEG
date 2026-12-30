@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import time
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from .contracts.report import OperatingMode
@@ -221,7 +222,14 @@ def _monitor(args) -> int:
                if (args.age is not None or args.pma is not None) else None)
     # patient drives detector routing (neonates: configs/ml.yaml neonatal.realtime)
     monitor = RealtimeMonitor(config=cfg, montage_name=args.montage, out_dir=args.out, patient=patient)
+    shift = None
+    if args.out:                                          # increment 189: renewed every 10 min while the monitor runs
+        from .realtime.shift import ShiftLog
+
+        shift = monitor.observer = ShiftLog(start=datetime.now() if args.lsl is not None else None, save_to=Path(args.out) / "shift.html")
     summary = monitor.run(source)
+    if shift is not None:
+        shift.save()
 
     print(f"=== cEEG мониторинг / cEEG monitoring: {summary.source} ===")
     print(f"Окон/Oynalar: {summary.n_windows}  окно/step: {summary.window_s}/{summary.step_s}с")
@@ -270,7 +278,14 @@ def _live(args) -> int:
     patient = PatientInfo(age_years=args.age) if args.age is not None else None
     live = LiveView(win_s=args.win, max_s=args.buffer_min * 60.0, age_years=args.age, reload_s=args.reload)
     monitor = RealtimeMonitor(config=cfg, montage_name=args.montage, out_dir=args.out, patient=patient)
-    monitor.observer = live
+    from .realtime.shift import ShiftLog
+
+    live.shift = ShiftLog(start=datetime.now() if args.lsl is not None else None, save_to=Path(args.out) / "shift.html" if args.out else None)
+
+    def both(*a):
+        live(*a)
+        live.shift(*a)
+    monitor.observer = both
     srv = serve(live, port=args.port)
     print(f"Живая страница / Live page: http://127.0.0.1:{args.port}/  (только локально; Ctrl-C — остановить)")
     summary = monitor.run(source)
@@ -281,6 +296,7 @@ def _live(args) -> int:
         from .outputs.json_out import save_json
 
         Path(args.out).mkdir(parents=True, exist_ok=True)
+        live.shift.save()
         (Path(args.out) / "live_final.html").write_text(live.render(force=True), encoding="utf-8")
         save_json(summary.model_dump(mode="json"), Path(args.out) / "monitor_summary.json")
     if args.hold:

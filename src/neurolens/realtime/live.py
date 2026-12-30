@@ -14,6 +14,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Optional
+from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
 
@@ -26,6 +27,9 @@ SHELL = """<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name
 RESEARCH_LINE = ('<div id="research" style="background:#eef1f4;color:#333;padding:4px 12px;font:13px system-ui,sans-serif">'
                  "Монитор — исследовательская функция: он не заменяет наблюдение за пациентом. / "
                  "Monitor — tadqiqot funksiyasi: bemorni kuzatish o‘rnini bosmaydi.</div>")
+
+
+SHIFT_LINK = '<div style="background:#eef1f4;padding:0 12px 6px;font:14px system-ui,sans-serif"><a style="color:#1f4e8c" href="/shift" target="_blank">Сводка за смену / Navbat xulosasi</a></div>'
 
 
 def stream_banner(st: dict) -> str:
@@ -80,6 +84,7 @@ class LiveView:
         self.error: Optional[str] = None
         self.finished = False
         self._heart: dict[str, dict] = {}     # increment 165: final answers about the heart rate, by alarm
+        self.shift = None                    # increment 189: ShiftLog, the page /shift
         self._sc = None                 # increment 132: own stream self-check (neurolens.realtime.selfcheck) fed from the observer calls
 
     # observer for RealtimeMonitor
@@ -163,7 +168,7 @@ class LiveView:
                         "offset_s": round(t0, 1), "reload_s": self.reload_s, "finished": self.finished}
         page = render_html(view)
         warn = stream_banner(st) if st and st["status"] != "ok" else ""
-        page = page.replace("<body>", "<body>" + warn + RESEARCH_LINE, 1)
+        page = page.replace("<body>", "<body>" + warn + RESEARCH_LINE + (SHIFT_LINK if self.shift is not None else ""), 1)
         self._html, self._html_t, self._html_tend = page, now, self._t_end
         return self._html
 
@@ -188,6 +193,9 @@ def serve(live: LiveView, port: int = 8765, host: str = "127.0.0.1") -> Threadin
                 self._send(SHELL)
             elif path == "/frame":
                 self._send(live.render())
+            elif path == "/shift" and live.shift is not None:
+                want = parse_qs(urlsplit(self.path).query).get("hours", [""])[0]
+                self._send(live.shift.page(float(want) if want.replace(".", "", 1).isdigit() and float(want) > 0 else 12.0, links=False))
             elif path == "/state.json":
                 self._send(json.dumps(live.state()), "application/json")
             else:
