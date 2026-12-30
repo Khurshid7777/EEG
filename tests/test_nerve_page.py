@@ -23,7 +23,7 @@ def test_the_left_side_works_with_the_right_half_of_the_brain():
 def test_every_nerve_has_a_card_and_runs_inside_the_body():
     from nerve_atlas import COURSE, TEXT
 
-    assert set(COURSE) == set(TEXT) and len(COURSE) == 23
+    assert set(COURSE) == set(TEXT) and len(COURSE) == 24
     for k, (lines, _, _) in COURSE.items():
         pts = np.array([p for line in lines for p in line])
         assert (b.body(pts) < 0.006).all(), k

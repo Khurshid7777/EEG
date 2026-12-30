@@ -116,3 +116,11 @@ def test_the_answers_of_a_physician_come_into_the_page(tmp_path, monkeypatch):
     changed = {**page.TEXT, "median": (*page.TEXT["median"][:7], "x")}
     monkeypatch.setattr(page, "TEXT", {**changed, "median": ("Другой", *changed["median"][1:])})
     assert not page.review_items()["card:median"]["ok"]          # the text was changed after the check
+
+
+def test_cases_written_without_seeing_the_rules():
+    """The first run on the frozen rules gave 56 of 60 (docs/increment181_report.md); this guards the rules after the corrections."""
+    from assess_nerve_cases import assess
+
+    r = assess(json.loads((ROOT / "scripts/nerve_cases.json").read_text(encoding="utf-8")))
+    assert len(r) == 60 and sum(x["first"] for x in r) >= 59 and all(x["warned"] for x in r if x["urgent"])

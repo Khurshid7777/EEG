@@ -1,0 +1,1240 @@
+[
+ {
+  "id": 1,
+  "story": "Женщина 55 лет, после биопсии нерва на левой голени онемел наружный край стопы, ходит нормально.",
+  "disease": "Повреждение икроножного нерва",
+  "marks": {
+   "s_foot_edge|L": "bad",
+   "s_sole|L": "ok",
+   "s_foot_top|L": "ok",
+   "foot_down|L": "ok",
+   "foot_out|L": "ok",
+   "r_ankle|L": "ok"
+  },
+  "place": "sural|L",
+  "also": [],
+  "urgent": false,
+  "why": "Только онемение наружного края стопы, икра и ахиллов рефлекс целы."
+ },
+ {
+  "id": 2,
+  "story": "Вегетарианка 51 года, четыре месяца покалывает стопы, в темноте падает.",
+  "disease": "Подострая комбинированная дегенерация при дефиците B12",
+  "marks": {
+   "vibration|L": "bad",
+   "vibration|R": "bad",
+   "s_foot_top|L": "bad",
+   "s_foot_top|R": "bad",
+   "r_ankle|L": "low",
+   "r_ankle|R": "low",
+   "babinski|L": "bad",
+   "babinski|R": "bad",
+   "foot_up|L": "ok",
+   "foot_up|R": "ok",
+   "closed|M": "bad",
+   "level|M": "ok"
+  },
+  "place": "cord",
+  "also": [
+   "combined"
+  ],
+  "urgent": false,
+  "why": "Потеря вибрации и шаткость без зрения вместе с Бабинским: задние и боковые столбы."
+ },
+ {
+  "id": 3,
+  "story": "Бегунья 36 лет, месяцами жжёт правую подошву, хуже к вечеру и после пробежек. Силу в ноге не теряла.",
+  "disease": "Синдром тарзального канала",
+  "marks": {
+   "s_sole|R": "bad",
+   "s_foot_edge|R": "ok",
+   "s_foot_top|R": "ok",
+   "foot_down|R": "ok",
+   "r_ankle|R": "ok",
+   "foot_in|R": "ok",
+   "slr|R": "ok"
+  },
+  "place": "tibial|R",
+  "also": [],
+  "urgent": false,
+  "why": "Онемела только подошва при целых икре и ахилловом рефлексе: большеберцовый нерв у лодыжки."
+ },
+ {
+  "id": 4,
+  "story": "Мужчина 60 лет, внезапно перекосило всю правую половину лица, как при параличе Белла, но ослабли и левые рука с ногой.",
+  "disease": "Инфаркт моста справа (синдром Мийяра-Гюблера)",
+  "marks": {
+   "brow|R": "bad",
+   "eye|R": "bad",
+   "smile|R": "bad",
+   "fing_abd|L": "bad",
+   "sh_abd|L": "bad",
+   "foot_up|L": "bad",
+   "babinski|L": "bad",
+   "s_face|R": "ok",
+   "fing_abd|R": "ok",
+   "diplopia|M": "bad",
+   "sudden|M": "bad"
+  },
+  "place": "brainstem|R",
+  "also": [],
+  "urgent": true,
+  "why": "Периферический парез лица справа вместе со слабостью левой половины тела бывает только в стволе."
+ },
+ {
+  "id": 5,
+  "story": "Женщина 58 лет, после курса химиотерапии покалывают кончики пальцев ног, ходит нормально.",
+  "disease": "Лёгкая полиневропатия после химиотерапии",
+  "marks": {
+   "vibration|L": "bad",
+   "vibration|R": "bad",
+   "s_sole|L": "ok",
+   "s_sole|R": "ok",
+   "r_ankle|L": "low",
+   "r_ankle|R": "low",
+   "toe_up|L": "ok",
+   "toe_up|R": "ok",
+   "babinski|L": "ok",
+   "babinski|R": "ok",
+   "closed|M": "ok"
+  },
+  "place": "poly",
+  "also": [],
+  "urgent": false,
+  "why": "Ранние симметричные признаки в самых длинных нервах: вибрация и ахилловы рефлексы."
+ },
+ {
+  "id": 6,
+  "story": "Женщина 40 лет, через неделю после простуды за три дня появились двоение и шаткость, сила в руках сохранена.",
+  "disease": "Синдром Миллера Фишера",
+  "marks": {
+   "diplopia|M": "bad",
+   "ataxia_arm|L": "bad",
+   "ataxia_arm|R": "bad",
+   "ataxia_leg|L": "bad",
+   "ataxia_leg|R": "bad",
+   "r_knee|L": "low",
+   "r_knee|R": "low",
+   "r_ankle|L": "low",
+   "r_ankle|R": "low",
+   "fing_abd|L": "ok",
+   "fing_abd|R": "ok",
+   "sudden|M": "ok"
+  },
+  "place": "acute",
+  "also": [],
+  "urgent": true,
+  "why": "Двоение, промахивание и пропавшие рефлексы: вариант синдрома Гийена-Барре."
+ },
+ {
+  "id": 7,
+  "story": "Мужчина 71 года за завтраком внезапно обнаружил, что правая кисть повисла. Врач сначала подумал о лучевом нерве.",
+  "disease": "Инфаркт коры области кисти слева",
+  "marks": {
+   "wrist_ext|R": "bad",
+   "fing_ext|R": "bad",
+   "fing_abd|R": "bad",
+   "fist|R": "bad",
+   "s_web|R": "ok",
+   "r_radius|R": "high",
+   "elb_ext|R": "ok",
+   "smile|R": "ok",
+   "foot_up|R": "ok",
+   "sudden|M": "bad"
+  },
+  "place": "brain_hand|L",
+  "also": [],
+  "urgent": true,
+  "why": "Кисть поднимается при сжатии кулака, рефлекс оживлён, онемения нет: слабость центральная."
+ },
+ {
+  "id": 8,
+  "story": "Мужчина 66 лет, после забора вены с левой ноги для шунтирования онемела внутренняя сторона голени.",
+  "disease": "Повреждение подкожного нерва голени",
+  "marks": {
+   "s_inner_shin|L": "bad",
+   "s_thigh|L": "ok",
+   "s_foot_top|L": "ok",
+   "knee_ext|L": "ok",
+   "r_knee|L": "ok",
+   "foot_up|L": "ok"
+  },
+  "place": "saphenous|L",
+  "also": [],
+  "urgent": false,
+  "why": "Чисто чувствительный дефект внутри голени при целом квадрицепсе и коленном рефлексе."
+ },
+ {
+  "id": 9,
+  "story": "Женщина 52 лет, упаковщица, полгода просыпается ночью от онемения правой кисти и встряхивает её. Стала ронять чашки.",
+  "disease": "Синдром запястного канала",
+  "marks": {
+   "thumb_abd|R": "bad",
+   "s_index|R": "bad",
+   "s_middle|R": "bad",
+   "s_little|R": "ok",
+   "tinel_wrist|R": "bad",
+   "fing_abd|R": "ok",
+   "wrist_ext|R": "ok",
+   "spurling|R": "ok"
+  },
+  "place": "median|R",
+  "also": [],
+  "urgent": false,
+  "why": "Слаб только отводящий большой палец мускул и онемели пальцы срединного нерва, мизинец цел."
+ },
+ {
+  "id": 10,
+  "story": "Женщина 67 лет, полгода удары током в правой щеке при чистке зубов и на ветру, длятся секунды.",
+  "disease": "Невралгия тройничного нерва",
+  "marks": {
+   "face_pain|R": "bad",
+   "s_face|R": "ok",
+   "bite|R": "ok",
+   "smile|R": "ok",
+   "brow|R": "ok",
+   "ataxia_arm|R": "ok"
+  },
+  "place": "trigeminal|R",
+  "also": [],
+  "urgent": false,
+  "why": "Короткие стреляющие боли от прикосновения при нормальном осмотре лица."
+ },
+ {
+  "id": 11,
+  "story": "Мужчина 61 года, боль из поясницы в переднюю часть левого бедра, трудно спускаться по лестнице.",
+  "disease": "Радикулопатия L4",
+  "marks": {
+   "knee_ext|L": "bad",
+   "r_knee|L": "low",
+   "s_inner_shin|L": "bad",
+   "foot_up|L": "bad",
+   "toe_up|L": "ok",
+   "hip_flex|L": "ok",
+   "s_thigh|L": "ok",
+   "r_ankle|L": "ok",
+   "slr|L": "ok"
+  },
+  "place": "L4|L",
+  "also": [],
+  "urgent": false,
+  "why": "Слабы квадрицепс и подъём стопы вместе, снижен коленный рефлекс: это корешок, а не бедренный нерв."
+ },
+ {
+  "id": 12,
+  "story": "Мужчина 24 лет сильно похудел и часто сидит нога на ногу, проснулся со шлёпающей левой стопой.",
+  "disease": "Нейропатия малоберцового нерва у головки малоберцовой кости",
+  "marks": {
+   "foot_up|L": "bad",
+   "toe_up|L": "bad",
+   "foot_out|L": "bad",
+   "foot_in|L": "ok",
+   "foot_down|L": "ok",
+   "hip_abd|L": "ok",
+   "s_foot_top|L": "bad",
+   "tinel_knee|L": "bad",
+   "r_ankle|L": "ok",
+   "slr|L": "ok"
+  },
+  "place": "fibular|L",
+  "also": [],
+  "urgent": false,
+  "why": "Свисающая стопа при целых повороте внутрь и отведении бедра: малоберцовый нерв, а не корешок L5."
+ },
+ {
+  "id": 13,
+  "story": "Мужчина 49 лет с лишним весом носит тугой ремень, два месяца жжёт наружную сторону правого бедра.",
+  "disease": "Парестетическая мералгия (болезнь Рота)",
+  "marks": {
+   "s_outer_thigh|R": "bad",
+   "s_thigh|R": "ok",
+   "knee_ext|R": "ok",
+   "hip_flex|R": "ok",
+   "r_knee|R": "ok",
+   "slr|R": "ok",
+   "s_inner_shin|R": "ok"
+  },
+  "place": "lateral_cutaneous|R",
+  "also": [],
+  "urgent": false,
+  "why": "Чисто чувствительное пятно снаружи бедра без слабости и изменений рефлексов."
+ },
+ {
+  "id": 14,
+  "story": "Мужчина 65 лет с диабетом, сильная боль в правом бедре, за месяц нога похудела и ослабла, сбросил 10 кг.",
+  "disease": "Диабетическая пояснично-крестцовая плексопатия",
+  "marks": {
+   "hip_flex|R": "bad",
+   "knee_ext|R": "bad",
+   "hip_add|R": "bad",
+   "hip_abd|R": "bad",
+   "foot_up|R": "bad",
+   "s_thigh|R": "bad",
+   "r_knee|R": "low",
+   "knee_ext|L": "ok",
+   "slr|R": "ok",
+   "babinski|R": "ok"
+  },
+  "place": "plexus_leg|R",
+  "also": [],
+  "urgent": false,
+  "why": "Слабость выходит за границы одного нерва и одного корешка в одной ноге."
+ },
+ {
+  "id": 15,
+  "story": "Женщина 56 лет, четыре месяца слабеет и худеет левая кисть, предлагали операцию на локтевом нерве. Онемения нет.",
+  "disease": "Боковой амиотрофический склероз, начало с кисти",
+  "marks": {
+   "fing_abd|L": "bad",
+   "thumb_abd|L": "bad",
+   "s_little|L": "ok",
+   "s_index|L": "ok",
+   "tinel_elbow|L": "ok",
+   "spurling|L": "ok",
+   "r_triceps|L": "high",
+   "fing_abd|R": "ok",
+   "foot_up|L": "ok",
+   "fasc|M": "bad"
+  },
+  "place": "neuron",
+  "also": [],
+  "urgent": false,
+  "why": "Слабы мышцы двух нервов без онемения, рефлекс высокий, есть подёргивания в разных местах."
+ },
+ {
+  "id": 16,
+  "story": "Мужчина 31 года, с детства часто подворачивает ноги, стопы с высоким сводом, у отца так же.",
+  "disease": "Наследственная полиневропатия Шарко-Мари-Тута",
+  "marks": {
+   "foot_up|L": "bad",
+   "foot_up|R": "bad",
+   "foot_out|L": "bad",
+   "foot_out|R": "bad",
+   "r_ankle|L": "low",
+   "r_ankle|R": "low",
+   "vibration|L": "bad",
+   "vibration|R": "bad",
+   "hip_flex|L": "ok",
+   "hip_flex|R": "ok",
+   "sudden|M": "ok",
+   "rising|M": "ok"
+  },
+  "place": "poly",
+  "also": [],
+  "urgent": false,
+  "why": "Симметричная многолетняя слабость стоп с потерей вибрации и ахилловых рефлексов."
+ },
+ {
+  "id": 17,
+  "story": "Женщина 46 лет, неделю стреляет из шеи в правую руку до большого и указательного пальцев.",
+  "disease": "Радикулопатия C6 (грыжа C5-C6)",
+  "marks": {
+   "elb_flex|R": "bad",
+   "wrist_ext|R": "bad",
+   "s_outer_arm|R": "bad",
+   "s_index|R": "bad",
+   "r_biceps|R": "low",
+   "r_radius|R": "low",
+   "spurling|R": "bad",
+   "elb_ext|R": "ok",
+   "r_triceps|R": "ok",
+   "s_little|R": "ok"
+  },
+  "place": "C6|R",
+  "also": [],
+  "urgent": false,
+  "why": "Слабы мышцы разных нервов одного корешка, снижены рефлексы бицепса и лучевой."
+ },
+ {
+  "id": 18,
+  "story": "Мужчина 56 лет, внезапное головокружение, рвота, поперхивание, шатает влево.",
+  "disease": "Инфаркт латеральной части продолговатого мозга слева (синдром Валленберга)",
+  "marks": {
+   "s_face|L": "bad",
+   "pain_arm|R": "bad",
+   "pain_leg|R": "bad",
+   "horner|L": "bad",
+   "ataxia_arm|L": "bad",
+   "ataxia_leg|L": "bad",
+   "fing_abd|L": "ok",
+   "fing_abd|R": "ok",
+   "breath|M": "bad",
+   "sudden|M": "bad"
+  },
+  "place": "brainstem|L",
+  "also": [],
+  "urgent": true,
+  "why": "Лицо онемело слева, а тело справа, с Горнером и нарушением глотания: перекрёст в стволе."
+ },
+ {
+  "id": 19,
+  "story": "Мужчина 42 лет, после ремонта потолка болят шея и левая рука, немеет средний палец, отжиматься стало труднее.",
+  "disease": "Радикулопатия C7 (грыжа C6-C7)",
+  "marks": {
+   "elb_ext|L": "bad",
+   "r_triceps|L": "low",
+   "s_middle|L": "bad",
+   "wrist_ext|L": "ok",
+   "elb_flex|L": "ok",
+   "fing_abd|L": "ok",
+   "s_little|L": "ok",
+   "spurling|L": "bad"
+  },
+  "place": "C7|L",
+  "also": [],
+  "urgent": false,
+  "why": "Слаб трицепс со сниженным рефлексом и онемел средний палец."
+ },
+ {
+  "id": 20,
+  "story": "Женщина 39 лет, неделю «обычный ишиас» справа, с утра странно немеет при подтирании и плохо идёт моча.",
+  "disease": "Начинающийся синдром конского хвоста",
+  "marks": {
+   "saddle|M": "bad",
+   "foot_down|R": "bad",
+   "foot_down|L": "ok",
+   "r_ankle|R": "low",
+   "r_ankle|L": "ok",
+   "s_foot_edge|R": "bad",
+   "slr|R": "bad",
+   "r_knee|R": "ok",
+   "babinski|R": "ok"
+  },
+  "place": "cauda",
+  "also": [],
+  "urgent": true,
+  "why": "Картина похожа на корешок S1, но онемение промежности и задержка мочи означают конский хвост."
+ },
+ {
+  "id": 21,
+  "story": "Женщина 34 лет, вчера болело за левым ухом, сегодня к обеду перекосило лицо и не закрывается глаз.",
+  "disease": "Паралич Белла",
+  "marks": {
+   "brow|L": "bad",
+   "eye|L": "bad",
+   "smile|L": "bad",
+   "s_face|L": "ok",
+   "fing_abd|L": "ok",
+   "fing_abd|R": "ok",
+   "ataxia_arm|L": "ok",
+   "diplopia|M": "ok",
+   "sudden|M": "ok"
+  },
+  "place": "facial|L",
+  "also": [],
+  "urgent": false,
+  "why": "Слабы и лоб, и глаз, и рот с одной стороны без других признаков поражения ствола."
+ },
+ {
+  "id": 22,
+  "story": "Женщина 68 лет с мерцательной аритмией внезапно не смогла держать ложку левой рукой, хуже двигаются мизинец и безымянный.",
+  "disease": "Инфаркт коры области кисти справа (псевдолоктевой паралич)",
+  "marks": {
+   "fing_abd|L": "bad",
+   "little_flex|L": "bad",
+   "thumb_abd|L": "bad",
+   "s_little|L": "ok",
+   "tinel_elbow|L": "ok",
+   "hoffmann|L": "bad",
+   "smile|L": "ok",
+   "foot_up|L": "ok",
+   "sudden|M": "bad"
+  },
+  "place": "brain_hand|R",
+  "also": [],
+  "urgent": true,
+  "why": "Внезапно слабы мышцы и локтевого, и срединного нерва без онемения, есть симптом Гоффмана."
+ },
+ {
+  "id": 23,
+  "story": "Курильщик 63 лет, три месяца ночная боль в левой лопатке и руке, похудела кисть, левый глаз кажется меньше.",
+  "disease": "Опухоль верхушки лёгкого с прорастанием нижней части сплетения (Панкост)",
+  "marks": {
+   "fing_abd|L": "bad",
+   "little_flex|L": "bad",
+   "thumb_abd|L": "bad",
+   "s_little|L": "bad",
+   "s_inner_arm|L": "bad",
+   "horner|L": "bad",
+   "elb_flex|L": "ok",
+   "s_index|L": "ok",
+   "r_biceps|L": "ok",
+   "spurling|L": "ok"
+  },
+  "place": "plexus_low|L",
+  "also": [],
+  "urgent": false,
+  "why": "Слабы все мелкие мышцы кисти, онемела внутренняя сторона руки и есть симптом Горнера."
+ },
+ {
+  "id": 24,
+  "story": "Мужчина 29 лет, ножевое ранение спины между лопатками, сразу ослабла левая нога.",
+  "disease": "Синдром Броун-Секара (грудной отдел, слева)",
+  "marks": {
+   "hip_flex|L": "bad",
+   "foot_up|L": "bad",
+   "foot_up|R": "ok",
+   "vibration|L": "bad",
+   "vibration|R": "ok",
+   "pain_leg|R": "bad",
+   "pain_leg|L": "ok",
+   "babinski|L": "bad",
+   "fing_abd|L": "ok",
+   "level|M": "bad",
+   "sudden|M": "bad"
+  },
+  "place": "cord_half|L",
+  "also": [],
+  "urgent": true,
+  "why": "Слабость и потеря вибрации слева, а боли и холода справа: повреждена половина спинного мозга."
+ },
+ {
+  "id": 25,
+  "story": "Мужчина 45 лет, давно болит спина, со вчерашнего дня боль в обеих ногах, онемела промежность, не может помочиться.",
+  "disease": "Острый синдром конского хвоста",
+  "marks": {
+   "saddle|M": "bad",
+   "foot_down|L": "bad",
+   "foot_down|R": "bad",
+   "r_ankle|L": "low",
+   "r_ankle|R": "low",
+   "s_sole|L": "bad",
+   "s_sole|R": "bad",
+   "slr|L": "bad",
+   "slr|R": "bad",
+   "babinski|L": "ok",
+   "babinski|R": "ok",
+   "level|M": "ok"
+  },
+  "place": "cauda",
+  "also": [],
+  "urgent": true,
+  "why": "Двусторонние признаки крестцовых корешков, низкие рефлексы и онемение промежности."
+ },
+ {
+  "id": 26,
+  "story": "Мужчина 62 лет, за восемь месяцев ослабли правая кисть и левая стопа, похудел, мышцы дёргаются.",
+  "disease": "Боковой амиотрофический склероз",
+  "marks": {
+   "fing_abd|R": "bad",
+   "thumb_abd|R": "bad",
+   "foot_up|L": "bad",
+   "r_biceps|R": "high",
+   "r_knee|L": "high",
+   "r_knee|R": "high",
+   "babinski|L": "bad",
+   "s_little|R": "ok",
+   "s_foot_top|L": "ok",
+   "fasc|M": "bad",
+   "saddle|M": "ok"
+  },
+  "place": "neuron",
+  "also": [],
+  "urgent": false,
+  "why": "Похудание и подёргивания вместе с высокими рефлексами и без потери чувствительности."
+ },
+ {
+  "id": 27,
+  "story": "Женщина 28 лет, месяц к вечеру двоится и опускается левое веко, утром всё хорошо.",
+  "disease": "Глазная форма миастении",
+  "marks": {
+   "ptosis|L": "bad",
+   "ptosis|R": "ok",
+   "horner|L": "ok",
+   "eye|L": "bad",
+   "smile|L": "ok",
+   "sh_abd|L": "ok",
+   "sh_abd|R": "ok",
+   "diplopia|M": "bad",
+   "fatigue|M": "bad",
+   "breath|M": "ok"
+  },
+  "place": "junction",
+  "also": [],
+  "urgent": false,
+  "why": "Опущение века и двоение нарастают к вечеру, зрачок нормальный."
+ },
+ {
+  "id": 28,
+  "story": "Мужчина 63 лет, 15 лет диабета, два года жжение и онемение обеих стоп до щиколоток.",
+  "disease": "Диабетическая полиневропатия",
+  "marks": {
+   "s_sole|L": "bad",
+   "s_sole|R": "bad",
+   "vibration|L": "bad",
+   "vibration|R": "bad",
+   "r_ankle|L": "low",
+   "r_ankle|R": "low",
+   "r_knee|L": "ok",
+   "r_knee|R": "ok",
+   "foot_down|L": "ok",
+   "foot_down|R": "ok",
+   "closed|M": "bad",
+   "rising|M": "ok"
+  },
+  "place": "poly",
+  "also": [],
+  "urgent": false,
+  "why": "Симметричное онемение стоп со снижением ахилловых рефлексов."
+ },
+ {
+  "id": 29,
+  "story": "Мужчина 43 лет, после укола в правую ягодицу стал прихрамывать: таз проваливается при шаге.",
+  "disease": "Нейропатия верхнего ягодичного нерва",
+  "marks": {
+   "hip_abd|R": "bad",
+   "hip_flex|R": "ok",
+   "knee_flex|R": "ok",
+   "foot_up|R": "ok",
+   "toe_up|R": "ok",
+   "s_foot_top|R": "ok",
+   "r_ankle|R": "ok",
+   "slr|R": "ok"
+  },
+  "place": "superior_gluteal|R",
+  "also": [],
+  "urgent": false,
+  "why": "Слабо только отведение бедра, стопа и чувствительность целы."
+ },
+ {
+  "id": 30,
+  "story": "Мужчина 38 лет, после сильной боли в левом предплечье за сутки перестал застёгивать пуговицы и брать иголку. Онемения нет.",
+  "disease": "Синдром переднего межкостного нерва",
+  "marks": {
+   "ring|L": "bad",
+   "thumb_abd|L": "ok",
+   "s_index|L": "ok",
+   "s_middle|L": "ok",
+   "little_flex|L": "ok",
+   "fing_abd|L": "ok",
+   "wrist_ext|L": "ok",
+   "tinel_wrist|L": "ok"
+  },
+  "place": "median|L",
+  "also": [
+   "anterior_interosseous|L"
+  ],
+  "urgent": false,
+  "why": "Не складывается кольцо «О» при целой чувствительности: поражена чисто двигательная ветвь срединного нерва."
+ },
+ {
+  "id": 31,
+  "story": "Женщина 75 лет внезапно перестала есть с левой половины тарелки, сама жалоб не предъявляет, привела дочь.",
+  "disease": "Инфаркт теменной доли справа",
+  "marks": {
+   "neglect|L": "bad",
+   "field|L": "ok",
+   "fing_abd|L": "ok",
+   "foot_up|L": "ok",
+   "s_index|L": "ok",
+   "smile|L": "ok",
+   "speech|M": "ok",
+   "sudden|M": "bad"
+  },
+  "place": "brain_space|R",
+  "also": [],
+  "urgent": true,
+  "why": "При касании двух рук не чувствует левую, хотя по отдельности чувствует обе."
+ },
+ {
+  "id": 32,
+  "story": "Женщина 57 лет, полгода цепляет левой стопой ковёр, ставили малоберцовый нерв. Недавно были судороги в этой стопе.",
+  "disease": "Парасагиттальная менингиома справа",
+  "marks": {
+   "foot_up|L": "bad",
+   "toe_up|L": "bad",
+   "foot_in|L": "bad",
+   "s_foot_top|L": "ok",
+   "r_ankle|L": "high",
+   "babinski|L": "bad",
+   "clonus|L": "bad",
+   "tinel_knee|L": "ok",
+   "fing_abd|L": "ok",
+   "foot_up|R": "ok",
+   "seizure|M": "bad"
+  },
+  "place": "brain_leg|R",
+  "also": [],
+  "urgent": false,
+  "why": "Свисающая стопа с высоким ахилловым рефлексом, Бабинским и приступами идёт из коры ноги."
+ },
+ {
+  "id": 33,
+  "story": "Мужчина 60 лет с миастенией, после пневмонии за двое суток гнусавит, не глотает и дышит с трудом.",
+  "disease": "Миастенический криз",
+  "marks": {
+   "ptosis|L": "bad",
+   "ptosis|R": "bad",
+   "sh_abd|L": "bad",
+   "sh_abd|R": "bad",
+   "r_biceps|L": "ok",
+   "r_biceps|R": "ok",
+   "s_index|L": "ok",
+   "s_index|R": "ok",
+   "breath|M": "bad",
+   "speech|M": "bad",
+   "fatigue|M": "bad",
+   "rising|M": "ok"
+  },
+  "place": "junction",
+  "also": [],
+  "urgent": true,
+  "why": "Утомляемая слабость век, плеч, глотания и дыхания при целых рефлексах и чувствительности."
+ },
+ {
+  "id": 34,
+  "story": "Женщина 66 лет с диабетом, внезапно онемела вся правая половина тела, сила сохранена.",
+  "disease": "Лакунарный инфаркт таламуса слева",
+  "marks": {
+   "s_face|R": "bad",
+   "s_index|R": "bad",
+   "s_foot_top|R": "bad",
+   "pain_arm|R": "bad",
+   "pain_leg|R": "bad",
+   "fing_abd|R": "ok",
+   "foot_up|R": "ok",
+   "field|R": "ok",
+   "speech|M": "ok",
+   "sudden|M": "bad"
+  },
+  "place": "thalamus|L",
+  "also": [],
+  "urgent": true,
+  "why": "Онемели лицо, рука и нога одной стороны без слабости: чисто чувствительный инсульт."
+ },
+ {
+  "id": 35,
+  "story": "Женщина 30 лет, после забора крови из левого локтевого сгиба онемела внутренняя сторона предплечья.",
+  "disease": "Повреждение внутреннего кожного нерва предплечья",
+  "marks": {
+   "s_inner_arm|L": "bad",
+   "s_little|L": "ok",
+   "s_outer_arm|L": "ok",
+   "fing_abd|L": "ok",
+   "little_flex|L": "ok",
+   "thumb_abd|L": "ok",
+   "tinel_elbow|L": "ok"
+  },
+  "place": "medial_forearm|L",
+  "also": [],
+  "urgent": false,
+  "why": "Онемение только предплечья при чувствующем мизинце и полной силе кисти."
+ },
+ {
+  "id": 36,
+  "story": "Женщина 58 лет, после удаления тазовых лимфоузлов левая нога при ходьбе уходит в сторону.",
+  "disease": "Нейропатия запирательного нерва",
+  "marks": {
+   "hip_add|L": "bad",
+   "knee_ext|L": "ok",
+   "hip_flex|L": "ok",
+   "r_knee|L": "ok",
+   "s_thigh|L": "ok",
+   "s_inner_shin|L": "ok",
+   "foot_up|L": "ok"
+  },
+  "place": "obturator|L",
+  "also": [],
+  "urgent": false,
+  "why": "Слабо только приведение бедра, квадрицепс и коленный рефлекс целы."
+ },
+ {
+  "id": 37,
+  "story": "Мужчина 70 лет, после операции на аорте за минуты отнялись обе ноги, моча не отходит.",
+  "disease": "Инфаркт спинного мозга в бассейне передней спинальной артерии",
+  "marks": {
+   "foot_up|L": "bad",
+   "foot_up|R": "bad",
+   "pain_leg|L": "bad",
+   "pain_leg|R": "bad",
+   "vibration|L": "ok",
+   "vibration|R": "ok",
+   "r_knee|L": "low",
+   "r_knee|R": "low",
+   "level|M": "bad",
+   "saddle|M": "bad",
+   "sudden|M": "bad",
+   "fing_abd|L": "ok"
+  },
+  "place": "cord",
+  "also": [],
+  "urgent": true,
+  "why": "Внезапная слабость ног с уровнем и потерей боли при сохранной вибрации; рефлексы низкие из-за спинального шока."
+ },
+ {
+  "id": 38,
+  "story": "Мужчина 67 лет с раком простаты, неделю боль в спине, за два дня ослабли ноги и пропало мочеиспускание.",
+  "disease": "Острое сдавление грудного отдела спинного мозга метастазом",
+  "marks": {
+   "hip_flex|L": "bad",
+   "hip_flex|R": "bad",
+   "foot_up|L": "bad",
+   "foot_up|R": "bad",
+   "r_knee|L": "high",
+   "r_knee|R": "high",
+   "babinski|L": "bad",
+   "babinski|R": "bad",
+   "fing_abd|L": "ok",
+   "fing_abd|R": "ok",
+   "level|M": "bad",
+   "saddle|M": "bad"
+  },
+  "place": "cord",
+  "also": [],
+  "urgent": true,
+  "why": "Слабость обеих ног с высокими рефлексами, уровнем на туловище и тазовыми нарушениями."
+ },
+ {
+  "id": 39,
+  "story": "Мужчина 69 лет с гипертонией проснулся здоровым, через час внезапно отнялись левые рука и нога. Чувствует всё.",
+  "disease": "Лакунарный инфаркт внутренней капсулы справа",
+  "marks": {
+   "sh_abd|L": "bad",
+   "fing_abd|L": "bad",
+   "hip_flex|L": "bad",
+   "foot_up|L": "bad",
+   "smile|L": "bad",
+   "brow|L": "ok",
+   "s_index|L": "ok",
+   "s_foot_top|L": "ok",
+   "babinski|L": "bad",
+   "neglect|L": "ok",
+   "field|L": "ok",
+   "sudden|M": "bad"
+  },
+  "place": "capsule|R",
+  "also": [
+   "brainstem|R"
+  ],
+  "urgent": true,
+  "why": "Лицо, рука и нога ослабли одинаково без онемения, невнимания и выпадения зрения."
+ },
+ {
+  "id": 40,
+  "story": "Женщина 69 лет, год неловкие руки, лечили как запястный канал, теперь шаткая походка.",
+  "disease": "Шейная миелопатия",
+  "marks": {
+   "fing_abd|L": "bad",
+   "fing_abd|R": "bad",
+   "hoffmann|L": "bad",
+   "hoffmann|R": "bad",
+   "r_knee|L": "high",
+   "r_knee|R": "high",
+   "babinski|R": "bad",
+   "babinski|L": "ok",
+   "vibration|L": "bad",
+   "vibration|R": "bad",
+   "saddle|M": "ok",
+   "closed|M": "bad"
+  },
+  "place": "cord",
+  "also": [],
+  "urgent": false,
+  "why": "Слабые кисти вместе с симптомом Гоффмана и высокими коленными рефлексами: сдавлен спинной мозг в шее."
+ },
+ {
+  "id": 41,
+  "story": "Маляр 47 лет, за месяц перестали разгибаться пальцы правой кисти, сама кисть поднимается. Онемения нет.",
+  "disease": "Нейропатия заднего межкостного нерва",
+  "marks": {
+   "fing_ext|R": "bad",
+   "wrist_ext|R": "ok",
+   "s_web|R": "ok",
+   "elb_ext|R": "ok",
+   "r_triceps|R": "ok",
+   "r_radius|R": "ok",
+   "fing_abd|R": "ok",
+   "fist|R": "ok"
+  },
+  "place": "deep_radial|R",
+  "also": [],
+  "urgent": false,
+  "why": "Слабы разгибатели пальцев, а кисть и чувствительность тыла сохранены: глубокая ветвь лучевого."
+ },
+ {
+  "id": 42,
+  "story": "Женщина 54 лет, три месяца трудно вставать с унитаза и мыть голову, мышцы побаливают.",
+  "disease": "Воспалительная миопатия (полимиозит)",
+  "marks": {
+   "sh_abd|L": "bad",
+   "sh_abd|R": "bad",
+   "hip_flex|L": "bad",
+   "hip_flex|R": "bad",
+   "fing_abd|L": "ok",
+   "fing_abd|R": "ok",
+   "r_knee|L": "ok",
+   "r_knee|R": "ok",
+   "s_sole|L": "ok",
+   "s_sole|R": "ok",
+   "chair|M": "bad",
+   "fatigue|M": "ok"
+  },
+  "place": "muscle",
+  "also": [],
+  "urgent": false,
+  "why": "Симметричная слабость плеч и бёдер при целых кистях, рефлексах и чувствительности."
+ },
+ {
+  "id": 43,
+  "story": "Женщина 44 лет, две недели боль от ягодицы до левой пятки, не может встать на носок.",
+  "disease": "Радикулопатия S1 (грыжа L5-S1)",
+  "marks": {
+   "foot_down|L": "bad",
+   "r_ankle|L": "low",
+   "s_foot_edge|L": "bad",
+   "s_sole|L": "bad",
+   "slr|L": "bad",
+   "toe_up|L": "ok",
+   "foot_up|L": "ok",
+   "r_knee|L": "ok",
+   "saddle|M": "ok"
+  },
+  "place": "S1|L",
+  "also": [],
+  "urgent": false,
+  "why": "Слаба икра, нет ахиллова рефлекса, онемел наружный край стопы, боль при подъёме ноги."
+ },
+ {
+  "id": 44,
+  "story": "Мотоциклист 22 лет упал на правое плечо, рука висит вдоль тела, кисть работает.",
+  "disease": "Травма верхнего ствола плечевого сплетения (паралич Дюшенна-Эрба)",
+  "marks": {
+   "sh_abd|R": "bad",
+   "sh_ext|R": "bad",
+   "elb_flex|R": "bad",
+   "s_shoulder|R": "bad",
+   "s_outer_arm|R": "bad",
+   "r_biceps|R": "low",
+   "r_radius|R": "low",
+   "elb_ext|R": "ok",
+   "fing_abd|R": "ok",
+   "s_little|R": "ok",
+   "horner|R": "ok"
+  },
+  "place": "plexus_up|R",
+  "also": [],
+  "urgent": false,
+  "why": "Выпали мышцы C5 и C6 от разных нервов после рывка плеча, кисть цела."
+ },
+ {
+  "id": 45,
+  "story": "Женщина 64 лет упала, вывихнула правое плечо. После вправления не может поднять руку в сторону.",
+  "disease": "Нейропатия подмышечного нерва после вывиха плеча",
+  "marks": {
+   "sh_abd|R": "bad",
+   "s_shoulder|R": "bad",
+   "sh_ext|R": "ok",
+   "elb_flex|R": "ok",
+   "r_biceps|R": "ok",
+   "s_outer_arm|R": "ok",
+   "wrist_ext|R": "ok"
+  },
+  "place": "axillary|R",
+  "also": [],
+  "urgent": false,
+  "why": "Изолированная слабость дельтовидной с пятном онемения на плече, бицепс и его рефлекс целы."
+ },
+ {
+  "id": 46,
+  "story": "Программист 45 лет, привык опираться на локти, три месяца немеют левый мизинец и половина безымянного. Кисть стала неловкой.",
+  "disease": "Синдром кубитального канала",
+  "marks": {
+   "fing_abd|L": "bad",
+   "little_flex|L": "bad",
+   "s_little|L": "bad",
+   "s_inner_arm|L": "ok",
+   "tinel_elbow|L": "bad",
+   "thumb_abd|L": "ok",
+   "s_index|L": "ok"
+  },
+  "place": "ulnar|L",
+  "also": [],
+  "urgent": false,
+  "why": "Слабость мышц локтевого нерва, онемение мизинца без предплечья и боль при стуке за локтем."
+ },
+ {
+  "id": 47,
+  "story": "Волейболист 25 лет, подача правой рукой ослабла, под остью лопатки похудела мышца. Онемения нет.",
+  "disease": "Нейропатия надлопаточного нерва",
+  "marks": {
+   "sh_ext|R": "bad",
+   "sh_abd|R": "ok",
+   "s_shoulder|R": "ok",
+   "elb_flex|R": "ok",
+   "r_biceps|R": "ok",
+   "s_outer_arm|R": "ok",
+   "spurling|R": "ok"
+  },
+  "place": "suprascapular|R",
+  "also": [],
+  "urgent": false,
+  "why": "Слаб только наружный поворот плеча без нарушения чувствительности и рефлексов."
+ },
+ {
+  "id": 48,
+  "story": "Мужчина 48 лет, за месяц три приступа подёргиваний левой кисти, между ними кисть неловкая.",
+  "disease": "Опухоль коры области кисти справа с фокальными приступами",
+  "marks": {
+   "seizure|M": "bad",
+   "fing_abd|L": "bad",
+   "s_index|L": "bad",
+   "r_biceps|L": "high",
+   "eeg|R": "bad",
+   "eeg|L": "ok",
+   "smile|L": "ok",
+   "foot_up|L": "ok",
+   "sudden|M": "ok"
+  },
+  "place": "brain_hand|R",
+  "also": [],
+  "urgent": false,
+  "why": "Приступы в кисти и замедление на ЭЭГ справа указывают на кору напротив слабой руки."
+ },
+ {
+  "id": 49,
+  "story": "Мужчина 68 лет, за четыре года ослабли бёдра и хватка, стал падать, не может открыть банку.",
+  "disease": "Миозит с включениями",
+  "marks": {
+   "knee_ext|L": "bad",
+   "knee_ext|R": "bad",
+   "little_flex|L": "bad",
+   "little_flex|R": "bad",
+   "sh_abd|L": "ok",
+   "sh_abd|R": "ok",
+   "s_little|L": "ok",
+   "s_little|R": "ok",
+   "r_knee|L": "low",
+   "r_knee|R": "low",
+   "chair|M": "bad",
+   "fasc|M": "ok"
+  },
+  "place": "muscle",
+  "also": [],
+  "urgent": false,
+  "why": "Характерное сочетание слабых квадрицепсов и сгибателей пальцев без потери чувствительности."
+ },
+ {
+  "id": 50,
+  "story": "Мужчина 72 лет внезапно стал задевать левые дверные косяки, думает, что испортился левый глаз.",
+  "disease": "Инфаркт затылочной доли справа",
+  "marks": {
+   "field|L": "bad",
+   "field|R": "ok",
+   "neglect|L": "ok",
+   "fing_abd|L": "ok",
+   "s_index|L": "ok",
+   "smile|L": "ok",
+   "speech|M": "ok",
+   "sudden|M": "bad"
+  },
+  "place": "brain_vision|R",
+  "also": [],
+  "urgent": true,
+  "why": "Выпала левая половина поля зрения обоих глаз без слабости и онемения."
+ },
+ {
+  "id": 51,
+  "story": "Женщина 59 лет, месяц боль из шеи по внутренней стороне правой руки, немеет мизинец, слабый захват.",
+  "disease": "Радикулопатия C8",
+  "marks": {
+   "little_flex|R": "bad",
+   "fing_abd|R": "bad",
+   "fing_ext|R": "bad",
+   "s_little|R": "bad",
+   "s_inner_arm|R": "bad",
+   "spurling|R": "bad",
+   "tinel_elbow|R": "ok",
+   "horner|R": "ok",
+   "elb_ext|R": "ok"
+  },
+  "place": "C8|R",
+  "also": [],
+  "urgent": false,
+  "why": "Вместе слабы мышцы локтевого и лучевого нервов, онемение поднимается на предплечье, проба Спурлинга положительна."
+ },
+ {
+  "id": 52,
+  "story": "Женщина 41 года, после долгой гинекологической операции с разведёнными ногами правая нога подгибается на лестнице.",
+  "disease": "Нейропатия бедренного нерва",
+  "marks": {
+   "knee_ext|R": "bad",
+   "r_knee|R": "low",
+   "s_thigh|R": "bad",
+   "s_inner_shin|R": "bad",
+   "hip_add|R": "ok",
+   "hip_flex|R": "ok",
+   "foot_up|R": "ok",
+   "slr|R": "ok"
+  },
+  "place": "femoral|R",
+  "also": [],
+  "urgent": false,
+  "why": "Слаб квадрицепс, нет коленного рефлекса, а приводящие мышцы бедра целы."
+ },
+ {
+  "id": 53,
+  "story": "У мужчины 74 лет за обедом внезапно перекосило правый угол рта, говорит с трудом. Руки и ноги сильные.",
+  "disease": "Малый инфаркт нижней лобной и лицевой коры слева",
+  "marks": {
+   "smile|R": "bad",
+   "brow|R": "ok",
+   "eye|R": "ok",
+   "speech|M": "bad",
+   "fing_abd|R": "ok",
+   "foot_up|R": "ok",
+   "s_face|R": "ok",
+   "tongue|R": "bad",
+   "sudden|M": "bad"
+  },
+  "place": "brain_face|L",
+  "also": [
+   "capsule|L"
+  ],
+  "urgent": true,
+  "why": "Лоб цел, слаб только низ лица с нарушением речи: центральный парез лица."
+ },
+ {
+  "id": 54,
+  "story": "Мужчина 35 лет, через две недели после кишечной инфекции за четыре дня ослабли стопы, затем бёдра, теперь и руки.",
+  "disease": "Синдром Гийена-Барре",
+  "marks": {
+   "foot_up|L": "bad",
+   "foot_up|R": "bad",
+   "hip_flex|L": "bad",
+   "hip_flex|R": "bad",
+   "r_knee|L": "low",
+   "r_knee|R": "low",
+   "r_ankle|L": "low",
+   "r_ankle|R": "low",
+   "rising|M": "bad",
+   "level|M": "ok",
+   "saddle|M": "ok",
+   "breath|M": "ok"
+  },
+  "place": "acute",
+  "also": [],
+  "urgent": true,
+  "why": "Восходящая за дни слабость обеих ног с угасанием рефлексов без уровня на туловище."
+ },
+ {
+  "id": 55,
+  "story": "Мужчина 27 лет, после тяжёлой становой тяги с подхватом ослабло сгибание левого локтя и онемело предплечье.",
+  "disease": "Нейропатия мышечно-кожного нерва",
+  "marks": {
+   "elb_flex|L": "bad",
+   "s_outer_arm|L": "bad",
+   "r_biceps|L": "low",
+   "r_radius|L": "ok",
+   "sh_abd|L": "ok",
+   "wrist_ext|L": "ok",
+   "s_index|L": "ok"
+  },
+  "place": "musculocutaneous|L",
+  "also": [],
+  "urgent": false,
+  "why": "Слаб бицепс и онемело наружное предплечье, но дельтовидная и разгибатели кисти целы."
+ },
+ {
+  "id": 56,
+  "story": "Мужчина 33 лет уснул после застолья, свесив правую руку через спинку стула, утром кисть повисла.",
+  "disease": "Сдавление лучевого нерва на плече («паралич субботней ночи»)",
+  "marks": {
+   "wrist_ext|R": "bad",
+   "fing_ext|R": "bad",
+   "s_web|R": "bad",
+   "elb_ext|R": "ok",
+   "r_triceps|R": "ok",
+   "r_radius|R": "low",
+   "fist|R": "ok",
+   "hoffmann|R": "ok",
+   "smile|R": "ok"
+  },
+  "place": "radial|R",
+  "also": [],
+  "urgent": false,
+  "why": "Висячая кисть с онемением тыла у большого пальца при сильном трицепсе: лучевой нерв на середине плеча."
+ },
+ {
+  "id": 57,
+  "story": "Мужчина 62 лет с высоким давлением, внезапно сильная боль в затылке, рвота, не может стоять.",
+  "disease": "Кровоизлияние в правое полушарие мозжечка",
+  "marks": {
+   "ataxia_arm|R": "bad",
+   "ataxia_leg|R": "bad",
+   "ataxia_arm|L": "ok",
+   "fing_abd|R": "ok",
+   "foot_up|R": "ok",
+   "s_face|R": "ok",
+   "vibration|R": "ok",
+   "babinski|R": "ok",
+   "horner|R": "ok",
+   "speech|M": "bad",
+   "sudden|M": "bad"
+  },
+  "place": "cerebellum|R",
+  "also": [],
+  "urgent": true,
+  "why": "Правые рука и нога промахиваются при полной силе и чувствительности."
+ },
+ {
+  "id": 58,
+  "story": "Мужчина 37 лет поднял холодильник, третий день боль от поясницы по правой ноге до большого пальца. Ходит без шлёпанья.",
+  "disease": "Радикулопатия L5, раннее проявление",
+  "marks": {
+   "toe_up|R": "bad",
+   "foot_up|R": "ok",
+   "foot_down|R": "ok",
+   "s_foot_top|R": "bad",
+   "slr|R": "bad",
+   "tinel_knee|R": "ok",
+   "r_knee|R": "ok",
+   "r_ankle|R": "ok",
+   "saddle|M": "ok"
+  },
+  "place": "L5|R",
+  "also": [],
+  "urgent": false,
+  "why": "Слаб большой палец и онемел тыл стопы при положительном симптоме Ласега."
+ },
+ {
+  "id": 59,
+  "story": "Женщина 70 лет, после замены левого тазобедренного сустава сразу обнаружила, что стопа не двигается.",
+  "disease": "Нейропатия седалищного нерва",
+  "marks": {
+   "foot_up|L": "bad",
+   "toe_up|L": "bad",
+   "foot_out|L": "bad",
+   "foot_down|L": "bad",
+   "knee_flex|L": "bad",
+   "r_ankle|L": "low",
+   "r_knee|L": "ok",
+   "s_foot_top|L": "bad",
+   "s_sole|L": "bad",
+   "hip_abd|L": "ok",
+   "knee_ext|L": "ok"
+  },
+  "place": "sciatic|L",
+  "also": [],
+  "urgent": false,
+  "why": "Слабы обе группы мышц голени и сгибатели колена, ягодичные мышцы и квадрицепс целы."
+ },
+ {
+  "id": 60,
+  "story": "Мужчина 50 лет, две недели боль от шеи к левому плечу, трудно причёсываться.",
+  "disease": "Радикулопатия C5",
+  "marks": {
+   "sh_abd|L": "bad",
+   "sh_ext|L": "bad",
+   "s_shoulder|L": "bad",
+   "r_biceps|L": "low",
+   "spurling|L": "bad",
+   "elb_ext|L": "ok",
+   "wrist_ext|L": "ok",
+   "r_triceps|L": "ok"
+  },
+  "place": "C5|L",
+  "also": [],
+  "urgent": false,
+  "why": "Слабы и отведение, и наружный поворот плеча, боль провоцируется наклоном шеи."
+ }
+]

@@ -17,11 +17,13 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nerve_exam as exam  # noqa: E402
+from nerve_conditions import CONDITIONS  # noqa: E402
 from nerve_atlas import BRAINSTEM, CAUDA, CORD, COURSE, PLEXUS, SITES, TEXT, WAYS, root  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/neurolens/outputs"
 STEP = 0.0125
+CASES = ROOT / "scripts/nerve_cases.json"            # teaching cases written without seeing the rules
 REVIEW = ROOT / "scripts/nerve_review.json"          # answers of physicians, written by apply_nerve_review.py
 
 
@@ -199,7 +201,7 @@ def data() -> dict:
     keys = ("name", "roots", "moves", "feels", "test", "lost", "twin", "eeg")
     nerves = {k: {**dict(zip(keys, TEXT[k])), "lines": c[0], "skin": c[1], "part": c[2], "sites": SITES.get(k, [])} for k, c in COURSE.items()}
     return {"body": pack(v, n, f_), "bones": pack(vb, nb, fb), "brain": {**{k: m[k] for k in "pfsc"}, "sens": m["centers"].index("sensation") + 1, "mot": m["centers"].index("movement") + 1, **place},
-            "nerves": nerves, "plexus": PLEXUS, "cord": CORD, "cauda": CAUDA, "spots": spots, "ways": ways, "exam": exam_data(), "review": review_items()}
+            "nerves": nerves, "plexus": PLEXUS, "cord": CORD, "cauda": CAUDA, "spots": spots, "ways": ways, "exam": exam_data(), "review": review_items(), "ills": [dict(zip(("name", "places", "onset", "typical", "proof", "eeg", "urgent"), c)) for c in CONDITIONS], "cases": json.loads(CASES.read_text(encoding="utf-8")) if CASES.exists() else []}
 
 
 def exam_data() -> dict:
@@ -223,6 +225,8 @@ def review_items() -> dict:
     for k, (_, _, name, how, nerves, roots, _) in exam.TESTS.items():
         uses = ", ".join([TEXT[n][0] for n in nerves] + roots)
         items["test:" + k] = [name, how + (f" Зависит от: {uses}." if uses else "")]
+    for c in CONDITIONS:
+        items["ill:" + c[0]] = [c[0], f"Начало: {c[2]}. {c[3]} Подтверждают: {c[4]}. ЭЭГ: {c[5]}" + (" Срочно." if c[6] else "")]
     out = {}
     for k, (name, text) in items.items():
         h, was = fingerprint(name + text), said.get(k, {})

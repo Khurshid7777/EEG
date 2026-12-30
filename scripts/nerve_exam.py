@@ -12,7 +12,7 @@ TESTS = {
     "elb_ext": (P, "hand", "Разогнуть локоть", "Отталкивает вашу руку.", ["radial"], ["C7"], "triceps"),
     "wrist_ext": (P, "hand", "Поднять кисть", "Держит кисть поднятой, вы давите вниз.", ["radial"], ["C6", "C7"], "wrist_ext"),
     "fing_ext": (P, "hand", "Разогнуть пальцы", "Держит пальцы прямыми, вы давите на них сверху.", ["radial", "deep_radial"], ["C7", "C8"], "fing_ext"),
-    "ring": (P, "hand", "Кольцо «О»", "Соединяет кончики большого и указательного, вы разрываете.", ["median"], ["C8"], "fing_flex"),
+    "ring": (P, "hand", "Кольцо «О»", "Соединяет кончики большого и указательного, вы разрываете.", ["median", "anterior_interosseous"], ["C8"], "fing_flex"),
     "thumb_abd": (P, "hand", "Поднять большой палец от ладони", "Ладонь вверх, палец в потолок.", ["median"], ["C8", "T1"], "thenar"),
     "fing_abd": (P, "hand", "Развести пальцы", "Разводит пальцы, вы сводите.", ["ulnar"], ["C8", "T1"], "interossei"),
     "little_flex": (P, "hand", "Согнуть кончик мизинца", "Вы держите середину пальца.", ["ulnar"], ["C8"], "little_flex"),
@@ -81,7 +81,7 @@ MIDLINE = {
 }
 ROOT_NAMES = {"C5": "Корешок C5", "C6": "Корешок C6", "C7": "Корешок C7", "C8": "Корешок C8", "T1": "Корешок T1", "L2": "Корешок L2", "L3": "Корешок L3", "L4": "Корешок L4", "L5": "Корешок L5", "S1": "Корешок S1"}
 CORE = {
-    "median": ["s_index"], "ulnar": ["s_little"], "radial": ["fing_ext", "wrist_ext"], "deep_radial": ["fing_ext"], "musculocutaneous": ["elb_flex"], "axillary": ["sh_abd"], "suprascapular": ["sh_ext"], "medial_forearm": ["s_inner_arm"],
+    "median": ["s_index"], "anterior_interosseous": ["ring"], "ulnar": ["s_little"], "radial": ["fing_ext", "wrist_ext"], "deep_radial": ["fing_ext"], "musculocutaneous": ["elb_flex"], "axillary": ["sh_abd"], "suprascapular": ["sh_ext"], "medial_forearm": ["s_inner_arm"],
     "femoral": ["knee_ext"], "saphenous": ["s_inner_shin"], "obturator": ["hip_add"], "lateral_cutaneous": ["s_outer_thigh"], "superior_gluteal": ["hip_abd"], "sciatic": ["foot_up", "foot_down"], "tibial": ["s_sole"], "fibular": ["foot_up", "toe_up"],
     "sural": ["s_foot_edge"], "facial": ["smile", "brow", "eye"], "trigeminal": [], "C5": ["sh_abd"], "C6": ["elb_flex"], "C7": ["elb_ext"], "C8": ["ring"], "T1": ["fing_abd"], "L2": ["hip_flex"], "L3": ["hip_flex"], "L4": ["knee_ext"], "L5": ["toe_up", "hip_abd"], "S1": ["foot_down"],
 }
