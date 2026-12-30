@@ -66,6 +66,13 @@ def fit(parts, cols):
     return fit_gbm(np.vstack([r["X"][r["keep"]][:, :cols] for r in parts]), np.concatenate([r["y"][r["keep"]] for r in parts]))
 
 
+def shift(m, level, to=0.7):
+    """Moves the scale so that ``level`` becomes ``to``: the setting of the alarm (0.7) stays what it is."""
+    logit = lambda q: float(np.log(q / (1 - q)))  # noqa: E731
+    m.baseline += logit(to) - logit(level)
+    m.meta["scale"] = f"{level} -> {to}"
+
+
 def groups(R):
     """Six parts: patients by hours of recording, normal records evenly."""
     size, part, load_ = {}, {}, [0] * 6
@@ -166,4 +173,5 @@ if __name__ == "__main__":
             R += [r for i, r in enumerate(load(sys.argv[2], True)) if r["subject"] == "nmt" or i % 2 == 0]
         m = fit(R, cols)
         m.meta.update(name=Path(sys.argv[4]).stem, design=sys.argv[3], training_patients=len({r["subject"] for r in R}) - normals)
+        shift(m, 0.72)                                  # level chosen in cross-validation
         m.save(sys.argv[4])

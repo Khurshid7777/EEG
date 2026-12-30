@@ -29,7 +29,7 @@ def piece(job):
     from neurolens.layer3_features.epoch_fast import epoch_arrays
     from neurolens.pipeline.config_loader import load_configs
 
-    path, a, b, total = job
+    path, a, b, total, small = job          # small: as the NMT records are, 19 electrodes at 200 Hz
     lo, hi = max(0, a - EDGE), min(total, b + EDGE)
     with pyedflib.EdfReader(path) as r:
         names, data, fs = [], [], None
@@ -40,21 +40,31 @@ def piece(job):
                 fs = f
                 names.append(n)
                 data.append(r.readSignal(i, lo * fs, (hi - lo) * fs))
+    if small:
+        from math import gcd
+
+        from scipy.signal import resample_poly
+
+        from neurolens.layer1_ingest.file_check import STANDARD_1020
+
+        idx = [i for i, n in enumerate(names) if n in STANDARD_1020]
+        names, g = [names[i] for i in idx], gcd(200, fs)
+        data, fs = resample_poly(np.array(data)[idx], 200 // g, fs // g, axis=1), 200
     s = rereference(apply_filters(UnifiedSignal(signal=np.array(data, dtype=np.float32), sampling_rate_hz=fs, channel_names=names, reference="original"), load_configs().filters), "average")
     d = epoch_arrays(s.signal, fs)
     keep = slice(a - lo, a - lo + (b - a))
     return names, {k: v[keep].astype(np.float32) for k, v in d.items() if k != "epoch_relpow"}, {k: v[keep].astype(np.float32) for k, v in d["epoch_relpow"].items()}
 
 
-def save(pool, path, seizures, subject, dst):
+def save(pool, path, seizures, subject, dst, small=False):
     import pyedflib
 
     with pyedflib.EdfReader(str(path)) as r:
         total = int(r.getFileDuration())
-    if total < 300:
+    if total < 200:
         print("short, left out:", path.name, total, flush=True)
         return
-    got = list(pool.map(piece, [(str(path), a, min(a + PIECE, total), total) for a in range(0, total, PIECE) if total - a > 60]))
+    got = list(pool.map(piece, [(str(path), a, min(a + PIECE, total), total, small) for a in range(0, total, PIECE) if total - a > 60]))
     d = {k: np.vstack([g[1][k] for g in got]) for k in got[0][1]}
     d["epoch_relpow"] = {k: np.vstack([g[2][k] for g in got]) for k in got[0][2]}
     d.update(names=got[0][0], file=path.name, subject=subject, seizures=seizures, total=len(d["epoch_rms"]))
@@ -98,6 +108,9 @@ def main(out, what, used=None):
                 if not (out / (f.stem + ".pkl")).exists():
                     save(pool, f, truth.get(f, []), f.name[:5] if "chb" in f.name else f.name[:4], out / (f.stem + ".pkl"))
                     print(f.name, flush=True)
+                if "PN" in f.name and not (out.parent / "test19" / (f.stem + ".pkl")).exists():
+                    (out.parent / "test19").mkdir(exist_ok=True)
+                    save(pool, f, truth.get(f, []), f.name[:4], out.parent / "test19" / (f.stem + ".pkl"), small=True)
             return
         for p in nmt_ids(set(json.loads(Path(used).read_text()))):
             if not (out / f"nmt_{p.stem}.pkl").exists():
