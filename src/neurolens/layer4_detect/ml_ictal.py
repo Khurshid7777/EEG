@@ -179,7 +179,7 @@ def feature_names(version: int = 1) -> list[str]:
 
 
 def names_for_width(n: int) -> list[str]:
-    for names in (FEATURE_NAMES, FEATURE_NAMES_V4, FEATURE_NAMES_V2, FEATURE_NAMES_V5):
+    for names in (FEATURE_NAMES, FEATURE_NAMES_V4, FEATURE_NAMES_V2, FEATURE_NAMES_V5, FEATURE_NAMES_V6):
         if len(names) == n:
             return names
     return [f"f{i}" for i in range(n)]
@@ -314,6 +314,7 @@ class StreamingFeaturizer:
         else:
             base = causal_baseline(log_rms, init=self._ema)
             self._ema = ema_next(base[-1], log_rms[-1])
+        self.last_base = base
         B_new = base_features(rms, conc, domf, rp, base)
         self._B = B_new if self._B is None else np.vstack([self._B, B_new])
         X = np.column_stack([self._B, context_features(self._B)])[-B_new.shape[0]:]
@@ -335,6 +336,74 @@ class StreamingFeaturizer:
             if n < 300:
                 self._heard = x[None] if n == 0 else np.vstack([self._heard, x])
         return base
+
+
+# --- feature set v6 (increment 191): + regularity of every electrode and a second look without the loudest one -------------
+V6_PROFILE = ["z_2nd", "z_4th", "z_q75", "z_median", "gamma_median", "gamma_max", "gamma_m15", "beta_median"]
+V6_RHO = ["rho_max", "rho_top3", "rho_q75", "rho_median", "rho_frac", "rho_median_m10"]
+V6_LONG = ["w_z_top3_m30", "w_coinv_m30", "w_rho_top3", "w_rho_top3_m10", "worst_excess"]
+FEATURE_NAMES_V6 = FEATURE_NAMES + V6_PROFILE + V6_RHO + ["w_" + n for n in FEATURE_NAMES] + V6_LONG
+V6_WORST_EPOCHS = 15       # the electrode left out: the loudest over the last 15 s
+
+
+def _nan_causal_mean(x: np.ndarray, n: int) -> np.ndarray:
+    ok = np.isfinite(x)
+    k = _causal_mean(ok.astype(float), n)
+    return np.where(k > 1e-9, _causal_mean(np.where(ok, x, 0.0), n) / np.maximum(k, 1e-9), np.nan)
+
+
+def featurize_v6(rms, conc, domf, relpow: dict, rho, base: np.ndarray) -> np.ndarray:
+    """[n epochs, len(FEATURE_NAMES_V6)] from per-electrode arrays and the running baseline; causal, horizon 30 epochs."""
+    n, ch = rms.shape
+    z = np.log(np.maximum(rms, 1e-6)) - base
+    B = base_features(rms, conc, domf, relpow, base)
+    zs, rs = np.sort(z, axis=1)[:, ::-1], np.sort(rho, axis=1)[:, ::-1]
+    g, be = relpow["gamma"], relpow["beta"]
+    profile = [zs[:, min(1, ch - 1)], zs[:, min(3, ch - 1)], np.percentile(z, 75, axis=1), np.median(z, axis=1),
+               np.median(g, axis=1), g.max(axis=1), _causal_mean(np.median(g, axis=1), 15), np.median(be, axis=1)]
+    med = np.median(rho, axis=1)
+    regular = [rs[:, 0], rs[:, :3].mean(axis=1), np.percentile(rho, 75, axis=1), med,
+               np.where(np.isfinite(rho[:, 0]), (rho >= 0.6).mean(axis=1), np.nan), _nan_causal_mean(med, 10)]
+    if ch > 2:
+        loud = np.column_stack([_causal_mean(z[:, c], V6_WORST_EPOCHS) for c in range(ch)])
+        keep = np.arange(ch)[None, :] != loud.argmax(axis=1)[:, None]
+        cut = lambda a: a[keep].reshape(n, ch - 1)  # noqa: E731
+        excess = loud.max(axis=1) - np.median(loud, axis=1)
+    else:
+        cut, excess = (lambda a: a), np.zeros(n)
+    W = base_features(cut(rms), cut(conc), cut(domf), {k: cut(v) for k, v in relpow.items()}, cut(base))
+    i = {k: j for j, k in enumerate(BASE_FEATURES)}
+    wr = np.sort(cut(rho), axis=1)[:, ::-1][:, :3].mean(axis=1)
+    long = [_causal_mean(W[:, i["z_top3"]], 30), _causal_mean(W[:, i["coinvolved_frac"]], 30), wr, _nan_causal_mean(wr, 10), excess]
+    return np.column_stack([B, context_features(B), *profile, *regular, W, context_features(W), *long])
+
+
+class StreamingFeaturizerV6:
+    """Streaming source of ``featurize_v6``; the baseline is that of :class:`StreamingFeaturizer` (30-s warm-up, loud beginning)."""
+
+    _KEEP = 96
+
+    def __init__(self, loud_start: Optional[float] = None) -> None:
+        self._v1 = StreamingFeaturizer(loud_start)
+        self._tail: list[np.ndarray] | None = None
+        self._wait: list[list[np.ndarray]] = []
+
+    def push(self, rms, conc, domf, relpow: dict, rho) -> np.ndarray:
+        names = ("delta", "theta", "alpha", "beta", "gamma")
+        rows = [np.atleast_2d(np.asarray(a, float)) for a in (rms, conc, domf, *(relpow[k] for k in names), rho)]
+        if rows[0].shape[0] == 0:
+            return np.zeros((0, len(FEATURE_NAMES_V6)))
+        self._wait.append(rows)
+        if len(self._v1.push(rows[0], rows[1], rows[2], dict(zip(names, rows[3:8])))) == 0:
+            return np.zeros((0, len(FEATURE_NAMES_V6)))
+        rows = [np.vstack(p) for p in zip(*self._wait)] + [self._v1.last_base]
+        self._wait = []
+        n = len(rows[0])
+        self._tail = rows if self._tail is None else [np.vstack([a, b]) for a, b in zip(self._tail, rows)]
+        t = self._tail
+        X = featurize_v6(t[0], t[1], t[2], dict(zip(names, t[3:8])), t[8], t[9])[-n:]
+        self._tail = [a[-self._KEEP:] for a in t]
+        return X
 
 
 class StreamingFeaturizerV5:
