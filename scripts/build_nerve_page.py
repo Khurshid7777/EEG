@@ -8,6 +8,7 @@ The page is not part of the case page and reads no recordings.
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -15,11 +16,13 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nerve_atlas import BRAINSTEM, CAUDA, CORD, COURSE, PLEXUS, TEXT, WAYS, root  # noqa: E402
+import nerve_exam as exam  # noqa: E402
+from nerve_atlas import BRAINSTEM, CAUDA, CORD, COURSE, PLEXUS, SITES, TEXT, WAYS, root  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/neurolens/outputs"
 STEP = 0.0125
+REVIEW = ROOT / "scripts/nerve_review.json"          # answers of physicians, written by apply_nerve_review.py
 
 
 def _cone(p, a, b, ra, rb):
@@ -194,16 +197,46 @@ def data() -> dict:
         raise ValueError("too many points for 16-bit indices")
     pack = lambda v, n, f: {"p": b64(np.round(v * 1e4), "<i2"), "n": b64(np.round(n * 127), "i1"), "f": b64(f, "<u2")}  # noqa: E731
     keys = ("name", "roots", "moves", "feels", "test", "lost", "twin", "eeg")
-    nerves = {k: {**dict(zip(keys, TEXT[k])), "lines": c[0], "skin": c[1], "part": c[2]} for k, c in COURSE.items()}
+    nerves = {k: {**dict(zip(keys, TEXT[k])), "lines": c[0], "skin": c[1], "part": c[2], "sites": SITES.get(k, [])} for k, c in COURSE.items()}
     return {"body": pack(v, n, f_), "bones": pack(vb, nb, fb), "brain": {**{k: m[k] for k in "pfsc"}, "sens": m["centers"].index("sensation") + 1, "mot": m["centers"].index("movement") + 1, **place},
-            "nerves": nerves, "plexus": PLEXUS, "cord": CORD, "cauda": CAUDA, "spots": spots, "ways": ways}
+            "nerves": nerves, "plexus": PLEXUS, "cord": CORD, "cauda": CAUDA, "spots": spots, "ways": ways, "exam": exam_data(), "review": review_items()}
+
+
+def exam_data() -> dict:
+    keys = ("kind", "part", "name", "how", "nerves", "roots", "spot")
+    on = {n for t in exam.TESTS.values() for n in t[4]}
+    return {"tests": {k: dict(zip(keys, t)) for k, t in exam.TESTS.items()}, "midline": {k: {"name": n, "how": h} for k, (n, h) in exam.MIDLINE.items()}, "roots": exam.ROOT_NAMES,
+            "nerves": {k: TEXT[k][0] for k in COURSE if k in on}, "core": exam.CORE, "complaints": exam.COMPLAINTS, "muscles": exam.MUSCLES}
+
+
+def fingerprint(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def review_items() -> dict:
+    """Every text a physician checks, with its fingerprint: a text changed later loses the mark "checked"."""
+    said = json.loads(REVIEW.read_text(encoding="utf-8")) if REVIEW.exists() else {}
+    items = {}
+    for k in COURSE:
+        t = TEXT[k]
+        items["card:" + k] = [t[0], f"Корешки: {t[1]}. Двигает: {t[2]}. Чувствует: {t[3]}. Проба: {t[4]} Если повреждён: {t[5]}. Нерв или мозг: {t[6]}"]
+    for k, (_, _, name, how, nerves, roots, _) in exam.TESTS.items():
+        uses = ", ".join([TEXT[n][0] for n in nerves] + roots)
+        items["test:" + k] = [name, how + (f" Зависит от: {uses}." if uses else "")]
+    out = {}
+    for k, (name, text) in items.items():
+        h, was = fingerprint(name + text), said.get(k, {})
+        same = was.get("h") == h
+        out[k] = {"name": name, "text": text, "h": h, "ok": same and was.get("state") == "ok", "fix": was.get("text", "") if same and was.get("state") == "fix" else ""}
+    return out
 
 
 def main(out: Path) -> None:
     html = (ROOT / "scripts/nerve_page.html").read_text(encoding="utf-8")
     lic = (OUT / "BRAIN_LICENSES.txt").read_text(encoding="utf-8")
+    rules = (ROOT / "scripts/nerve_exam.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_exam_ui.js").read_text(encoding="utf-8")
     fill = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")  # noqa: E731
-    out.write_text(html.replace("/*DATA*/null", fill(data())).replace("/*LICENSES*/null", fill(lic)), encoding="utf-8")
+    out.write_text(html.replace("/*EXAM*/", rules).replace("/*DATA*/null", fill(data())).replace("/*LICENSES*/null", fill(lic)), encoding="utf-8")
 
 
 if __name__ == "__main__":
