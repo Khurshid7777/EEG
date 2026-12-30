@@ -17,12 +17,13 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nerve_exam as exam  # noqa: E402
+import nerve_skin as skin  # noqa: E402
 from nerve_conditions import CONDITIONS  # noqa: E402
 from nerve_atlas import BRAINSTEM, CAUDA, CORD, COURSE, PLEXUS, SITES, TEXT, WAYS, root  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/neurolens/outputs"
-STEP = 0.0125
+STEP = 0.0078
 CASES = ROOT / "scripts/nerve_cases.json"            # teaching cases written without seeing the rules
 REVIEW = ROOT / "scripts/nerve_review.json"          # answers of physicians, written by apply_nerve_review.py
 
@@ -45,32 +46,110 @@ def _join(a, b, k):
     return b + (a - b) * h - k * h * (1 - h)
 
 
-def body(p):
-    """Signed distance to the figure; metres, x to the patient's left, y up, z forward."""
-    q = p.copy()
-    q[..., 0] = np.abs(q[..., 0])
+FINGERS = ((.027, .722, .0085), (.009, .708, .0088), (-.009, .714, .0085), (-.026, .735, .0076))      # index, middle, ring, little; palm forward
+TOES = ((.092, .138, .0105), (.106, .137, .0072), (.117, .130, .0070), (.127, .120, .0068), (.136, .108, .0068))
+
+
+def _head(q):
+    d = _join(_ball(q, (0, 1.655, -.005), (.078, .098, .100)), _ball(q, (0, 1.585, .032), (.052, .062, .062)), .03)
+    d = _join(d, _cone(q, (0, 1.640, .090), (0, 1.603, .108), .0065, .0115), .012)               # nose
+    d = _join(d, _ball(q, (.010, 1.600, .098), (.008, .007, .009)), .008)
+    d = -_join(-d, _ball(q, (.031, 1.643, .101), (.019, .012, .014)), .014)                      # eye sockets
+    d = _join(d, _ball(q, (.031, 1.642, .078), (.0125, .0125, .0125)), .004)
+    d = _join(d, _cone(q, (.012, 1.664, .092), (.045, 1.664, .076), .005, .004), .012)           # brow
+    d = _join(d, _ball(q, (0, 1.574, .093), (.020, .0045, .009)), .005)                         # lips
+    d = _join(d, _ball(q, (0, 1.565, .091), (.017, .0050, .009)), .005)
+    d = _join(d, _ball(q, (0, 1.540, .078), (.020, .014, .015)), .016)                          # chin
+    return _join(d, _ball(q, (.079, 1.628, -.006), (.008, .030, .018)), .008)
+
+
+def _arm(q):
+    d = _join(_cone(q, (.175, 1.375, -.01), (.262, 1.115, -.005), .052, .039), _cone(q, (.262, 1.115, -.005), (.335, .885, .035), .041, .025), .02)
+    d = _join(d, _ball(q, (.283, 1.05, .008), (.043, .085, .043)), .02)
+    d = _join(d, _ball(q, (.354, .828, .045), (.039, .048, .0165)), .016)
+    d = _join(d, _ball(q, (.378, .838, .057), (.016, .028, .014)), .012)                         # ball of the thumb
+    d = _join(d, _ball(q, (.330, .835, .052), (.012, .030, .012)), .010)
+    for dx, y, r in FINGERS:
+        k, t = np.array((.355 + dx, .795, .046)), np.array((.362 + dx * 1.35, y, .055))
+        d = _join(d, _cone(q, k, t, r + .0018, r), .006)
+        for u in (.42, .74):                                                                     # joints
+            d = _join(d, _ball(q, k + u * (t - k), (r + .0016,) * 3), .004)
+    return _join(d, _join(_cone(q, (.372, .85, .05), (.402, .812, .062), .0125, .0105), _cone(q, (.402, .812, .062), (.424, .78, .070), .0105, .0092), .004), .010)
+
+
+def _leg(q):
+    d = _join(_cone(q, (.088, .87, -.005), (.098, .50, .0), .086, .054), _cone(q, (.098, .50, .0), (.102, .10, -.022), .054, .034), .03)
+    d = _join(d, _ball(q, (.102, .375, -.028), (.052, .115, .054)), .03)
+    d = _join(d, _ball(q, (.099, .512, .040), (.026, .032, .018)), .02)                          # knee cap
+    d = _join(d, _ball(q, (.104, .040, -.060), (.029, .034, .030)), .02)                         # heel
+    d = _join(d, _cone(q, (.104, .062, -.020), (.114, .030, .085), .034, .022), .03)
+    d = _join(d, _ball(q, (.112, .028, .080), (.042, .020, .034)), .02)
+    for x in (.072, .136):
+        d = _join(d, _ball(q, (x, .098 if x < .1 else .088, -.026), (.010, .013, .012)), .010)     # ankle bones
+    for x, z, r in TOES:
+        d = _join(d, _cone(q, (x * .72 + .032, .022, .088), (x, .015, z), r + .001, r), .006)
+    return d
+
+
+def _trunk(q):
     trunk = [(_ball(q, (0, 1.24, 0), (.165, .20, .105)), .05), (_ball(q, (0, 1.06, .005), (.135, .17, .092)), .06), (_ball(q, (0, .93, -.005), (.165, .115, .112)), .05),
-             (_cone(q, (0, 1.385, -.012), (.155, 1.385, -.01), .058, .05), .05), (_cone(q, (0, 1.40, -.015), (0, 1.53, .0), .056, .052), .035)]
+             (_cone(q, (0, 1.385, -.012), (.155, 1.385, -.01), .058, .05), .05), (_cone(q, (0, 1.40, -.015), (0, 1.53, .0), .056, .052), .035), (_ball(q, (.062, .905, -.055), (.075, .075, .065)), .03)]
     d = trunk[0][0]
     for x, k in trunk[1:]:
         d = _join(d, x, k)
-    d = _join(d, _ball(q, (0, 1.655, -.005), (.078, .098, .100)), .025)
-    d = _join(d, _ball(q, (0, 1.585, .032), (.052, .062, .062)), .03)
-    d = _join(d, _cone(q, (0, 1.625, .093), (0, 1.595, .107), .008, .013), .018)
-    d = _join(d, _ball(q, (.078, 1.62, -.004), (.012, .030, .018)), .008)
-    arm = _join(_cone(q, (.175, 1.375, -.01), (.262, 1.115, -.005), .052, .039), _cone(q, (.262, 1.115, -.005), (.335, .885, .035), .041, .025), .02)
-    arm = _join(arm, _ball(q, (.283, 1.05, .008), (.043, .085, .043)), .02)
-    arm = _join(arm, _ball(q, (.352, .825, .045), (.040, .052, .019)), .018)
-    for dx, y, r in ((.027, .722, .0085), (.009, .708, .0088), (-.009, .714, .0085), (-.026, .735, .0078)):          # palm forward: the little finger is inside
-        arm = _join(arm, _cone(q, (.355 + dx, .795, .046), (.362 + dx * 1.35, y, .055), r + .002, r), .008)
-    arm = _join(arm, _cone(q, (.372, .85, .05), (.424, .78, .070), .013, .0095), .012)
-    d = _join(d, arm, .03)
-    leg = _join(_cone(q, (.088, .87, -.005), (.098, .50, .0), .086, .054), _cone(q, (.098, .50, .0), (.102, .10, -.022), .054, .034), .03)
-    leg = _join(leg, _ball(q, (.102, .375, -.028), (.052, .115, .054)), .03)
-    leg = _join(leg, _cone(q, (.102, .055, -.045), (.115, .034, .125), .037, .027), .03)
-    return _join(d, leg, .025)
+    return d
 
 
+def _half(p):
+    q = p.copy()
+    q[..., 0] = np.abs(q[..., 0])
+    return q
+
+
+def body(p):
+    """Signed distance to the figure; metres, x to the patient's left, y up, z forward."""
+    q = _half(p)
+    return _join(_join(_join(_trunk(q), _head(q), .025), _arm(q), .03), _leg(q), .025)
+
+
+def _settle(f, v):
+    """Points moved onto the true surface, with their normals."""
+    e = 5e-4
+    for _ in range(3):
+        g = np.stack([f(v + e * np.eye(3)[k]) - f(v - e * np.eye(3)[k]) for k in range(3)], -1) / (2 * e)
+        v = v - np.clip(f(v) / np.maximum((g ** 2).sum(1), .2), -.003, .003)[:, None] * g
+    return v, g / np.linalg.norm(g, axis=1, keepdims=True)
+
+
+def finer(f, v, faces, where):
+    """Edges whose middle lies in ``where`` are split; triangles follow without cracks."""
+    e = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1)
+    pairs = np.unique(e, axis=0)
+    pairs = pairs[where((v[pairs[:, 0]] + v[pairs[:, 1]]) / 2)]
+    at = {(int(a), int(b)): len(v) + i for i, (a, b) in enumerate(pairs)}
+    v = np.concatenate([v, (v[pairs[:, 0]] + v[pairs[:, 1]]) / 2])
+    out = []
+    for a, b, c in faces.tolist():
+        m = [at.get((min(p, q), max(p, q))) for p, q in ((a, b), (b, c), (c, a))]
+        n = sum(x is not None for x in m)
+        if n == 0:
+            out.append((a, b, c))
+        elif n == 3:
+            out += [(a, m[0], m[2]), (m[0], b, m[1]), (m[2], m[1], c), (m[0], m[1], m[2])]
+        else:
+            while m[0] is None or (n == 2 and m[1] is None):          # turn so that the first (and second) edge is split
+                a, b, c, m = b, c, a, [m[1], m[2], m[0]]
+            out += [(a, m[0], c), (m[0], b, c)] if n == 1 else [(a, m[0], c), (m[0], b, m[1]), (m[0], m[1], c)]
+    v, g = _settle(f, v)
+    return v, g, np.array(out)
+
+
+def fine_parts(p):
+    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+    return (x > .25) & (y < .87) & (y > .65) | (y < .075) & (z > .01) | (y > 1.53) & (y < 1.70) & (z > .035)
+
+
+# the bones of the arm and the leg and the nerves lie where they lay before: only the surface became finer
 def surface(f, lo, hi, h):
     """Naive surface nets: one vertex in every cell the surface crosses."""
     ax = [np.arange(a, b, h) for a, b in zip(lo, hi)]
@@ -145,7 +224,7 @@ def bones(p):
     for a in ((_ball, (.172, 1.378, -.008), (.024, .024, .024)), (_cone, (.180, 1.36, -.008), (.256, 1.135, -.004), .0115, .0105), (_cone, (.238, 1.122, -.006), (.282, 1.122, -.002), .013, .013),
               (_cone, (.276, 1.10, .0), (.350, .895, .036), .009, .0095), (_cone, (.255, 1.115, -.014), (.322, .895, .032), .011, .0065), (_cone, (.330, .872, .041), (.355, .868, .043), .010, .010)):
         add(*a)
-    for dx, y in ((.027, .722), (.009, .708), (-.009, .714), (-.026, .735)):       # hand
+    for dx, y, _ in FINGERS:       # hand
         k = (.355 + dx, .795, .046)
         add(_cone, (.345 + dx * .55, .858, .043), k, .0045, .005)
         add(_cone, k, (.362 + dx * 1.35, y + .004, .055), .0045, .003)
@@ -168,6 +247,7 @@ def b64(a, t):
 
 def data() -> dict:
     v, n, f_ = surface(body, (-.46, -.02, -.16), (.46, 1.78, .18), STEP)
+    v, n, f_ = finer(body, v, f_, fine_parts)
     if len(v) > 65535:
         raise ValueError("too many points for 16-bit indices")
     m = json.loads((OUT / "brain_mesh.json").read_text(encoding="utf-8"))
@@ -200,7 +280,8 @@ def data() -> dict:
     pack = lambda v, n, f: {"p": b64(np.round(v * 1e4), "<i2"), "n": b64(np.round(n * 127), "i1"), "f": b64(f, "<u2")}  # noqa: E731
     keys = ("name", "roots", "moves", "feels", "test", "lost", "twin", "eeg")
     nerves = {k: {**dict(zip(keys, TEXT[k])), "lines": c[0], "skin": c[1], "part": c[2], "sites": SITES.get(k, [])} for k, c in COURSE.items()}
-    return {"body": pack(v, n, f_), "bones": pack(vb, nb, fb), "brain": {**{k: m[k] for k in "pfsc"}, "sens": m["centers"].index("sensation") + 1, "mot": m["centers"].index("movement") + 1, **place},
+    areas = skin.areas(v, n)
+    return {"skin": {"nerve": b64(areas["nerve"], "u1"), "root": b64(areas["root"], "u1"), "names": skin.NERVE_AREAS, "roots": skin.ROOT_AREAS, "points": skin.POINTS}, "body": pack(v, n, f_), "bones": pack(vb, nb, fb), "brain": {**{k: m[k] for k in "pfsc"}, "sens": m["centers"].index("sensation") + 1, "mot": m["centers"].index("movement") + 1, **place},
             "nerves": nerves, "plexus": PLEXUS, "cord": CORD, "cauda": CAUDA, "spots": spots, "ways": ways, "exam": exam_data(), "review": review_items(), "ills": [dict(zip(("name", "places", "onset", "typical", "proof", "eeg", "urgent"), c)) for c in CONDITIONS], "cases": json.loads(CASES.read_text(encoding="utf-8")) if CASES.exists() else []}
 
 
@@ -238,7 +319,7 @@ def review_items() -> dict:
 def main(out: Path) -> None:
     html = (ROOT / "scripts/nerve_page.html").read_text(encoding="utf-8")
     lic = (OUT / "BRAIN_LICENSES.txt").read_text(encoding="utf-8")
-    rules = (ROOT / "scripts/nerve_exam.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_exam_ui.js").read_text(encoding="utf-8")
+    rules = (ROOT / "scripts/nerve_exam.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_exam_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_skin.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_skin_ui.js").read_text(encoding="utf-8")
     fill = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")  # noqa: E731
     out.write_text(html.replace("/*EXAM*/", rules).replace("/*DATA*/null", fill(data())).replace("/*LICENSES*/null", fill(lic)), encoding="utf-8")
 
