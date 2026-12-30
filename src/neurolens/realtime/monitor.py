@@ -141,10 +141,12 @@ class RealtimeMonitor:
             if ml_mode is None:
                 raise ValueError("learned=True but configs/ml.yaml has no realtime section")
             from ..layer4_detect.ml_ictal import load_model
+            from ..pipeline.pipeline import LOUD_START
             from .ml_stream import StreamingIctalML
 
             self._ml = StreamingIctalML(load_model(self.cfg.ml_model_path(ml_mode.model)),
-                                        ml_mode.threshold, ml_mode.min_epochs)
+                                        ml_mode.threshold, ml_mode.min_epochs,
+                                        loud_start=None if neonate else LOUD_START)       # increment 188 (D238)
             self._ml_name = ml_mode.model
             if ml_mode.channels and self.channels is None:
                 self.channels = list(ml_mode.channels)

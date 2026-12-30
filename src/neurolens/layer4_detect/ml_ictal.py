@@ -273,12 +273,18 @@ class StreamingFeaturizer:
     the median of the first ``INIT_EPOCHS`` epochs (a 30 s warm-up, emitted at
     once), then updated as the same EMA; context features are computed on a
     bounded tail of base rows long enough to be exact for new rows.
+
+    ``loud_start`` (increment 188, None: off): in the first 5 min, while the first 30 s are this many times louder than
+    everything heard so far, the baseline goes down to the median of what was heard. Causal; then the stream is no
+    longer identical to ``featurize``.
     """
 
     _KEEP = 256
     _TRIM_TO = 128
 
-    def __init__(self) -> None:
+    def __init__(self, loud_start: Optional[float] = None) -> None:
+        self.loud_start = loud_start
+        self._heard: Optional[np.ndarray] = None      # log-RMS of the first 5 min, only with ``loud_start``
         self._pending: list[tuple] = []
         self._n_pending = 0
         self._ema: Optional[np.ndarray] = None
@@ -303,14 +309,32 @@ class StreamingFeaturizer:
             self._ema = np.median(log_rms[:INIT_EPOCHS], axis=0)
         rms, conc, domf, rp = chunk
         log_rms = np.log(np.maximum(rms, 1e-6))
-        base = causal_baseline(log_rms, init=self._ema)
-        self._ema = ema_next(base[-1], log_rms[-1])
+        if self.loud_start is not None and (self._heard is None or len(self._heard) < 300):
+            base = self._corrected(log_rms)
+        else:
+            base = causal_baseline(log_rms, init=self._ema)
+            self._ema = ema_next(base[-1], log_rms[-1])
         B_new = base_features(rms, conc, domf, rp, base)
         self._B = B_new if self._B is None else np.vstack([self._B, B_new])
         X = np.column_stack([self._B, context_features(self._B)])[-B_new.shape[0]:]
         if self._B.shape[0] > self._KEEP:
             self._B = self._B[-self._TRIM_TO:]
         return X
+
+    def _corrected(self, log_rms: np.ndarray) -> np.ndarray:
+        """Baseline of new epochs, one by one: each is compared with what was known before it."""
+        base = np.empty_like(log_rms)
+        for t, x in enumerate(log_rms):
+            n = 0 if self._heard is None else len(self._heard)
+            if INIT_EPOCHS < n < 300:
+                first, all_ = np.median(self._heard[:INIT_EPOCHS], axis=0), np.median(self._heard, axis=0)
+                if np.exp(np.median(first - all_)) >= self.loud_start:
+                    self._ema = np.minimum(self._ema, all_)
+            base[t] = self._ema
+            self._ema = ema_next(base[t], x)
+            if n < 300:
+                self._heard = x[None] if n == 0 else np.vstack([self._heard, x])
+        return base
 
 
 class StreamingFeaturizerV5:

@@ -26,13 +26,13 @@ class StreamingIctalML:
 
     MAX_TRACE = 500_000   # epochs kept for the probability trace (increment 142)
 
-    def __init__(self, model, threshold: float, min_epochs: int, smooth: int = SMOOTH_EPOCHS, record: bool = True):
+    def __init__(self, model, threshold: float, min_epochs: int, smooth: int = SMOOTH_EPOCHS, record: bool = True, loud_start: float | None = None):
         self.model = model
         self.threshold = float(threshold)
         self.min_epochs = int(min_epochs)
         # increment 27: models over feature version 5 also need epoch rhythmicity
         self.needs_rhythm = list(getattr(model, "feature_names", [])) == FEATURE_NAMES_V5
-        self._feat = StreamingFeaturizerV5() if self.needs_rhythm else StreamingFeaturizer()
+        self._feat = StreamingFeaturizerV5() if self.needs_rhythm else StreamingFeaturizer(loud_start)
         self._pending_times: deque[float] = deque()
         self._p = deque(maxlen=smooth)
         self._last_t = -np.inf

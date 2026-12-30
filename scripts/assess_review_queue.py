@@ -55,7 +55,7 @@ def nmt():
                 yield {"name": f"nmt_{p.stem}", "path": str(p.relative_to(ROOT)), "id": p.stem, "set": "nmt_" + kind, "age": float(ages[p.stem]), "kind": kind}
 
 
-def cut(path, a, out):
+def cut(path, a, out, loud=1.0):
     import pyedflib
 
     with pyedflib.EdfReader(str(path)) as r:
@@ -65,6 +65,7 @@ def cut(path, a, out):
             if int(round(r.getSampleFrequency(i))) != fs0 or not lab.strip("-. ") or lab in [h["label"] for h in heads]:
                 continue
             x = r.readSignal(i, a * fs0, n * fs0)
+            x[:25 * fs0] *= loud                                     # a louder beginning (increment 188)
             hi = float(max(1.0, np.ceil(np.abs(x).max())))
             heads.append({"label": lab, "dimension": r.getPhysicalDimension(i), "sample_frequency": fs0, "physical_min": -hi, "physical_max": hi, "digital_min": -32768, "digital_max": 32767, "transducer": "", "prefilter": ""})
             data.append(x)
