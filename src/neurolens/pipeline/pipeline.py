@@ -277,6 +277,18 @@ NEWBORN_NOTE = {"ru": "Для новорождённых это исследов
                 "en": "For newborns this is a research function: the program finds about half of the seizures."}
 
 
+LOUD_START = 1.3      # from about here real seizures begin to be lost (docs/increment185_report.md); a warning, not a detection threshold
+
+
+def _loud_start(features) -> float | None:
+    """How much louder the first 30 s are than the first 5 min; None when they are not."""
+    rms = np.asarray(features.epoch_rms, float)
+    if rms.ndim != 2 or len(rms) < 120:
+        return None
+    times = float(np.median(np.median(rms[:30], axis=0) / np.maximum(np.median(rms[:300], axis=0), 1e-9)))
+    return round(times, 1) if times >= LOUD_START else None
+
+
 def _add_reason(report, note: dict) -> None:
     """Add a sentence to the reason for a doctor's look, keeping what is already said there."""
     from ..contracts.report import Bilingual
@@ -765,6 +777,11 @@ class Pipeline:
         pauses = recording_pauses(signal.markers)
         if pauses:                                                     # increment 175: times in the PDF and the protocol
             _add_reason(report, pause_note(pauses))
+        loud = _loud_start(features) if self._ml_detector is not None and analysis.patient.postmenstrual_age_weeks is None else None
+        if loud:                                                       # increment 185
+            from ..outputs.case_model import loud_start_note
+
+            _add_reason(report, loud_start_note(loud))
         if limited or amp_flag:
             _withhold_unusable(report, record_score, "few_channels" if limited else "implausible_amplitude")
         elif strong := [c for c in cut if c in STRONG]:
@@ -776,6 +793,7 @@ class Pipeline:
             analysis, features, detection, graph, report, gate, montage_name
         )
         result_json["pauses"] = pauses
+        result_json["loud_start"] = loud
         result_json["record_summary"] = summary
         result_json["record_score"] = record_score
         result_json["calibration"] = {

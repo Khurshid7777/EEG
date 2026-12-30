@@ -42,6 +42,14 @@ def _clock(s: float) -> str:
     return f"{h}:{m:02d}:{s % 60:02d}" if h else f"{m}:{s % 60:02d}"
 
 
+def loud_start_note(times: float) -> dict:
+    """Increment 185: the seizure model takes the usual amplitude from the first 30 s; when they are loud, the rest looks quiet."""
+    t = f"{times:.1f}"
+    return _t(f"Начало записи (первые 30 с) громче остального в {t.replace('.', ',')} раза: возможно, человек двигался или закрепляли электроды. Программа берёт оттуда обычную амплитуду и поэтому может пропустить приступ. Просмотрите запись сами или выгрузите её без шумного начала и запустите снова.",
+              f"Yozuv boshi (birinchi 30 s) qolganidan {t.replace('.', ',')} marta kuchliroq: ehtimol, odam qimirlagan yoki elektrodlar mahkamlangan. Dastur odatiy amplitudani shu yerdan oladi, shuning uchun tutqanoqni o‘tkazib yuborishi mumkin. Yozuvni o‘zingiz ko‘ring yoki shovqinli boshisiz eksport qilib, qayta ishga tushiring.",
+              f"The beginning of the recording (first 30 s) is {t} times louder than the rest: the person may have moved or the electrodes were being fixed. The program takes the usual amplitude from there and may miss a seizure. Look through the recording yourself, or export it without the noisy beginning and run it again.")
+
+
 def pause_note(pauses: list) -> dict | None:
     """Parts of a recording with pauses are joined: the time on the page is not the time of the device (increment 175)."""
     if not pauses:
@@ -243,6 +251,8 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
         case["warnings"].append(TEXT["montage"])
     if note := pause_note(result_json.get("pauses") or []):
         case["warnings"].append(note)
+    if result_json.get("loud_start"):
+        case["warnings"].append(loud_start_note(result_json["loud_start"]))
     if (rec.get("context") or {}).get("sedatives"):
         case["warnings"].append(TEXT["sedatives"])
     case["warnings"] += _band_lines(flags, result_json)
