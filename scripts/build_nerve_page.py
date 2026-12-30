@@ -281,7 +281,7 @@ def data() -> dict:
     keys = ("name", "roots", "moves", "feels", "test", "lost", "twin", "eeg")
     nerves = {k: {**dict(zip(keys, TEXT[k])), "lines": c[0], "skin": c[1], "part": c[2], "sites": SITES.get(k, [])} for k, c in COURSE.items()}
     areas = skin.areas(v, n)
-    return {"skin": {"nerve": b64(areas["nerve"], "u1"), "root": b64(areas["root"], "u1"), "names": skin.NERVE_AREAS, "roots": skin.ROOT_AREAS, "points": skin.POINTS}, "body": pack(v, n, f_), "bones": pack(vb, nb, fb), "brain": {**{k: m[k] for k in "pfsc"}, "sens": m["centers"].index("sensation") + 1, "mot": m["centers"].index("movement") + 1, **place},
+    return {"skin": {"nerve": b64(areas["nerve"], "u1"), "root": b64(areas["root"], "u1"), "names": skin.NERVE_AREAS, "roots": skin.ROOT_AREAS, "points": skin.POINTS}, "body": pack(v, n, f_), "bones": pack(vb, nb, fb), "brain": {**{k: m[k] for k in "pfsc"}, "electrodes": m["electrodes"], "sens": m["centers"].index("sensation") + 1, "mot": m["centers"].index("movement") + 1, **place},
             "nerves": nerves, "plexus": PLEXUS, "cord": CORD, "cauda": CAUDA, "spots": spots, "ways": ways, "exam": exam_data(), "review": review_items(), "ills": [dict(zip(("name", "places", "onset", "typical", "proof", "eeg", "urgent"), c)) for c in CONDITIONS], "cases": json.loads(CASES.read_text(encoding="utf-8")) if CASES.exists() else []}
 
 
@@ -319,7 +319,7 @@ def review_items() -> dict:
 def main(out: Path) -> None:
     html = (ROOT / "scripts/nerve_page.html").read_text(encoding="utf-8")
     lic = (OUT / "BRAIN_LICENSES.txt").read_text(encoding="utf-8")
-    rules = (ROOT / "scripts/nerve_exam.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_exam_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_skin.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_skin_ui.js").read_text(encoding="utf-8")
+    rules = (ROOT / "scripts/nerve_exam.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_exam_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_skin.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_skin_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_fit.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_fit_ui.js").read_text(encoding="utf-8")
     fill = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")  # noqa: E731
     out.write_text(html.replace("/*EXAM*/", rules).replace("/*DATA*/null", fill(data())).replace("/*LICENSES*/null", fill(lic)), encoding="utf-8")
 
