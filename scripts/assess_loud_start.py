@@ -28,11 +28,16 @@ def judge(path):
     from assess_alarm_reference import take
 
     d = pickle.load(open(path, "rb"))
+    from neurolens.layer4_detect.ml_ictal import MLDetectorConfig, MLIctalDetector, load_model
+
+    real = MLIctalDetector(load_model(str(ROOT / "configs/models/ictal_gbm_offline_v2.json")), MLDetectorConfig(threshold=0.3, min_epochs=15, loud_start=LOUD))
     (a, b), every, out = d["sz"], np.arange(len(d["epoch_rms"])), {"file": d["file"], "lead": d["lead"], "start": path.stem}
     for g in GAINS:
         f = take(d, every)
         f.epoch_rms[:25] *= g
         out[g] = [max([q for x, y, q in runs(f, rule) if x <= b and y >= a], default=0.0) for rule in (False, True)]
+        f.epoch_times, f.eeg_channels = every, [str(i) for i in range(f.epoch_rms.shape[1])]
+        out[g].append(float(any(e.t_start <= b and e.t_end + 1 >= a for e in real.detect(None, f, None))))      # the program itself, rule E
     return out
 
 
@@ -54,6 +59,8 @@ def seizures(cache, listing):
         print(f"x{g}: found now {sum(r[g][0] > 0 for r in rows)}, new {sum(r[g][1] > 0 for r in rows)}; red now {sum(r[g][0] >= RED for r in rows)}, new {sum(r[g][1] >= RED for r in rows)}")
     now, new = (sum(r[g][i] > 0 for r in rows for g in GAINS[1:]) for i in (0, 1))
     print(f"P1: loud together {now} -> {new} of {3 * n}, {100 * (new - now) / (3 * n):+.1f} points (needs +10)")
+    both = sum(r[g][2] > 0 for r in rows for g in GAINS[1:])
+    print(f"E1 (old events kept, new ones added in yellow): {now} -> {both} of {3 * n}, {100 * (both - now) / (3 * n):+.1f} points (needs +10); by gain", {g: (sum(r[g][0] > 0 for r in rows), sum(r[g][2] > 0 for r in rows)) for g in GAINS})
     who = {p: sum((r[g][1] > 0) - (r[g][0] > 0) for r in rows if r["file"][:5] == p for g in GAINS[1:]) for p in sorted({r["file"][:5] for r in rows})}
     print("gain by patient:", who)
 

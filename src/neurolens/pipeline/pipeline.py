@@ -277,7 +277,7 @@ NEWBORN_NOTE = {"ru": "Для новорождённых это исследов
                 "en": "For newborns this is a research function: the program finds about half of the seizures."}
 
 
-LOUD_START = 1.3      # from about here real seizures begin to be lost (docs/increment185_report.md); a warning, not a detection threshold
+LOUD_START = 1.3      # from about here real seizures begin to be lost (docs/increment185_report.md): a warning and a second look (D236)
 
 
 def _loud_start(features) -> float | None:
@@ -411,7 +411,7 @@ class Pipeline:
                 load_model(self.cfg.ml_model_path(ml_mode.model)),
                 MLDetectorConfig(threshold=ml_mode.threshold, min_epochs=ml_mode.min_epochs,
                                  status_threshold=ml_mode.status_threshold,
-                                 status_min_epochs=ml_mode.status_min_epochs),
+                                 status_min_epochs=ml_mode.status_min_epochs, loud_start=LOUD_START),
             )
         self.provider_pref = provider_pref
         self.run_ica = run_ica
@@ -777,10 +777,11 @@ class Pipeline:
         if pauses:                                                     # increment 175: times in the PDF and the protocol
             _add_reason(report, pause_note(pauses))
         loud = _loud_start(features) if self._ml_detector is not None and analysis.patient.postmenstrual_age_weeks is None else None
+        second_look = bool(loud) and len(features.epoch_rms) < self._ml_detector.cfg.loud_start_max_epochs
         if loud:                                                       # increment 185
             from ..outputs.case_model import loud_start_note
 
-            _add_reason(report, loud_start_note(loud))
+            _add_reason(report, loud_start_note(loud, second_look))
         if limited or amp_flag:
             _withhold_unusable(report, record_score, "few_channels" if limited else "implausible_amplitude")
         elif strong := [c for c in cut if c in STRONG]:
@@ -793,6 +794,7 @@ class Pipeline:
         )
         result_json["pauses"] = pauses
         result_json["loud_start"] = loud
+        result_json["loud_start_second_look"] = second_look
         result_json["record_summary"] = summary
         result_json["record_score"] = record_score
         result_json["calibration"] = {

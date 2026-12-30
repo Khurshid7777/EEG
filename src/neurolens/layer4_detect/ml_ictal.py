@@ -582,7 +582,7 @@ class MLDetectorConfig:
     min_epochs: int = 5
     status_threshold: float | None = None   # increment 46, rule T (None: previous behaviour)
     status_min_epochs: int = 15
-    loud_start: float | None = None         # increment 186: see _featurize_v1 (None: the first 30 s always)
+    loud_start: float | None = None         # increment 186: see _loud_start_runs (None: off)
     loud_start_max_epochs: int = 2700       # checked on routine length only
 
 
@@ -596,9 +596,18 @@ class MLIctalDetector(Detector):
         self.model = model
         self.cfg = cfg or MLDetectorConfig()
 
+    def _loud_start_runs(self, features, found) -> list[tuple]:
+        """Increment 186 (D236): in a routine-length recording with a loud beginning, what only the quieter reference finds.
+        Such events are for review only: as a replacement this reference gave too many false red alarms."""
+        rms = features.epoch_rms
+        if self.cfg.loud_start is None or len(rms) >= self.cfg.loud_start_max_epochs or loud_start_ratio(rms) < self.cfg.loud_start:
+            return []
+        X = featurize(features, loud_start=self.cfg.loud_start)
+        runs = probability_runs(self.model.predict_proba(X), self.cfg.threshold, self.cfg.min_epochs)
+        return [(a, b, pm, X, True) for a, b, pm in runs if not any(a < r[1] and b > r[0] for r in found)]
+
     def detect(self, sig, features, thresholds, artifacts=None) -> list[Event]:
-        routine = len(np.asarray(features.epoch_rms)) < self.cfg.loud_start_max_epochs
-        X = featurize(features, loud_start=self.cfg.loud_start if routine else None)
+        X = featurize(features)
         if X.shape[0] == 0:
             return []
         p = self.model.predict_proba(X)
@@ -607,7 +616,8 @@ class MLIctalDetector(Detector):
         out = []
         high = (probability_runs(p, self.cfg.status_threshold, self.cfg.status_min_epochs)
                 if self.cfg.status_threshold is not None else None)
-        for a, b, pm in probability_runs(p, self.cfg.threshold, self.cfg.min_epochs):
+        found = [(a, b, pm, X, False) for a, b, pm in probability_runs(p, self.cfg.threshold, self.cfg.min_epochs)]
+        for a, b, pm, X, added in sorted(found + self._loud_start_runs(features, found), key=lambda r: r[0]):
             rms = np.asarray(features.epoch_rms)[a:b]
             base = np.median(np.asarray(features.epoch_rms), axis=0) + 1e-9
             involved = [features.eeg_channels[i] for i in np.where((rms / base).mean(axis=0) > 1.5)[0]]
@@ -627,7 +637,8 @@ class MLIctalDetector(Detector):
                           # rule T: the high-confidence parts of this event (empty list: none) -
                           # only these count toward the critical status finding
                           **({"status_intervals": [[float(times[c]), float(times[d - 1])]
-                                                   for c, d, _ in high if c < b and d > a]}
-                             if high is not None else {})},
+                                                   for c, d, _ in high if c < b and d > a and not added]}
+                             if high is not None else {}),
+                          **({"loud_start": True, "review_candidate": "loud_start"} if added else {})},
             ))
         return out

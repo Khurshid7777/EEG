@@ -42,12 +42,16 @@ def _clock(s: float) -> str:
     return f"{h}:{m:02d}:{s % 60:02d}" if h else f"{m}:{s % 60:02d}"
 
 
-def loud_start_note(times: float) -> dict:
-    """Increment 185: the seizure model takes the usual amplitude from the first 30 s; when they are loud, the rest looks quiet."""
+def loud_start_note(times: float, looked_again: bool) -> dict:
+    """Increment 185: the seizure model takes the usual amplitude from the first 30 s; when they are loud, the rest looks quiet.
+    Increment 186: up to 45 min a second look follows; what it adds is yellow."""
     t = f"{times:.1f}"
-    return _t(f"Начало записи (первые 30 с) громче остального в {t.replace('.', ',')} раза: возможно, человек двигался или закрепляли электроды. Программа берёт оттуда обычную амплитуду и поэтому может пропустить приступ. Просмотрите запись сами или выгрузите её без шумного начала и запустите снова.",
-              f"Yozuv boshi (birinchi 30 s) qolganidan {t.replace('.', ',')} marta kuchliroq: ehtimol, odam qimirlagan yoki elektrodlar mahkamlangan. Dastur odatiy amplitudani shu yerdan oladi, shuning uchun tutqanoqni o‘tkazib yuborishi mumkin. Yozuvni o‘zingiz ko‘ring yoki shovqinli boshisiz eksport qilib, qayta ishga tushiring.",
-              f"The beginning of the recording (first 30 s) is {t} times louder than the rest: the person may have moved or the electrodes were being fixed. The program takes the usual amplitude from there and may miss a seizure. Look through the recording yourself, or export it without the noisy beginning and run it again.")
+    ru, uz, en = (" Она проверила запись ещё раз с поправкой, но поправка помогает не всегда.",
+                  " U yozuvni tuzatish bilan yana bir bor tekshirdi, lekin tuzatish har doim ham yordam bermaydi.",
+                  " It checked the recording once more with a correction, but the correction does not always help.") if looked_again else ("", "", "")
+    return _t(f"Начало записи (первые 30 с) громче остального в {t.replace('.', ',')} раза: возможно, человек двигался или закрепляли электроды. Из-за этого программа может пропустить приступ.{ru} Просмотрите запись сами или выгрузите её без шумного начала и запустите снова.",
+              f"Yozuv boshi (birinchi 30 s) qolganidan {t.replace('.', ',')} marta kuchliroq: ehtimol, odam qimirlagan yoki elektrodlar mahkamlangan. Shu sababli dastur tutqanoqni o‘tkazib yuborishi mumkin.{uz} Yozuvni o‘zingiz ko‘ring yoki shovqinli boshisiz eksport qilib, qayta ishga tushiring.",
+              f"The beginning of the recording (first 30 s) is {t} times louder than the rest: the person may have moved or the electrodes were being fixed. Because of this the program may miss a seizure.{en} Look through the recording yourself, or export it without the noisy beginning and run it again.")
 
 
 def pause_note(pauses: list) -> dict | None:
@@ -252,7 +256,7 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     if note := pause_note(result_json.get("pauses") or []):
         case["warnings"].append(note)
     if result_json.get("loud_start"):
-        case["warnings"].append(loud_start_note(result_json["loud_start"]))
+        case["warnings"].append(loud_start_note(result_json["loud_start"], bool(result_json.get("loud_start_second_look"))))
     if (rec.get("context") or {}).get("sedatives"):
         case["warnings"].append(TEXT["sedatives"])
     case["warnings"] += _band_lines(flags, result_json)

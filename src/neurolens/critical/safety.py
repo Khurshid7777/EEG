@@ -23,11 +23,11 @@ def _probability(e: Event) -> float:
 
 
 def _split_candidates(detection: DetectionResult, min_probability: float | None) -> tuple[list[Event], list[Event]]:
-    """Learned seizure events on routine EEG: (critical, only to be looked at)."""
+    """Learned seizure events on routine EEG: (critical, only to be looked at). Those found only by the second look after a
+    loud beginning (increment 186) are never critical."""
     found = [e for e in detection.by_group("ictal") if e.metadata.get("review_candidate")]
-    if min_probability is None:
-        return found, []
-    return [e for e in found if _probability(e) >= min_probability], [e for e in found if _probability(e) < min_probability]
+    red = [not e.metadata.get("loud_start") and (min_probability is None or _probability(e) >= min_probability) for e in found]
+    return [e for e, r in zip(found, red) if r], [e for e, r in zip(found, red) if not r]
 
 
 def _places(events: list[Event]) -> str:
