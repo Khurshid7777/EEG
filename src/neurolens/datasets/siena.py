@@ -37,6 +37,7 @@ def _rel(t: int, ref: int) -> int:
 
 
 def parse_siena_seizure_list(text: str, subject: str) -> list[RecordAnnotation]:
+    text = re.sub(r"(time:\s*\d) (\d[.:]\d\d[.:]\d\d)", r"\1\2", text)      # "start time:1 6.49.25" in the list of PN10
     fs_m = _FS.search(text)
     fs = float(fs_m.group(1)) if fs_m else None
     by_file: dict[str, RecordAnnotation] = {}

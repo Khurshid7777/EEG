@@ -550,3 +550,12 @@ End time: 07.54.31
         (12 * 3600 + 52 * 60 + 33, 12 * 3600 + 53 * 60 + 47),
     ]
     assert recs[0].duration_s == 13 * 3600 + 28 * 60 + 57
+
+
+def test_a_space_inside_the_clock_time_of_the_siena_list():
+    """Increment 190: PN10 has "Registration start time:1 6.49.25"; the seizure used to land behind the end of the file."""
+    from neurolens.datasets.siena import parse_siena_seizure_list as parse
+
+    r, = parse("Seizure n 7 (seizure B7):\nFile name: PN10-7.8.9.edf\nRegistration start time:1 6.49.25\nRegistration end time: 20.58.40\n"
+               "Seizure start time: 17.35.13\nSeizure end time: 17.36.01\n", "PN10")
+    assert (r.seizures[0].onset_s, r.seizures[0].offset_s) == (2748.0, 2796.0)

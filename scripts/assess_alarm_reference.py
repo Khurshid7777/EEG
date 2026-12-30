@@ -21,11 +21,14 @@ def seizures():
     from neurolens.datasets.chbmit import parse_chbmit_summary
     from neurolens.datasets.siena import parse_siena_seizure_list
 
+    from neurolens.datasets.physionet import _resolve_files
+
     base = ROOT / "data/physionet"
     for txt in [*sorted(base.glob("siena/*/Seizures-list-*.txt")), base / "chbmit/chb06/chb06-summary.txt"]:
         text = txt.read_text(encoding="utf-8", errors="replace")
         recs = parse_chbmit_summary(text, "chb06") if "chb" in txt.name else parse_siena_seizure_list(text, txt.parent.name)
         recs = recs.values() if isinstance(recs, dict) else recs
+        recs = _resolve_files(list(recs), [f"{txt.parent.name}/{p.name}" for p in sorted(txt.parent.glob("*.edf"))])      # "PNO6-1", "PN01.edf" in the lists of Siena
         for r in recs:
             f = txt.parent / Path(str(getattr(r, "file", None) or getattr(r, "record", None) or getattr(r, "file_name", ""))).name
             f = f if f.suffix else f.with_suffix(".edf")
