@@ -177,12 +177,13 @@ def intake(inp: Path, files: list[str], ids: dict[str, str], ages: dict[str, str
     return why
 
 
-def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None, sedatives: list[str] | None = None) -> str | None:
+def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None, sedatives: list[str] | None = None, setting: str | None = "routine") -> str | None:
     """Run the CLI in its own process (a crash or a huge record cannot take the batch down). Returns an error text or None."""
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
     env.setdefault("OMP_NUM_THREADS", "1")   # records run side by side (--jobs), one core each
-    cmd = [sys.executable, "-X", "utf8", "-m", "neurolens.cli", "analyze", str(src), "--out", str(out), "--deidentify", "--provider", "deterministic",
-           "--setting", "routine"]   # the pilot includes routine EEG only: without it records >= 45 min get no normal/abnormal verdict
+    cmd = [sys.executable, "-X", "utf8", "-m", "neurolens.cli", "analyze", str(src), "--out", str(out), "--deidentify", "--provider", "deterministic"]
+    if setting:
+        cmd += ["--setting", setting]   # the pilot includes routine EEG only: without it records >= 45 min get no normal/abnormal verdict
     if age:
         cmd += ["--age", str(float(age))]
     for drug in sedatives or []:
