@@ -282,10 +282,9 @@ LOUD_START = 1.3      # from about here real seizures begin to be lost (docs/inc
 
 def _loud_start(features) -> float | None:
     """How much louder the first 30 s are than the first 5 min; None when they are not."""
-    rms = np.asarray(features.epoch_rms, float)
-    if rms.ndim != 2 or len(rms) < 120:
-        return None
-    times = float(np.median(np.median(rms[:30], axis=0) / np.maximum(np.median(rms[:300], axis=0), 1e-9)))
+    from ..layer4_detect.ml_ictal import loud_start_ratio
+
+    times = loud_start_ratio(features.epoch_rms)
     return round(times, 1) if times >= LOUD_START else None
 
 

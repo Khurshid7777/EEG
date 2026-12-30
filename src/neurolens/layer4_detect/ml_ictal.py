@@ -210,7 +210,15 @@ def _morph_arrays(features):
     return np.asarray(extra["epoch_linelen"], float), np.asarray(extra["epoch_teager"], float)
 
 
-def featurize(features, version: int = 1, age_years: Optional[float] = None) -> np.ndarray:
+def loud_start_ratio(rms) -> float:
+    """How much louder the first 30 s are than the first 5 min (median over channels); 1.0 for a recording under 2 min."""
+    rms = np.asarray(rms, float)
+    if rms.ndim != 2 or len(rms) < 120:
+        return 1.0
+    return float(np.median(np.median(rms[:INIT_EPOCHS], axis=0) / np.maximum(np.median(rms[:300], axis=0), 1e-9)))
+
+
+def featurize(features, version: int = 1, age_years: Optional[float] = None, loud_start: Optional[float] = None) -> np.ndarray:
     """Causal per-epoch feature matrix [n_epochs × len(feature_names(version))].
 
     version 1: frozen increment-10 features; 2: + morphology (rejected, §11);
@@ -228,7 +236,7 @@ def featurize(features, version: int = 1, age_years: Optional[float] = None) -> 
         X = _featurize_v1(features)
         age = np.nan if age_years is None else float(age_years)
         return np.column_stack([X, np.full(X.shape[0], age)])
-    X = _featurize_v1(features)
+    X = _featurize_v1(features, loud_start=loud_start)
     if version == 1 or X.shape[0] == 0:
         return X if version == 1 else np.zeros((0, len(FEATURE_NAMES_V2)))
     ll, te = _morph_arrays(features)
@@ -237,13 +245,19 @@ def featurize(features, version: int = 1, age_years: Optional[float] = None) -> 
     return np.column_stack([X, M, morph_context(M)])
 
 
-def _featurize_v1(features, gated: bool = False) -> np.ndarray:
-    """Causal per-epoch feature matrix [n_epochs × len(FEATURE_NAMES)] for a FeatureSet."""
+def _featurize_v1(features, gated: bool = False, loud_start: Optional[float] = None) -> np.ndarray:
+    """Causal per-epoch feature matrix [n_epochs × len(FEATURE_NAMES)] for a FeatureSet.
+
+    ``loud_start`` (increment 186, finished recordings only): when the first 30 s are at least this many times louder than
+    the first 5 min, the baseline starts from the quieter of the two, not from the first 30 s."""
     rms = np.asarray(features.epoch_rms, dtype=float)
     if rms.size == 0:
         return np.zeros((0, len(FEATURE_NAMES)))
     log_rms = np.log(np.maximum(rms, 1e-6))
-    base = causal_baseline_gated(log_rms) if gated else causal_baseline(log_rms)
+    init = None
+    if loud_start is not None and loud_start_ratio(rms) >= loud_start:
+        init = np.minimum(np.median(log_rms[:INIT_EPOCHS], axis=0), np.median(log_rms[:300], axis=0))
+    base = causal_baseline_gated(log_rms) if gated else causal_baseline(log_rms, init=init)
     B = base_features(rms, np.asarray(features.epoch_band_conc, float),
                       np.asarray(features.epoch_domfreq, float),
                       {k: np.asarray(v, float) for k, v in features.epoch_relpow.items()}, base)
@@ -568,6 +582,8 @@ class MLDetectorConfig:
     min_epochs: int = 5
     status_threshold: float | None = None   # increment 46, rule T (None: previous behaviour)
     status_min_epochs: int = 15
+    loud_start: float | None = None         # increment 186: see _featurize_v1 (None: the first 30 s always)
+    loud_start_max_epochs: int = 2700       # checked on routine length only
 
 
 class MLIctalDetector(Detector):
@@ -581,7 +597,8 @@ class MLIctalDetector(Detector):
         self.cfg = cfg or MLDetectorConfig()
 
     def detect(self, sig, features, thresholds, artifacts=None) -> list[Event]:
-        X = featurize(features)
+        routine = len(np.asarray(features.epoch_rms)) < self.cfg.loud_start_max_epochs
+        X = featurize(features, loud_start=self.cfg.loud_start if routine else None)
         if X.shape[0] == 0:
             return []
         p = self.model.predict_proba(X)
