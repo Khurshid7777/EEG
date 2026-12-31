@@ -30,8 +30,8 @@ def piece(job):
     from neurolens.layer3_features.epoch_fast import epoch_arrays
     from neurolens.pipeline.config_loader import load_configs
 
-    path, a, b = job
-    cfg, lo = load_configs().filters, max(0, a - WIN + STEP)
+    path, a, b, small, gain = job                      # small: 19 electrodes at 200 Hz; gain: a louder beginning of what follows second a
+    cfg, lo = load_configs().filters, a if gain else max(0, a - WIN + STEP)
     with pyedflib.EdfReader(path) as r:
         names, data, fs = [], [], None
         for i in range(r.signals_in_file):
@@ -41,15 +41,29 @@ def piece(job):
                 fs = f
                 names.append(n)
                 data.append(r.readSignal(i, lo * fs, (b - lo) * fs))
-    x, out = np.array(data, dtype=np.float32), []
-    for end in range(max(WIN, a + STEP), b + 1, STEP):
+    x, out = np.array(data), []
+    if small:
+        from math import gcd
+
+        from scipy.signal import resample_poly
+
+        from neurolens.layer1_ingest.file_check import STANDARD_1020
+
+        idx = [i for i, n in enumerate(names) if n in STANDARD_1020]
+        names, g = [names[i] for i in idx], gcd(200, fs)
+        x, fs = resample_poly(x[idx], 200 // g, fs // g, axis=1), 200
+    x = x.astype(np.float32)
+    if gain:
+        x[:, :25 * fs] *= gain
+    first = lo + WIN if gain or lo == 0 else a + STEP
+    for end in range(first, b + 1, STEP):
         w = x[:, (end - WIN - lo) * fs:(end - lo) * fs]
         s = rereference(apply_filters(UnifiedSignal(signal=w, sampling_rate_hz=fs, channel_names=names, reference="original"), cfg), "average").signal
-        out.append(epoch_arrays(s if end == WIN else s[:, -(STEP + 1) * fs:], fs, rhythm=False))
+        out.append(epoch_arrays(s if end == first and (gain or lo == 0) else s[:, -(STEP + 1) * fs:], fs, rhythm=False))
     return {k: np.vstack([o[k] for o in out]).astype(np.float32) for k in out[0] if k != "epoch_relpow"}, {k: np.vstack([o["epoch_relpow"][k] for o in out]).astype(np.float32) for k in out[0]["epoch_relpow"]}
 
 
-def edge(out, clean, listing=None):
+def edge(out, clean, listing=None, small=False):
     import pyedflib
 
     out.mkdir(parents=True, exist_ok=True)
@@ -71,7 +85,7 @@ def edge(out, clean, listing=None):
                 src = tmp
                 with pyedflib.EdfReader(str(src)) as r:
                     total = int(r.getFileDuration()) // STEP * STEP
-            got = list(pool.map(piece, [(str(src), a, min(a + PIECE, total)) for a in range(0, total, PIECE)]))
+            got = list(pool.map(piece, [(str(src), a, min(a + PIECE, total), small, 0) for a in range(0, total, PIECE)]))
             d = {k: np.vstack([g[0][k] for g in got]) for k in got[0][0]}
             d["epoch_relpow"] = {k: np.vstack([g[1][k] for g in got]) for k in got[0][1]}
             d.update(names=c["names"], file=c["file"], seizures=c["seizures"], total=len(d["epoch_rms"]))
@@ -80,6 +94,83 @@ def edge(out, clean, listing=None):
             print(p.stem, len(d["epoch_rms"]), flush=True)
             if tmp:
                 tmp.unlink()
+
+
+def loud_piece(job):
+    f, on, off, lead = job
+    a = int(on) - lead
+    d, rel = piece((str(f), a, a + 1200, False, 3.0))
+    return {**d, "epoch_relpow": rel, "file": f.name, "seizures": [(lead, lead + off - on)]}
+
+
+def second(out, test, test19, new):
+    """The other half of the conditions of increment 191: 19 electrodes and a loud beginning, as the monitor sees them."""
+    import pyedflib
+    from assess_alarm_reference import seizures
+
+    edge(Path(out) / "test19", test19, None, True)
+    jobs = []
+    for f, a, b in seizures():
+        if f.parent.name in ("chb06", "PN01", "PN03", "PN06", "PN10", "PN14"):
+            with pyedflib.EdfReader(str(f)) as r:
+                total = r.getFileDuration()
+            jobs += [(f, a, b, lead) for lead in (120, 480) if a >= lead and int(a) - lead + 1200 <= total]
+    (Path(out) / "loud").mkdir(exist_ok=True)
+    with ProcessPoolExecutor(4) as pool:
+        for (f, a, _, lead), d in zip(jobs, pool.map(loud_piece, jobs)):
+            (Path(out) / "loud" / f"{f.stem}_{int(a)}_{lead}.pkl").write_bytes(pickle.dumps(d))
+    print(len(jobs), "loud pieces")
+
+
+def new_curve(job):
+    p, new = job
+    from neurolens.layer4_detect import ml_ictal as M
+    from train_monitor_model import smooth
+
+    d, part = pickle.load(open(p[0], "rb")), slice(None)
+    rms = d["epoch_rms"].astype(float)
+    sz = d["seizures"]
+    if p[1] is not None:                                      # a loud beginning, cut out of the clean features
+        on, off, lead = p[1]
+        a = int(on) - lead
+        part, sz = slice(a, a + 1200), [(lead, lead + off - on)]
+        rms = rms[part].copy()
+        rms[:25] *= 3
+    X = M.StreamingFeaturizerV6(LOUD).push(rms, d["epoch_band_conc"][part], d["epoch_domfreq"][part], {k: v[part] for k, v in d["epoch_relpow"].items()}, d["epoch_rho"][part])
+    return d["file"], sz, np.concatenate([np.zeros(HOLD), smooth(M.load_model(new).predict_proba(X))])
+
+
+def against(e, c, new):
+    """Folders of 193 (edge) and of 191 (clean)."""
+    e, c = Path(e), Path(c)
+
+    def go(jobs):
+        with ProcessPoolExecutor(4) as pool:
+            return list(pool.map(new_curve, [(j, new) for j in jobs]))
+    files = lambda q: [(p, None) for p in sorted((c / q).glob("*.pkl"))]  # noqa: E731
+    A, B = {q: curves(e / q) for q in ("test", "normals", "test19", "loud")}, {q: go(files(q)) for q in ("test", "normals", "test19")}
+    loud = []
+    for p in sorted((e / "loud").glob("*.pkl")):
+        stem, on, lead = p.stem.rsplit("_", 2)
+        sz = next(s for s in pickle.load(open(c / "test" / (stem + ".pkl"), "rb"))["seizures"] if int(s[0]) == int(on))
+        loud.append((c / "test" / (stem + ".pkl"), (*sz, int(lead))))
+    B["loud"] = go(loud)
+
+    def tell(name, a, b):
+        x, y = events(a), events(b)
+        print(f"{name}: found {x['found']} -> {y['found']} of {x['n']}, delay {x['late']:.0f} -> {y['late']:.0f} s, others {x['rate']:.2f} -> {y['rate']:.2f}/h ({x['other']} -> {y['other']})")
+        return x, y
+    for who in sorted({r[0][:4] for r in A["test"]}):
+        tell("  " + who, *([r for r in q["test"] if r[0][:4] == who] for q in (A, B)))
+    x, y = tell("six patients", A["test"], B["test"])
+    o, oy = tell("Oslo", *([r for r in q["normals"] if r[0].startswith("sub")] for q in (A, B)))
+    m, my = tell("NMT normals", *([r for r in q["normals"] if not r[0].startswith("sub")] for q in (A, B)))
+    s, sy = tell("Siena as 19 electrodes", A["test19"], B["test19"])
+    l, ly = tell("loud beginning", A["loud"], B["loud"])
+    full = events([r for r in B["test"] if r[0].startswith("PN")])["found"]
+    ok = {"T1": y["found"] >= x["found"] - 1, "T2": y["rate"] <= .9 * x["rate"], "T3": oy["rate"] <= .5 * o["rate"], "T4": my["rate"] <= .35 * m["rate"],
+          "T5": sy["found"] >= s["found"] - 1 and sy["found"] >= full - 2, "T6": ly["found"] >= l["found"] - 2, "T7": y["late"] <= x["late"] + 7}
+    print("Siena full, new:", full, ok, "ALL" if all(ok.values()) else "NOT ALL")
 
 
 def curve(p):
@@ -157,4 +248,4 @@ def run(e, c, en, cn):
 
 
 if __name__ == "__main__":
-    {"edge": lambda o, *a: edge(Path(o), *a), "check": check, "run": run}[sys.argv[1]](*sys.argv[2:])
+    {"edge": lambda o, *a: edge(Path(o), *a), "check": check, "run": run, "second": second, "against": against}[sys.argv[1]](*sys.argv[2:])
