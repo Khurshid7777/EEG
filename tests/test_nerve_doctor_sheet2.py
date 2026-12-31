@@ -1,8 +1,8 @@
 """Increment 197: the second sheet: spinal cord, map of numbness, seizure. The doctor answers first; the page must do what the sheet says."""
+import hashlib
 import json
 import shutil
 import struct
-import subprocess
 import sys
 import zlib
 from pathlib import Path
@@ -87,5 +87,4 @@ def test_the_sheet_fits_the_page_it_describes(text):
 
 def test_the_first_sheet_is_left_as_it_was():
     """It may already lie on a doctor's table: its numbers must stay."""
-    said = subprocess.run(["git", "log", "-1", "--format=%s", "--", "docs/nerve_doctor_sheet_ru.docx"], cwd=ROOT, capture_output=True, text=True).stdout
-    assert "197" not in said
+    assert hashlib.sha256((ROOT / "docs/nerve_doctor_sheet_ru.docx").read_bytes()).hexdigest().startswith("fe75a105d1528834")
