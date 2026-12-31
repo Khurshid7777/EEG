@@ -141,7 +141,7 @@ def test_table_is_read_from_a_file():
 
 def test_the_blank_table_can_be_read_back():
     lines = enmg.blank()
-    filled = "\n".join([lines[0]] + [x + "40" for x in lines[1:]])
+    filled = "\n".join([lines[0]] + [x + ("1" if "разница" in x else "40") for x in lines[1:]])
     r = many({"text": filled})[0]
     assert r["skipped"] == 0 and len(r["values"]) == len(lines) - 1
 
@@ -173,3 +173,103 @@ def test_healthy_muscles_choose_between_the_roots():
     a, b = many({"v": v}, {"v": {k: x for k, x in v.items() if x != "ok"}})
     assert a["ids"] == ["L5|L"] and a["places"][0]["sure"]
     assert len(b["ids"]) > 1 and not any(p["sure"] for p in b["places"])
+
+
+# ---- increment 202: more criteria
+def test_fine_comparison_at_the_wrist_and_its_grade():
+    fine, mild, mid, bad_ = many({"v": {**healthy(), "median.ring|R": .9, "median.palm|R": .7}}, {"v": {**healthy(), "median.ring|R": 1.1, "median.scv|R": 41}},
+                                 {"v": {**healthy(), "median.scv|R": 38, "median.dml|R": 5.5}}, {"v": {**healthy(), "median.samp|R": 0, "median.scv|R": "", "median.slat|R": "", "median.dml|R": 7}})
+    assert all(r["ids"] == ["median|R"] for r in (fine, mild, mid, bad_))
+    grade = [next(p["grade"] for p in r["places"]) for r in (fine, mild, mid, bad_)]
+    assert grade == ["минимальное", "лёгкое", "среднее", "тяжёлое"]
+    assert one({**healthy(), "median.ring|R": .3, "median.palm|R": .2})["ids"] == []
+
+
+def test_fine_comparison_holds_in_a_cold_hand():
+    assert one({**healthy(), "temp_hand": 27, "median.ring|R": .9, "median.palm|R": .7})["ids"] == ["median|R"]
+
+
+def test_long_and_scattered_response_means_the_sheath():
+    a, b, c = many({"v": {**healthy(), "median.dur|L": 9, "ulnar.dur|L": 9.2}}, {"v": {**healthy(), "median.dur|L": 5.5, "median.durp|L": 8.5, "ulnar.dur|R": 5.5, "ulnar.durp|R": 8}}, {"v": {**healthy(), "tibial.dur|L": 6, "tibial.durp|L": 9, "tibial.dur|R": 6, "tibial.durp|R": 9}})
+    assert a["ids"] == ["sheath"] and b["ids"] == ["sheath"] and c["ids"] == []
+
+
+def test_skin_branch_tells_the_nerve_from_the_root():
+    low = {"fibular.amp|R": 1.0, "fibular.ampp|R": .9, "fibular.ampe|R": .9}
+    nerve, root = many({"v": {**healthy(), **low, "fibular.samp|R": 1.5}}, {"v": {**healthy(), **low}})
+    assert nerve["ids"] == ["fibular|R"] and "L5|R" not in nerve["places"][0]["refs"]
+    assert root["ids"] == ["fibular|R"] and "L5|R" in root["places"][0]["refs"]
+
+
+def test_release_of_the_signal():
+    v = {**healthy(), **{f"{n}.{m}|{s}": .9 for n, ms in (("median", ("amp", "ampp")), ("ulnar", ("amp", "ampp", "ampe"))) for m in ms for s in "LR"}, "rns.hand": 15}
+    a, b = many({"v": {**v, "effort": 150}}, {"v": {**v, "effort": 20}})
+    assert a["ids"] == ["release"] and a["places"][0]["sure"] and a["places"][0]["refs"] == ["junction", "muscle"]
+    assert "junction" in b["ids"]
+
+
+def test_blink_reflex_way_in_and_way_out():
+    ok = {f"blink.{k}|{s}": x for k, x in (("r1", 10.5), ("r2", 32), ("r2o", 33)) for s in "LR"}
+    way_in = {**ok, "blink.r1|R": 14, "blink.r2|R": 45, "blink.r2o|R": 46}
+    way_out = {**ok, "blink.r1|R": 14, "blink.r2|R": 45, "blink.r2o|L": 46}
+    a, b, c, d = many(*[{"v": {**healthy(), **x}} for x in (way_in, way_out, ok, {**ok, "blink.r1|L": 14})])
+    assert a["ids"] == ["trigeminal|R"] and b["ids"] == ["facial|R"] and c["ids"] == [] and d["ids"] == ["pons|L"]
+
+
+def test_more_needle_findings():
+    fresh = {"needle.tibialis|R": "fresh", "needle.tibialis_post|R": "neuro", "needle.gluteus|R": "fresh", "needle.quadriceps|R": "ok", "needle.calf|R": "ok"}
+    a, b, c, d = many({"v": {**healthy(), **fresh}}, {"v": {**healthy(), "needle.interossei|R": "myot", "needle.tibialis|L": "myot"}}, {"v": {**healthy(), **{f"needle.{m}|{s}": "fresh" for m in ("deltoid", "iliopsoas") for s in "LR"}}},
+                      {"v": {**healthy(), "needle.calf|L": "fasc"}})
+    assert a["ids"] == ["L5|R"] and b["ids"] == ["myotonia"]
+    assert c["ids"][0] == "neuron" and not c["places"][0]["sure"] and "мышц" in " ".join(c["notes"]) and "воспален" in " ".join(c["notes"])
+    assert d["ids"] == [] and "Подёргивания" in " ".join(d["notes"])
+
+
+def test_hands_suffer_before_the_feet():
+    v = {**healthy(), **{f"{n}.samp|{s}": 5 for n in ("median", "ulnar") for s in "LR"}}
+    r = one(v)
+    assert r["ids"][0] == "sparing" and "acute" in r["places"][0]["refs"] and not r["places"][0]["sure"]
+
+
+def test_difference_between_the_sides_is_only_a_note():
+    r = one({**healthy(), "tibial.amp|L": 5, "tibial.ampp|L": 4.5})
+    assert r["ids"] == [] and "вдвое" in " ".join(r["notes"]) and "Измеренное в норме" not in " ".join(r["notes"])
+    assert one({**healthy(), "h|L": 31.5, "h|R": 28})["ids"] == ["S1|L"]
+
+
+def test_every_criterion_names_its_source():
+    c = enmg.CRITERIA
+    assert len(c) >= 20 and all(x["rule"] and x["source"] and x["trust"] in ("статья", "пересказ", "проверить") for x in c)
+
+
+WAVES = """const W=require(process.argv[1]),d=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify({rows:d.asks.map(a=>W.enmgTraces(d.D,a[0],a[1],a[2])),train:W.enmgTrain(30),peak:Array.from({length:400},(_,i)=>W.enWave(i/20,3,10,5)),rest:['fresh','fasc','myot'].map(k=>Math.max(...W.enmgRest(k)))}))"""
+
+
+def test_curves_are_drawn_from_the_numbers():
+    v = {**healthy(), "ulnar.ampp|L": 3, "median.amp|R": 0, "median.ampp|R": 0}
+    asks = [[v, "ulnar", "R"], [v, "ulnar", "L"], [v, "median", "R"], [{"median.amp|R": 5}, "median", "R"], [v, "sural", "L"]]
+    p = subprocess.run(["node", "-e", WAVES, str(ROOT / "scripts/nerve_enmg_waves.js")], capture_output=True, text=True, input=json.dumps({"D": enmg.data(), "asks": asks}))
+    assert p.returncode == 0, p.stderr[-600:]
+    r = json.loads(p.stdout)
+    a = {x["id"]: x for x in r["rows"][0]}
+    assert a["near"]["on"] == 2.5 and a["far"]["on"] == pytest.approx(2.5 + 220 / 59) and a["over"]["on"] == pytest.approx(2.5 + 220 / 59 + 100 / 56) and a["f"]["on"] == 28
+    assert next(x for x in r["rows"][1] if x["id"] == "far")["amp"] == 3
+    assert all(x["amp"] == 0 for x in r["rows"][2] if x["id"] in ("near", "far")) and r["rows"][3] == [] and [x["id"] for x in r["rows"][4]] == ["sens"]
+    assert min(r["train"]) == pytest.approx(.7) and r["train"].index(min(r["train"])) in (3, 4)
+    assert max(r["peak"][:60]) == 0 and 8 < max(r["peak"]) < 12 and all(x > 50 for x in r["rest"])
+
+
+def test_real_needle_recordings_name_their_origin():
+    x = json.loads((ROOT / "scripts/nerve_enmg_samples.json").read_text())
+    page = (ROOT / "docs/nerve_path.html").read_text(encoding="utf-8")
+    assert set(x) == {"ok", "neuro", "myo"} and all(v["fs"] == 4000 for v in x.values())
+    assert "physionet.org/content/emgdb" in page and "Attribution" in page and x["neuro"]["uv"][:60] in page
+
+
+def test_a_deviation_without_a_place_is_never_called_normal():
+    all_late = {f"blink.{k}|{s}": x for k, x in (("r1", 14), ("r2", 45), ("r2o", 46)) for s in "LR"}
+    cases = [{"median.cv|R": 45}, {"tibial.dml|L": 6.4}, all_late, {"h|L": 0, "h|R": 0}, {"needle.biceps|R": "neuro"}, {"needle.biceps|R": "myo"}, {"needle.biceps|R": "fresh"}]
+    for c, r in zip(cases, many(*[{"v": {**healthy(), **c}} for c in cases])):
+        said = " ".join(r["notes"])
+        assert r["ids"] == [] and "Измеренное в норме" not in said and "отклонени" in said, (c, r["ids"], said)
+        assert r["odd"]
