@@ -187,6 +187,7 @@ class RealtimeMonitor:
         self.trace: Optional[list[tuple]] = None  # (t0, t1, features, baseline)
         # increment 96: optional live observer, called after every chunk with (data, channel_names, fs, t_end_s, alarms_so_far)
         self.observer = None
+        self.second = None                       # increment 192: SecondOpinion, writes a file and nothing else
         # increment 131: optional stream self-diagnosis (neurolens.realtime.selfcheck); set ``selfcheck_enabled = False`` to switch off
         self.selfcheck_enabled = True
         self.selfcheck_status: Optional[dict] = None
@@ -302,6 +303,8 @@ class RealtimeMonitor:
         det = run_detectors(analysis, feats, self.thresholds, detectors=self._window_detectors)
         if self._ml is not None and len(feats.eeg_channels) > 0:  # no EEG channels: nothing to score
             ml_events = self._ml.update(t0, feats)
+            if self.second is not None:
+                self.second.update(t0, feats, analysis, self._ml)
             if self._ml_cal is not None:
                 for e in ml_events:
                     e.metadata["confidence_raw"] = round(e.confidence, 4)

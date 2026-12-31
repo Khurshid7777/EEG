@@ -21,6 +21,7 @@ BLOCK_S = 10
 NAMES = {"seizure": "Возможный приступ", "status_epilepticus": "Возможный эпилептический статус", "burst_suppression": "Вспышка-подавление", "suppression": "Подавление",
          "iic": "Периодические волны, пограничные с приступом", "periodic_fast": "Частые периодические разряды", "periodic_discharges": "Периодические разряды",
          "pulse_unverified": "Ровные волны, похожи на пульс: сверьте"}
+ANSWERS = ("yes", "no", "unsure")
 RED = ("seizure", "status_epilepticus")
 
 
@@ -46,8 +47,9 @@ def episodes(alarms: list[dict]) -> list[dict]:
 
 
 class ShiftLog:
-    def __init__(self, start: dt.datetime | None = None, save_to: str | Path | None = None, every_s: float = 600.0):
+    def __init__(self, start: dt.datetime | None = None, save_to: str | Path | None = None, every_s: float = 600.0, answers_to: str | Path | None = None):
         self.start, self.save_to, self.every_s = start, Path(save_to) if save_to else None, every_s
+        self.answers_to, self.answers = Path(answers_to) if answers_to else None, {}      # alarm id -> the last answer
         self.minutes: dict[int, dict] = {}              # minute of the stream -> what was seen in it
         self.alarms: list[dict] = []
         self.t0: float | None = None
@@ -68,6 +70,19 @@ class ShiftLog:
                 self.save(t_end)
         except Exception as exc:  # noqa: BLE001
             self.error = f"{type(exc).__name__}: {exc}"[:120]
+
+    def answer(self, said) -> None:
+        """A doctor's answer about one alarm: one line in ``answers_<session>.jsonl``. Anything else is a ValueError."""
+        if self.answers_to is None or not isinstance(said, dict) or said.get("value") not in ANSWERS:
+            raise ValueError("not an answer")
+        e = next((e for e in episodes(self.alarms) if e["id"] == said.get("id")), None)
+        if e is None:
+            raise ValueError("no such alarm")
+        self.answers_to.mkdir(parents=True, exist_ok=True)
+        line = {"session": self.key, "id": e["id"], "type": e["type"], "t0": e["t0"], "t1": e["t1"], "value": said["value"], "at": dt.datetime.now().isoformat(timespec="seconds")}
+        with open(self.answers_to / f"answers_{self.key}.jsonl", "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(line, ensure_ascii=False) + "\n")
+        self.answers[e["id"]] = said["value"]
 
     def save(self, t_end: float | None = None) -> None:
         self._saved = self.t_end if t_end is None else t_end
@@ -138,10 +153,10 @@ class ShiftLog:
             change = {q: tuple(round(float(np.median([m[q] for m in part])), 3) for part in (first, last)) for q in ("amp", "slow")}
         return {"t0": t0, "t1": t1, "rows": rows, "watched_s": seen, "bad_s": sum(m["bad"] for m in rows.values()),
                 "missing_s": max(0, int(round((t1 - t0 - seen - waiting) / BLOCK_S)) * BLOCK_S), "electrodes": off.most_common(), "change": change,
-                "episodes": [e for e in episodes(self.alarms) if e["t1"] > t0], "start": self.start, "key": self.key, "error": self.error}
+                "episodes": [e for e in episodes(self.alarms) if e["t1"] > t0], "start": self.start, "key": self.key, "error": self.error, "answers": dict(self.answers), "keeps": self.answers_to is not None}
 
     def page(self, hours: float | None = None, links: bool = True) -> str:
-        return render_shift(self.summary(hours), links)
+        return render_shift(self.summary(hours), links)      # links=False: the page of the live server
 
 
 def _long(s: float) -> str:
@@ -244,6 +259,9 @@ def render_shift(s: dict, links: bool = True) -> str:
         i = esc(e["id"])
         ask = "".join(f'<label><input type="radio" name="{i}" value="{v}"> {t}</label>' for v, t in (("yes", "подтвердилось"), ("no", "ложная"), ("unsure", "не ясно")))
         return f'<div class="e" data-k="{esc(e["type"])}"><b>{clock(e["t0"])}</b> {esc(NAMES.get(e["type"], e["message"] or e["type"]))}{rep}{link}<br>{ask}</div>'
+    sends = s["keeps"] and not links
+    where = ("Ответы о тревогах сохраняются в файл на этом компьютере. Заметка остаётся только в этом браузере: чтобы передать её, распечатайте страницу." if sends
+             else "Ответы и заметка хранятся только в этом браузере. Чтобы передать их, распечатайте страницу." + (" В файл ответы попадают с живого экрана." if s["keeps"] else ""))
     table = "".join(hour(h) for h in np.arange(s["t0"], s["t1"], 3600))
     return head + f"""<ul class="k">{"".join(f"<li>{x}</li>" for x in lines)}</ul>
 <p class="n">Если тревоги нет, это не значит, что приступа не было: на проверке монитор находил около 7 приступов из 10 и давал около 3 ложных тревог в час, а на обычных записях бодрствующих людей больше.
@@ -251,9 +269,10 @@ def render_shift(s: dict, links: bool = True) -> str:
 <h2>Вся смена по времени</h2>{_chart(s, clock)}
 <h2>По часам</h2><div class="w"><table><tr><th>Время</th><th>Приступ, статус</th><th>Другие тревоги</th><th>Сигнал ненадёжен</th><th>Амплитуда</th><th>Медленные волны</th></tr>{table}</table></div>
 <h2>Тревоги: что проверено</h2>{"".join(map(one, ep)) or "<p>Проверять нечего.</p>"}
-<h2>Передать следующей смене</h2><textarea id="note" aria-label="Передать следующей смене"></textarea><p class="n">Ответы и заметка хранятся только в этом браузере. Чтобы передать их, распечатайте страницу.</p><button onclick="print()">Распечатать</button>
-<script>const K="neurolens-shift-"+{json.dumps(s["key"])};let S={{}};try{{S=JSON.parse(localStorage.getItem(K))||{{}}}}catch(e){{}}const R=[...document.querySelectorAll("input")],N=document.getElementById("note"),
+<h2>Передать следующей смене</h2><textarea id="note" aria-label="Передать следующей смене"></textarea><p class="n" id="where">{where}</p><button onclick="print()">Распечатать</button>
+<script>const K="neurolens-shift-"+{json.dumps(s["key"])};let S={{}};try{{S=JSON.parse(localStorage.getItem(K))||{{}}}}catch(e){{}}Object.assign(S,{json.dumps(s["answers"])});const R=[...document.querySelectorAll("input")],N=document.getElementById("note"),
 keep=()=>{{try{{localStorage.setItem(K,JSON.stringify(S))}}catch(e){{}}show()}},
 show=()=>{{R.forEach(r=>r.checked=S[r.name]===r.value);const z=[...document.querySelectorAll('[data-k="seizure"]')].map(d=>S[d.querySelector("input").name]),c=v=>z.filter(q=>q===v).length,o=document.getElementById("sum");
 if(o)o.textContent="Проверено "+z.filter(Boolean).length+" из "+z.length+": подтвердилось "+c("yes")+", ложных "+c("no")+", не ясно "+c("unsure")+"."}};
-R.forEach(r=>r.onchange=()=>{{S[r.name]=r.value;keep()}});N.value=S.note||"";N.oninput=()=>{{S.note=N.value;keep()}};show()</script></body></html>"""
+const W=document.getElementById("where"),send=r=>fetch("/shift/answer",{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{id:r.name,value:r.value}})}}).then(q=>{{if(!q.ok)throw 0}}).catch(()=>{{W.className="bad";W.textContent="Последний ответ не сохранился в файл. Проверьте, работает ли монитор, и ответьте ещё раз."}});
+R.forEach(r=>r.onchange=()=>{{S[r.name]=r.value;keep();{"send(r)" if sends else ""}}});N.value=S.note||"";N.oninput=()=>{{S.note=N.value;keep()}};show()</script></body></html>"""

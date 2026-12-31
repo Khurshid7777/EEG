@@ -227,6 +227,7 @@ def _monitor(args) -> int:
         from .realtime.shift import ShiftLog
 
         shift = monitor.observer = ShiftLog(start=datetime.now() if args.lsl is not None else None, save_to=Path(args.out) / "shift.html")
+        _second_opinion(monitor, args.out, shift.key)
     summary = monitor.run(source)
     if shift is not None:
         shift.save()
@@ -258,6 +259,16 @@ def _monitor(args) -> int:
     return 0
 
 
+def _second_opinion(monitor, out, key: str) -> None:
+    """Increment 192: the silent opinion of the new model, for a later comparison with the doctors' answers. Adults and children, not newborns."""
+    if not out or monitor._ml is None or monitor._neonate:
+        return
+    from .realtime.second_opinion import SecondOpinion
+
+    Path(out).mkdir(parents=True, exist_ok=True)
+    monitor.second = SecondOpinion(monitor.cfg, Path(out) / f"opinion_{key}.csv")
+
+
 def _live(args) -> int:
     """Live regional page for a running monitor (increment 96): replay of a recording (optionally accelerated) or an LSL stream."""
     from .realtime.live import LiveView, serve
@@ -280,7 +291,8 @@ def _live(args) -> int:
     monitor = RealtimeMonitor(config=cfg, montage_name=args.montage, out_dir=args.out, patient=patient)
     from .realtime.shift import ShiftLog
 
-    live.shift = ShiftLog(start=datetime.now() if args.lsl is not None else None, save_to=Path(args.out) / "shift.html" if args.out else None)
+    live.shift = ShiftLog(start=datetime.now() if args.lsl is not None else None, save_to=Path(args.out) / "shift.html" if args.out else None, answers_to=args.out)
+    _second_opinion(monitor, args.out, live.shift.key)
 
     def both(*a):
         live(*a)

@@ -201,6 +201,23 @@ def serve(live: LiveView, port: int = 8765, host: str = "127.0.0.1") -> Threadin
             else:
                 self._send("not found", "text/plain", 404)
 
+        def do_POST(self):  # noqa: N802
+            """Only the answers of the shift page, and only from that page: another site open in the browser must not write here."""
+            own = f"{host}:{self.server.server_address[1]}"
+            if self.path != "/shift/answer" or live.shift is None:
+                return self._send("not found", "text/plain", 404)
+            size = self.headers.get("Content-Length", "")
+            if (self.headers.get("Host") not in (own, own.replace("127.0.0.1", "localhost")) or self.headers.get("Origin", "http://" + self.headers.get("Host", "")) != "http://" + self.headers.get("Host", "")
+                    or self.headers.get("Content-Type", "").split(";")[0] != "application/json" or not size.isdigit() or int(size) > 2000):
+                return self._send("refused", "text/plain", 403)
+            try:
+                live.shift.answer(json.loads(self.rfile.read(int(size))))
+            except ValueError:
+                return self._send("not an answer", "text/plain", 400)
+            except OSError:
+                return self._send("not saved", "text/plain", 500)
+            self._send("ok", "text/plain")
+
     srv = ThreadingHTTPServer((host, port), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
