@@ -13,6 +13,7 @@ from test_pilot_run import _edf  # noqa: E402
 b = Path(sys.argv[1]).resolve()
 net = subprocess.run([str(b / "python" / "python.exe"), "-c", "import socket; socket.create_connection(('github.com', 443), 5)"], capture_output=True)
 assert net.returncode != 0, "the network is open: this run would not show that the folder works without it"
+assert (b / "technician_memo_ru.docx").exists()
 assert len((b / "VERSION.txt").read_text().strip()) == 40
 for name, fs in (("Иванов запись 1.edf", 200), ("Петрова.edf", 250)):
     _edf(b / "records" / "x.edf", fs=fs)

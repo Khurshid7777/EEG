@@ -38,6 +38,7 @@ def main(out: Path) -> None:
     for f in SCRIPTS:
         shutil.copy(ROOT / "scripts" / f, app / "scripts" / f)
     shutil.copy(ROOT / "docs" / "clinic_windows_ru.txt", out / "README_RU.txt")
+    shutil.copy(ROOT / "docs" / "technician_memo_ru.docx", out / "technician_memo_ru.docx")
     (out / "VERSION.txt").write_text(os.environ.get("GITHUB_SHA", "unknown") + "\n", encoding="utf-8")     # written into the pre-registration before the hand-over
     for d in ("records", "work"):
         (out / d).mkdir()
