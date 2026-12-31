@@ -142,6 +142,33 @@ def _periodic_discharges(events: list[Event]) -> CriticalFinding:
             + (" At this rate the pattern is on the border with a seizure." if iic else ""))))
 
 
+HV_AFTER_S = 60.0          # slow waves of deep breathing fade within about a minute
+
+
+def note_activation_tests(findings: list[CriticalFinding], detection: DetectionResult, candidate_min_probability: float | None,
+                          tests: dict) -> list[CriticalFinding]:
+    """Increment 204: say which red seizure candidates fall on deep breathing or flashes marked in the recording. A fact for the
+    reader, both ways: such tests slow a healthy EEG and also provoke seizures. The level of the mark never changes.
+    ``tests``: ``layer3_features.procedures.intervals``."""
+    red = _split_candidates(detection, candidate_min_probability)[0]
+    on = lambda segs, after: [e for e in red if any(e.t_start < b + after and e.t_end > a for a, b, *_ in segs)]  # noqa: E731
+    ru = uz = en = ""
+    if hv := on(tests.get("hv", []), HV_AFTER_S):
+        p = _places(hv)
+        ru += f" Место {p} приходится на пробу с глубоким дыханием или минуту после неё: медленные волны тогда бывают и у здоровых, но эта проба может и вызвать приступ."
+        uz += f" {p} chuqur nafas sinamasiga yoki undan keyingi daqiqaga to‘g‘ri keladi: bunda sekin to‘lqinlar sog‘lomlarda ham bo‘ladi, lekin bu sinama tutqanoqni qo‘zg‘atishi ham mumkin."
+        en += f" {p} falls on deep breathing or the minute after it: slow waves are then common in healthy people, but this test can also provoke a seizure."
+    if light := on(tests.get("photic", []), 0.0):
+        p = _places(light)
+        ru += f" Место {p} приходится на пробу со вспышками света: мозг может отвечать в их ритме, но вспышки могут и вызвать приступ."
+        uz += f" {p} yorug‘lik chaqnashlari sinamasiga to‘g‘ri keladi: miya ularning ritmida javob berishi mumkin, lekin chaqnashlar tutqanoqni qo‘zg‘atishi ham mumkin."
+        en += f" {p} falls on the test with flashes of light: the brain may answer in their rhythm, but flashes can also provoke a seizure."
+    if not ru:
+        return findings
+    add = lambda f: f.model_copy(update={"text": Bilingual(ru=f.text.ru + ru, uz=f.text.uz + uz, en=f.text.en and f.text.en + en)})  # noqa: E731
+    return [add(f) if f.code == "seizure_candidate" else f for f in findings]
+
+
 def scan_critical_findings(detection: DetectionResult, neonate: bool = False,
                            candidate_min_probability: float | None = None) -> list[CriticalFinding]:
     findings: list[CriticalFinding] = []

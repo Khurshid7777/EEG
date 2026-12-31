@@ -93,4 +93,35 @@ def test_pilot_report_tells_a_yellow_mark_from_no_mark():
     assert o["safety"]["seizure_in_conclusion_only_yellow"] == ["yellow"]
     assert o["safety"]["seizure_in_conclusion_no_mark_at_all"] == ["none"]
     assert o["secondary"]["share_with_critical"] == 0.333 and o["secondary"]["share_with_yellow"] == 0.333
-    assert "без какой-либо пометки" in pc.render(o)
+    assert "программа не отметила совсем (1): none" in pc.render(o) and "только жёлтая пометка (1): yellow" in pc.render(o)
+
+
+# ---- increment 204: the mark says when it falls on an activation test; its level stays
+def noted(events, hv=(), photic=()):
+    from neurolens.critical.safety import note_activation_tests
+
+    d = DetectionResult(events=events)
+    before = scan_critical_findings(d, candidate_min_probability=0.8)
+    return before, note_activation_tests(before, d, 0.8, {"hv": list(hv), "photic": list(photic)})
+
+
+def test_a_red_mark_during_deep_breathing_says_so_and_stays_red():
+    a, b = noted([cand(0.9, 412), cand(0.85, 30)], hv=[(400, 580)])
+    assert [f.code for f in b] == [f.code for f in a] == ["seizure_candidate"]
+    new = b[0].text.ru[len(a[0].text.ru):]
+    assert b[0].text.ru.startswith(a[0].text.ru) and "6:52" in new and "0:30" not in new
+    assert "глубоким дыханием" in new and "вызвать приступ" in new
+    assert "6:52" in b[0].text.uz[len(a[0].text.uz):] and "6:52" in b[0].text.en[len(a[0].text.en):]
+
+
+def test_the_minute_after_deep_breathing_counts_and_light_is_named():
+    assert "глубоким дыханием" in noted([cand(0.9, 600)], hv=[(400, 580)])[1][0].text.ru
+    assert "вспышк" in noted([cand(0.9, 600)], photic=[(610, 620, 10.0)])[1][0].text.ru
+
+
+def test_without_a_test_nothing_changes():
+    for kw in ({}, {"hv": [(400, 580)]}, {"photic": [(100, 110, 5.0)]}):
+        a, b = noted([cand(0.9, 800)], **kw)
+        assert a == b
+    a, b = noted([cand(0.4, 420)], hv=[(400, 580)])
+    assert a == b == []

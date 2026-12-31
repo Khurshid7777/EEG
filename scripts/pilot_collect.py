@@ -8,6 +8,7 @@ Only aggregate numbers and record ids are written (no names, no signal).  Not a 
 """
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -113,6 +114,8 @@ def collect(results, ref_rows):
         "doctor_found_discharges_system_normal": [r["id"] for r in rows if str(r.get("epileptiform")) == "1" and r["abnormal"] is False],
     }
     out["blank"] = {k: [r["id"] for r in rows if str(r.get(k) or "").strip() not in ("0", "1")] for k in ("seizure", "epileptiform")}
+    at = re.compile(r"мин:с: ([\d:, ]+)\)")
+    out["red_at"] = {i: m.group(1) for i, res in results.items() if res for c in res.get("critical_findings", []) if c.get("code") in SEIZURE and (m := at.search((c.get("text") or {}).get("ru", "")))}
     out["safety"] = {"critical_seizure_but_no_seizure_in_conclusion": [r["id"] for r in rows if r["critical_seizure"] and str(r.get("seizure")) == "0"],
                      "seizure_in_conclusion_no_critical_seizure": [r["id"] for r in rows if str(r.get("seizure")) == "1" and not r["critical_seizure"]],
                      "seizure_in_conclusion_only_yellow": [r["id"] for r in rows if str(r.get("seizure")) == "1" and not r["critical_seizure"] and r["yellow_seizure"]],
@@ -139,9 +142,9 @@ def render(o):
     L = ["# Отчёт тихого режима: программа и заключения врачей", "", "## Главное",
          f"- Записей в списке: {o['n_reference']}, посчитано: {o['n_processed']}.", norm, abn,
          f"- Красная пометка стоит у {s['with_critical']} из {s['n']}, жёлтая «посмотреть» у {s['with_yellow']} из {s['n']}." + (" Жёлтая стоит почти у всех, поэтому сама по себе ничего не значит." if s["n"] and s["with_yellow"] > .8 * s["n"] else ""),
-         "", "## Что пересмотреть", "Врач смотрит эти записи заново и пишет причину: вариант нормы, дремота, помеха, пропуск врача или ошибка программы.", "", "**Приступы, смотреть первыми**",
+         "", "## Что пересмотреть", "Врач смотрит эти записи заново и пишет причину: вариант нормы, дремота, помеха, пропуск врача или ошибка программы. В скобках минута и секунда, где смотреть.", "", "**Приступы, смотреть первыми**",
          ids("в заключении приступ, программа не отметила совсем", safe["seizure_in_conclusion_no_mark_at_all"]), ids("в заключении приступ, у программы только жёлтая пометка", safe["seizure_in_conclusion_only_yellow"]),
-         ids("красная пометка приступа, в заключении приступов нет", safe["critical_seizure_but_no_seizure_in_conclusion"]), "", "**Норма или отклонение**",
+         ids("красная пометка приступа, в заключении приступов нет", [i + (f" ({o['red_at'][i]})" if i in o["red_at"] else "") for i in safe["critical_seizure_but_no_seizure_in_conclusion"]]), "", "**Норма или отклонение**",
          ids("врач «отклонение», программа «норма»", r["system_normal_conclusion_abnormal"]), ids("врач «норма», программа «отклонение»", r["system_abnormal_conclusion_normal"]), "", "**Разряды**",
          ids("программа уверена в разряде, врач «норма»", r["system_found_discharges_conclusion_normal"]), ids("врач нашёл разряды, программа в них не уверена", r["doctor_found_discharges_system_not_confident"]),
          ids("врач нашёл разряды, программа «норма»", r["doctor_found_discharges_system_normal"]),

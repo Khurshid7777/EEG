@@ -128,3 +128,9 @@ def test_refused_recordings_are_grouped_by_the_reason():
 
     text = pilot_run.refused_text({"P1": "запись 9.88 мин: короче 10 минут, по протоколу не включается", "P2": "запись 6.1 мин: короче 10 минут, по протоколу не включается", "P3": "возраст меньше 18 лет: по условиям не включается"})
     assert "короче 10 минут, по протоколу не включается (2): P1, P2" in text and "возраст меньше 18 лет: по условиям не включается (1): P3" in text and "Не приняты: 3" in text
+
+
+def test_the_red_list_gives_the_minute_to_open():
+    r = {"P1": res(), "P2": res(crit=["seizure_candidate"])}
+    r["P1"]["critical_findings"] = [{"code": "seizure_candidate", "text": {"ru": "Кандидаты (2, самый длинный ~98 с; начало, мин:с: 6:52, 11:05): модель. Место 6:52 приходится на пробу 9:59."}}]
+    assert "красная пометка приступа, в заключении приступов нет (2): P1 (6:52, 11:05), P2" in pc.render(pc.collect(r, [ref("P1"), ref("P2")]))

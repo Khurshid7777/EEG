@@ -20,7 +20,7 @@ from ..contracts.causal import CausalGraph
 from ..contracts.events import DetectionResult
 from ..contracts.report import LLMReport, OperatingMode
 from ..contracts.signal import ClinicalContext, PatientInfo, UnifiedSignal
-from ..critical.safety import scan_critical_findings, scan_review_findings
+from ..critical.safety import note_activation_tests, scan_critical_findings, scan_review_findings
 from ..layer1_ingest.bandwidth import STRONG
 from ..layer1_ingest.file_check import MIN_DURATION_MIN
 from ..layer1_ingest.registry import ingest
@@ -659,6 +659,11 @@ class Pipeline:
         # --- Critical findings (independent of LLM/mode) ---
         critical = scan_critical_findings(detection, neonate=analysis.patient.postmenstrual_age_weeks is not None,
                                           candidate_min_probability=cfg.thresholds.ictal_candidate_critical_min_probability)
+        if critical and analysis.markers:
+            from ..layer3_features.procedures import intervals, tag_markers
+
+            tests = intervals(tag_markers(analysis.markers)[0], analysis.signal.shape[1] / analysis.sampling_rate_hz)
+            critical = note_activation_tests(critical, detection, cfg.thresholds.ictal_candidate_critical_min_probability, tests)
 
         # --- Mode gate (B) ---
         gate = evaluate_mode_b_gate(
