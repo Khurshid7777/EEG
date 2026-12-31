@@ -72,6 +72,10 @@ def place(result: Mapping | None, thresholds, problem: str | None = None, urgent
         why.append(f"места, похожие на приступ: {spots}")
     if any(f["code"] == "periodic_review" for f in case["review"]):
         why.append("слабая отметка: волны повторяются через равное время")
+    if (c := case.get("change")) and (v := c["verdict"]) and v["before"] != v["now"]:                       # increment 196
+        why.append("по сравнению с прошлой записью вывод сменился: было " + ("с отклонениями" if v["before"] == "abnormal" else "без отклонений"))
+    if c and c["large"]:
+        why.append("по сравнению с прошлой записью есть крупное изменение в числах")
     if result.get("loud_start"):
         why.append("громкое начало записи: программа могла пропустить приступ")
     return {"group": 0 if urgent else group, "severity": min(map(_severity, codes), default=len(_ORDER) + 1), "margin": margin or 0.0, "why": why or ["отклонений программа не нашла"]}

@@ -86,7 +86,7 @@ def test_the_folder_run_keeps_every_file_and_does_not_analyse_twice(tmp_path, mo
     (inp / "ages.csv").write_text("file;age_years;urgent\na.edf;40;\nb.edf;50;да\nc.edf;сорок;\nd.edf;30;да\n", encoding="utf-8")
     calls = []
 
-    def fake(src, out, timeout, age=None, sedatives=None, setting=None):
+    def fake(src, out, timeout, age=None, sedatives=None, setting=None, prior=None):
         calls.append((src.name, age))
         if src.name == "c.edf":
             return "exit 1: broken"
@@ -111,3 +111,77 @@ def test_it_refuses_the_folder_of_the_blind_study(tmp_path):
     (tmp_path / "work" / "study_id.txt").write_text("1")
     with pytest.raises(SystemExit, match="проверк"):
         rq.run(tmp_path / "in", tmp_path / "work")
+
+
+def folder(tmp_path, monkeypatch, table, names, broken=()):
+    """Runs the folder command with a stand-in for the analysis; returns (page, calls) and a way to run it again."""
+    import review_queue as rq
+
+    inp, work, calls = tmp_path / "in", tmp_path / "out", []
+    inp.mkdir()
+    for n in names:
+        (inp / n).write_bytes(n.encode())
+
+    def fake(src, out, timeout, age=None, sedatives=None, setting=None, prior=None):
+        assert prior is None or Path(prior).exists()                       # the earlier recording is ready first
+        calls.append((src.name, Path(prior).parent.name if prior else None))
+        if src.name in broken:
+            return "exit 1: broken"
+        out.mkdir(parents=True)
+        (out / "result.json").write_text(json.dumps(res(0.01)), encoding="utf-8")
+    monkeypatch.setattr(rq, "analyze_one", fake)
+
+    def go(text=table):
+        (inp / "ages.csv").write_text(text, encoding="utf-8")
+        calls.clear()
+        rq.run(inp, work)
+        return (work / "queue.html").read_text(encoding="utf-8"), list(calls)
+    return go, inp
+
+
+def test_the_earlier_recording_is_taken_from_the_table(tmp_path, monkeypatch):
+    go, inp = folder(tmp_path, monkeypatch, "file;age_years;prior\na_new.edf;40;b_old.edf\nb_old.edf;39;c_first\nc_first.edf;38;\n", ("a_new.edf", "b_old.edf", "c_first.edf"))
+    page, calls = go()
+    assert [c[0] for c in calls] == ["c_first.edf", "b_old.edf", "a_new.edf"] and calls[0][1] is None and calls[1][1] and calls[2][1]        # a name without its ending is understood
+    assert "Сравнена с прошлой записью: b_old.edf" in page and "Сравнена с прошлой записью: c_first.edf" in page
+    assert go()[1] == []
+    (inp / "c_first.edf").write_bytes(b"exported again")
+    assert [c[0] for c in go()[1]] == ["c_first.edf", "b_old.edf"]                    # what was compared with it is compared again
+    assert [c[0] for c in go("file;age_years;prior\na_new.edf;40;\nb_old.edf;39;c_first\nc_first.edf;38;\n")[1]] == ["a_new.edf"]
+
+
+@pytest.mark.parametrize("prior,word", [("nobody.edf", "нет в папке"), ("a.edf", "саму себя"), ("bad.edf", "не разобрана")])
+def test_an_earlier_recording_that_cannot_be_used_is_told_and_nothing_is_lost(tmp_path, monkeypatch, prior, word):
+    go, _ = folder(tmp_path, monkeypatch, f"file;age_years;prior\na.edf;40;{prior}\nbad.edf;40;\n", ("a.edf", "bad.edf"), broken=("bad.edf",))
+    page, calls = go()
+    assert ("a.edf", None) in calls and word in page and "Сравнена с" not in page
+
+
+def test_two_recordings_that_name_each_other_do_not_hang(tmp_path, monkeypatch):
+    go, _ = folder(tmp_path, monkeypatch, "file;prior\na.edf;b.edf\nb.edf;a.edf\n", ("a.edf", "b.edf"))
+    page, calls = go()
+    assert sorted(c[0] for c in calls) == ["a.edf", "b.edf"] and all(c[1] is None for c in calls) and "по кругу" in page
+
+
+def test_the_list_says_what_changed(configs):
+    from neurolens.outputs.change_block import prior_view
+    from neurolens.pipeline.serial import compare, load_limits
+
+    def r(p, pdr):
+        return res(p, record_summary={"pdr_hz": pdr, "global_rel_delta": .2, "global_rel_theta": .2, "global_rel_alpha": .4, "robust_amplitude_uv": 20.0, "detectors_fired": []})
+    a, b = r(0.05, 10.0), r(0.6, 7.0)
+    b["serial_comparison"] = {**compare(a["record_summary"], b["record_summary"], load_limits()), "prior_view": prior_view(a, configs.thresholds)}
+    why = " ".join(place(b, configs.thresholds)["why"])
+    assert "вывод сменился: было без отклонений" in why and "крупное изменение" in why
+    b["serial_comparison"] = {**compare(b["record_summary"], b["record_summary"], load_limits()), "prior_view": prior_view(b, configs.thresholds)}
+    assert "прошлой" not in " ".join(place(b, configs.thresholds)["why"])
+
+
+def test_the_command_line_gets_the_earlier_result(monkeypatch, tmp_path):
+    import pilot_run as pr
+
+    seen = []
+    monkeypatch.setattr(pr.subprocess, "run", lambda cmd, **k: seen.append(cmd) or type("P", (), {"returncode": 1, "stderr": "x", "stdout": ""})())
+    pr.analyze_one(tmp_path / "a.edf", tmp_path / "o", 5, prior=tmp_path / "p/result.json")
+    pr.analyze_one(tmp_path / "a.edf", tmp_path / "o", 5)
+    assert seen[0][seen[0].index("--prior") + 1] == str(tmp_path / "p/result.json") and "--prior" not in seen[1]

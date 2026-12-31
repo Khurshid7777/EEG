@@ -177,7 +177,7 @@ def intake(inp: Path, files: list[str], ids: dict[str, str], ages: dict[str, str
     return why
 
 
-def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None, sedatives: list[str] | None = None, setting: str | None = "routine") -> str | None:
+def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None, sedatives: list[str] | None = None, setting: str | None = "routine", prior: Path | None = None) -> str | None:
     """Run the CLI in its own process (a crash or a huge record cannot take the batch down). Returns an error text or None."""
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
     env.setdefault("OMP_NUM_THREADS", "1")   # records run side by side (--jobs), one core each
@@ -186,6 +186,8 @@ def analyze_one(src: Path, out: Path, timeout: float, age: str | None = None, se
         cmd += ["--setting", setting]   # the pilot includes routine EEG only: without it records >= 45 min get no normal/abnormal verdict
     if age:
         cmd += ["--age", str(float(age))]
+    if prior:                 # increment 196: result.json of the earlier recording, only for the reading list
+        cmd += ["--prior", str(prior)]
     for drug in sedatives or []:
         cmd += ["--sedative", drug]
     try:
