@@ -15,6 +15,7 @@ from scipy.stats import beta
 
 EPILEPTIFORM = {"spike", "sharp_wave", "spike_wave", "polyspike", "ied", "sharp"}
 SEIZURE = {"ictal_ml", "seizure_candidate", "seizure"}
+CONFIDENT = 0.95            # the program's own threshold of a likely discharge (LEARNED_IED_PATHOLOGIC); without a score a mark counts
 YELLOW = "seizure_review"   # not critical, shown to the doctor (D204)
 CRIT_SPEC, CRIT_SPEC_LO, CRIT_SENS, CRIT_SENS_LO = 0.80, 0.75, 0.80, 0.70
 
@@ -48,12 +49,14 @@ def load_results(d):
 
 
 def summarise(res):
+    marks = [e for e in res.get("events", []) if e.get("code") in EPILEPTIFORM and not e.get("is_artifact_hypothesis")]
+    score = lambda e: (e.get("metadata") or {}).get("ied_probability_learned")  # noqa: E731
     codes = [e.get("code") for e in res.get("events", []) if not e.get("is_artifact_hypothesis")]
     rs = res.get("record_score")
     hours = (res.get("recording", {}).get("duration_s") or 0) / 3600
     cf = {c.get("code") for c in res.get("critical_findings", [])}
     return {"abnormal": None if (rs or {}).get("withheld") else (rs or {}).get("abnormal"),      # a withheld answer is no answer (increment 177)
-            "has_epileptiform": any(c in EPILEPTIFORM for c in codes), "has_critical": bool(cf),
+            "any_candidate": bool(marks), "has_epileptiform": any(score(e) is None or score(e) >= CONFIDENT for e in marks), "has_critical": bool(cf),
             "critical_seizure": bool(cf & SEIZURE), "yellow_seizure": any(c.get("code") == YELLOW for c in res.get("review_findings", [])),
             "sedatives": "да" if ((res.get("recording") or {}).get("context") or {}).get("sedatives") else "не указаны",
             "candidate_events": sum(c in SEIZURE or c in EPILEPTIFORM for c in codes), "hours": hours}
@@ -98,10 +101,18 @@ def collect(results, ref_rows):
                         "share_with_yellow": round(sum(r["yellow_seizure"] for r in rows) / len(rows), 3) if rows else None,
                         "candidate_events_per_hour": round(sum(r["candidate_events"] for r in rows) / hrs, 2) if hrs else None,
                         "processing_s_median": sorted([float(r["processing_s"]) for r in rows if r.get("processing_s")])[len([1 for r in rows if r.get("processing_s")]) // 2] if any(r.get("processing_s") for r in rows) else None}
+    out["secondary"]["normal_with_any_candidate"] = sum(r["any_candidate"] for r in rows if r["conclusion"] == "normal")
+    out["secondary"]["n_normal"] = sum(r["conclusion"] == "normal" for r in rows)
+    out["secondary"]["n"] = len(rows)
+    out["secondary"]["with_critical"], out["secondary"]["with_yellow"] = sum(r["has_critical"] for r in rows), sum(r["yellow_seizure"] for r in rows)
     out["review_lists"] = {
+        "system_abnormal_conclusion_normal": [r["id"] for r in ev if r["abnormal"] and r["conclusion"] == "normal"],
+        "system_normal_conclusion_abnormal": [r["id"] for r in ev if not r["abnormal"] and r["conclusion"] == "abnormal"],
+        "doctor_found_discharges_system_not_confident": [r["id"] for r in rows if str(r.get("epileptiform")) == "1" and not r["has_epileptiform"]],
         "system_found_discharges_conclusion_normal": [r["id"] for r in rows if r["has_epileptiform"] and r["conclusion"] == "normal"],
         "doctor_found_discharges_system_normal": [r["id"] for r in rows if str(r.get("epileptiform")) == "1" and r["abnormal"] is False],
     }
+    out["blank"] = {k: [r["id"] for r in rows if str(r.get(k) or "").strip() not in ("0", "1")] for k in ("seizure", "epileptiform")}
     out["safety"] = {"critical_seizure_but_no_seizure_in_conclusion": [r["id"] for r in rows if r["critical_seizure"] and str(r.get("seizure")) == "0"],
                      "seizure_in_conclusion_no_critical_seizure": [r["id"] for r in rows if str(r.get("seizure")) == "1" and not r["critical_seizure"]],
                      "seizure_in_conclusion_only_yellow": [r["id"] for r in rows if str(r.get("seizure")) == "1" and not r["critical_seizure"] and r["yellow_seizure"]],
@@ -110,23 +121,42 @@ def collect(results, ref_rows):
 
 
 def render(o):
-    ci = lambda x: f"{x[0]}–{x[1]}" if x else "—"  # noqa: E731
-    p = o["overall"]
-    L = ["# Отчёт теневого пилота (автоматически собран)", "", f"Записей в списке: {o['n_reference']}; обработано: {o['n_processed']}; не обработано/нет результата: {len(o['failed_or_missing'])}; система не оценила норма/отклонение: {len(o['not_assessed_by_system'])}.", "",
-         "## Первичная точка", f"- Специфичность: {p['specificity']} (ДИ {ci(p['spec_ci'])}) на {p['n_normal']} нормальных; критерий {'выполнен' if o['primary_criterion']['specificity_met'] else 'не выполнен'}.",
-         f"- Чувствительность: {p['sensitivity']} (ДИ {ci(p['sens_ci'])}) на {p['n_abnormal']} патологических; критерий {'выполнен' if o['primary_criterion']['sensitivity_met'] else 'не выполнен'}.", "", "## По группам", "| группа | норм. | спец. (ДИ) | патол. | чувств. (ДИ) |", "|---|---|---|---|---|"]
-    for title, d in (("возраст", o["by_age_group"]), ("прибор", o["by_device"]), ("седативные", o["by_sedatives"])):
+    """For a person: what came out, what to look at, then the details."""
+    pct = lambda x: "—" if x is None else f"{100 * x:.0f}%"  # noqa: E731
+    span = lambda c: f"от {pct(c[0])} до {pct(c[1])}" if c else "—"  # noqa: E731
+    ids = lambda name, l: f"- {name} ({len(l)}): {', '.join(l) if l else 'нет'}"  # noqa: E731
+    p, s, r, safe = o["overall"], o["secondary"], o["review_lists"], o["safety"]
+
+    def verdict(share, ci, need, need_lo):
+        if share is None:
+            return ""
+        if share >= need and ci[0] >= need_lo:
+            return "условие протокола выполнено"
+        return "мало записей, чтобы подтвердить" if share >= need else "условие протокола не выполнено"
+
+    norm = f"- Из {p['n_normal']} нормальных записей программа назвала нормой {p['tn']} ({pct(p['specificity'])}, вероятно {span(p['spec_ci'])}): {verdict(p['specificity'], p['spec_ci'], CRIT_SPEC, CRIT_SPEC_LO)}." if p["n_normal"] else "- Нормальных записей нет, судить нельзя."
+    abn = f"- Из {p['n_abnormal']} записей с отклонением программа отметила {p['tp']} ({pct(p['sensitivity'])}, вероятно {span(p['sens_ci'])}): {verdict(p['sensitivity'], p['sens_ci'], CRIT_SENS, CRIT_SENS_LO)}." if p["n_abnormal"] else "- Записей с отклонением нет, судить нельзя."
+    L = ["# Отчёт тихого режима: программа и заключения врачей", "", "## Главное",
+         f"- Записей в списке: {o['n_reference']}, посчитано: {o['n_processed']}.", norm, abn,
+         f"- Красная пометка стоит у {s['with_critical']} из {s['n']}, жёлтая «посмотреть» у {s['with_yellow']} из {s['n']}." + (" Жёлтая стоит почти у всех, поэтому сама по себе ничего не значит." if s["n"] and s["with_yellow"] > .8 * s["n"] else ""),
+         "", "## Что пересмотреть", "Врач смотрит эти записи заново и пишет причину: вариант нормы, дремота, помеха, пропуск врача или ошибка программы.", "", "**Приступы, смотреть первыми**",
+         ids("в заключении приступ, программа не отметила совсем", safe["seizure_in_conclusion_no_mark_at_all"]), ids("в заключении приступ, у программы только жёлтая пометка", safe["seizure_in_conclusion_only_yellow"]),
+         ids("красная пометка приступа, в заключении приступов нет", safe["critical_seizure_but_no_seizure_in_conclusion"]), "", "**Норма или отклонение**",
+         ids("врач «отклонение», программа «норма»", r["system_normal_conclusion_abnormal"]), ids("врач «норма», программа «отклонение»", r["system_abnormal_conclusion_normal"]), "", "**Разряды**",
+         ids("программа уверена в разряде, врач «норма»", r["system_found_discharges_conclusion_normal"]), ids("врач нашёл разряды, программа в них не уверена", r["doctor_found_discharges_system_not_confident"]),
+         ids("врач нашёл разряды, программа «норма»", r["doctor_found_discharges_system_normal"]),
+         f"- Программа в каждой записи выбирает несколько самых острых волн, даже у здоровых (здесь у {s['normal_with_any_candidate']} из {s['n_normal']} нормальных). В список попадают только волны с оценкой не ниже {str(CONFIDENT).replace('.', ',')}. Но низкая оценка разряд не исключает.",
+         "", "**Не вошло в подсчёт**", ids("нет результата", o["failed_or_missing"]), ids("программа не дала заключения", o["not_assessed_by_system"]), ids("врач не смог оценить", o["unreadable_by_doctor"]), ids("посчитано, но заключение врача не внесено", o["results_without_reference"]),
+         *([ids("не заполнено, были ли приступы", o["blank"]["seizure"])] if o["blank"]["seizure"] else []), *([ids("не заполнено, были ли разряды", o["blank"]["epileptiform"])] if o["blank"]["epileptiform"] else []),
+         "", "## Подробно", "| группа | нормальных | названы нормой | с отклонением | отмечены |", "|---|---|---|---|---|"]
+    cell = lambda share, c: f"{pct(share)} ({span(c)})" if share is not None else "—"  # noqa: E731
+    for title, d in (("возраст", o["by_age_group"]), ("прибор", o["by_device"]), ("успокоительные", o["by_sedatives"])):
         for g, b in d.items():
-            L.append(f"| {title}: {g} | {b['n_normal']} | {b['specificity']} ({ci(b['spec_ci'])}) | {b['n_abnormal']} | {b['sensitivity']} ({ci(b['sens_ci'])}) |")
-    s = o["secondary"]
-    L += ["", "## Вторичные", f"- Доля записей с критической пометкой: {s['share_with_critical']}, с жёлтой «посмотреть»: {s['share_with_yellow']}; кандидатов в события на час: {s['candidate_events_per_hour']}; медиана времени обработки, с: {s['processing_s_median']}.",
-          "", "## К пересмотру (идентификаторы)", f"- Система нашла разряды, заключение «норма»: {o['review_lists']['system_found_discharges_conclusion_normal']}",
-          f"- Врач нашёл разряды, система «норма»: {o['review_lists']['doctor_found_discharges_system_normal']}", "", "## Безопасность",
-          f"- Критическая пометка приступа при заключении без приступов: {o['safety']['critical_seizure_but_no_seizure_in_conclusion']}",
-          f"- Приступ в заключении без критической пометки: {o['safety']['seizure_in_conclusion_no_critical_seizure']}",
-          f"  - из них с жёлтой пометкой «посмотреть»: {o['safety']['seizure_in_conclusion_only_yellow']}; без какой-либо пометки: {o['safety']['seizure_in_conclusion_no_mark_at_all']}",
-          f"- Обработаны, но заключение врача не внесено ({len(o['results_without_reference'])}): {o['results_without_reference']}",
-          f"- Заключение не выведено: {o['not_assessed_by_system']}", f"- Нет результата по записям: {o['failed_or_missing']}", f"- Врач не смог оценить (исключены из первичной точки): {o['unreadable_by_doctor']}", "", "Порог успеха и состав когорт — по протоколу, подлежат утверждению клиницистами; отчёт описательный, не клиническое решение."]
+            g = "не указан" if g == "unknown" else g
+            L.append(f"| {title}: {g} | {b['n_normal']} | {cell(b['specificity'], b['spec_ci'])} | {b['n_abnormal']} | {cell(b['sensitivity'], b['sens_ci'])} |")
+    time = f" Время на запись: обычно {s['processing_s_median']:.0f} с." if s["processing_s_median"] is not None else ""
+    L += ["", f"Кандидатов в события на час записи: {'—' if s['candidate_events_per_hour'] is None else str(s['candidate_events_per_hour']).replace('.', ',')} (вместе с неуверенными).{time}",
+          "", f"Условия протокола: нормальных узнано не меньше {pct(CRIT_SPEC)} и вероятно не ниже {pct(CRIT_SPEC_LO)}; отклонений отмечено не меньше {pct(CRIT_SENS)} и вероятно не ниже {pct(CRIT_SENS_LO)}. Их должны утвердить врачи. «Вероятно» означает 95-процентный доверительный интервал. Заключение врача принято за верное, хотя врачи тоже расходятся. Отчёт ничего не решает о лечении."]
     return "\n".join(L) + "\n"
 
 

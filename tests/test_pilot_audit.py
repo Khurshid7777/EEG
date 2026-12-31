@@ -83,7 +83,7 @@ def test_two_recordings_with_the_same_text_header_are_two_people(tmp_path):
 
 def test_records_without_the_doctors_answer_are_named(clinic):
     clinic(files={"a.edf": "1", "b.edf": "2"})
-    assert "заключение врача не внесено (1): ['P0002']" in ref(clinic, "P0001,normal,40,,0,0\n")
+    assert "заключение врача не внесено (1): P0002" in ref(clinic, "P0001,normal,40,,0,0\n")
 
 
 def test_children_repeats_and_unknown_ages_are_not_accepted(clinic):
@@ -111,7 +111,7 @@ def test_a_refused_file_that_was_taken_away_does_not_come_back(clinic):
     clinic(files={"a.edf": "1", "b.edf": "bad"})
     (clinic.inp / "b.edf").unlink()
     assert [r["file"] for r in clinic()[1]["records"]] == ["a.edf"]
-    assert "Исключены" not in ref(clinic, "P0001,normal,,,0,0\n")
+    assert "Не приняты" not in ref(clinic, "P0001,normal,,,0,0\n")
 
 
 def test_texts_typed_into_the_recording_are_hidden():

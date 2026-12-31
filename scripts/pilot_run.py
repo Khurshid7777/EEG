@@ -279,12 +279,20 @@ def report(work: Path, ref_csv: Path) -> int:
     refused = {p: s["error"] for p, s in sorted(status.items()) if s.get("refused")}
     if refused:
         with open(work / "report.md", "a", encoding="utf-8") as fh:
-            fh.write(f"\n## Исключены при приёме: {len(refused)}\n" + "".join(f"- {p}: {w}\n" for p, w in refused.items()))
+            fh.write(refused_text(refused))
     failed = [p for p, s in status.items() if not s["ok"] and not s.get("refused")]
     if failed:
         with open(work / "report.md", "a", encoding="utf-8") as fh:
             fh.write(f"\nНе обработано системой: {', '.join(sorted(failed))}\n")
     return 0
+
+
+def refused_text(refused: dict) -> str:
+    """Records not accepted, gathered by the reason; the length of each recording is left out."""
+    why: dict[str, list[str]] = {}
+    for p, w in refused.items():
+        why.setdefault(re.sub(r"запись [\d.]+ мин: ", "запись ", str(w)), []).append(p)
+    return f"\n## Не приняты: {len(refused)}\n" + "".join(f"- {w} ({len(l)}): {', '.join(l)}\n" for w, l in sorted(why.items(), key=lambda x: -len(x[1])))
 
 
 def main(argv=None) -> int:

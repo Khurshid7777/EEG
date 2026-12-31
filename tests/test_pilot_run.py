@@ -146,7 +146,7 @@ def test_every_bad_input_is_named_and_none_stops_the_run(tmp_path, monkeypatch):
     ref.write_text(f"id,conclusion,age_years,device,epileptiform,seizure\n{ids['good.edf']},normal,40,A,0,0\n", encoding="utf-8")
     pr.report(work, ref)
     rep = (work / "report.md").read_text(encoding="utf-8")
-    assert "Исключены при приёме" in rep and ids["flat.edf"] in rep and ".edf" not in rep
+    assert "Не приняты: " in rep and ids["flat.edf"] in rep and ".edf" not in rep
     (inp / "ages.csv").write_text("file,age_years\ngood.edf,40\nz_age.edf,45\n", encoding="utf-8")   # the operator corrects the age
     pr.run(inp, work, 10)
     assert done == ["good.edf", "z_age.edf"] and "z_age.edf" in (work / "doctor_form.html").read_text(encoding="utf-8")
@@ -178,7 +178,7 @@ def test_conclusions_saved_again_by_excel_give_a_report(tmp_path):
     pr.report(work, ref)
     rep = (work / "report.md").read_text(encoding="utf-8")
     assert "2 нормальных" in rep and "| прибор: №1 | 2 |" in rep and "Прибор" not in rep
-    assert "| седативные: да | 1 | 0.0" in rep and "| седативные: не указаны | 1 | 1.0" in rep
+    assert "| успокоительные: да | 1 | 0%" in rep and "| успокоительные: не указаны | 1 | 100%" in rep
 
 
 def test_real_run_with_a_russian_file_name(tmp_path):
