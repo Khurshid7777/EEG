@@ -14,7 +14,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import nerve_cord as cord  # noqa: E402
 import nerve_doctor_sheet2 as sheet  # noqa: E402
+import nerve_vessels as ves  # noqa: E402
 from test_nerve_cord import ALL, ask  # noqa: E402
+from test_nerve_vessels import mesh, said  # noqa: E402, F401
 
 
 def png(path):
@@ -44,13 +46,22 @@ def test_the_page_says_what_the_cases_of_the_cord_describe():
         assert set(c["signs"]) <= set(r["signs"]), c["story"]
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node is needed to run the rules of the page")
+def test_the_page_says_what_the_cases_of_the_arteries_describe(said):  # noqa: F811
+    for c in sheet.ARTERY_CASES:
+        r = said[c["artery"] + c["side"]]
+        assert {k: r[k] for k in c["gives"]} == c["gives"] and r["urgent"], c["story"]
+
+
 def test_the_answers_are_not_given_away(text):
     d, words, rows = text
-    first = [r for r in rows if r[0].startswith(("К", "Н"))]
-    assert len(first) == len(sheet.CORD_CASES) + len(sheet.SKIN_CASES) and all(c == "" for r in first for c in r[2:])
-    before = " ".join(words[:next(i for i, w in enumerate(words) if w.startswith("Часть 3"))] + [c for r in first for c in r])
+    first = [r for r in rows if r[0].startswith(("К", "Н", "А"))]
+    assert len(first) == len(sheet.CORD_CASES) + len(sheet.SKIN_CASES) + len(sheet.ARTERY_CASES) and all(c == "" for r in first for c in r[2:])
+    before = " ".join(words[:next(i for i, w in enumerate(words) if w.startswith("Часть 4"))] + [c for r in first for c in r])
     for p in cord.PRESETS.values():
         assert p["name"] not in before
+    for a in ves.ARTERIES.values():
+        assert a["name"] not in before and a["clue"] not in before
     for name, _ in sheet.SKIN_CASES:
         assert name not in " ".join(words + [c for r in rows for c in r])
     assert not any(w in before.lower() for w in ("броун", "сирингом", "конус"))
@@ -61,13 +72,15 @@ def test_every_pattern_of_the_page_is_there_to_be_checked(text):
     flat = " ".join(c for r in rows for c in r)
     for p in cord.PRESETS.values():
         assert p["name"] in flat and p["clue"] in flat and p["why"] in flat
-    assert [r[-1] for r in rows if r[0].startswith(("С", "М", "Э"))].count("") >= len(cord.PRESETS) + len(sheet.SEIZURE)
+    for a in ves.ARTERIES.values():
+        assert a["name"] in flat and a["clue"] in flat and a["eeg"] in flat
+    assert [r[-1] for r in rows if r[0].startswith(("Б", "М", "Э"))].count("") == len(ves.ARTERIES) + len(cord.PRESETS) + len(sheet.SEIZURE)
 
 
 def test_the_sheet_fits_the_page_it_describes(text):
     page = (ROOT / "docs/nerve_path.html").read_text(encoding="utf-8")
     data = json.JSONDecoder().raw_decode(page, page.index("{", page.index("D=")))[0]
-    assert "Спинной мозг" in page and data["cord"]["presets"] == json.loads(json.dumps(cord.PRESETS))
+    assert "Спинной мозг" in page and data["cord"]["presets"] == json.loads(json.dumps(cord.PRESETS)) and data["vessels"]["arteries"] == json.loads(json.dumps(ves.ARTERIES))
     _, words, _ = text
     assert any("врач" in w for w in words) and not any("леч" in w and "не использу" not in w for w in words)
 
