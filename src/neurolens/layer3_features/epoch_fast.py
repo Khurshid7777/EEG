@@ -8,7 +8,7 @@ from .rhythm_ac import FS_LOW, LAG_MAX_S, LAG_MIN_S, WIN_S
 from .spectral import BANDS
 
 
-def epoch_arrays(data: np.ndarray, fs: float) -> dict:
+def epoch_arrays(data: np.ndarray, fs: float, rhythm: bool = True) -> dict:
     """``data`` [channels, samples], filtered and re-referenced; 2-s epochs every second. Arrays are [epochs, channels]."""
     x = np.asarray(data, float)
     win, hop = int(round(2 * fs)), int(round(fs))
@@ -30,7 +30,7 @@ def epoch_arrays(data: np.ndarray, fs: float) -> dict:
     dom = fm[np.argmax(p, axis=-1)]
     near = (fm >= dom[..., None] - 1.0) & (fm <= dom[..., None] + 1.0)
     return {"epoch_rms": np.sqrt(np.mean(seg**2, axis=-1)).T, "epoch_domfreq": dom.T, "epoch_band_conc": ((p * near).sum(-1) / (p.sum(-1) + 1e-12)).T,
-            "epoch_relpow": rel, "epoch_rho": channel_rhythm(x, fs, n)}
+            "epoch_relpow": rel, **({"epoch_rho": channel_rhythm(x, fs, n)} if rhythm else {})}
 
 
 def channel_rhythm(x: np.ndarray, fs: float, n: int) -> np.ndarray:
