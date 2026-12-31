@@ -53,8 +53,11 @@ def _analyze(args) -> int:
     if getattr(args, "prior", None):
         from .pipeline.serial import compare, load_limits
 
-        out.result_json["serial_comparison"] = compare(_summary_of(args.prior, patient),
-                                                       out.result_json["record_summary"], load_limits())
+        from .outputs.change_block import prior_view
+
+        prior = _result_of(args.prior, None if str(args.prior).lower().endswith(".json") else patient, getattr(args, "setting", None))
+        out.result_json["serial_comparison"] = {**compare(prior["record_summary"], out.result_json["record_summary"], load_limits()),
+                                                "prior_view": prior_view(prior, pipe.cfg.thresholds)}
     print(out.protocol_text)
     if args.out:
         if getattr(args, "deidentify", False):
@@ -144,15 +147,19 @@ def _regional_compare(args) -> int:
 
 
 def _summary_of(path: str, patient=None) -> dict:
-    """Record summary of a prior EEG: its saved ``result.json`` or the recording itself."""
+    return _result_of(path, patient)["record_summary"]
+
+
+def _result_of(path: str, patient=None, setting: str | None = None) -> dict:
+    """Result of a prior EEG: its saved ``result.json`` or the recording itself, analysed now."""
     import json
 
     p = Path(path)
     if p.suffix.lower() == ".json":
-        return json.loads(p.read_text(encoding="utf-8"))["record_summary"]
+        return json.loads(p.read_text(encoding="utf-8"))
     from .pipeline.pipeline import Pipeline
 
-    return Pipeline(provider_pref="deterministic").analyze_file(p, patient=patient).result_json["record_summary"]
+    return Pipeline(provider_pref="deterministic").analyze_file(p, patient=patient, context=ClinicalContext(recording_setting=setting)).result_json
 
 
 def _compare(args) -> int:

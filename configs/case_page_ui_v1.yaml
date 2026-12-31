@@ -572,3 +572,23 @@ ui:
     ru: "Пунктир: отметка возможного приступа."
     uz: "Punktir: ehtimoliy tutqanoq belgisi."
     en: "Dashed line: a mark of a possible seizure."
+  chg:
+    h: {ru: "Что изменилось с прошлой ЭЭГ", uz: "Oldingi EEGdan beri nima o‘zgardi", en: "What changed since the last EEG"}
+    was: {ru: "Было", uz: "Oldin", en: "Before"}
+    now: {ru: "Сейчас", uz: "Hozir", en: "Now"}
+    mark: {ru: "больше, чем бывает у здоровых", uz: "sog‘lomlarda uchraydiganidan ko‘p", en: "more than in healthy people"}
+    none: {ru: "не определён", uz: "aniqlanmadi", en: "not found"}
+    large: {ru: "Есть крупное изменение: больше, чем бывает у здоровых людей от записи к записи.", uz: "Katta o‘zgarish bor: sog‘lom odamlarda yozuvdan yozuvga bo‘ladiganidan ko‘p.", en: "There is a large change: more than healthy people have from one recording to another."}
+    calm: {ru: "Крупных изменений в числах нет. Умеренное изменение программа может не заметить: сравните кривые сами.", uz: "Raqamlarda katta o‘zgarish yo‘q. O‘rtacha o‘zgarishni dastur sezmasligi mumkin: egri chiziqlarni o‘zingiz solishtiring.", en: "There is no large change in the numbers. The program may miss a moderate change: compare the traces yourself."}
+    onlynow: {ru: "Отмечено только в этой записи", uz: "Faqat shu yozuvda belgilangan", en: "Marked only in this recording"}
+    onlybefore: {ru: "Отмечено только в прошлой записи", uz: "Faqat oldingi yozuvda belgilangan", en: "Marked only in the earlier recording"}
+    same: {ru: "Виды находок в обеих записях одни и те же.", uz: "Ikkala yozuvda topilma turlari bir xil.", en: "The kinds of findings are the same in both recordings."}
+    verdict: {ru: "Вывод программы", uz: "Dastur xulosasi", en: "Conclusion of the program"}
+    normal: {ru: "без отклонений", uz: "og‘ishlarsiz", en: "no abnormality"}
+    abnormal: {ru: "с отклонениями", uz: "og‘ishlar bilan", en: "abnormal"}
+    q_pdr_hz: {ru: "Основной ритм, Гц", uz: "Asosiy ritm, Gs", en: "Main rhythm, Hz"}
+    q_global_rel_delta: {ru: "Самые медленные волны (дельта)", uz: "Eng sekin to‘lqinlar (delta)", en: "Slowest waves (delta)"}
+    q_global_rel_theta: {ru: "Медленные волны (тета)", uz: "Sekin to‘lqinlar (teta)", en: "Slow waves (theta)"}
+    q_global_rel_alpha: {ru: "Альфа-волны", uz: "Alfa to‘lqinlar", en: "Alpha waves"}
+    q_robust_amplitude_uv: {ru: "Размах волн, мкВ", uz: "To‘lqinlar amplitudasi, µV", en: "Size of the waves, µV"}
+    note: {ru: "Строка без отметки тоже могла измениться: отмечается только очень большая разница. Одно отличие ещё не значит, что стало хуже или лучше. Из 60 здоровых людей, записанных дважды, находки различались у 12, вывод у 5, крупное изменение в числах было у 4. Сон, волнение и препараты тоже меняют ЭЭГ.", uz: "Belgisiz qator ham o‘zgargan bo‘lishi mumkin: faqat juda katta farq belgilanadi. Bitta farq hali yomonlashdi yoki yaxshilandi degani emas. Ikki marta yozilgan 60 sog‘lom odamdan 12 tasida topilmalar, 5 tasida xulosa farq qildi, 4 tasida raqamlarda katta o‘zgarish bo‘ldi. Uyqu, hayajon va dorilar ham EEGni o‘zgartiradi.", en: "A line without a mark may also have changed: only a very large difference is marked. One difference does not yet mean worse or better. Of 60 healthy people recorded twice, the findings differed in 12, the conclusion in 5, and there was a large change in the numbers in 4. Sleep, anxiety and drugs also change the EEG."}

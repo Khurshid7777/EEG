@@ -8,6 +8,7 @@ h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:20px 0 6px}
 .k{color:#56626f;font-size:13px;margin-top:6px;text-transform:uppercase;letter-spacing:.03em}
 .n{color:#56626f;font-size:14px}a{color:#0a58ca}button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid #b8c0ca;background:#f4f6f8;cursor:pointer}
 summary{cursor:pointer;font-weight:600}
+#change .wide{overflow-x:auto}#change table{border-collapse:collapse;width:100%}#change td,#change th{text-align:left;padding:5px 10px 5px 0;border-top:1px solid #e3e8ed;vertical-align:top}#change th{border:0;color:#56626f;font-weight:600}#change td:nth-child(2),#change td:nth-child(3),#change th{white-space:nowrap}#change .mk{color:#8a4b00;font-weight:600}
 #map .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}#map svg.head{width:100%;max-width:330px;flex:1 1 260px;margin:0 auto}#zone{flex:1 1 280px;min-width:0}
 [data-zone]{cursor:pointer;stroke:#7b8794;stroke-width:1;fill:#fff}[data-state=found][data-level=none],[data-state=found][data-level=failed]{stroke:#1d3557;stroke-width:1.5;stroke-dasharray:2 3}
 [data-level=checked]{fill:#4a7fc1}[data-level=partial]{fill:#8fb3e0}[data-level=not_checked]{fill:#d3e2f5}[data-state=unjudged]{fill:url(#hatch)}
@@ -145,6 +146,13 @@ function drawHeart(app,L){
  box.append(s);const legend=(at.length?[L.hrmark]:[]).concat(H.readable<.995?[L.hrgap]:[]);if(legend.length)box.append(el('div',legend.join(' '),'n'));app.append(box)}
 const pulseText=(p,L)=>{const a=[];if(p.rise)a.push(L.hrup.replace('{k}',p.rise).replace('{n}',p.judged).replace('{b}',p.before).replace('{p}',p.peak));else if(p.judged)a.push(L.hrno.replace('{n}',p.judged));if(p.unreadable)a.push(L.hrbad.replace('{n}',p.unreadable));return a.join(' ')};
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+function drawChange(app,L,t){
+ const c=C.change,G=L.chg,d=el('div',null,'box');d.id='change';app.append(d);d.append(el('b',G.h),el('p',c.large?G.large:G.calm));
+ if(c.verdict)d.append(el('p',`${G.verdict}: ${G.was.toLowerCase()} — ${G[c.verdict.before]}, ${G.now.toLowerCase()} — ${G[c.verdict.now]}`));
+ const w=el('div',null,'wide'),b=el('table'),h=el('tr');for(const x of ['',G.was,G.now,''])h.append(el('th',x));b.append(h);
+ for(const r of c.rows){const x=el('tr');x.append(el('td',G['q_'+r.key]||r.key),el('td',r.before||G.none),el('td',r.now||G.none),el('td',r.mark?G.mark:'','mk'));b.append(x)}w.append(b);d.append(w);
+ if(c.findings_compared){for(const [k,list] of [['onlynow',c.now],['onlybefore',c.before]])if(list.length)d.append(el('div',G[k],'k'),el('div',list.map(f=>t(f.title)).join('; ')));if(!c.now.length&&!c.before.length)d.append(el('p',G.same))}
+ for(const n of c.notes)d.append(el('div',t(n),'box warn'));d.append(el('p',G.note,'n'))}
 function render(){
  const L=T[lang],t=t2,app=document.getElementById('app');app.textContent='';document.documentElement.lang=lang;document.title=L.h;
  const add=(p,...a)=>{p.append(...a);return a[0]};
@@ -157,6 +165,7 @@ function render(){
  if(C.verdict){m.append(el('div',L.main,'k'),el('div',t(C.verdict)),...bare(C.verdict));if(C.verdict_basis)m.append(el('div',L.basis,'k'),el('div',t(C.verdict_basis),'n'))}else{m.append(el('b',L.blk),el('p',t(C.blocked_reason)))}
  if(notes.length)add(app,el('div',notes.join(' · '),'box warn'));
  if(C.warnings.length){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.warn));for(const w of C.warnings)d.append(el('div',t(w)))}
+ if(C.change)drawChange(app,L,t);
  const head=f=>`${t(f.title)} — ${L.side[f.side]}${f.regions.length?' ('+f.regions.map(r=>L.reg[r]||r).join(', ')+')':''}`;
  const card=f=>{const d=el('div',null,'box');d.append(el('b',head(f)));const e=f.entry,row=(k,v)=>d.append(el('div',k,'k'),el('div',v));
   if(e){row(L.plain,t(e.plain));row(L.not,t(e.not_means))}else d.append(el('p',L.noentry));

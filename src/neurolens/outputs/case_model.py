@@ -231,7 +231,7 @@ def _split_verdict(imp: Mapping | None) -> tuple[dict | None, dict | None]:
 def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     rec = result_json.get("recording") or {}
     reason = _unsupported(rec, thresholds)
-    case = {"supported": reason is None, "unsupported_reason": reason, "blocked_reason": None, "verdict_basis": None, "empty_note": None,
+    case = {"supported": reason is None, "unsupported_reason": reason, "blocked_reason": None, "verdict_basis": None, "empty_note": None, "change": None,
             "critical": list(result_json.get("critical_findings") or []), "review": list(result_json.get("review_findings") or []), "verdict": None, "warnings": [],
             "findings": [], "minor": [], "places": [], "unexplained_symptoms": [], "clinic": None, "surgeon_missing": [TEXT[k] for k in ("mri", "video", "neuropsychology")],
             "asymmetry": (result_json.get("features") or {}).get("asymmetry_by_pair"),
@@ -250,6 +250,10 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     else:
         case["verdict"], case["verdict_basis"] = _split_verdict((result_json.get("report") or {}).get("impression"))
 
+    if result_json.get("serial_comparison"):                      # increment 194
+        from .change_block import build_change
+
+        case["change"] = build_change(result_json, thresholds)
     events = result_json.get("events") or []
     if (result_json.get("montage_check") or {}).get("suspect"):
         case["warnings"].append(TEXT["montage"])
