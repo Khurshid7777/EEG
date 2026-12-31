@@ -1,0 +1,43 @@
+{
+ "fit": 915,
+ "record_limit": 17.0,
+ "own_outside": 0.05279314159292035,
+ "T1": {
+  "n": 37,
+  "not_used": 0,
+  "too_short_or_failed": 1,
+  "outside": 0.043243243243243246,
+  "marked": 0.0
+ },
+ "T2": {
+  "n": 108,
+  "not_used": 0,
+  "too_short_or_failed": 2,
+  "outside": 0.15208333333333332,
+  "marked": 0.07407407407407407
+ },
+ "T3": {
+  "n": 29,
+  "not_used": 0,
+  "too_short_or_failed": 0,
+  "outside": 0.2853448275862069,
+  "marked": 0.2413793103448276
+ },
+ "T4": {
+  "n": 119,
+  "not_used": 2,
+  "too_short_or_failed": 12,
+  "outside": 0.24201680672268905,
+  "marked": 0.29411764705882354
+ },
+ "auc": 0.6759027935498524,
+ "auc_ci": [
+  0.5942510788099024,
+  0.7538155802861685
+ ],
+ "conditions": {
+  "1_same_device": true,
+  "2_other_devices": false,
+  "3_useful": false
+ }
+}
