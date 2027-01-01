@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 docx = pytest.importorskip("docx")
 import build_doctor_pack as pack  # noqa: E402
 import nerve_doctor_sheet3 as sheet3  # noqa: E402
+import nerve_doctor_sheet4 as sheet4  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -40,7 +41,7 @@ def test_no_report_and_no_answer_gets_in(z):
                 with z.open(n) as f:
                     body = ["".join(x.text or "" for x in e.iter() if x.tag.endswith("}t")) for e in docx.Document(f).element.body]
                 t = " ".join(body[:next(i for i, x in enumerate(body) if x.startswith("Часть 3"))])
-            assert not any(c["answer"] in t for c in sheet3.CASES), n
+            assert not any(c["answer"] in t for c in [*sheet3.CASES, *sheet4.EARS]), n
 
 
 def test_everything_a_letter_promises_lies_next_to_it(z):
@@ -55,12 +56,12 @@ def test_everything_a_letter_promises_lies_next_to_it(z):
 
 def test_the_page_is_kept_apart_until_the_sheet_is_filled(z):
     pages = [n for n in z.namelist() if n.endswith("nerve_path.html")]
-    assert len(pages) == 2 and all("Открыть после листа" in n for n in pages)
+    assert len(pages) == 3 and all("Открыть после листа" in n for n in pages)
 
 
 def test_the_guide_names_every_folder_and_what_not_to_send(z):
     t = words(z, "НАЧНИТЕ ЗДЕСЬ.docx")
-    assert all(f in t for f, _, _ in pack.FOLDERS) and "Не отправляйте" in t and "increment197" in t and "increment202" in t
+    assert all(f in t for f, _, _ in pack.FOLDERS) and "Не отправляйте" in t and "increment197" in t and "increment202" in t and "increment213" in t
 
 
 def test_letters_keep_their_tables_and_places_to_fill(z):
