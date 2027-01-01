@@ -1,6 +1,6 @@
 """Leave silent electrodes out, or fill them from their neighbours? (docs/increment222_protocol.md). Neither was accepted.
 
-    python scripts/compare_silent_methods.py OUT.jsonl choose|check [method] [processes]     per-record lines stay out of the repository"""
+    python scripts/compare_silent_methods.py OUT.jsonl choose|check|many [method] [processes]     per-record lines stay out of the repository"""
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -10,12 +10,14 @@ import hunt_false_calm_eeg as h
 import numpy as np
 
 KINDS = ["one", "three", "left6_flat", "ten_flat"]
+MANY = ["ten_flat", "eight", "twelve"]                # docs/increment223_protocol.md
+HOW_MANY = {"one": 1, "three": 3, "eight": 8, "twelve": 12}
 
 
 def dead(kind, names, seed):
     std = [n for n in names if n in h.LEFT + h.TEN + ["Fp2", "F4", "F8", "C4", "T4", "P4", "T6", "O2", "Pz"]]
-    if kind in ("one", "three"):
-        return [str(x) for x in np.random.default_rng(seed).choice(std, 1 if kind == "one" else 3, replace=False)]
+    if kind in HOW_MANY:
+        return [str(x) for x in np.random.default_rng(seed).choice(std, HOW_MANY[kind], replace=False)]
     return h.LEFT if kind == "left6_flat" else h.TEN
 
 
@@ -86,7 +88,7 @@ def records(part):
     have = {int(p.stem): str(p) for p in (h.ROOT / "data/nmt").rglob("*.edf")}
     used = set(json.loads((h.ROOT / "docs/increment152_ids.json").read_text())["record_ids"])
     rs = sorted((r for r in NMTClient(h.ROOT / "data/nmt").labels() if r.record_id in have and r.record_id not in used and r.age_years is not None and r.age_years >= 18 and not r.label_conflict), key=lambda r: r.record_id)
-    return [(r.record_id, have[r.record_id], r.age_years) for want in (True, False) for r in [r for r in rs if bool(r.abnormal) is want][:20]]
+    return [(r.record_id, have[r.record_id], r.age_years) for want in (True, False) for r in [r for r in rs if bool(r.abnormal) is want][slice(20, 40) if part == "many" else slice(20)]]
 
 
 def count(rows):
@@ -97,7 +99,7 @@ def count(rows):
         ill = [r for r in g if clean[r["id"]]["verdict"] == "abnormal"]
         out[m] = {"n": len(g), "same": sum(r["verdict"] == clean[r["id"]]["verdict"] for r in g), "ill": len(ill), "lost": sum(r["verdict"] != "abnormal" for r in ill),
                   "false_focus": sum(r["focal"] > 0 and not clean[r["id"]]["focal"] for r in g), "ictal_change": float(np.mean([abs(r["ictal"] - clean[r["id"]]["ictal"]) for r in g])),
-                  "by_kind": {k: f"{sum(r['verdict'] == clean[r['id']]['verdict'] for r in g if r['kind'] == k)}/{sum(r['kind'] == k for r in g)}" for k in KINDS}}
+                  "by_kind": {k: f"{sum(r['verdict'] == clean[r['id']]['verdict'] for r in g if r['kind'] == k)}/{sum(r['kind'] == k for r in g)}" for k in KINDS + MANY[1:] if any(r['kind'] == k for r in g)}}
     return out
 
 
@@ -106,7 +108,7 @@ if __name__ == "__main__":
     methods = ["K0", "K1", "K2"] if part == "choose" else ["K0", sys.argv[3]]
     rs = records(part)
     with ProcessPoolExecutor(4) as ex:
-        rows = list(ex.map(one, [(*r, "clean", "K0") for r in rs] + [(*r, k, m) for r in rs for k in KINDS for m in methods]))
+        rows = list(ex.map(one, [(*r, "clean", "K0") for r in rs] + [(*r, k, m) for r in rs for k in (MANY if part == "many" else KINDS) for m in methods]))
     out.write_text("\n".join(json.dumps(r) for r in rows))
     for m, v in count(rows).items():
         print(m, v)
