@@ -86,3 +86,12 @@ def test_blind_sets_stay_as_measured_and_the_page_says_it():
 def test_old_age_and_cold_take_certainty_away():
     old, cold, warm = texts({"age": 76, "sural.samp|R": 3}, {"sural.samp|L": 2, "sural.samp|R": 2, "fibular.amp|L": 1, "fibular.cv|L": 38, "temp_foot": 27}, {"sural.samp|L": 2, "sural.samp|R": 2, "fibular.amp|L": 1})
     assert old == [] and cold[0][0] == "poly" and not cold[0][2] and warm[0][2]
+
+
+def test_a_slow_place_on_a_cold_limb_is_not_normal():
+    """Seen on the first printed sheet: 28 m/s at the knee of a cold foot stood among the normal values."""
+    v = {**H, "fibular.cve|R": 28, "temp_foot": 28}
+    cold, unknown, warm = read([{"v": v}, {"v": {k: x for k, x in v.items() if k != "temp_foot"}}, {"v": {**v, "temp_foot": 32}}])
+    for r in (cold, unknown):
+        assert not any(x.startswith("Измеренное в норме") for x in r["notes"]) and any("Замедление не учтено" in x for x in r["notes"]), r
+    assert warm["places"][0]["id"] == "fibular|R"

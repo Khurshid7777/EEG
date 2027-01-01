@@ -9,7 +9,8 @@ function enmgRead(D,E,v,set,own){
   cells[`${n}.${m}|${s}`]=c}
  const st=(n,m,s)=>cells[`${n}.${m}|${s}`]?.state,bad=(n,m,s)=>st(n,m,s)==='bad',val=(n,m,s)=>cells[`${n}.${m}|${s}`]?.v??null;
  // a drop at the elbow or the knee is judged against the same nerve below it
- const local={};for(const n of ['ulnar','fibular'])for(const s of 'LR'){const a=val(n,'cv',s),b=val(n,'cve',s),p=val(n,'ampp',s),q=val(n,'ampe',s),slow=warm(n)&&a!==null&&b!==null&&a-b>10&&(n==='fibular'||b<50),drop=p!==null&&q!==null&&p>0&&q/p<.8;
+ const local={};for(const n of ['ulnar','fibular'])for(const s of 'LR'){const a=val(n,'cv',s),b=val(n,'cve',s),p=val(n,'ampp',s),q=val(n,'ampe',s),lag=a!==null&&b!==null&&a-b>10&&(n==='fibular'||b<50),slow=warm(n)&&lag,drop=p!==null&&q!==null&&p>0&&q/p<.8;
+  if(lag&&!slow){const c=cells[`${n}.cve|${s}`];c.state='skip';c.why='cold'}
   if(b!==null&&slow)cells[`${n}.cve|${s}`].state='bad';if(q!==null&&drop)cells[`${n}.ampe|${s}`].state='bad';local[n+'|'+s]=+slow+ +drop}
  // damaged sheath: far beyond what a loss of fibres can give
  const sheath={},block={};for(const n of ['median','ulnar','fibular','tibial'])for(const s of 'LR'){const a=val(n,'amp',s),p=val(n,'ampp',s),c=val(n,'cv',s),d=val(n,'dml',s),f=val(n,'f',s),k=n+'|'+s,why=[];

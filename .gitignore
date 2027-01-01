@@ -65,3 +65,4 @@ data/eegmat/
 data/inc71/
 data/inc72/
 data/inc73/
+*.whl

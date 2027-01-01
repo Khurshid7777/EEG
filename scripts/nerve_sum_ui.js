@@ -1,0 +1,28 @@
+// The first screen («what do you have?») and the sheet about one person
+const SF={rank,urgent,quiet,enmgRead,earRead,autoRead,wholeRead},SG=[['exam','Осмотр'],['enmg','ЭНМГ и вызванные потенциалы'],['ear','Слуховые потенциалы'],['veg','Пульс, давление, пот'],['eeg','ЭЭГ']];
+// only the reader's own numbers: an example opened in a section never gets on the sheet
+const sown=()=>({marks:ownMarks||marks,from:ownMarks?'':mfrom,enmg:eback||ev,ear:aback||av,veg:vback||vv,eeg:we.kind?we:{},norm:eset,own:eown});
+const painted=()=>paint.some(x=>x);
+function goTab(k,id){$('tabs').querySelector(`[data-k=${k}]`).click();if(id)$(id).scrollIntoView({block:'start'});else scrollTo(0,0)}
+function startPanel(){if(tab!=='start')return;const s=sown(),n={exam:Object.keys(s.marks).length,enmg:Object.keys(s.enmg).length,ear:Object.keys(s.ear).length,veg:Object.keys(s.veg).length,eeg:s.eeg.kind?1:0},any=Object.values(n).some(x=>x)||painted();
+ $('st_have').hidden=!any;if(any)$('st_have').innerHTML=`<b>Уже внесено в этом браузере</b><p>${[...SG.filter(([k])=>n[k]).map(([k,t])=>`${t}: ${n[k]}`),...(painted()?['карта онемения закрашена']:[])].join('; ')}.</p><p class="n">Если это другой человек, начните заново: иначе данные двух людей смешаются.</p><div class="bar"><button id="st_sum" class="main">Открыть итог</button><button id="st_new">Начать нового человека</button></div>`;
+ if(any){$('st_sum').onclick=()=>goTab('sum');$('st_new').onclick=anew}
+ const c=$('st_why');if(!c.options.length){c.innerHTML='<option value="">Выбрать жалобу…</option>'+Object.keys(E.complaints).map(x=>`<option>${x}</option>`).join('');c.onchange=()=>{if(!c.value)return;why=c.value;c.value='';goTab('exam');$('why').value=why;$('why').scrollIntoView({block:'start'})}}
+ for(const b of $('t_start').querySelectorAll('[data-go]'))b.onclick=()=>goTab(b.dataset.go,b.dataset.at)}
+function anew(){if(!confirm('Стереть всё внесённое во всех разделах и начать нового человека? Вернуть будет нельзя.'))return;
+ if(ownMarks)endCase();marks={};mback=null;mfrom='';why='';ev={};eback=null;epre='';av={};aback=null;apre='';vv={};vback=null;vpre='';we={};wex='';paint.fill(0);$('sm_code').value='';
+ for(const k of ['nerve_exam','nerve_enmg','nerve_ear','nerve_auto','nerve_whole_eeg'])keep(k,{});try{localStorage.removeItem('nerve_skin')}catch(e){}
+ $('why').value='';skinDirty=true;tab='start';mode='exam';ui();scrollTo(0,0)}
+function sumPanel(){document.body.dataset.tab=tab;if(tab!=='sum')return;const r=sumRead(WH,WB,sown(),SF),st=t=>({ok:['ok','в норме'],bad:['bad','отклонение'],unsure:['skip','вывода нет']})[t.state];$('sm_date').textContent=new Date().toLocaleDateString('ru-RU');
+ let h=r.urgent.map(x=>`<div class="red" role="alert">${x}</div>`).join('')+(r.quiet?`<div class="warn">${r.quiet}</div>`:'')+(r.source?`<div class="warn">${r.source}</div>`:'');
+ if(r.empty)h+='<p>Пока ничего не внесено. Откройте «Начало» и выберите, что у вас есть.</p>';else{
+  h+='<h3>Где искать причину</h3>'+(r.places.length?'<ol>'+r.places.map(p=>`<li><b>${p.name}</b><div class="n">Указывает: ${p.by.map(k=>low1(WH.tests[k])).join(', ')}.${p.against.length?` Не сходится: ${p.against.map(k=>low1(WH.tests[k])).join(', ')}.`:''}${p.open.length?` Норма, но не исключает: ${p.open.map(k=>low1(WH.tests[k])).join(', ')}.`:''}</div></li>`).join('')+'</ol>'+(r.more?`<p class="n">И ещё мест: ${r.more}.</p>`:'')+(r.apart?'<p>Исследования указывают в разные стороны: возможны две причины или ошибка измерения.</p>':''):`<p>${r.calm?WH_CALM:'Место не названо.'}</p>`);
+  const sec=(state,title)=>{const g=SG.map(([k,t])=>[t,r.rows.filter(x=>x.test===k&&x.state===state)]).filter(x=>x[1].length);if(!g.length)return '';
+   if(state==='bad'||state==='skip')return `<h3>${title}</h3><table class="sm"><tr><th>Что</th><th>Результат</th><th>${state==='bad'?'Норма':'Почему'}</th></tr>${g.map(([t,l])=>`<tr><td colspan="3"><b>${t}</b></td></tr>`+l.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.value)}</td><td>${esc(state==='bad'?x.norm:x.why)}</td></tr>`).join('')).join('')}</table>`;
+   return `<h3>${title}</h3>${g.map(([t,l])=>{const m=new Map();for(const x of l){const i=x.name.indexOf(': '),k=i>0?x.name.slice(0,i):'';if(!m.has(k))m.set(k,[]);m.get(k).push(`${esc(low1(i>0?x.name.slice(i+2):x.name))} ${i>0?'':'— '}${esc(x.value)}`)}return `<p class="n" style="margin:8px 0 2px"><b>${t}</b></p>${[...m].map(([k,v])=>`<div class="n">${k?`<b>${esc(k)}:</b> `:''}${v.join('; ')}.</div>`).join('')}`}).join('')}`};
+  h+=sec('bad','Отклонения')+sec('skip','Не учтено')+sec('ok','В норме')+sec('info','Сведения и числа без предела нормы')+(painted()?'<p class="n">Карта онемения закрашена: она печатается отдельно, из своего раздела.</p>':'');
+  if(r.next.length)h+=`<h3>Чем проверяют первое место</h3><ul>${r.next.map(x=>`<li>${x[0].toUpperCase()+x.slice(1)}</li>`).join('')}</ul>`;
+  h+=`<p class="n"><b>Сделано:</b> ${r.tests.map(t=>`${low1(t.name)} (${st(t)[1]})`).join(', ')||'ничего'}. <b>Не внесено:</b> ${r.missing.map(low1).join(', ')||'всё внесено'}.</p>`}
+ $('sum_out').innerHTML=h}
+const low1=x=>/^[A-Za-z]|^ЭЭГ|^ЭНМГ/.test(x)?x:x[0].toLowerCase()+x.slice(1),WH_CALM='Во всём, что внесено, отклонений нет. Это не значит, что человек здоров: часть болезней эти исследования не видят.';
+$('sm_new').onclick=anew;$('sm_print').onclick=()=>print();
