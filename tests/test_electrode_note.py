@@ -36,7 +36,7 @@ def test_silent_electrodes_are_named_first_everywhere(configs, kind, names):
 
 def test_a_good_recording_says_nothing(configs):
     out, case = analysed("none", configs)
-    assert out.result_json["electrodes"] == {"silent": [], "unreliable": 0} and not any("Датчик" in w["ru"] for w in case["warnings"])
+    assert out.result_json["electrodes"] == {"silent": [], "unreliable": 0, "left_out": False} and not any("Датчик" in w["ru"] for w in case["warnings"])
 
 
 def test_most_electrodes_unreliable(configs):
@@ -57,7 +57,7 @@ def test_counting():
     assert r["muscle"]["silent"] == 1 and r["off60"]["withheld"] == 1 and r["ten_flat"] == {"n": 1, "abnormal": 0, "withheld": 0, "calm_told": 1, "silent": 0}
 
 
-def test_ten_silent_electrodes_say_how_often_the_conclusion_changed():
-    """Measured in increment 222: 16 of 40 recordings."""
-    few, ten = electrode_note({"silent": TEN[:9], "unreliable": 0}), electrode_note({"silent": TEN, "unreliable": 0})
-    assert all("16" in ten[g] and "40" in ten[g] and "16" not in few[g] for g in ("ru", "uz", "en"))
+def test_left_out_electrodes_say_how_often_the_conclusion_changed():
+    """Measured in increment 223: 10 of 80 cases."""
+    used, out = electrode_note({"silent": TEN, "unreliable": 0}), electrode_note({"silent": TEN, "unreliable": 0, "left_out": True})
+    assert all("10" in out[g] and "80" in out[g] and "80" not in used[g] for g in ("ru", "uz", "en")) and "в расчёт не взяты" in out["ru"]

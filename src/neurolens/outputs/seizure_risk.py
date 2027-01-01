@@ -40,4 +40,5 @@ def build_risk(case: Mapping, result_json: Mapping, cfg: Mapping, link: Callable
     items = [{k: i[k] for k in ("id", "points", "who", "name", "what")} | {"needs": i.get("needs"), "searched": bool(i.get("codes")),
              "hints": _hints(i, findings, fastest, link) if i.get("codes") else []} for i in cfg["items"]]
     return {"items": items, "table": cfg["table"], "plan": cfg["plan"], "text": cfg["text"], "short": (rec.get("duration_s") or 0) < SHORT_S,
+            "silent": len((result_json.get("electrodes") or {}).get("silent") or []),
             "ictal": any(f["code"].startswith("ictal") for f in findings), "reviewed_by_doctor": bool(cfg.get("reviewed_by_doctor"))}

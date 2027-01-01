@@ -36,11 +36,12 @@ def test_dominant_hemisphere_follows_handedness():
 
 
 def test_side_unknown_no_correlate_unrecognised_and_unexplained():
-    r = clinico_eeg(["гемипарез", "тошнота", "дежавю"], [ev("spike", "central", "L"), ev("spike", "occipital", "R")])
+    r = clinico_eeg(["гемипарез", "тошнота", "дежавю"], [ev("spike", "central", "L"), ev("spike", "occipital", "R"), ev("focal_slowing", "occipital", "R")])
     assert r["rows"][0]["verdict"] == "side_unknown"
     assert r["rows"][1]["verdict"] == "unrecognised"
     assert r["rows"][2]["verdict"] == "no_eeg_correlate"
-    assert {"region": "occipital", "side": "R", "codes": {"spike": 1}} in r["unexplained"]
+    # increment 223: sharp-wave marks of the failed search alone are no finding that the clinic should explain
+    assert r["unexplained"] == [{"region": "occipital", "side": "R", "codes": {"focal_slowing": 1}}]
     assert "не диагноз" in r["limits"] and clinico_eeg([], []) is None
 
 

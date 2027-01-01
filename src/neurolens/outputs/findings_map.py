@@ -23,6 +23,8 @@ def _electrodes(view: Mapping | None, names: list) -> tuple[set | None, dict]:
     recorded = {canonical(c) for c in (view.get("series") or {}).get("channels") or names or []}
     q = view.get("qual") or {}
     share = q.get("share") or {}
+    if recorded and q.get("channels"):                    # increment 223: silent ones are left out of the analysis, not of the head
+        recorded |= {canonical(c) for c in q["channels"]}
     bad = {canonical(c): sum(share[k][i] for k in UNUSABLE if k in share) for i, c in enumerate(q.get("channels") or [])}
     return recorded or None, bad
 

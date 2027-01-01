@@ -64,11 +64,13 @@ PERIODIC_CODES = ("lpds", "lrda", "bipds")
 MIN_EVIDENCE_CONF = 0.5
 
 
-def eeg_findings(events: Sequence[Mapping], asymmetry: Mapping | None = None, min_conf: float = 0.0) -> list[dict]:
+def eeg_findings(events: Sequence[Mapping], asymmetry: Mapping | None = None, min_conf: float = 0.0, silent: Sequence[str] = ()) -> list[dict]:
     """Focal findings per (region, side): events with located electrodes + flagged alpha asymmetry (weak)."""
     out: dict[tuple, dict] = {}
     for e in events:
         if e.get("code") not in FOCAL_CODES or float(e.get("conf", e.get("confidence", 0)) or 0) < min_conf:
+            continue
+        if e.get("silent"):                        # increment 223: made on electrodes that gave no signal
             continue
         conf = float(e.get("conf", e.get("confidence", 0)) or 0)
         kind = "unreliable" if e["code"] in UNVALIDATED_CODES or e.get("periodic_doubt") or (conf < MIN_EVIDENCE_CONF and e["code"] not in PERIODIC_CODES) else "event"
@@ -79,7 +81,7 @@ def eeg_findings(events: Sequence[Mapping], asymmetry: Mapping | None = None, mi
             d["n"] += 1
     for pair, a in (asymmetry or {}).items():
         flag = (a or {}).get("flag")
-        if flag not in ("right>left", "left>right"):
+        if flag not in ("right>left", "left>right") or set(pair.replace("/", "-").split("-")) & set(silent):
             continue
         first = re.match(r"([A-Za-z]+)(\d)", pair)
         if not first:
@@ -91,7 +93,8 @@ def eeg_findings(events: Sequence[Mapping], asymmetry: Mapping | None = None, mi
     return list(out.values())
 
 
-def correlate(symptoms: Sequence[str], findings: Sequence[Mapping], events: Sequence[Mapping] = (), handedness: str = "right") -> dict:
+def correlate(symptoms: Sequence[str], findings: Sequence[Mapping], events: Sequence[Mapping] = (), handedness: str = "right",
+              silent: Sequence[str] = ()) -> dict:
     kb = load_kb()
     handedness = handedness if handedness in ("left", "right") else "right"
     rows, used = [], set()
@@ -141,18 +144,23 @@ def correlate(symptoms: Sequence[str], findings: Sequence[Mapping], events: Sequ
             note = "Фокальная ЭЭГ-находка в ожидаемой области и с ожидаемой стороны."
         else:
             note = ("Сторона симптома не указана; " if needs_side else "") + "фокальных находок в ожидаемых областях нет; рутинная ЭЭГ может не выявлять очаг (глубинный/малый/интериктально тихий)."
+        from ..layer3_features.regional import REGIONS
+
+        here = {c for r in regs for c in REGIONS[r] if c[-1].isdigit() and (sides is None or ("L" if int(c[-1]) % 2 else "R") in sides)}
+        if v in ("no_eeg_correlate", "weak") and len(here & set(silent)) * 2 >= max(1, len(here)):
+            note += " Датчики в этой области молчали: по этой записи судить нельзя."
         rows.append({"symptom": sym, "kb": entry["id"], "name": entry["name_ru"],
                      "expected": f"{', '.join(_REG_RU[r] for r in regs)}; {basis}" if basis else ", ".join(_REG_RU[r] for r in regs),
                      "expected_sides": sides, "expected_regions": regs, "verdict": v, "note": note,
                      "evidence": [f"{_REG_RU[f['region']]} {f['side']}: " + ", ".join(f"{c}×{n}" for c, n in f["codes"].items()) for f in (strong + weak + opposite)[:6]]})
-    unexplained = [f for f in findings if f["kind"] != "alpha_asymmetry" and id(f) not in used]
+    unexplained = [f for f in findings if f["kind"] == "event" and id(f) not in used]          # a failed search alone is no finding
     return {"version": KB_VERSION, "handedness_assumed": handedness, "rows": rows,
             "unexplained": [{"region": f["region"], "side": f["side"], "codes": f["codes"]} for f in unexplained],
             "limits": LIMITS}
 
 
 def clinico_eeg(symptoms: Sequence[str], events: Sequence[Mapping], asymmetry: Mapping | None = None,
-                handedness: str | None = None, min_conf: float = 0.0) -> dict | None:
+                handedness: str | None = None, min_conf: float = 0.0, silent: Sequence[str] = ()) -> dict | None:
     if not symptoms:
         return None
-    return correlate(symptoms, eeg_findings(events, asymmetry, min_conf), events, handedness or "right")
+    return correlate(symptoms, eeg_findings(events, asymmetry, min_conf, silent), events, handedness or "right", silent)

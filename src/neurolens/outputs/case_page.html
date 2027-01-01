@@ -122,7 +122,7 @@ function drawRisk(app,L,t){
  const pick=(into,key,options)=>{const bar=el('div',null,'bar');for(const [v,text] of options){const b=el('button',text);b.dataset.answer=v||'none';b.setAttribute('aria-pressed',String((answer(key)||'')===v));
    b.onclick=()=>{if(v)marksOf['risk:'+key]=v;else delete marksOf['risk:'+key];keep();draw();body.querySelector(`[data-risk="${key}"] [data-answer="${v||'none'}"]`)?.focus()};bar.append(b)}into.append(bar)};
  const hint=h=>{const d=el('div',null,'status');d.append(`${X.hint}: ${t(h.title)} — ${L.side[h.side]}${h.hz?`, ${h.hz} ${X.hz}`:''} · ${L.n}: ${h.n}${h.weak?` · ${L.weak}`:''} · ${L.rel}: ${L.rl[h.reliability]}`);if(h.curve){const a=el('a',L.show);a.href=h.curve.href;d.append(' ',a)}return d};
- const draw=()=>{body.textContent='';body.append(el('p',X.intro,'n'));if(R.ictal)body.append(el('div',X.ictal,'box warn'));
+ const draw=()=>{body.textContent='';body.append(el('p',X.intro,'n'));if(R.silent)body.append(el('div',X.silent.replace('{n}',R.silent),'box warn'));if(R.ictal)body.append(el('div',X.ictal,'box warn'));
   const g=el('div',null,'test');g.dataset.risk='gate';g.append(el('b',X.gate),el('div',X.gate_what));pick(g,'gate',[['yes',X.fits],['no',X.not_fits],['',X.unset]]);body.append(g);
   if(answer('gate')==='no')body.append(el('p',X.not_for));
   if(answer('gate')==='yes'){
@@ -130,7 +130,7 @@ function drawRisk(app,L,t){
      d.append(el('b',t(i.name)),el('div',t(i.what)),el('div',`${X.points}: ${i.points}`,'n'),...i.hints.map(hint));if(who==='eeg'&&!i.hints.length)d.append(el('div',i.searched?X.quiet:X.unsearched,'n'));pick(d,i.id,[['yes',X.yes],['no',X.no],['',X.unset]]);body.append(d)}}
    const r=riskOf(answer),out=el('div',null,'box');out.id='risk-result';out.setAttribute('role','status');
    if(r.odd)out.append(X.clash);else if(r.left)out.append(`${X.left}: ${r.left}`);
-   else{const row=R.table[r.score],p=[...R.plan].reverse().find(p=>r.score>=p.from);out.append(el('b',`${X.score}: ${r.score} ${X.of7}. ${X.risk}: ${t(p.level)}`),el('p',X.among.replace('{n}',t(row.risk))),el('p',X.enough.replace('{h}',p.hours).replace('{n}',p.later)),el('p',X.seen.replace('{n}',row.seen)+(r.score>4?' '+X.together:''),'n'),...(R.short?[el('p',X.short,'n')]:[]),el('p',X.limits,'n'));if(p.from>1)out.classList.add('warn')}
+   else{const row=R.table[r.score],p=[...R.plan].reverse().find(p=>r.score>=p.from);out.append(el('b',`${X.score}: ${r.score} ${X.of7}. ${X.risk}: ${t(p.level)}`),el('p',X.among.replace('{n}',t(row.risk))),el('p',X.enough.replace('{h}',p.hours).replace('{n}',p.later)),el('p',X.seen.replace('{n}',row.seen)+(r.score>4?' '+X.together:''),'n'),...(R.short?[el('p',X.short,'n')]:[]),...(R.silent?[el('p',X.silent.replace('{n}',R.silent))]:[]),el('p',X.limits,'n'));if(p.from>1)out.classList.add('warn')}
    body.append(out)}
   if(has()){const bar=el('div',null,'bar'),c=el('button',X.clear);c.id='risk-clear';c.onclick=()=>{for(const k in marksOf)if(k.startsWith('risk:'))delete marksOf[k];keep();draw();box.querySelector('summary').focus()};bar.append(c);body.append(bar)}
   body.append(el('div',store?L.store:L.nostore,'n'),...(R.reviewed_by_doctor?[]:[el('div',X.source,'n')]))};

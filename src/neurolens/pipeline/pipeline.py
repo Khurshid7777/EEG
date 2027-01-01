@@ -269,6 +269,8 @@ def _impression_with_validation(imp, icfg, decided_by_record_model: bool | None 
 
 
 MIN_SIGNAL_S = 4.0    # one analysis window
+# increment 223: so many silent electrodes are left out of the analysis; with more of them no conclusion is given
+LEAVE_OUT = (8, 11)
 MIN_EEG_CHANNELS = 4  # below this, seizure/background detectors are not considered run
 
 
@@ -312,6 +314,13 @@ def _electrodes(signal: UnifiedSignal, filtered: UnifiedSignal, bad: list[str]) 
             size = dict(zip(q["channels"], size))
             silent = [c for c in q["channels"] if c in silent or (c in noisy and size[c] < 10 and size[c] < 0.5 * np.median(list(size.values())))]
     return {"silent": silent, "unreliable": len({canonical(b) for b in bad} & set(STANDARD_1020) - set(silent)), "map": q}
+
+
+def _without(signal: UnifiedSignal, silent: list[str]) -> UnifiedSignal:
+    from ..layer3_features.regional import canonical
+
+    keep = [i for i, n in enumerate(signal.channel_names) if canonical(n) not in set(silent)]
+    return signal.model_copy(update={"signal": np.asarray(signal.signal)[keep], "channel_names": [signal.channel_names[i] for i in keep]})
 
 
 def tag_silent(result_json: dict) -> None:
@@ -592,6 +601,12 @@ class Pipeline:
 
         # --- Layer 2: preprocess / quality / artifacts ---
         filtered = band_passed = apply_filters(signal, cfg.filters)
+        electrodes = _electrodes(signal, filtered, detect_bad_channels(filtered))               # increments 220, 221: of the recording as it came
+        quality = electrodes.pop("map")
+        electrodes["left_out"] = LEAVE_OUT[0] <= len(electrodes["silent"]) <= LEAVE_OUT[1] and signal.patient.postmenstrual_age_weeks is None
+        if electrodes["left_out"]:                                                              # increment 223
+            signal = _without(signal, electrodes["silent"])
+            filtered = band_passed = apply_filters(signal, cfg.filters)
         filtered.quality.per_channel_sqi = compute_sqi(filtered, mains_hz=cfg.filters.notch_hz)
         amp_flag = amplitude_flag(filtered)
         if signal.provenance and signal.provenance.digitized:   # D175: allowed in mode A with a visible warning; mode B is closed (D65)
@@ -829,8 +844,6 @@ class Pipeline:
         pauses = recording_pauses(signal.markers)
         if pauses:                                                     # increment 175: times in the PDF and the protocol
             _add_reason(report, pause_note(pauses))
-        electrodes = _electrodes(signal, filtered, bad)               # increments 220, 221
-        quality = electrodes.pop("map")
         from ..outputs.case_model import electrode_note, no_signal_note, quality_notes, child_note
 
         sleep = self._sleep_staging(signal)
@@ -895,7 +908,7 @@ class Pipeline:
                 from ..layer5_reasoning.clinico_eeg import clinico_eeg
 
                 result_json["clinico_eeg"] = clinico_eeg(analysis.context.symptoms, view["events"], view["asymmetry_record"],
-                                                         analysis.context.handedness)
+                                                         analysis.context.handedness, silent=electrodes["silent"])
         except Exception as exc:  # noqa: BLE001 - e.g. fewer than 8 standard electrodes (neonatal montage)
             result_json["regional"] = {"available": False, "reason": str(exc)}
 
