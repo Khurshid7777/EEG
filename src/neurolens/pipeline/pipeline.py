@@ -288,6 +288,16 @@ def _loud_start(features) -> float | None:
     return round(times, 1) if times >= LOUD_START else None
 
 
+def _electrodes(signal: UnifiedSignal, bad: list[str]) -> dict:
+    """Increment 220: what the quality map and the bad-channel check already know, in a form that reaches the physician."""
+    from ..layer3_features.regional import STANDARD_1020, canonical
+    from ..outputs.quality import quality_map
+
+    q = quality_map(np.asarray(signal.signal), signal.channel_names, signal.sampling_rate_hz)
+    silent = [] if q is None else [c for i, c in enumerate(q["channels"]) if sum(q["share"][k][i] for k in ("flat", "missing", "mains")) >= 0.5]
+    return {"silent": silent, "unreliable": len({canonical(b) for b in bad} & set(STANDARD_1020) - set(silent))}
+
+
 def _add_reason(report, note: dict) -> None:
     """Add a sentence to the reason for a doctor's look, keeping what is already said there."""
     from ..contracts.report import Bilingual
@@ -781,6 +791,11 @@ class Pipeline:
         pauses = recording_pauses(signal.markers)
         if pauses:                                                     # increment 175: times in the PDF and the protocol
             _add_reason(report, pause_note(pauses))
+        electrodes = _electrodes(signal, bad)                         # increment 220
+        from ..outputs.case_model import electrode_note
+
+        if note := electrode_note(electrodes):
+            _add_reason(report, note)
         loud = _loud_start(features) if self._ml_detector is not None and analysis.patient.postmenstrual_age_weeks is None else None
         second_look = bool(loud) and len(features.epoch_rms) < self._ml_detector.cfg.loud_start_max_epochs
         if loud:                                                       # increment 185
@@ -798,6 +813,7 @@ class Pipeline:
             analysis, features, detection, graph, report, gate, montage_name
         )
         result_json["pauses"] = pauses
+        result_json["electrodes"] = electrodes
         result_json["loud_start"] = loud
         result_json["loud_start_second_look"] = second_look
         result_json["record_summary"] = summary

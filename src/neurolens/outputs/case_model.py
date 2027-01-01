@@ -46,12 +46,37 @@ def loud_start_note(times: float, looked_again: bool) -> dict:
     """Increment 185: the seizure model takes the usual amplitude from the first 30 s; when they are loud, the rest looks quiet.
     Increment 186: up to 45 min a second look follows; what it adds is yellow."""
     t = f"{times:.1f}"
+    if times >= 20:                                 # the rest of the recording is empty: a number would only confuse
+        note = loud_start_note(19.9, looked_again)
+        return {"ru": note["ru"].replace("в 19,9 раза", "во много раз"), "uz": note["uz"].replace("19,9 marta", "ko‘p marta"), "en": note["en"].replace("19.9 times", "many times")}
     ru, uz, en = (" Она проверила запись ещё раз с поправкой, но поправка помогает не всегда.",
                   " U yozuvni tuzatish bilan yana bir bor tekshirdi, lekin tuzatish har doim ham yordam bermaydi.",
                   " It checked the recording once more with a correction, but the correction does not always help.") if looked_again else ("", "", "")
     return _t(f"Начало записи (первые 30 с) громче остального в {t.replace('.', ',')} раза: возможно, человек двигался или закрепляли электроды. Из-за этого программа может пропустить приступ.{ru} Просмотрите запись сами или выгрузите её без шумного начала и запустите снова.",
               f"Yozuv boshi (birinchi 30 s) qolganidan {t.replace('.', ',')} marta kuchliroq: ehtimol, odam qimirlagan yoki elektrodlar mahkamlangan. Shu sababli dastur tutqanoqni o‘tkazib yuborishi mumkin.{uz} Yozuvni o‘zingiz ko‘ring yoki shovqinli boshisiz eksport qilib, qayta ishga tushiring.",
               f"The beginning of the recording (first 30 s) is {t} times louder than the rest: the person may have moved or the electrodes were being fixed. Because of this the program may miss a seizure.{en} Look through the recording yourself, or export it without the noisy beginning and run it again.")
+
+
+def electrode_note(found: Mapping | None) -> dict | None:
+    """Increment 220: electrodes that gave no signal (or only the mains) for at least half of the time, or a signal unusable on most of them."""
+    silent, loose = (found or {}).get("silent") or [], (found or {}).get("unreliable") or 0
+    if len(silent) >= 17:
+        return _t("Большую часть записи сигнала нет ни на одном датчике или почти ни на одном. Отсутствие находок здесь ничего не доказывает: проверьте выгрузку и запишите заново.",
+                  "Yozuvning katta qismida hech bir yoki deyarli hech bir datchikda signal yo‘q. Topilmalar yo‘qligi bu yerda hech narsani isbotlamaydi: eksportni tekshiring va qayta yozing.",
+                  "For most of the recording there is no signal on any electrode or almost any. The absence of findings proves nothing here: check the export and record again.")
+    if silent:
+        n, one = ", ".join(silent), len(silent) == 1
+        return _t((f"Датчик {n} не меньше половины записи молчал или ловил только сетевую помеху." if one else f"Датчики {n} не меньше половины записи молчали или ловили только сетевую помеху.")
+                  + " Находки рядом с ними могут быть ложными, а отсутствие находок там ничего не доказывает. Посмотрите кривые или повторите запись.",
+                  (f"{n} datchigi" if one else f"{n} datchiklari") + " yozuvning kamida yarmida signal bermagan yoki faqat tarmoq shovqinini yozgan. Ular yaqinidagi topilmalar yolg‘on bo‘lishi mumkin, "
+                  "topilma yo‘qligi esa u yerda hech narsani isbotlamaydi. Egri chiziqlarni ko‘ring yoki yozuvni takrorlang.",
+                  (f"Electrode {n} gave" if one else f"Electrodes {n} gave") + " no signal or only mains noise for at least half of the recording. Findings next to them may be false, and the absence of "
+                  "findings there proves nothing. Look at the traces or repeat the recording.")
+    if loose >= 10:
+        return _t("Больше половины датчиков дают ненадёжный сигнал: движение, мышцы или плохой контакт. Находки могут быть ложными, а отсутствие находок ничего не доказывает. Посмотрите кривые.",
+                  "Datchiklarning yarmidan ko‘pi ishonchsiz signal beradi: harakat, mushaklar yoki yomon kontakt. Topilmalar yolg‘on bo‘lishi mumkin, topilma yo‘qligi esa hech narsani isbotlamaydi. Egri chiziqlarni ko‘ring.",
+                  "More than half of the electrodes give an unreliable signal: movement, muscles or poor contact. Findings may be false, and the absence of findings proves nothing. Look at the traces.")
+    return None
 
 
 def pause_note(pauses: list) -> dict | None:
@@ -255,6 +280,8 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
 
         case["change"] = build_change(result_json, thresholds)
     events = result_json.get("events") or []
+    if note := electrode_note(result_json.get("electrodes")):
+        case["warnings"].append(note)
     if (result_json.get("montage_check") or {}).get("suspect"):
         case["warnings"].append(TEXT["montage"])
     if note := pause_note(result_json.get("pauses") or []):
