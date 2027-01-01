@@ -4,6 +4,7 @@
 import json
 import subprocess
 import sys
+from itertools import combinations
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -72,7 +73,7 @@ ENMG_IF = {"всё указано": lambda v, k: v, "температура не
 
 def ear_spoils():
     for s in "LR":
-        for k, l in (("i", 1.80), ("iii", 4.14), ("v", 6.05)):
+        for k, l in (("i", 2.06), ("iii", 4.22), ("v", 6.24)):
             for name, v in (("чуть позднее", round(l * 1.03, 2)), ("позднее на 30%", round(l * 1.3, 2)), ("пика нет", 0)):
                 yield f"{k}|{s} {name}", {f"{k}|{s}": v}
         yield f"av|{s} слабее втрое", {f"av|{s}": .1}
@@ -111,8 +112,10 @@ def asks():
     """(section, condition, what is spoiled, the input)"""
     for name, base, spoils, ifs in (("enmg", enmg.HEALTHY, enmg_spoils, ENMG_IF), ("ear", ear.HEALTHY, ear_spoils, EAR_IF), ("veg", auto.HEALTHY, auto_spoils, AUTO_IF)):
         for what, change in spoils():
-            for cond, f in ifs.items():
-                yield name, cond, what, {name: {**f(dict(base), what), **change}}
+            for a, f in ifs.items():
+                yield name, a, what, {name: {**f(dict(base), what), **change}}
+            for (a, f), (b, g) in combinations(list(ifs.items())[1:], 2):
+                yield name, f"{a} + {b}", what, {name: {**g(f(dict(base), what), what), **change}}
     E = exam_data()
     ok = {f"{k}|{s}": "ok" for k in E["tests"] for s in "LR"} | {f"{k}|M": "ok" for k in E["midline"] if k != "old"}
     for what, change in exam_spoils():

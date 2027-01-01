@@ -29,7 +29,7 @@ function earRead(D,v){
   const l=E.L,r=E.R;if(l.v&&r.v&&!l.wrong&&!r.wrong&&Math.abs(l.v-r.v)>=D.ears.diff-1e-9){const s=l.v>r.v?'L':'R';if(!places.some(p=>p.id.endsWith('|'+s))){if(v.loud==='yes')add('nerve',s,false,['brainstem|'+s]);else{skipped=true}}}
  }
  if(skipped&&adult&&calm)notes.push('Не подтверждена громкость как в нормах (80 дБ над порогом слуха): поздние пики не учтены, промежутки учтены.');
- const full=['L','R'].filter(s=>E[s].i_iii!==null&&E[s].iii_v!==null).length,normal=adult&&calm&&!places.length&&!skipped&&!odd&&full>0&&full===n;
+ const full=['L','R'].filter(s=>E[s].i_iii!==null&&E[s].iii_v!==null).length,normal=v.sudden!=='yes'&&adult&&calm&&!places.length&&!skipped&&!odd&&full>0&&full===n;
  if(enough&&adult&&calm&&!places.length&&!odd&&full<n)notes.push('Мало чисел для вывода: нужны первый, третий и пятый пики.');
  if(enough&&!D.limits[v.sex])notes.push('Пол не указан: взяты более широкие пределы, мужские.');
  if(n===1)notes.push('Измерено одно ухо: для сравнения нужно второе.');

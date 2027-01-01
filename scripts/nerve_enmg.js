@@ -12,6 +12,10 @@ function enmgRead(D,E,v,set,own){
  const local={};for(const n of ['ulnar','fibular'])for(const s of 'LR'){const a=val(n,'cv',s),b=val(n,'cve',s),p=val(n,'ampp',s),q=val(n,'ampe',s),lag=a!==null&&b!==null&&a-b>10&&(n==='fibular'||b<50),slow=warm(n)&&lag,drop=p!==null&&q!==null&&p>0&&q/p<.8;
   if(lag&&!slow){const c=cells[`${n}.cve|${s}`];c.state='skip';c.why='cold'}
   if(b!==null&&slow)cells[`${n}.cve|${s}`].state='bad';if(q!==null&&drop)cells[`${n}.ampe|${s}`].state='bad';local[n+'|'+s]=+slow+ +drop}
+ // a number that means something only next to another one
+ const alone=[];for(const [m,o] of [['ampp','amp'],['ampe','ampp'],['cve','cv'],['durp','dur']])for(const n in D.rows)for(const s of 'LR')if(val(n,m,s)!==null&&val(n,o,s)===null){cells[`${n}.${m}|${s}`].state='alone';alone.push(`${D.nerves[n].toLowerCase()} ${ENS[s]}, нужно «${D.measures[o][0].toLowerCase()}»`)}
+ for(const s of 'LR'){const a=val('tibial','amp',s),p=val('tibial','ampp',s);if(a&&p!==null&&p/a<.5){cells[`tibial.ampp|${s}`].state='bad';notes.push(`Большеберцовый нерв ${ENS[s]}: под коленом ответ меньше половины. Часть падения бывает и у здоровых, но это измерение повторяют.`)}}
+ const twitch=Object.entries(v).some(([k,x])=>k.startsWith('needle.')&&x==='fasc');
  // damaged sheath: far beyond what a loss of fibres can give
  const sheath={},block={};for(const n of ['median','ulnar','fibular','tibial'])for(const s of 'LR'){const a=val(n,'amp',s),p=val(n,'ampp',s),c=val(n,'cv',s),d=val(n,'dml',s),f=val(n,'f',s),k=n+'|'+s,why=[];
   if(c!==null&&bad(n,'cv',s)&&c<=.7*lim[n+'.cv'])why.push('cv');if(d!==null&&bad(n,'dml',s)&&d>=1.5*lim[n+'.dml'])why.push('dml');if(f&&bad(n,'f',s)&&f>=(a!==null&&a<.8*lim[n+'.amp']?1.5:1.2)*lim[n+'.f'])why.push('f');
@@ -69,7 +73,8 @@ function enmgRead(D,E,v,set,own){
  const uneven=Object.keys(D.nerves).flatMap(n=>['amp','samp'].filter(m=>{const a=val(n,m,'L'),b=val(n,m,'R');return a&&b&&!bad(n,m,'L')&&!bad(n,m,'R')&&Math.min(a,b)/Math.max(a,b)<=.5}).map(()=>D.nerves[n].toLowerCase()));if(uneven.length&&!kid)notes.push(`Стороны различаются вдвое и больше, хотя обе в норме: ${[...new Set(uneven)].join(', ')}. Возможна ранняя потеря волокон, повторите измерение.`);
  const skipped=skip('cold')||skip('dist');const odd=Object.values(cells).some(c=>c.state==='bad')||['r1','r2','r2o'].some(k=>['L','R'].some(s=>{const x=get('blink.'+k,s);return x!==null&&(x===0||x>D.blink[k][1])}))||['L','R'].some(s=>{const x=get('h',s);return x!==null&&(x===0||x>D.h)})||Object.entries(v).some(([k,x])=>k.startsWith('needle.')&&x&&x!=='ok'&&x!=='fasc');
  if(odd&&enough&&!places.length&&!kid)notes.push('Есть отклонения от нормы, но на одно место они не указывают. Повторите измерение и проверьте соседние нервы и другую сторону.');
- if(enough&&!places.length&&!kid&&!skipped&&!uneven.length&&!odd)notes.push('Измеренное в норме. Это не исключает болезнь тонких волокон, корешка, мышцы и первые дни болезни.');
+ if(enough&&!places.length&&!kid&&!skipped&&!uneven.length&&!odd&&!alone.length&&!twitch)notes.push('Измеренное в норме. Это не исключает болезнь тонких волокон, корешка, мышцы и первые дни болезни.');
+ if(alone.length)notes.push(`Есть числа, которые не с чем сравнить: ${alone.slice(0,3).join('; ')}${alone.length>3?` и ещё ${alone.length-3}`:''}.`);
  if(v.recent==='yes')notes.push('Прошло меньше трёх недель: ответы и игольчатая ЭМГ могут ещё не измениться. При нужде повторите позже.');
  if(v.rising==='yes')urgent.push('Слабость нарастает за дни или недели: нужна срочная помощь, может отказать дыхание. Нормальная ЭНМГ в первые дни опасность не исключает.');
  if(v.rising==='yes'||places.some(p=>p.id==='sheath'))notes.push('Если трудно дышать или глотать, исследование не ждут.');
