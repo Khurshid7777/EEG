@@ -73,6 +73,16 @@ def test_comparison_of_two_nerves_does_not_need_the_distance():
     assert a[0][1] == b[0][1] == "median|L"
 
 
+def test_blind_sets_stay_as_measured_and_the_page_says_it():
+    """The second set missed the limit of 75%; the page tells the reader (docs/increment216_report.md)."""
+    for i, right, caught in ((1, 48, 8), (2, 38, 9)):
+        c = json.loads((ROOT / f"scripts/nerve_enmg_cases{i}.json").read_text(encoding="utf-8"))
+        r = count(c, read(c))
+        assert len(r["right"]) >= right and not r["falsely_normal"] and r["urgent"] - len(r["missed"]) >= caught and not r["extra"], r
+    page = (ROOT / "scripts/nerve_page.html").read_text(encoding="utf-8")
+    assert "На 52 придуманных больных" in page and "верным у 38" in page
+
+
 def test_old_age_and_cold_take_certainty_away():
     old, cold, warm = texts({"age": 76, "sural.samp|R": 3}, {"sural.samp|L": 2, "sural.samp|R": 2, "fibular.amp|L": 1, "fibular.cv|L": 38, "temp_foot": 27}, {"sural.samp|L": 2, "sural.samp|R": 2, "fibular.amp|L": 1})
     assert old == [] and cold[0][0] == "poly" and not cold[0][2] and warm[0][2]
