@@ -61,7 +61,8 @@ def test_without_the_first_peak_there_are_no_intervals():
 
 def test_quiet_sound_or_unknown_loudness_spares_the_intervals_only():
     r = one(loud="", i_R=2.5, iii_R=4.7, v_R=6.6)
-    assert r["ids"] == [] and "громкост" in " ".join(r["notes"]) and "в норме" not in " ".join(r["notes"])
+    # increment 218: no longer silent, but never sure: the click may simply have been quiet
+    assert r["ids"] == ["ear|R"] and not r["places"][0]["sure"] and "громкост" in " ".join(r["notes"]) and "в норме" not in " ".join(r["notes"])
     assert one(loud="", iii_R=4.7, v_R=6.6)["ids"] == ["nerve|R"]
 
 
@@ -135,6 +136,30 @@ def test_one_number_or_no_age_is_never_called_normal():
 
 
 def test_limits_follow_the_age_and_both_ears_must_be_complete():
-    young, old, half = many({**ear.HEALTHY, "i|R": 1.85}, {**ear.HEALTHY, "i|R": 1.85, "age": 60}, {k: v for k, v in ear.HEALTHY.items() if k not in ("iii|L", "v|L")})
+    young, old, half = many({**ear.HEALTHY, "i|R": 1.85}, {**ear.HEALTHY, "i|R": 1.85, "i|L": 1.85, "age": 60}, {k: v for k, v in ear.HEALTHY.items() if k not in ("iii|L", "v|L")})
     assert young["ids"] == ["ear|R"] and old["ids"] == [] and old["normal"]
     assert not half["normal"] and "Мало чисел" in " ".join(half["notes"])
+
+
+# ---- increment 218: what the first blind set showed
+def test_state_of_the_person_is_asked_here_too():
+    ill, silent, fine = many({**ear.HEALTHY, "ill": "yes"}, {k: v for k, v in ear.HEALTHY.items() if k != "ill"}, {**ear.HEALTHY, "ill": "no"})
+    assert ill["urgent"] and not ill["normal"] and not silent["normal"] and "чувствует себя сейчас" in " ".join(silent["notes"]) and fine["normal"]
+
+
+def test_late_first_peak_when_loudness_is_not_confirmed():
+    late = {"i|R": 2.3, "iii|R": 4.5, "v|R": 6.4}
+    one_, both, equal = many({**ear.HEALTHY, **late, "loud": "no"}, {**ear.HEALTHY, **late, **{k.replace("R", "L"): v for k, v in late.items()}, "loud": "no"}, {**ear.HEALTHY, "loud": "no"})
+    assert one_["ids"] == ["ear|R"] and not one_["places"][0]["sure"] and "тихий" in " ".join(one_["notes"]) and sorted(both["ids"]) == ["ear|L", "ear|R"] and equal["ids"] == []
+    assert many({**ear.HEALTHY, "i|R": 1.85, "iii|R": 4.05, "v|R": 5.95, "i|L": 1.5, "sex": "M", "age": 60})[0]["ids"] == ["ear|R"]
+
+
+def test_first_peak_gone_while_the_rest_is_in_time():
+    young, old = many({**ear.HEALTHY, "i|L": 0, "ai|L": 0}, {**ear.HEALTHY, "age": 75, "i|L": 0, "ai|L": 0, "i|R": 0, "ai|R": 0})
+    assert young["ids"] == ["unclear|L"] and not young["places"][0]["sure"] and old["ids"] == [] and not old["normal"]
+
+
+def test_only_the_first_peak_on_both_sides_is_the_brainstem():
+    k = {f"{a}|{s}": 0 for a in ("iii", "v", "av") for s in "LR"}
+    r, one_ = many({**ear.HEALTHY, **k}, {**ear.HEALTHY, "iii|L": 0, "v|L": 0, "av|L": 0})
+    assert sorted(r["ids"]) == ["both|L", "both|R"] and not r["places"][0]["sure"] and one_["ids"] == ["nerve|L"]

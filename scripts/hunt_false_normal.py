@@ -80,9 +80,10 @@ def ear_spoils():
         yield f"все пики поздние|{s}", {f"{k}|{s}": v for k, v in (("i", 2.6), ("iii", 4.8), ("v", 6.7))}
         yield f"ничего|{s}", {f"{k}|{s}": 0 for k in ("i", "iii", "v")}
     yield "sudden", {"sudden": "yes"}
+    yield "ill", {"ill": "yes"}
 
 
-EAR_IF = {"всё указано": lambda v, k: v, "громкость не подтверждена": lambda v, k: drop(v, lambda a: a == "loud"), "охлаждён": lambda v, k: {**v, "cool": "yes"}, "возраст не указан": lambda v, k: drop(v, lambda a: a == "age"), "16 лет": lambda v, k: {**v, "age": 16}, "80 лет": lambda v, k: {**v, "age": 80},
+EAR_IF = {"всё указано": lambda v, k: v, "громкость не подтверждена": lambda v, k: drop(v, lambda a: a == "loud"), "охлаждён": lambda v, k: {**v, "cool": "yes"}, "о состоянии не спросили": lambda v, k: drop(v, lambda a: a == "ill"), "возраст не указан": lambda v, k: drop(v, lambda a: a == "age"), "16 лет": lambda v, k: {**v, "age": 16}, "80 лет": lambda v, k: {**v, "age": 80},
           "женщина": lambda v, k: {**v, "sex": "F"}, "пол не указан": lambda v, k: drop(v, lambda a: a == "sex"), "другое ухо не измерено": lambda v, k: drop(v, lambda a: "|" in a and "|" in k and a[-1] != k.split("|")[1][0]), "третий пик не внесён": lambda v, k: v if k.startswith(("iii", "все", "ничего")) else drop(v, lambda a: a.startswith("iii|"))}
 
 

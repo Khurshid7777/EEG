@@ -18,9 +18,9 @@ function sumRead(D,B,s,F){
    else if(G.ep[a])put('enmg',k,`${G.ep[a][0]} ${SD[d]}`,G.ep[a][1].find(y=>y[0]===x)?.[1]||x,x==='ok'?'ok':'bad');
    else put('enmg',k,k,x,'info')}}
  // hearing
- const e=s.ear||{};if(Object.keys(e).length){const r=F.earRead(B.ear,e),N={i:'первый пик',iii:'третий пик',v:'пятый пик',ai:'высота первого пика',av:'высота пятого пика'},A={age:'Возраст',sex:'Пол',loud:'Громкость 80 дБ над порогом',cool:'Тело охлаждено',sudden:'Слух пропал внезапно'};
+ const e=s.ear||{};if(Object.keys(e).length){const r=F.earRead(B.ear,e),N={i:'первый пик',iii:'третий пик',v:'пятый пик',ai:'высота первого пика',av:'высота пятого пика'},A={age:'Возраст',sex:'Пол',loud:'Громкость 80 дБ над порогом',cool:'Тело охлаждено',sudden:'Слух пропал внезапно',ill:'Сейчас плохо (спутан, слабеет, трудно дышать или глотать, без сознания)'};
   for(const k of Object.keys(e).filter(k=>has(e[k]))){const [a,d]=k.split('|'),c=r.cells[k];if(N[a]&&d){const zero=e[k]===0;put('ear',k,`Ухо ${SD[d]}: ${N[a]}`,zero?'пика нет':n1(e[k])+(a[0]==='a'?' мкВ':' мс'),zero&&a[0]!=='a'?'bad':c?(c.state==='skip'?'skip':c.state):'info',c?'не позже '+n1(c.lim):'',c?.state==='skip'?'не подтверждены громкость, возраст или тепло':'')}
-   else put('ear',k,A[k]||k,k==='sex'?(e[k]==='M'?'мужской':'женский'):yn[e[k]]||n1(e[k]),k==='sudden'&&e[k]==='yes'?'bad':'info')}}
+   else put('ear',k,A[k]||k,k==='sex'?(e[k]==='M'?'мужской':'женский'):yn[e[k]]||n1(e[k]),['sudden','ill'].includes(k)&&e[k]==='yes'?'bad':'info')}}
  // pulse, pressure, sweat
  const w=s.veg||{};if(Object.keys(w).length){const r=F.autoRead(B.veg,w),W={s:'верхнее давление',d:'нижнее давление',h:'пульс'},P={0:'Лёжа',1:'Стоя, 1-я минута',3:'Стоя, 3-я минута',10:'Стоя, 10-я минута'},Q={ei:'Глубокое дыхание, отношение пульса',vr:'Натуживание, отношение пульса',r30:'Вставание, 30:15'},A={rhythm:'Ритм сердца правильный, стимулятора нет',pills:'Таблетки от давления или для сердца',dry:'Понос, рвота, мало пьёт, малокровие',bleed:'Чёрный стул или кровотечение',ill:'Сейчас плохо (спутан, слабеет, трудно дышать, жар, сильная головная боль или плохо видит)',preg:'Беременность'},worry={rhythm:'no',pills:'yes',dry:'yes',bleed:'yes',ill:'yes'};
   for(const k of Object.keys(w).filter(k=>has(w[k]))){const x=w[k],m=k.match(/^([sdh])(0|1|3|10)$/),[a,d]=k.split('|');
