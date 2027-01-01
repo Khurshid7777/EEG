@@ -35,3 +35,11 @@ def test_risk_block_tells_about_silent_electrodes(configs):
     assert risk["silent"] == 4 and all(risk["text"]["silent"][g] for g in ("ru", "uz", "en")) and "«нет»" in risk["text"]["silent"]["ru"]
     page = (Path(__file__).resolve().parents[1] / "src/neurolens/outputs/case_page.html").read_text(encoding="utf-8")
     assert "if(R.silent)body" in page and "...(R.silent?" in page, "before the questions and next to the result"
+
+
+def test_evidence_is_told_in_words():
+    """Increment 225: «лобная L: spike×4» was shown to the physician."""
+    row = clinico_eeg(["слабость правой руки"], [{"code": "spike", "conf": .8, "where": W("frontal", "L")}] * 4)["rows"][0]
+    assert row["evidence"] and "spike" not in row["evidence"][0] and "слева" in row["evidence"][0] and "4" in row["evidence"][0]
+    weak = clinico_eeg(["гемианопсия справа"], [], {"O1-O2": {"flag": "right>left"}})["rows"][0]
+    assert "alpha_lower" not in weak["evidence"][0] and "альфа" in weak["evidence"][0]

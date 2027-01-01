@@ -93,6 +93,15 @@ def eeg_findings(events: Sequence[Mapping], asymmetry: Mapping | None = None, mi
     return list(out.values())
 
 
+_SIDE_RU = {"L": "слева", "R": "справа", "mid": "по средней линии"}
+
+
+def _mark_name(code: str) -> str:
+    from ..layer4_detect.base import LABELS
+
+    return "альфа слабее, чем с другой стороны" if code == "alpha_lower" else LABELS[code][0] if code in LABELS else code
+
+
 def correlate(symptoms: Sequence[str], findings: Sequence[Mapping], events: Sequence[Mapping] = (), handedness: str = "right",
               silent: Sequence[str] = ()) -> dict:
     kb = load_kb()
@@ -152,7 +161,7 @@ def correlate(symptoms: Sequence[str], findings: Sequence[Mapping], events: Sequ
         rows.append({"symptom": sym, "kb": entry["id"], "name": entry["name_ru"],
                      "expected": f"{', '.join(_REG_RU[r] for r in regs)}; {basis}" if basis else ", ".join(_REG_RU[r] for r in regs),
                      "expected_sides": sides, "expected_regions": regs, "verdict": v, "note": note,
-                     "evidence": [f"{_REG_RU[f['region']]} {f['side']}: " + ", ".join(f"{c}×{n}" for c, n in f["codes"].items()) for f in (strong + weak + opposite)[:6]]})
+                     "evidence": [f"{_REG_RU[f['region']]} {_SIDE_RU.get(f['side'], '')}: " + ", ".join(f"{_mark_name(c)}, отметок: {n}" if c != "alpha_lower" else _mark_name(c) for c, n in f["codes"].items()) for f in (strong + weak + opposite)[:6]]})
     unexplained = [f for f in findings if f["kind"] == "event" and id(f) not in used]          # a failed search alone is no finding
     return {"version": KB_VERSION, "handedness_assumed": handedness, "rows": rows,
             "unexplained": [{"region": f["region"], "side": f["side"], "codes": f["codes"]} for f in unexplained],
