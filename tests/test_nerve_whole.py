@@ -9,6 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import nerve_auto as auto  # noqa: E402
 import nerve_ear as ear  # noqa: E402
 import nerve_enmg as enmg  # noqa: E402
 import nerve_whole as whole  # noqa: E402
@@ -16,12 +17,12 @@ from build_nerve_page import exam_data  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="node is needed to run the rules of the page")
 E = exam_data()
-RUN = """const p=process.argv[1]+'/nerve_',X=require(p+'exam.js'),N=require(p+'enmg.js'),A=require(p+'ear.js'),W=require(p+'whole.js'),d=JSON.parse(require('fs').readFileSync(0));
-console.log(JSON.stringify(d.asks.map(a=>W.wholeRead(d.D,{exam:d.E,enmg:d.N,ear:d.A},a,{rank:X.rank,urgent:X.urgent,enmgRead:N.enmgRead,earRead:A.earRead}))))"""
+RUN = """const p=process.argv[1]+'/nerve_',X=require(p+'exam.js'),N=require(p+'enmg.js'),A=require(p+'ear.js'),V=require(p+'auto.js'),W=require(p+'whole.js'),d=JSON.parse(require('fs').readFileSync(0));
+console.log(JSON.stringify(d.asks.map(a=>W.wholeRead(d.D,{exam:d.E,enmg:d.N,ear:d.A,veg:d.V},a,{rank:X.rank,urgent:X.urgent,enmgRead:N.enmgRead,earRead:A.earRead,autoRead:V.autoRead}))))"""
 
 
 def many(*asks):
-    p = subprocess.run(["node", "-e", RUN, str(ROOT / "scripts")], capture_output=True, text=True, input=json.dumps({"D": whole.data(), "E": E, "N": enmg.data(), "A": ear.data(), "asks": asks}))
+    p = subprocess.run(["node", "-e", RUN, str(ROOT / "scripts")], capture_output=True, text=True, input=json.dumps({"D": whole.data(), "E": E, "N": enmg.data(), "A": ear.data(), "V": auto.data(), "asks": asks}))
     assert p.returncode == 0, p.stderr[-900:]
     return json.loads(p.stdout)
 

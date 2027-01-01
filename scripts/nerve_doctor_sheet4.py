@@ -1,4 +1,4 @@
-"""Fourth sheet for the physicians (about 45 minutes, two sittings): urgency, hearing, everything together, the film (increment 213).
+"""Fourth sheet for the physicians (about an hour, two sittings): urgency, hearing, everything together, the film (increment 213).
 
     node scripts/nerve_doctor_pictures4.js docs/brain_film.html PICS
     python scripts/nerve_doctor_sheet4.py docs/nerve_doctor_sheet4_ru.docx PICS
@@ -10,6 +10,7 @@ import sys
 from io import BytesIO
 from pathlib import Path
 
+import nerve_auto as auto
 import nerve_ear as ear
 import nerve_enmg as enmg
 import nerve_whole as whole
@@ -31,6 +32,16 @@ EARS = [
     {"story": "Мужчина 40 лет в реанимации, тело охлаждено.", "v": _h(cool="yes", i_L=1.8, iii_L=4.6, v_L=7.0, i_R=1.8, iii_R=4.6, v_R=7.0), "is": [], "answer": "вывода нет, пока человек не согрет"},
     {"story": "Мужчина 40 лет. Полгода шумит в левом ухе, слух по обычной проверке в норме.", "v": _h(), "is": [], "answer": "измеренное в норме; маленькую опухоль это не исключает"},
 ]
+_A = auto.presets()
+# kept apart from the examples of the page by other numbers or words where the name of the example would answer
+PULSE = [
+    {"story": "Мужчина 68 лет, темнеет в глазах, когда встаёт. Запоры, нюх пропал несколько лет назад.", "v": _A["release"]["v"], "is": ["release"], "answer": "нервы, которые держат давление"},
+    {"story": "Мужчина 50 лет, третий день понос, кружится голова стоя.", "v": _A["fluid"]["v"], "is": ["fluid"], "answer": "мало жидкости, нервы отвечают"},
+    {"story": "Женщина 24 лет, полгода колотится сердце, когда стоит, лёжа проходит.", "v": _A["race"]["v"], "is": ["race"], "answer": "пульс сильно учащается стоя, давление держится"},
+    {"story": "Мужчина 62 лет, диабет 15 лет, обмороки стоя, сухие трещины на стопах.", "v": _A["wide"]["v"], "is": ["wide", "release", "vagal", "sweat"], "answer": "вегетативные нервы в нескольких местах"},
+    {"story": "Юноша 22 лет, потемнело в глазах, когда резко вскочил.", "v": _A["early"]["v"], "is": [], "answer": "короткий провал, места нет"},
+    {"story": "Мужчина 50 лет, год горят стопы, рефлексы и ЭНМГ в норме.", "v": _A["sweat"]["v"], "is": ["sweat"], "answer": "тонкие волокна к потовым железам"},
+]
 WHOLE = ["foot", "stem", "against", "two", "acute", "epilepsy", "feet", "stroke"]
 FRAMES = ["blink", "alpha", "seizure", "spike"]
 MODE = {"volt": "Цвет: напряжение под датчиком.", "alpha": "Цвет: сила волн 8–13 в секунду.", "delta": "Цвет: сила волн 1–4 в секунду.", "theta": "Цвет: сила волн 4–8 в секунду.", "beta": "Цвет: сила волн 13–30 в секунду."}
@@ -50,6 +61,14 @@ def stories() -> list[dict]:
     c = {n: {x["id"]: x for x in json.loads((HERE / f"nerve_urgent_cases{n}.json").read_text(encoding="utf-8"))} for n in (1, 2)}
     # the first set was written before the page asked «old, nothing new»; where the story says so, the question is answered
     return [{**c[n][i], "marks": {**c[n][i]["marks"], **({"old|M": "bad"} if (n, i) == (1, 36) else {})}} for n, i in URGENCY]
+
+
+def pulse(v: dict) -> list[str]:
+    """The numbers of pulse, pressure and sweat in plain words."""
+    out = ["; ".join(f"{n}: {v['s' + t]}/{v['d' + t]}, пульс {v['h' + t]}" for t, n in (("0", "лёжа"), ("1", "стоя 1 минута"), ("3", "3 минуты"), ("10", "10 минут")) if f"s{t}" in v) + "."]
+    out.append(f"Дыхание 6 раз в минуту, самый частый пульс к самому редкому: {ru(v['ei'])}. Натуживание: {ru(v['vr'])}. Проводимость кожи, мкСм: стопы {v['foot|R']} справа и {v['foot|L']} слева, кисти {v['hand|R']} и {v['hand|L']}.")
+    out.append(f"Возраст {v['age']}. Ритм правильный, таблеток от давления и для сердца не принимает.")
+    return out
 
 
 def intervals(v: dict, s: str) -> dict:
@@ -124,11 +143,11 @@ def build(out: Path, pics: Path) -> None:
         t.rows[0].cells[0].paragraphs[0].paragraph_format.keep_with_next = True
         d.add_paragraph().paragraph_format.space_after = Pt(0)
 
-    d.add_heading("Лист 4. Срочно или нет, слух, всё вместе и фильм ЭЭГ", 1)
+    d.add_heading("Лист 4. Срочно или нет, слух, всё вместе, фильм ЭЭГ, пульс и давление", 1)
     d.add_paragraph("Для невролога. Это учебные страницы, в лечении они не используются. Правила составила программа, врач их ещё не видел. Люди придуманы, имена не нужны.")
     p = d.add_paragraph()
-    p.add_run("Нужно около 45 минут, можно в два приёма. ").bold = True
-    p.add_run("Части 1–4 заполните первыми, не открывая страницы и не читая дальше: мы сравним ваши ответы с их ответами. Если времени мало, хватит частей 1 и 5. Если слуховые потенциалы или ЭЭГ не ваша область, пропустите эту часть.")
+    p.add_run("Нужно около часа, удобно в два приёма. ").bold = True
+    p.add_run("Части 1–4 заполните первыми, не открывая страницы и не читая дальше: мы сравним ваши ответы с их ответами. Если времени мало, хватит частей 1 и 5. Что не ваша область (слух, ЭЭГ, пробы пульса), пропустите.")
     d.add_heading("Часть 1. Нужна ли помощь сегодня?", 2)
     d.add_paragraph("Поставьте «да», «нет» или «не знаю». Решайте по тому, что написано.")
     table(["№", "Человек", "Помощь сегодня?", "Почему, что ещё спросить"], [[f"А{i}", c["story"], "", ""] for i, c in enumerate(stories(), 1)], [1.2, 14.2, 3.4, 8.2])
@@ -160,6 +179,16 @@ def build(out: Path, pics: Path) -> None:
     d.add_paragraph("Настоящие записи. Слева мозг, раскрашенный по датчикам, справа кривые той же записи. Это не источник в глубине, а то, что видят датчики.")
     table(["№", "Кадр", "Кривые, черта: этот миг", "Что это? Понятно ли, не обманывает ли?"], [[f"Ф{i}", ((f"f_{k}", 6.2),), ((f"t_{k}", 6.9),), MODE[clips[k]["mode"]]] for i, k in enumerate(FRAMES, 1)], [1.2, 6.7, 7.4, 11.7])
     d.add_page_break()
+    d.add_heading("Пульс, давление и пот", 3)
+    d.add_paragraph("Ещё шесть человек. Если вы этих проб не делаете, пропустите.")
+    for i, c in enumerate(PULSE, 1):
+        p = d.add_paragraph()
+        p.add_run(f"Проба {i}. {c['story']}").bold = True
+        p.paragraph_format.keep_with_next = True
+        for x in pulse(c["v"]):
+            d.add_paragraph(x).paragraph_format.keep_with_next = True
+        blank(["О чём говорят пробы", "Срочно?", "Что сделать дальше"], [11.0, 3.4, 12.6])
+    d.add_page_break()
     d.add_heading("Часть 5. Когда страница предупреждает «срочно»", 2)
     d.add_paragraph("Самая важная часть: пропуск здесь опасен, а лишняя тревога приучает не верить странице. Поставьте «+», «?» или как надо.")
     table(["№", "Что отмечено", "Страница пишет", "Верно? (+ / ? / как надо)"], [[f"С{i}", a, b, ""] for i, (a, b) in enumerate(WARNINGS, 1)], [1.2, 10.4, 7.6, 7.8])
@@ -170,6 +199,11 @@ def build(out: Path, pics: Path) -> None:
     table(["№", "Страница считает", "Откуда", "Уверенность", "Верно? (+ / ? / как надо)"], [[f"П{i}", c["rule"], c["source"], word[c["trust"]], ""] for i, c in enumerate(ear.CRITERIA, 1)], [1.2, 10.2, 5.8, 2.8, 7.0])
     d.add_paragraph()
     table(["№", "Место", "Текст страницы", "Верно? (+ / ? / как надо)"], [[f"Т{i}", a, b, ""] for i, (a, b) in enumerate(ear.TEXT.values(), 1)], [1.2, 6.2, 11.6, 8.0])
+    d.add_paragraph()
+    d.add_heading("Часть 7. Правила и тексты о пульсе, давлении и поте", 2)
+    table(["№", "Страница считает", "Откуда", "Уверенность", "Верно? (+ / ? / как надо)"], [[f"Д{i}", c["rule"], c["source"], word[c["trust"]], ""] for i, c in enumerate(auto.CRITERIA, 1)], [1.2, 10.2, 5.8, 2.8, 7.0])
+    d.add_paragraph()
+    table(["№", "Место", "Текст страницы", "Верно? (+ / ? / как надо)"], [[f"В{i}", a, b, ""] for i, (a, b) in enumerate(auto.TEXT.values(), 1)], [1.2, 6.2, 11.6, 8.0])
     d.add_heading("Последние вопросы", 2)
     for q in ("Где эти страницы могут обмануть молодого врача?", "Какого частого или опасного случая здесь не хватает?", "Что из этого вы стали бы открывать сами?"):
         d.add_paragraph(q, style="List Number").paragraph_format.keep_with_next = True

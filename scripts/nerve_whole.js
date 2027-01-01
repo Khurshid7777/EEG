@@ -27,11 +27,15 @@ function wholeRead(D,B,s,F){
  // hearing
  if(s.ear&&Object.entries(s.ear).some(([k,x])=>k.includes('|')&&n(x))||s.ear?.sudden==='yes'){const r=F.earRead(B.ear,s.ear);urgent.push(...r.urgent);if(r.enough)set('ear',r.places.length?'bad':r.normal?'ok':'unsure',r.places.length?'есть отклонения':r.normal?'в норме':'вывода нет');
   for(const p of r.places){const hits=places.filter(q=>q.by.includes('exam')&&p.refs.includes(q.id));if(hits.length)for(const q of hits)q.by.push('ear');else put('ear:'+p.id,p.name,['ear','silent'].includes(p.text)?'ear':'stem','ear',p.refs,p.sure)}}
+ // pulse, pressure, sweat
+ if(s.veg&&Object.keys(s.veg).length){const r=F.autoRead(B.veg,s.veg);urgent.push(...r.urgent);if(r.enough)set('veg',r.places.length?'bad':r.normal?'ok':'unsure',r.places.length?'есть отклонения':r.normal?'в норме':'вывода нет');
+  for(const p of r.places){if(p.id!=='wide'&&r.places[0].id==='wide')continue;const hits=places.filter(q=>q.by.includes('exam')&&p.refs.includes(q.id));if(hits.length)for(const q of hits){if(!q.by.includes('veg'))q.by.push('veg')}else put('veg:'+p.id,p.name,['fluid','drop','race'].includes(p.id)?'flow':'auto','veg',p.refs,p.sure)}}
  // when another investigation has chosen among equal places of the examination, the others step back
  const chosen=places.filter(p=>p.by.includes('exam')&&p.by.length>1);let list=places.filter(p=>chosen.length?!(p.by.length===1&&p.by[0]==='exam'):!(p.weak&&p.by.length===1));
  list.sort((a,b)=>b.by.length-a.by.length||(b.by.includes('exam')-a.by.includes('exam')));
- for(const p of list){p.against=[];p.open=[];p.blind=[];for(const k in tests)if(tests[k].state==='ok'&&k!=='exam'){const c=p.id==='acute'&&k==='nerves'?1:(D.sees[k]||{})[p.kind]||0;p[c===2?'against':c===1?'open':'blind'].push(k)}else if(k==='exam'&&tests[k].state==='ok')p.open.push(k)}
+ for(const p of list){p.against=[];p.open=[];p.blind=[];for(const k in tests)if(tests[k].state==='ok'&&k!=='exam'){const c=['acute','small'].includes(p.id)&&k==='nerves'?1:(D.sees[k]||{})[p.kind]||0;p[c===2?'against':c===1?'open':'blind'].push(k)}else if(k==='exam'&&tests[k].state==='ok')p.open.push(k)}
  for(const p of list)if(p.id==='acute'&&p.open.includes('nerves'))p.note='В первые дни проведение по нервам часто ещё в норме.';
+ for(const p of list)if(p.id==='small'&&p.open.includes('nerves'))p.note='Тонкие волокна обычная ЭНМГ не видит, поэтому норма здесь ожидаема.';
  // two groups that no investigation joins
  const lead=list[0],alone=lead?list.filter(p=>p!==lead&&!p.by.some(k=>lead.by.includes(k))):[];
  const next=[],done=Object.keys(tests);if(lead)for(const x of D.next[lead.kind]||[]){if(D.tests[x]){if(!tests[x]||tests[x].state==='unsure')next.push(D.tests[x])}else next.push(x)}

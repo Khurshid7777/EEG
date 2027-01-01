@@ -9,10 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 docx = pytest.importorskip("docx")
 import nerve_doctor_sheet4 as sheet  # noqa: E402
+import nerve_auto as auto  # noqa: E402
 import nerve_ear as ear  # noqa: E402
 import nerve_enmg as enmg  # noqa: E402
 import nerve_whole as whole  # noqa: E402
 from assess_urgent_alarms import warnings  # noqa: E402
+from test_nerve_auto import many as pulse_many  # noqa: E402
 from test_nerve_ear import many  # noqa: E402
 
 SAID = lambda: (ROOT / "docs/increment213_report.md").read_text(encoding="utf-8")  # noqa: E731
@@ -28,6 +30,14 @@ def test_hearing_answers_are_written_down():
     for i, (c, r) in enumerate(zip(sheet.EARS, many(*[c["v"] for c in sheet.EARS])), 1):
         assert r["ids"] == c["is"] and bool(r["urgent"]) == bool(c.get("urgent")), (c["story"], r["ids"])
         assert f"Запись {i} — {c['answer']}" in SAID()
+
+
+def test_pulse_answers_are_written_down(text):
+    flat = " ".join(text[0])
+    for i, (c, r) in enumerate(zip(sheet.PULSE, pulse_many(*[c["v"] for c in sheet.PULSE])), 1):
+        assert r["ids"] == c["is"] and not r["urgent"] and f"Проба {i} — {c['answer']}" in SAID(), c["story"]
+        t = " ".join(sheet.pulse(c["v"]))
+        assert all(x in flat for x in sheet.pulse(c["v"])) and all(sheet.ru(x) in t for k, x in c["v"].items() if not isinstance(x, str))
 
 
 def test_urgency_answers_are_written_down():
@@ -57,11 +67,11 @@ def test_nothing_abnormal_is_hidden(text):
 def test_answers_are_not_given_away(text):
     body, rows = text
     before = " ".join(body[:next(i for i, x in enumerate(body) if x.startswith("Часть 5"))])
-    assert not any(c["answer"] in before for c in sheet.EARS) and not any(w in before for _, w in ear.TEXT.values())
+    assert not any(c["answer"] in before for c in [*sheet.EARS, *sheet.PULSE]) and not any(w in before for _, w in [*ear.TEXT.values(), *auto.TEXT.values()])
     assert not any(p["name"] in before for p in whole.people().values()) and not any(c["disease"] in before for c in sheet.stories())
     assert not re.search(r"моргани|разряд отмет|приступ отмет", before, re.I)
 
 
 def test_every_rule_and_text_is_there(text):
     flat = " ".join(c for r in text[1] for c in r)
-    assert all(c["rule"] in flat for c in ear.CRITERIA) and all(a in flat and b in flat for a, b in ear.TEXT.values()) and all(a in flat for a, _ in sheet.WARNINGS)
+    assert all(c["rule"] in flat for c in [*ear.CRITERIA, *auto.CRITERIA]) and all(b in flat for _, b in auto.TEXT.values()) and all(a in flat and b in flat for a, b in ear.TEXT.values()) and all(a in flat for a, _ in sheet.WARNINGS)
