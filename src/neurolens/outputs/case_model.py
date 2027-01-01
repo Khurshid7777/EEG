@@ -66,12 +66,16 @@ def electrode_note(found: Mapping | None) -> dict | None:
                   "For most of the recording there is no signal on any electrode or almost any. The absence of findings proves nothing here: check the export and record again.")
     if silent:
         n, one = ", ".join(silent), len(silent) == 1
+        # increment 222: measured on 40 recordings with ten electrodes switched off
+        ru, uz, en = (" Когда молчат десять датчиков, вывод программы в нашей проверке менялся у 16 записей из 40: запись нужно повторить.",
+                      " O‘nta datchik signal bermaganda, bizning tekshiruvda dastur xulosasi 40 yozuvdan 16 tasida o‘zgargan: yozuvni takrorlash kerak.",
+                      " When ten electrodes are silent, the conclusion of the program changed in 16 of 40 recordings in our check: the recording must be repeated.") if len(silent) >= 10 else ("", "", "")
         return _t((f"Датчик {n} не меньше половины записи молчал или ловил только сетевую помеху." if one else f"Датчики {n} не меньше половины записи молчали или ловили только сетевую помеху.")
-                  + " Находки рядом с ними могут быть ложными, а отсутствие находок там ничего не доказывает. Посмотрите кривые или повторите запись.",
+                  + " Находки рядом с ними могут быть ложными, а отсутствие находок там ничего не доказывает. Посмотрите кривые или повторите запись." + ru,
                   (f"{n} datchigi" if one else f"{n} datchiklari") + " yozuvning kamida yarmida signal bermagan yoki faqat tarmoq shovqinini yozgan. Ular yaqinidagi topilmalar yolg‘on bo‘lishi mumkin, "
-                  "topilma yo‘qligi esa u yerda hech narsani isbotlamaydi. Egri chiziqlarni ko‘ring yoki yozuvni takrorlang.",
+                  "topilma yo‘qligi esa u yerda hech narsani isbotlamaydi. Egri chiziqlarni ko‘ring yoki yozuvni takrorlang." + uz,
                   (f"Electrode {n} gave" if one else f"Electrodes {n} gave") + " no signal or only mains noise for at least half of the recording. Findings next to them may be false, and the absence of "
-                  "findings there proves nothing. Look at the traces or repeat the recording.")
+                  "findings there proves nothing. Look at the traces or repeat the recording." + en)
     if loose >= 10:
         return _t("Больше половины датчиков дают ненадёжный сигнал: движение, мышцы или плохой контакт. Находки могут быть ложными, а отсутствие находок ничего не доказывает. Посмотрите кривые.",
                   "Datchiklarning yarmidan ko‘pi ishonchsiz signal beradi: harakat, mushaklar yoki yomon kontakt. Topilmalar yolg‘on bo‘lishi mumkin, topilma yo‘qligi esa hech narsani isbotlamaydi. Egri chiziqlarni ko‘ring.",

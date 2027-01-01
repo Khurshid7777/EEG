@@ -1,9 +1,14 @@
 """Increment 222: what can be done with an electrode that gave no signal."""
+import sys
+from pathlib import Path
+
 import numpy as np
 
-from neurolens.contracts.signal import UnifiedSignal
-from neurolens.layer1_ingest.file_check import STANDARD_1020
-from neurolens.layer2_preprocess.silent import fill_silent, leave_out
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from compare_silent_methods import fill_silent, leave_out  # noqa: E402
+
+from neurolens.contracts.signal import UnifiedSignal  # noqa: E402
+from neurolens.layer1_ingest.file_check import STANDARD_1020  # noqa: E402
 
 
 def sig():

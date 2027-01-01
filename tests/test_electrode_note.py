@@ -55,3 +55,9 @@ def test_counting():
     w = lambda i, k, v, t=(): {"id": i, "kind": k, "verdict": v, "warnings": list(t), "critical": 0}  # noqa: E731
     r = count([w(1, "clean", "abnormal", ["a"]), w(1, "muscle", "normal", ["a"]), w(1, "off60", None), w(1, "ten_flat", "normal", ["a", "b"])])
     assert r["muscle"]["silent"] == 1 and r["off60"]["withheld"] == 1 and r["ten_flat"] == {"n": 1, "abnormal": 0, "withheld": 0, "calm_told": 1, "silent": 0}
+
+
+def test_ten_silent_electrodes_say_how_often_the_conclusion_changed():
+    """Measured in increment 222: 16 of 40 recordings."""
+    few, ten = electrode_note({"silent": TEN[:9], "unreliable": 0}), electrode_note({"silent": TEN, "unreliable": 0})
+    assert all("16" in ten[g] and "40" in ten[g] and "16" not in few[g] for g in ("ru", "uz", "en"))
