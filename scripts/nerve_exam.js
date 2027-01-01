@@ -19,12 +19,14 @@ function hypotheses(E){
  const all=(s,f)=>{const c={};for(const [k,t] of T){const v=f(k,t);if(v)c[k+'|'+s]=v}return c},limb=(k,t)=>t.part==='hand'||t.part==='leg',central=(k,t)=>t.kind==='reflex'?['high']:limb(k,t)||k==='smile'?['bad']:null;
  for(const h of 'LR'){const s=other(h),sg=(l,x)=>Object.fromEntries(l.map(k=>[k+'|'+x,['bad']])),mid=l=>sg(l,'M');
   half('capsule','Мозг: глубокие пути к мышцам (внутренняя капсула)','deep',h,{...all(s,(k,t)=>t.kind==='sense'||k==='vibration'?null:central(k,t)),...sg(['babinski','hoffmann','clonus','tone','tongue','fist'],s),...mid(['sudden','speech'])},['smile','fing_ext','foot_up'].map(k=>k+'|'+s),f=>new Set(f.map(k=>E.tests[k.split('|')[0]]).filter(t=>t&&t.kind==='power').map(t=>t.part)).size>1);
+  half('hemisphere','Мозг: большая часть полушария','deep',h,{...all(s,(k,t)=>t.kind==='sense'&&k!=='vibration'?['bad']:central(k,t)),...sg(['babinski','hoffmann','clonus','tone','fist','neglect','field'],s),...sg(['eeg'],h),...mid(['sudden','speech','seizure','passed'])},['smile','fing_ext'].map(k=>k+'|'+s),f=>f.some(k=>/^(speech|neglect|field)/.test(k))&&new Set(f.map(k=>E.tests[k.split('|')[0]]).filter(t=>t&&t.kind==='power').map(t=>t.part)).size>1);
   half('thalamus','Мозг: таламус','deep',h,{...all(s,(k,t)=>t.kind==='sense'?['bad']:null),...sg(['pain_arm','pain_leg','ataxia_arm'],s),...mid(['sudden'])},['s_face','s_index','s_foot_top'].map(k=>k+'|'+s));
   half('brain_vision','Мозг: зрительная кора','brain',h,{...sg(['field'],s),...sg(['eeg'],h),...mid(['sudden','seizure'])},['field|'+s]);
   half('brain_space','Мозг: теменная кора','brain',h,{...all(s,(k,t)=>t.kind==='sense'&&k!=='vibration'?['bad']:null),...sg(['neglect','field'],s),...sg(['eeg'],h),...mid(['sudden','seizure'])},['neglect|'+s],f=>f.some(k=>/neglect|field/.test(k))||new Set(f.map(k=>E.tests[k.split('|')[0]]).filter(Boolean).map(t=>t.part)).size>1);
   // from here the letter is the side of the damage itself
-  half('brainstem','Ствол мозга','deep',h,{...all(h,(k,t)=>t.part==='face'?['bad']:null),...all(s,(k,t)=>k==='smile'?null:central(k,t)),...sg(['tongue','ptosis','horner','ataxia_arm','ataxia_leg'],h),...sg(['babinski','hoffmann','clonus','tone','pain_arm','pain_leg'],s),...mid(['sudden','diplopia','breath','speech'])},[],f=>(f.some(k=>k.endsWith('|'+h))||f.includes('diplopia|M')||f.includes('breath|M'))&&f.some(k=>k.endsWith('|'+s)||/ataxia|horner/.test(k)));
-  half('cerebellum','Мозжечок','deep',h,{...sg(['ataxia_arm','ataxia_leg'],h),...mid(['sudden','speech','diplopia'])},['ataxia_arm|'+h]);
+  half('brainstem','Ствол мозга','deep',h,{...all(h,(k,t)=>t.part==='face'?['bad']:null),...all(s,(k,t)=>k==='smile'?null:central(k,t)),...sg(['tongue','ptosis','horner','ataxia_arm','ataxia_leg'],h),...sg(['babinski','hoffmann','clonus','tone','pain_arm','pain_leg'],s),...mid(['sudden','diplopia','breath','speech','vertigo','closed'])},[],f=>(f.some(k=>k.endsWith('|'+h))||f.includes('diplopia|M')||f.includes('breath|M'))&&f.some(k=>k.endsWith('|'+s)||/ataxia|horner/.test(k)));
+  half('oculomotor','Глазодвигательный нерв','nerve',h,{...sg(['ptosis','pupil'],h),...mid(['diplopia','headache','sudden'])},['ptosis|'+h],f=>f.includes('pupil|'+h)||(f.includes('ptosis|'+h)&&(f.includes('diplopia|M')||f.includes('headache|M'))));
+  half('cerebellum','Мозжечок','deep',h,{...sg(['ataxia_arm','ataxia_leg'],h),...mid(['sudden','speech','diplopia','vertigo','closed','headache'])},['ataxia_arm|'+h]);
   half('cord_half','Половина спинного мозга','cord',h,{...all(h,(k,t)=>limb(k,t)?(t.kind==='reflex'?['high','low']:['bad']):null),...sg(['babinski','clonus','tone','hoffmann','horner'],h),...sg(['pain_leg','pain_arm'],s),...mid(['sudden','level','closed'])},['pain_leg|'+s],f=>f.includes('pain_leg|'+s)&&f.some(k=>k.endsWith('|'+h)));
   const use=(l)=>all(h,(k,t)=>l.includes(k)?(t.kind==='reflex'?['low']:['bad']):null);
   half('plexus_up','Верхняя часть плечевого сплетения','plexus',h,use(['sh_abd','sh_ext','elb_flex','wrist_ext','s_shoulder','s_outer_arm','s_web','r_biceps','r_radius']),['sh_abd','elb_flex','s_outer_arm'].map(k=>k+'|'+h));
@@ -33,7 +35,8 @@ function hypotheses(E){
  }
  // both sides of the body at once
  const both=(id,name,kind,use,core)=>{const can={};for(const [k,t] of T)for(const s of 'LR'){const v=use(k,t);if(v)can[k+'|'+s]=v}for(const m of core.mid||[])can[m+'|M']=['bad'];out.push({id,ref:id,name,kind,side:'M',where:'',can,own:core.own,need:core.need,core:core.t.flatMap(k=>['L','R'].map(s=>k+'|'+s)).concat(core.own?core.mid.filter(m=>core.own.test(m)&&m!=='level').map(m=>m+'|M'):[])})};
- both('cord','Спинной мозг','cord',(k,t)=>t.part==='face'||['eeg','fist','slr','tinel_wrist','tinel_elbow','tinel_knee','spurling','ptosis','horner','tongue','face_pain','neglect','field','ataxia_arm'].includes(k)?null:t.kind==='reflex'?(t.part==='leg'?['high']:['low','high']):['bad'],{t:['babinski'],mid:['saddle','sudden','breath','level','closed','chair'],own:/babinski|clonus|level/});
+ both('cord','Спинной мозг','cord',(k,t)=>t.part==='face'||['eeg','fist','slr','tinel_wrist','tinel_elbow','tinel_knee','spurling','ptosis','horner','tongue','face_pain','neglect','field','ataxia_arm'].includes(k)?null:t.kind==='reflex'?(t.part==='leg'&&!E.shock?['high']:['low','high']):['bad'],{t:['babinski'],mid:['saddle','sudden','breath','level','closed','chair'],own:/babinski|clonus|level/});
+ both('stem_both','Ствол мозга с двух сторон','deep',(k,t)=>['hand','leg'].includes(t.part)&&t.kind!=='sense'&&k!=='vibration'?(t.kind==='reflex'?['high']:['bad']):['smile','tongue','babinski','clonus','tone','hoffmann'].includes(k)?['bad']:null,{t:[],mid:['diplopia','breath','speech','sudden','vertigo'],own:/^$/,need:f=>f.includes('diplopia|M')&&(f.includes('breath|M')||f.includes('speech|M'))&&['L','R'].every(s=>f.some(k=>k.startsWith('babinski|'+s)))});
  both('cauda','Корешки конского хвоста','cauda',(k,t)=>t.part==='leg'&&k!=='vibration'?bad(t):k==='slr'?['bad']:null,{t:[],mid:['saddle','sudden','chair'],own:/saddle/});
  both('poly','Многие нервы сразу (полиневропатия)','poly',(k,t)=>['s_sole','s_foot_edge','s_foot_top','vibration','foot_up','toe_up','foot_down','foot_out','foot_in','s_index','s_middle','s_little','fing_abd','fing_ext','thumb_abd'].includes(k)?['bad']:t.kind==='reflex'?['low']:null,{t:['r_ankle'],mid:['closed']});
  both('acute','Острое воспаление корешков и нервов (синдром Гийена-Барре)','poly',(k,t)=>t.kind==='reflex'?['low']:t.kind==='sign'&&!/ataxia|ptosis/.test(k)||k==='bite'?null:['bad'],{t:['r_knee','r_ankle'],mid:['rising','breath','diplopia','chair','closed']});
@@ -44,9 +47,9 @@ function hypotheses(E){
  return out}
 function rank(E,marks){
  const M=Object.entries(marks).filter(([,v])=>v),found=M.filter(([,v])=>v!=='ok');if(!found.length)return [];
- E.low=new Set(found.filter(x=>x[1]==='low').map(x=>x[0]));
+ E.shock=marks['sudden|M']==='bad'||marks['level|M']==='bad';E.low=new Set(found.filter(x=>x[1]==='low').map(x=>x[0]));
  const sided=new Set(found.map(([k])=>k.split('|')[1]));
- return hypotheses(E).map(h=>{const fits=found.filter(([k,v])=>h.can[k]?.includes(v)).map(x=>x[0]),left=found.filter(([k,v])=>!h.can[k]?.includes(v)).map(x=>x[0]),against=h.core.filter(k=>marks[k]==='ok'),core=h.core.filter(k=>marks[k]&&marks[k]!=='ok').length,spared=Object.keys(h.can).filter(k=>marks[k]==='ok'&&!h.core.includes(k));     // could be spoiled, but is not: weighs less
+ return hypotheses(E).map(h=>{const fits=found.filter(([k,v])=>h.can[k]?.includes(v)).map(x=>x[0]),left=found.filter(([k,v])=>!h.can[k]?.includes(v)).map(x=>x[0]),against=h.core.filter(k=>marks[k]==='ok'&&!(E.shock&&h.id==='cord'&&k.startsWith('babinski'))),core=h.core.filter(k=>marks[k]&&marks[k]!=='ok').length,spared=Object.keys(h.can).filter(k=>marks[k]==='ok'&&!h.core.includes(k));     // could be spoiled, but is not: weighs less
    // a cause on both sides needs a sign on both sides (or a midline one)
    const whole=h.side!=='M'||(sided.has('L')&&sided.has('R'))||(h.own&&fits.some(k=>h.own.test(k)));
    return {...h,fits,left,against,spared,coreHit:core,size:Object.keys(h.can).length,ok:whole&&(!h.need||h.need(fits))&&(fits.some(k=>!k.endsWith('|M'))||(h.own&&fits.some(k=>h.own.test(k))))}})
@@ -63,14 +66,24 @@ function nextTest(E,marks,list){
   if(v>0&&(!best||v>best.v))best={key:k,v,yes:(sure.length?sure:may).map(h=>h.id),no:no.map(h=>h.id)}}
  return best}
 function urgent(marks){
- const y=k=>marks[k+'|M']==='bad',any=(...a)=>a.some(k=>['L','R'].some(s=>marks[k+'|'+s]&&marks[k+'|'+s]!=='ok')),two=(...a)=>['L','R'].every(s=>a.some(k=>marks[k+'|'+s]&&marks[k+'|'+s]!=='ok')),out=[];
- const weak=any('smile','wrist_ext','fing_ext','fing_abd','elb_ext','sh_abd','foot_up','toe_up','knee_ext','hip_flex','s_face','ring','elb_flex','ataxia_arm','ataxia_leg','field','neglect','s_index','s_foot_top');
- if(y('speech')||(y('sudden')&&weak)||(any('smile')&&any('fing_ext','fing_abd','wrist_ext','elb_ext','sh_abd')))out.push('Возможен инсульт: вызывайте скорую, не дожидаясь остальных проб.');
- if(y('saddle'))out.push('Онемение промежности или нарушение мочеиспускания: возможно сдавление корешков конского хвоста, нужна срочная помощь.');
- if(y('breath')||(y('rising')&&two('foot_up','toe_up','foot_down','knee_ext','r_knee','r_ankle')))out.push('Нарастающая слабость или трудное дыхание: нужна срочная помощь, может отказать дыхание.');
- if(y('seizure')&&y('sudden')&&!out.length)out.push('Если приступ длится дольше 5 минут или повторяется без возвращения сознания, вызывайте скорую.');
- if(two('babinski','clonus')||y('level')||(two('foot_up','knee_ext','hip_flex','foot_down')&&any('babinski','clonus')))out.push('Слабы обе ноги и есть признаки поражения спинного мозга: нужен срочный осмотр.');
- if(y('diplopia')&&two('r_knee','r_ankle')&&['L','R'].every(s=>marks['r_ankle|'+s]==='low'||marks['r_knee|'+s]==='low'))out.push('Двоение и пропавшие рефлексы с двух сторон: возможен синдром Гийена-Барре, нужна срочная помощь, может отказать дыхание.');
- if(y('fatigue')&&y('breath'))out.push('Слабость с нарушением дыхания или глотания при быстрой утомляемости: возможен миастенический криз, нужна срочная помощь.');
+ const y=k=>marks[k+'|M']==='bad',on=(k,s)=>!!marks[k+'|'+s]&&marks[k+'|'+s]!=='ok',any=(...a)=>a.some(k=>on(k,'L')||on(k,'R')),two=(...a)=>['L','R'].every(s=>a.some(k=>on(k,s))),low=(...a)=>['L','R'].every(s=>a.some(k=>marks[k+'|'+s]==='low')),out=[],say=t=>{if(!out.includes(t))out.push(t)};
+ // everything a person can lose at once; knocking and stretching tests, reflexes and the EEG are not a loss
+ const loss=Object.keys(marks).some(k=>marks[k]==='bad'&&!k.endsWith('|M')&&!/^(tinel|spurling|slr|face_pain|eeg)/.test(k)),grows=y('rising')||y('breath'),tired=y('fatigue');
+ if(grows)say('Нарастающая слабость или трудное дыхание: нужна срочная помощь, может отказать дыхание.');
+ if(tired&&(y('breath')||y('speech')))say('Слабость с нарушением дыхания, глотания или речи при быстрой утомляемости: возможен миастенический криз, нужна срочная помощь.');
+ if(!grows&&((two('knee_ext','hip_flex')&&low('r_knee','r_ankle'))||(two('sh_abd','elb_flex','elb_ext')&&low('r_biceps','r_triceps','r_radius'))))say('Слабость с двух сторон и снижены рефлексы: если это началось за дни или недели, может отказать дыхание. Нужен срочный осмотр.');
+ if(y('passed'))say('Было и прошло: возможен предвестник инсульта. Вызывайте скорую сразу, даже если сейчас всё в порядке.');
+ const face=['L','R'].some(s=>on('smile',s)&&['fing_ext','fing_abd','wrist_ext','elb_ext','sh_abd'].some(k=>on(k,s)))&&!two('smile');
+ if(y('vertigo')||(y('sudden')&&(loss||y('speech')||y('diplopia')||y('closed')))||(y('speech')&&!tired&&!y('fasc')&&!grows)||(face&&!grows))say('Возможен инсульт: вызывайте скорую, не дожидаясь остальных проб.');
+ if(y('headache'))say('Внезапная самая сильная головная боль: возможно кровоизлияние, вызывайте скорую.');
+ if(['L','R'].some(s=>on('ptosis',s)&&!on('ptosis',s==='L'?'R':'L')&&(on('pupil',s)||y('headache')||(y('diplopia')&&!tired))))say('Опущенное веко с одной стороны и двоение или широкий зрачок: пока не исключена аневризма, нужна срочная помощь.');
+ if(y('cold'))say('Конечность холодная, без пульса или распирает от боли: вызывайте скорую, её можно потерять за часы.');
+ if(y('saddle'))say('Онемение промежности или нарушение мочеиспускания: возможно сдавление спинного мозга или корешков конского хвоста. Нужны срочная помощь и МРТ всего позвоночника.');
+ else if(two('slr')&&(any('foot_up','foot_down','toe_up','knee_ext')||low('r_ankle')))say('Боль от поясницы в обе ноги и слабость: срочно исключить сдавление корешков конского хвоста, спросить о мочеиспускании.');
+ if(y('seizure'))say('Приступ первый в жизни, дольше 5 минут или повторный без возвращения сознания: вызывайте скорую.');
+ if(two('babinski','clonus')||y('level')||(two('foot_up','knee_ext','hip_flex','foot_down')&&any('babinski','clonus')))say('Слабы обе ноги и есть признаки поражения спинного мозга: нужен срочный осмотр.');
+ else if(['L','R'].some(s=>on('pain_leg',s==='L'?'R':'L')&&!on('pain_leg',s)&&['foot_up','knee_ext','hip_flex','foot_down','babinski'].some(k=>on(k,s))))say('С одной стороны слабость, с другой не чувствуется боль: возможно поражение половины спинного мозга, нужен срочный осмотр.');
+ if(y('diplopia')&&low('r_ankle','r_knee'))say('Двоение и пропавшие рефлексы с двух сторон: возможен синдром Гийена-Барре, нужна срочная помощь, может отказать дыхание.');
+ if(any('horner'))say('Узкий зрачок и опущенное веко, если это появилось недавно, особенно с болью в шее или у глаза: срочно исключить расслоение сонной артерии.');
  return out}
 if(typeof module!=='undefined')module.exports={hypotheses,rank,nextTest,urgent};

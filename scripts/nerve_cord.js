@@ -23,7 +23,7 @@ function cordState(E,{level,n,parts,early}){
  if(['L','R'].every(h=>pain[h][CI('L1')]&&pain[h][CI('S1')])&&a>CI('C4')&&a<=CI('L1'))signs.add('level');
  return {pain,vib,power,reflex,signs:[...signs],a,b,early:!!early}}
 // a slow illness of the list is not urgent by itself; a damage put together by hand is judged by its signs
-function cordHurry(D,k,s){const p=D.presets[k],g=s.signs;if(p?!p.urgent:!['bladder','level','saddle','breath'].some(x=>g.includes(x)))return '';return 'Это срочно: нужны скорая и МРТ всего позвоночника сразу, а не через неделю.'+(g.includes('breath')?' На этом уровне может отказать дыхание.':'')}
+function cordHurry(D,k,s){const p=D.presets[k],g=s.signs;const legs=Object.keys(s.power).some(x=>/^(foot|toe|knee|hip)/.test(x));if(p?!p.urgent:!legs&&!['bladder','level','saddle','breath'].some(x=>g.includes(x)))return '';return 'Это срочно: нужны скорая и МРТ всего позвоночника сразу, а не через неделю.'+(g.includes('breath')?' На этом уровне может отказать дыхание.':'')}
 // the same as marks of the examination
 function cordMarks(E,s){const m={};for(const [k,t] of Object.entries(E.tests)){if(t.kind!=='sense'||!t.roots.length)continue;for(const h of 'LR')if(t.roots.every(r=>s.pain[h][CI(r)]&&s.vib[h][CI(r)]))m[k+'|'+h]='bad'}
  for(const k in s.power)m[k]='bad';for(const k in s.reflex)m[k]=s.reflex[k];

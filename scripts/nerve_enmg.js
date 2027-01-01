@@ -5,7 +5,7 @@ function enmgRead(D,E,v,set,own){
  const lim={...D.norms[set==='own'?'preston':set].lim,...(set==='own'?own||{}:{})},get=(k,s)=>enNum(v[k+'|'+s]),cells={},notes=[],places=[],urgent=[],age=enNum(v.age),arm=n=>n==='median'||n==='ulnar';
  const th=enNum(v.temp_hand),tf=enNum(v.temp_foot),warm=n=>arm(n)?th!==null&&th>=32:tf!==null&&tf>=31,dist=v.dist==='yes';
  for(const n in D.rows)for(const m of D.rows[n])for(const s of 'LR'){const x=get(n+'.'+m,s);if(x===null)continue;const l=lim[n+'.'+m],dir=D.measures[m][2],c={v:x,lim:l,dir,state:'ok'};
-  if(dir){c.state=(m==='f'&&x===0)||(dir==='low'?x<l:x>l)?'bad':'ok';const speed=!['amp','samp','ring','palm'].includes(m);if(c.state==='bad'&&speed&&!warm(n)){c.state='skip';c.why='cold'}else if(c.state==='bad'&&['dml','slat','ring','palm'].includes(m)&&!dist){c.state='skip';c.why='dist'}}
+  if(dir){c.state=(m==='f'&&x===0)||(dir==='low'?x<l:x>l)?'bad':'ok';const speed=!['amp','samp','ring','palm'].includes(m);if(c.state==='bad'&&speed&&!warm(n)){c.state='skip';c.why='cold';c.also=['dml','slat'].includes(m)&&!dist}else if(c.state==='bad'&&['dml','slat','ring','palm'].includes(m)&&!dist){c.state='skip';c.why='dist'}}
   cells[`${n}.${m}|${s}`]=c}
  const st=(n,m,s)=>cells[`${n}.${m}|${s}`]?.state,bad=(n,m,s)=>st(n,m,s)==='bad',val=(n,m,s)=>cells[`${n}.${m}|${s}`]?.v??null;
  // a drop at the elbow or the knee is judged against the same nerve below it
@@ -16,7 +16,8 @@ function enmgRead(D,E,v,set,own){
   if(c!==null&&bad(n,'cv',s)&&c<=.7*lim[n+'.cv'])why.push('cv');if(d!==null&&bad(n,'dml',s)&&d>=1.5*lim[n+'.dml'])why.push('dml');if(f&&bad(n,'f',s)&&f>=(a!==null&&a<.8*lim[n+'.amp']?1.5:1.2)*lim[n+'.f'])why.push('f');
   if(n!=='tibial'&&a!==null&&p!==null&&a>=.2*lim[n+'.amp']&&p/a<=.7){block[k]=true;cells[`${n}.ampp|${s}`].state='bad';why.push('block')}
   const u=val(n,'dur',s),w=val(n,'durp',s);if(bad(n,'dur',s))why.push('dur');if(u&&w&&w/u>=(n==='tibial'?2:1.3)){cells[`${n}.durp|${s}`].state='bad';why.push('spread')}
-  if(why.length&&!(n==='median'&&why.join()==='dml'))sheath[k]=why}
+  // pressed at the wrist or at the elbow, a nerve is late there for that reason alone
+  const press=n==='median'&&bad(n,'dml',s)?['dml','f']:local[k]?['f']:[],real=why.filter(x=>!press.includes(x));if(real.length)sheath[k]=real}
  const nerves=new Set(Object.keys(cells).filter(k=>!/\.(ampp|ampe|cve|durp)\|/.test(k)).map(k=>k.split('.')[0]+k.slice(-2))),sens=Object.keys(cells).filter(k=>k.includes('.samp|')),motor=Object.keys(cells).filter(k=>k.includes('.amp|')),enough=nerves.size>=3&&sens.length>0&&motor.length>0;
  const add=(id,t,refs,sure,name)=>places.push({id,name:name||D.text[t][0]+(/\|[LR]$/.test(id)?' '+ENS[id.slice(-1)]:''),why:D.text[t][1],refs,sure,text:t}),kid=age!==null&&age<18,own1=(n,s)=>[...['amp'],'samp'].some(m=>bad(n,m,s));
  const sensOk=sens.length>=2&&sens.every(k=>cells[k].state==='ok');let motorLow=motor.filter(k=>cells[k].state==='bad').map(k=>k.replace('.amp','')),single=[];
@@ -51,16 +52,16 @@ function enmgRead(D,E,v,set,own){
   const late=(k,s)=>{const x=get('blink.'+k,s);return x===null?null:x===0||x>D.blink[k][1]};
   for(const s of 'LR'){const o=s==='L'?'R':'L',a=late('r1',s),b=late('r2',s),c=late('r2o',s),d=late('r2o',o);if(a&&b&&c&&!d)add('trigeminal|'+s,'blink_in',['trigeminal|'+s,'brainstem|L','brainstem|R'],late('r1',o)===false);else if(a&&b&&d&&!c)add('facial|'+s,'blink_out',['facial|'+s,'brainstem|'+s],late('r1',o)===false);else if(a&&b===false&&c===false)add('pons|'+s,'pons',['brainstem|L','brainstem|R','trigeminal|'+s],false)}
   for(const s of 'LR'){if(v['vep|'+s]==='late')add('optic|'+s,'optic',[],false);const h=v['ssep_hand|'+s];if(h==='neck'&&!places.some(p=>p.id==='cord'))add('cord','cord',['cord','cord_half|L','cord_half|R','combined'],false);if(h==='brain')add('brainway|'+s,'brainway',['brainstem|L','brainstem|R',`thalamus|${s==='L'?'R':'L'}`,'cord'],false);if(h==='arm')add('plexus|'+s,'plexus',['plexus_up|'+s,'plexus_low|'+s],false);if(v['ssep_leg|'+s]==='late'&&!places.some(p=>['poly','sheath'].includes(p.id)))add('longway|'+s,'longway',['cord','combined','cauda','poly'],false)}}
- const skip=w=>Object.values(cells).some(c=>c.why===w);
+ const has1=n=>[...nerves].some(x=>x.startsWith(n)),skip=w=>Object.values(cells).some(c=>c.why===w);
  if(kid)notes.unshift('Нормы здесь для взрослых. Для ребёнка нужны нормы его возраста, поэтому вывода нет.');
- if(skip('cold')){const cold=(th!==null&&th<32)||(tf!==null&&tf<31);notes.push(cold?'Согрейте руку до 32 °C, ногу до 31 °C и измерьте снова: холодный нерв проводит медленнее. Замедление не учтено.':'Не указана температура: холодный нерв проводит медленнее. Замедление не учтено.')}
- if(skip('dist'))notes.push('Не подтверждены расстояния как в нормах, поэтому задержки не учтены.');
- if(!enough&&nerves.size&&!kid)notes.push('Мало чисел для вывода о нервах: нужны хотя бы три нерва, среди них двигательный и чувствительный ответ.');
+ if(skip('cold')){const cold=(th!==null&&th<32)||(tf!==null&&tf<31);notes.push(cold?'Согрейте руку до 32 °C, ногу до 31 °C и измерьте снова: холодный нерв проводит медленнее. Замедление не учтено.':'Не указана температура кисти или стопы: холодный нерв проводит медленнее. Замедление не учтено.')}
+ if(skip('dist')||Object.values(cells).some(c=>c.also))notes.push('Не подтверждены расстояния как в нормах, поэтому задержки не учтены.');
+ if(!enough&&nerves.size&&!kid)notes.push('Мало чисел, чтобы назвать место. Внесите ещё два соседних нерва той же руки или ноги, например '+(has1('median')||has1('ulnar')||has1('radial')?'срединный, локтевой и лучевой':'малоберцовый, большеберцовый и икроножный')+', и обязательно чувствительный ответ.');
  if(enough&&!kid&&['L','R'].filter(s=>bad('sural','samp',s)).length===1)notes.push('Икроножный нерв снижен с одной стороны: измерьте другую.');
  if(age>=70&&['L','R'].some(s=>bad('sural','samp',s)))notes.push('После 70 лет икроножный ответ бывает слабым и у здоровых.');
  const uneven=Object.keys(D.nerves).flatMap(n=>['amp','samp'].filter(m=>{const a=val(n,m,'L'),b=val(n,m,'R');return a&&b&&!bad(n,m,'L')&&!bad(n,m,'R')&&Math.min(a,b)/Math.max(a,b)<=.5}).map(()=>D.nerves[n].toLowerCase()));if(uneven.length&&!kid)notes.push(`Стороны различаются вдвое и больше, хотя обе в норме: ${[...new Set(uneven)].join(', ')}. Возможна ранняя потеря волокон, повторите измерение.`);
  const skipped=skip('cold')||skip('dist');const odd=Object.values(cells).some(c=>c.state==='bad')||['r1','r2','r2o'].some(k=>['L','R'].some(s=>{const x=get('blink.'+k,s);return x!==null&&(x===0||x>D.blink[k][1])}))||['L','R'].some(s=>{const x=get('h',s);return x!==null&&(x===0||x>D.h)})||Object.entries(v).some(([k,x])=>k.startsWith('needle.')&&x&&x!=='ok'&&x!=='fasc');
- if(odd&&!places.length&&!kid)notes.push('Есть отклонения от нормы, но на одно место они не указывают. Повторите измерение и проверьте соседние нервы и другую сторону.');
+ if(odd&&enough&&!places.length&&!kid)notes.push('Есть отклонения от нормы, но на одно место они не указывают. Повторите измерение и проверьте соседние нервы и другую сторону.');
  if(enough&&!places.length&&!kid&&!skipped&&!uneven.length&&!odd)notes.push('Измеренное в норме. Это не исключает болезнь тонких волокон, корешка, мышцы и первые дни болезни.');
  if(v.recent==='yes')notes.push('Прошло меньше трёх недель: ответы и игольчатая ЭМГ могут ещё не измениться. При нужде повторите позже.');
  if(v.rising==='yes')urgent.push('Слабость нарастает за дни или недели: нужна срочная помощь, может отказать дыхание. Нормальная ЭНМГ в первые дни опасность не исключает.');
@@ -68,7 +69,7 @@ function enmgRead(D,E,v,set,own){
  return {cells,places,notes,urgent,enough,skipped,odd,nerves:nerves.size,sheath,block,single}}
 // one word for a nerve in the overview
 function enmgWord(D,r,n,s){const c=Object.entries(r.cells).filter(([k])=>k.startsWith(n+'.')&&k.endsWith('|'+s)),b=m=>r.cells[`${n}.${m}|${s}`]?.state==='bad',zero=m=>r.cells[`${n}.${m}|${s}`]?.v===0;if(!c.length)return ['none','—'];
- if(zero('amp')||zero('samp'))return ['bad','нет ответа'];if(r.sheath[n+'|'+s])return ['bad',r.block[n+'|'+s]?'обрыв по пути':'оболочка'];if(b('cve')||b('ampe'))return ['bad',n==='ulnar'?'падает на локте':'падает у колена'];
+ if(zero('amp')||zero('samp'))return ['bad','нет ответа'];if(r.sheath[n+'|'+s])return ['bad',r.block[n+'|'+s]?'обрыв по пути':'страдает оболочка'];if(b('cve')||b('ampe'))return ['bad',n==='ulnar'?'падает на локте':'падает у колена'];
  const low=b('amp')||b('samp'),slow=['dml','cv','scv','slat','f','ring','palm','dur'].some(b);if(low&&slow)return ['bad','слабый и медленный'];if(low)return ['bad','слабый ответ'];if(slow)return ['bad','медленный'];return c.some(([,x])=>x.state==='skip')?['skip','не учтено']:['ok','норма']}
 // does it agree with the examination?
 function enmgMatch(ranked,r){if(!ranked.length)return {kind:'none'};const b=ranked[0],top=ranked.filter(x=>x.left.length===b.left.length&&x.against.length===b.against.length),hit=top.find(h=>r.places.some(p=>p.refs.includes(h.id)));

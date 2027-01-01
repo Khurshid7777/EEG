@@ -125,3 +125,65 @@ def test_clips_show_what_they_say():
     assert s[:, 2000:3000].std() > 4 * s[:, 1400:1800].std()
     k = np.abs(x["blink"]).max(1)
     assert {CH[i] for i in np.argsort(k)[-3:]} <= {"Fp1", "Fp2", "F7", "F8", "F3", "F4"}
+
+
+# ---- increment 211: the whole recording at a glance
+def long_edf(path, seconds=600, fs=256):
+    rng = np.random.default_rng(11)
+    t = np.arange(seconds * fs) / fs
+    x = rng.normal(0, 8, (19, len(t)))
+    for c in ("T4", "F8", "C4"):
+        x[CH.index(c)] += 90 * np.sin(2 * np.pi * 3 * t) * ((t >= 300) & (t < 315))
+    x[CH.index("O1")] += 150 * np.sin(2 * np.pi * 2 * t) * ((t >= 450) & (t < 455))
+    import pyedflib
+
+    w = pyedflib.EdfWriter(str(path), 19, file_type=pyedflib.FILETYPE_EDFPLUS)
+    w.setSignalHeaders([{"label": n, "dimension": "uV", "sample_frequency": fs, "physical_min": -800, "physical_max": 800, "digital_min": -32768, "digital_max": 32767, "transducer": "", "prefilter": ""} for n in CH])
+    w.writeSamples([r for r in x])
+    w.writeAnnotation(120.5, -1, "глаза закрыты")
+    w.writeAnnotation(300, 15, "Приступ")
+    w.close()
+
+
+def test_the_whole_recording_is_measured_second_by_second(tmp_path):
+    long_edf(tmp_path / "l.edf")
+    r = js(OPEN + "const h=await F.openEdf(file),s=[];for(const c of [7,64]){const o=await F.overview(file,h,()=>{},c);s.push({n:o.n,all:Array.from(o.all.subarray(o.n*11,o.n*12)),marks:o.marks,top:F.peaks(o,h.found)})}console.log(JSON.stringify(s))", None, tmp_path / "l.edf")
+    a, b = r
+    assert a["n"] == 600 and np.allclose(a["all"], b["all"], rtol=1e-4)                 # the size of the pieces does not matter
+    t4 = np.array(a["all"])                                                             # row 11 is T4
+    assert t4[303:312].mean() > 5 * np.median(t4) and CH[11] == "T4"
+    top = sorted(a["top"], key=lambda p: p["t"])
+    assert [300 <= top[0]["t"] <= 312, 449 <= top[1]["t"] <= 455, len(top)] == [True, True, 2]
+    assert top[0]["where"] in ("T4", "F8", "C4") and top[0]["few"] is False and top[1]["where"] == "O1" and top[1]["few"] is True
+    assert 12 <= top[0]["lasts"] <= 18 and top[0]["times"] > 4
+    assert [(round(m["t"], 1), m["text"]) for m in a["marks"]] == [(120.5, "глаза закрыты"), (300.0, "Приступ")]
+
+
+def test_an_even_recording_has_no_strong_places(tmp_path):
+    write_edf(tmp_path / "q.edf", CH, np.random.default_rng(2).normal(0, 20, (19, 256 * 300)))
+    r = js(OPEN + "const h=await F.openEdf(file),o=await F.overview(file,h,()=>{});console.log(JSON.stringify(F.peaks(o,h.found)))", None, tmp_path / "q.edf")
+    assert r == []
+
+
+def test_table_of_the_piece():
+    fs, t = 200, np.arange(4000) / 200
+    x = np.random.default_rng(4).normal(0, .5, (19, 4000))
+    x[CH.index("O1")] += 20 * np.sin(2 * np.pi * 10 * t)
+    x[CH.index("O2")] += 8 * np.sin(2 * np.pi * 10 * t)
+    r = js("const x=d.x.map(r=>Float32Array.from(r)),b={};for(const k in F.FBAND)b[k]=F.strength(x,200,k);console.log(JSON.stringify({t:F.table(b,d.ch),p:F.backRhythm(x,200,d.ch)}))", {"x": x.tolist(), "ch": CH})
+    row = next(q for q in r["t"] if q["area"] == "затылок")
+    assert row["L"]["alpha"] == pytest.approx(20 / np.sqrt(2), rel=.1) and row["R"]["alpha"] == pytest.approx(8 / np.sqrt(2), rel=.1)
+    assert row["differ"] == ["alpha"] and not any(q["differ"] for q in r["t"] if q["area"] != "затылок")
+    assert r["p"] == pytest.approx(10, abs=.3)
+    assert js("console.log(JSON.stringify(F.backRhythm(d.x.map(r=>Float32Array.from(r)),200,d.ch)))", {"x": np.random.default_rng(6).normal(0, 10, (19, 4000)).tolist(), "ch": CH}) is None
+
+
+def test_blinking_is_not_called_the_main_rhythm():
+    import base64
+
+    d = json.loads((ROOT / "scripts/film_clips.json").read_text())
+    got = {}
+    for k, c in d["clips"].items():
+        x = np.frombuffer(base64.b64decode(c["uv5"]), "<i2").reshape(19, -1) / 5
+        got[k] = js("console.log(JSON.stringify(F.backRhythm(d.x.map(r=>Float32Array.from(r)),200,d.ch)))", {"x": x.tolist(), "ch": CH})
+    assert got["blink"] is None and got["seizure"] is None and 8 <= got["alpha"] <= 12 and 8 <= got["spike"] <= 12

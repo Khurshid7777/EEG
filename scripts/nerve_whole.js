@@ -2,7 +2,7 @@
 // s: {marks, enmg, ear, eeg:{kind,area,side}}; F: the reading functions of the other panels
 const WSD={L:'слева',R:'справа'};
 // the class of a place: which investigations can see it at all
-function wholeClass(id,kind){const r=id.split('|')[0];if(r==='junction')return 'junction';if(r==='release')return 'junction';if(r==='neuron'||r==='motor')return 'neuron';if(r==='brainstem'||r==='brainway')return 'stem';if(r==='optic')return 'eye';if(r==='myotonia')return 'muscle';
+function wholeClass(id,kind){const r=id.split('|')[0];if(r==='junction')return 'junction';if(r==='oculomotor')return 'third';if(r==='release')return 'junction';if(r==='neuron'||r==='motor')return 'neuron';if(r==='stem_both'||r==='brainstem'||r==='brainway')return 'stem';if(r==='optic')return 'eye';if(r==='myotonia')return 'muscle';
  return {brain:'brain',deep:'brain',cord:'cord',root:'root',plexus:'plexus',nerve:'nerve',poly:'poly',cauda:'cauda',muscle:'muscle'}[kind]||null}
 function wholeRead(D,B,s,F){
  const marks=s.marks||{},E=B.exam,tests={},places=[],urgent=[],n=x=>x!==undefined&&x!==''&&x!==null,set=(k,state,text)=>{tests[k]={state,text}};
@@ -14,6 +14,7 @@ function wholeRead(D,B,s,F){
   set('exam',found.length?'bad':'ok',found.length?`отклонений ${found.length}`:'отклонений не отмечено');urgent.push(...F.urgent(own))}
  // EEG, as the physician's conclusion says it
  const g=s.eeg||{};if(g.kind){if(g.kind==='ok')set('eeg','ok','норма');else if(g.kind==='diffuse'){set('eeg','bad','замедление по всей голове');put('eeg:diffuse','Мозг целиком: замедление по всей голове','brain','eeg')}
+  else if(!g.area||!g.side)set('eeg','unsure','укажите, где и с какой стороны');
   else{const a=D.eeg.area.find(x=>x[0]===g.area)[1],w={slow:'замедление',spike:'разряды',seizure:'приступ'}[g.kind];set('eeg','bad',`${w}: ${a} ${WSD[g.side]}`);const under=D.under[g.area].map(x=>x+'|'+g.side),hit=places.filter(p=>under.includes(p.id));if(hit.length)for(const p of hit)p.by.push('eeg');else put(`eeg:${g.area}|${g.side}`,`Кора: ${a} ${WSD[g.side]}`,'brain','eeg')}
   if(g.kind==='seizure')urgent.push('Приступ на записи: если он длится дольше 5 минут или человек не приходит в себя, вызывайте скорую.')}
  // nerves and muscles
@@ -29,7 +30,8 @@ function wholeRead(D,B,s,F){
  // when another investigation has chosen among equal places of the examination, the others step back
  const chosen=places.filter(p=>p.by.includes('exam')&&p.by.length>1);let list=places.filter(p=>chosen.length?!(p.by.length===1&&p.by[0]==='exam'):!(p.weak&&p.by.length===1));
  list.sort((a,b)=>b.by.length-a.by.length||(b.by.includes('exam')-a.by.includes('exam')));
- for(const p of list){p.against=[];p.open=[];p.blind=[];for(const k in tests)if(tests[k].state==='ok'&&k!=='exam'){const c=(D.sees[k]||{})[p.kind]||0;p[c===2?'against':c===1?'open':'blind'].push(k)}else if(k==='exam'&&tests[k].state==='ok')p.open.push(k)}
+ for(const p of list){p.against=[];p.open=[];p.blind=[];for(const k in tests)if(tests[k].state==='ok'&&k!=='exam'){const c=p.id==='acute'&&k==='nerves'?1:(D.sees[k]||{})[p.kind]||0;p[c===2?'against':c===1?'open':'blind'].push(k)}else if(k==='exam'&&tests[k].state==='ok')p.open.push(k)}
+ for(const p of list)if(p.id==='acute'&&p.open.includes('nerves'))p.note='В первые дни проведение по нервам часто ещё в норме.';
  // two groups that no investigation joins
  const lead=list[0],alone=lead?list.filter(p=>p!==lead&&!p.by.some(k=>lead.by.includes(k))):[];
  const next=[],done=Object.keys(tests);if(lead)for(const x of D.next[lead.kind]||[]){if(D.tests[x]){if(!tests[x]||tests[x].state==='unsure')next.push(D.tests[x])}else next.push(x)}
