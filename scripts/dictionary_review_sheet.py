@@ -26,6 +26,10 @@ QUESTIONS = ("Отметки острых разрядов (детектор п�
              "Поиск приступов на рутинной ЭЭГ помечен «не проверено» (проверяли только на длительных записях). Согласны?",
              "Страница показывает выводы только для взрослой (от 18 лет) рутинной ЭЭГ. Согласны?",
              "Сопоставление пробы с отметкой ЭЭГ включено только для зрения: для движений и слуха связь на здоровых людях не подтвердилась, остальные центры не проверялись. Согласны?",
+             "В заключении встречается «латерализованный структурный/раздражительный процесс» (о ритмических медленных волнах с одной стороны). Понятно ли это неврологу? Может быть, лучше «ирритативный» или другое слово?",
+             "Раздел со слабыми и непроверенными отметками называется «Места, которые стоит посмотреть». Не слишком ли это убедительно? Как назвали бы вы?",
+             "Когда молчат 8–11 датчиков из 19, программа их в расчёт не берёт, даёт вывод с предупреждением и просит повторить запись. Или вывода лучше не давать совсем? С какого числа молчащих датчиков?",
+             "Ребёнку до 18 лет страница вывода не показывает, а протокол даёт черновик с оговоркой. Оставить черновик или убрать его и там?",
              "Какой находки или важного предупреждения здесь не хватает?")
 
 
@@ -61,6 +65,11 @@ EN_QUESTIONS = ("Sharp discharge marks (the detector did not pass the check) and
                 "The page shows conclusions only for routine EEG in adults (18 years and older). Do you agree?",
                 "A bedside check is compared with an EEG mark only for vision: for movement and hearing the link was not confirmed in "
                 "healthy people, and the other centers were not checked. Do you agree?",
+                "The conclusion may say “lateralized structural/irritative process” (about rhythmic slow waves on one side). Is this clear to a neurologist? Would another word be better?",
+                "The section with weak and unchecked marks is called “Places worth a look”. Does it sound too convincing? What would you call it?",
+                "When 8 to 11 of the 19 electrodes are silent, the program leaves them out, gives a conclusion with a warning and asks to repeat the recording. "
+                "Would it be better to give no conclusion at all? From how many silent electrodes?",
+                "For a child under 18 the page shows no conclusion, while the protocol gives a draft with a caveat. Should the draft stay or be removed there too?",
                 "Which finding or important warning is missing here?",
                 "Does the English sound more certain than it should anywhere, even if the translation is accurate?")
 
@@ -140,6 +149,19 @@ def risk_rows():
             + [(f"{n}", x["risk"]) for n, x in enumerate(r["table"])] + [(f">= {p['from']}", p["level"]) for p in r["plan"]] + list(r["text"].items()))
 
 
+def warning_samples():
+    """Warnings about the recording itself (increments 220-223): (when shown, text in all languages)."""
+    from neurolens.outputs.case_model import TEXT, electrode_note
+
+    left = ["Fp1", "F7", "F3", "T3", "C3", "T5", "P3", "O1"]
+    return [("2", electrode_note({"silent": left[2:5:2], "unreliable": 0})), ("8–11", electrode_note({"silent": left, "unreliable": 0, "left_out": True}))] + [
+        (k, TEXT[k]) for k in ("no_signal", "nothing_urgent", "montage", "montage_sedated", "pops", "child_page", "child_protocol")]
+
+
+WHEN = {"2": "Молчат два датчика", "8–11": "Молчат 8–11 датчиков", "no_signal": "Сигнала нет совсем", "nothing_urgent": "Срочных отметок нет", "montage": "Похоже, перепутаны подписи",
+        "montage_sedated": "То же под седацией", "pops": "Щелчки контакта", "child_page": "Младше 18 лет, страница", "child_protocol": "Младше 18 лет, протокол"}
+
+
 def page(doc):
     s = doc.sections[0]
     s.orientation, s.page_width, s.page_height = WD_ORIENT.LANDSCAPE, Mm(297), Mm(210)
@@ -192,6 +214,8 @@ def build_en(path):
         rows([(label, e[k]) for k, label in EN_FIELDS.items()])
     doc.add_heading("Critical warnings and the “review” mark (the numbers are examples)", 1)
     rows([(f.code, {"ru": f.text.ru, "en": f.text.en}) for f in alarm_samples()], "Code")
+    doc.add_heading("Warnings about the recording (the electrode names are examples)", 1)
+    rows(warning_samples(), "When")
     doc.add_heading("Conclusion (the numbers are examples)", 1)
     rows([(str(i), {"ru": x.ru, "en": x.en}) for i, x in enumerate(conclusion_samples(), 1)], "No.")
     names, effects = model_samples()
@@ -252,6 +276,9 @@ def build(path):
     table(doc, [("Когда", "Русский", "O‘zbekcha", "Правка")]
           + [(when, CAVEATS[k]["ru"], CAVEATS[k]["uz"], "") for k, when in (("unknown", "Седативы и температура не указаны"),
                                                                              ("reversible", "Указаны седативы или температура ниже 34 °C"))], (34, 80, 80, 67))
+    doc.add_heading("Предупреждения о записи", 1)
+    doc.add_paragraph("Эти фразы стоят рядом с выводом. Проверьте, понятно ли, что делать, и не успокаивают ли они зря. Названия датчиков даны для примера.")
+    table(doc, [("Когда", "Русский", "O‘zbekcha", "Правка")] + [(WHEN[k], x["ru"], x["uz"], "") for k, x in warning_samples()], (34, 80, 80, 67), whole=False)
     doc.add_heading("Вопросы к врачу", 1)
     table(doc, [("Вопрос", "Ответ")] + [(q, "") for q in QUESTIONS], (150, 111))
     doc.save(path)
