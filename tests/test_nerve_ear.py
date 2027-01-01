@@ -163,3 +163,14 @@ def test_only_the_first_peak_on_both_sides_is_the_brainstem():
     k = {f"{a}|{s}": 0 for a in ("iii", "v", "av") for s in "LR"}
     r, one_ = many({**ear.HEALTHY, **k}, {**ear.HEALTHY, "iii|L": 0, "v|L": 0, "av|L": 0})
     assert sorted(r["ids"]) == ["both|L", "both|R"] and not r["places"][0]["sure"] and one_["ids"] == ["nerve|L"]
+
+
+def test_blind_sets_stay_as_measured_and_the_page_says_it():
+    from assess_ear_panel import count, read
+
+    for i, right, caught in ((1, 24, 3), (2, 28, 8)):
+        c = json.loads((ROOT / f"scripts/nerve_ear_cases{i}.json").read_text(encoding="utf-8"))
+        r = count(c, read(c))
+        assert len(r["right"]) >= right and not r["falsely_normal"] and r["urgent"] - len(r["missed"]) >= caught, r
+    page, ui = (ROOT / "scripts/nerve_page.html").read_text(encoding="utf-8"), (ROOT / "scripts/nerve_ear_ui.js").read_text(encoding="utf-8")
+    assert "срочных замечено 8 из 10" in page and "двоится" in ui
