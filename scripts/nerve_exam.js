@@ -45,7 +45,7 @@ function hypotheses(E){
  both('junction','Передача от нерва к мышце (миастения)','muscle',(k,t)=>k==='ptosis'||(t.kind==='power')?['bad']:null,{t:[],mid:['fatigue','diplopia','breath','chair','speech'],own:/fatigue|diplopia/});
  both('neuron','Двигательные нейроны','cord',(k,t)=>t.kind==='power'&&!['brow','eye'].includes(k)||['babinski','hoffmann','clonus','tone'].includes(k)?['bad']:t.kind==='reflex'?['low','high']:null,{t:[],mid:['fasc','breath','speech','chair'],own:/fasc/});
  return out}
-function rank(E,marks){
+function rank(E,marks){if(marks['old|M']){marks={...marks};delete marks['old|M']}
  const M=Object.entries(marks).filter(([,v])=>v),found=M.filter(([,v])=>v!=='ok');if(!found.length)return [];
  E.shock=marks['sudden|M']==='bad'||marks['level|M']==='bad';E.low=new Set(found.filter(x=>x[1]==='low').map(x=>x[0]));
  const sided=new Set(found.map(([k])=>k.split('|')[1]));
@@ -66,24 +66,28 @@ function nextTest(E,marks,list){
   if(v>0&&(!best||v>best.v))best={key:k,v,yes:(sure.length?sure:may).map(h=>h.id),no:no.map(h=>h.id)}}
  return best}
 function urgent(marks){
- const y=k=>marks[k+'|M']==='bad',on=(k,s)=>!!marks[k+'|'+s]&&marks[k+'|'+s]!=='ok',any=(...a)=>a.some(k=>on(k,'L')||on(k,'R')),two=(...a)=>['L','R'].every(s=>a.some(k=>on(k,s))),low=(...a)=>['L','R'].every(s=>a.some(k=>marks[k+'|'+s]==='low')),out=[],say=t=>{if(!out.includes(t))out.push(t)};
+ const y=k=>marks[k+'|M']==='bad',on=(k,s)=>!!marks[k+'|'+s]&&marks[k+'|'+s]!=='ok',any=(...a)=>a.some(k=>on(k,'L')||on(k,'R')),two=(...a)=>['L','R'].every(s=>a.some(k=>on(k,s))),low=(...a)=>['L','R'].every(s=>a.some(k=>marks[k+'|'+s]==='low')),out=[],say=t=>{if(!out.includes(t))out.push(t)},now=!y('old');
+ // `now` is off only when the illness is old and nothing is new; what may kill within hours never looks at it
  // everything a person can lose at once; knocking and stretching tests, reflexes and the EEG are not a loss
  const loss=Object.keys(marks).some(k=>marks[k]==='bad'&&!k.endsWith('|M')&&!/^(tinel|spurling|slr|face_pain|eeg)/.test(k)),grows=y('rising')||y('breath'),tired=y('fatigue');
  if(grows)say('Нарастающая слабость или трудное дыхание: нужна срочная помощь, может отказать дыхание.');
- if(tired&&(y('breath')||y('speech')))say('Слабость с нарушением дыхания, глотания или речи при быстрой утомляемости: возможен миастенический криз, нужна срочная помощь.');
- if(!grows&&((two('knee_ext','hip_flex')&&low('r_knee','r_ankle'))||(two('sh_abd','elb_flex','elb_ext')&&low('r_biceps','r_triceps','r_radius'))))say('Слабость с двух сторон и снижены рефлексы: если это началось за дни или недели, может отказать дыхание. Нужен срочный осмотр.');
+ if(tired&&(y('breath')||(now&&y('speech'))))say('Слабость с нарушением дыхания, глотания или речи при быстрой утомляемости: возможен миастенический криз, нужна срочная помощь.');
+ if(now&&!grows&&((two('knee_ext','hip_flex')&&low('r_knee','r_ankle'))||(two('sh_abd','elb_flex','elb_ext')&&low('r_biceps','r_triceps','r_radius'))))say('Слабость с двух сторон и снижены рефлексы: если это началось за дни или недели, может отказать дыхание. Нужен срочный осмотр.');
  if(y('passed'))say('Было и прошло: возможен предвестник инсульта. Вызывайте скорую сразу, даже если сейчас всё в порядке.');
  const face=['L','R'].some(s=>on('smile',s)&&['fing_ext','fing_abd','wrist_ext','elb_ext','sh_abd'].some(k=>on(k,s)))&&!two('smile');
- if(y('vertigo')||(y('sudden')&&(loss||y('speech')||y('diplopia')||y('closed')))||(y('speech')&&!tired&&!y('fasc')&&!grows)||(face&&!grows))say('Возможен инсульт: вызывайте скорую, не дожидаясь остальных проб.');
+ if(y('vertigo')||(now&&((y('sudden')&&(loss||y('speech')||y('diplopia')||y('closed')))||(y('speech')&&!tired&&!y('fasc')&&!grows)||(face&&!grows))))say('Возможен инсульт: вызывайте скорую, не дожидаясь остальных проб.');
  if(y('headache'))say('Внезапная самая сильная головная боль: возможно кровоизлияние, вызывайте скорую.');
  if(['L','R'].some(s=>on('ptosis',s)&&!on('ptosis',s==='L'?'R':'L')&&(on('pupil',s)||y('headache')||(y('diplopia')&&!tired))))say('Опущенное веко с одной стороны и двоение или широкий зрачок: пока не исключена аневризма, нужна срочная помощь.');
  if(y('cold'))say('Конечность холодная, без пульса или распирает от боли: вызывайте скорую, её можно потерять за часы.');
  if(y('saddle'))say('Онемение промежности или нарушение мочеиспускания: возможно сдавление спинного мозга или корешков конского хвоста. Нужны срочная помощь и МРТ всего позвоночника.');
- else if(two('slr')&&(any('foot_up','foot_down','toe_up','knee_ext')||low('r_ankle')))say('Боль от поясницы в обе ноги и слабость: срочно исключить сдавление корешков конского хвоста, спросить о мочеиспускании.');
- if(y('seizure'))say('Приступ первый в жизни, дольше 5 минут или повторный без возвращения сознания: вызывайте скорую.');
- if(two('babinski','clonus')||y('level')||(two('foot_up','knee_ext','hip_flex','foot_down')&&any('babinski','clonus')))say('Слабы обе ноги и есть признаки поражения спинного мозга: нужен срочный осмотр.');
+ else if(now&&two('slr')&&(any('foot_up','foot_down','toe_up','knee_ext')||low('r_ankle')))say('Боль от поясницы в обе ноги и слабость: срочно исключить сдавление корешков конского хвоста, спросить о мочеиспускании.');
+ if(now&&y('seizure'))say('Приступ первый в жизни, дольше 5 минут или повторный без возвращения сознания: вызывайте скорую.');
+ if(!now);
+ else if(two('babinski','clonus')||y('level')||(two('foot_up','knee_ext','hip_flex','foot_down')&&any('babinski','clonus')))say('Слабы обе ноги и есть признаки поражения спинного мозга: нужен срочный осмотр.');
  else if(['L','R'].some(s=>on('pain_leg',s==='L'?'R':'L')&&!on('pain_leg',s)&&['foot_up','knee_ext','hip_flex','foot_down','babinski'].some(k=>on(k,s))))say('С одной стороны слабость, с другой не чувствуется боль: возможно поражение половины спинного мозга, нужен срочный осмотр.');
- if(y('diplopia')&&low('r_ankle','r_knee'))say('Двоение и пропавшие рефлексы с двух сторон: возможен синдром Гийена-Барре, нужна срочная помощь, может отказать дыхание.');
- if(any('horner'))say('Узкий зрачок и опущенное веко, если это появилось недавно, особенно с болью в шее или у глаза: срочно исключить расслоение сонной артерии.');
+ if(now&&y('diplopia')&&low('r_ankle','r_knee'))say('Двоение и пропавшие рефлексы с двух сторон: возможен синдром Гийена-Барре, нужна срочная помощь, может отказать дыхание.');
+ if(now&&any('horner'))say('Узкий зрачок и опущенное веко, если это появилось недавно, особенно с болью в шее или у глаза: срочно исключить расслоение сонной артерии.');
  return out}
-if(typeof module!=='undefined')module.exports={hypotheses,rank,nextTest,urgent};
+// what to write when «old, nothing new» took a warning away: the page never falls silent without saying so
+function quiet(marks){if(marks['old|M']!=='bad')return '';const m={...marks};delete m['old|M'];return urgent(m).length>urgent(marks).length?'Отмечено «давно, ничего нового», поэтому часть срочных предупреждений не показана. Если что-то появилось или стало хуже за последние часы, дни или недели, снимите эту отметку: тогда это срочно.':''}
+if(typeof module!=='undefined')module.exports={quiet,hypotheses,rank,nextTest,urgent};
