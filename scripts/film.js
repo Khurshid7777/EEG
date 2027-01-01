@@ -1,0 +1,32 @@
+// Calculations of the film of activity (increment 210). Pure functions: the tests run them in node.
+const F19=['Fp1','Fp2','F7','F3','Fz','F4','F8','T3','C3','Cz','C4','T4','T5','P3','Pz','P4','T6','O1','O2'],FALIAS={T7:'T3',T8:'T4',P7:'T5',P8:'T6'},FBAND={delta:[1,4],theta:[4,8],alpha:[8,13],beta:[13,30]};
+// ---- EDF: only the header and the asked seconds are read from the disk
+const ftxt=(u,a,n)=>String.fromCharCode(...u.subarray(a,a+n)).trim();
+function fname(l){const k=l.replace(/^EEG\s*/i,'').trim(),m=k.match(/^([A-Za-z]+\d{0,2}|[A-Za-z]{2})(?:\s*-\s*(.+))?$/);if(!m)return null;const f=F19.concat(Object.keys(FALIAS)).find(x=>x.toUpperCase()===m[1].toUpperCase());if(!f)return null;const r=(m[2]||'').toUpperCase(),two=F19.concat(Object.keys(FALIAS)).some(x=>x.toUpperCase()===r);return {name:FALIAS[f]||f,two}}
+async function openEdf(file){
+ const h0=new Uint8Array(await file.slice(0,256).arrayBuffer());if(h0.length<256||ftxt(h0,0,8)!=='0')throw Error('Это не файл EDF. Выгрузите запись в EDF или EDF+.');
+ const ns=+ftxt(h0,252,4),hb=+ftxt(h0,184,8),recs=+ftxt(h0,236,8),dur=+ftxt(h0,244,8),broken=ftxt(h0,192,5)==='EDF+D';if(!(ns>0&&ns<600&&hb===256*(ns+1)&&dur>0))throw Error('Заголовок EDF повреждён: файл прочитать нельзя.');
+ const u=new Uint8Array(await file.slice(256,hb).arrayBuffer()),at=(o,w,i)=>ftxt(u,o*ns+w*i,w),sig=[];let off=0,bip=0;for(let i=0;i<ns;i++){const n=+at(216,8,i),p0=+at(104,8,i),p1=+at(112,8,i),d0=+at(120,8,i),d1=+at(128,8,i),f=fname(at(0,16,i)),unit=at(96,8,i).toLowerCase();if(f&&f.two)bip++;
+  sig.push({f,n,off,gain:(p1-p0)/(d1-d0),d0,p0,unit:/^mv/.test(unit)?1000:/^v/.test(unit)?1e6:1});off+=2*n}
+ const pick=[];for(const c of F19){const i=sig.findIndex(s=>s.f&&!s.f.two&&s.f.name===c);if(i>=0)pick.push({name:c,...sig[i]})}
+ if(pick.length<12)throw Error(bip>=8?'Это монтаж просмотра: один электрод вычтен из другого. Выгрузите исходную запись, где каждый электрод отдельно.':`Найдено электродов: ${pick.length}. Нужно хотя бы 12 из 19 обычных (Fp1, F3, C3…).`);
+ const m=Math.max(...pick.map(p=>p.n)),use=pick.filter(p=>p.n===m),n=recs>0?recs:Math.floor((file.size-hb)/off);return {found:use.map(p=>p.name),use,hb,rec:off,dur,recs:n,seconds:n*dur,fs:m/dur,broken}}
+async function readPiece(file,h,start,seconds){const a=Math.max(0,Math.floor(start/h.dur)),z=Math.min(h.recs,Math.ceil((start+seconds)/h.dur)),b=new DataView(await file.slice(h.hb+a*h.rec,h.hb+z*h.rec).arrayBuffer()),per=h.use[0].n,tot=per*(z-a),x=h.use.map(s=>{const o=new Float32Array(tot);for(let r=0;r<z-a;r++)for(let i=0;i<per;i++)o[r*per+i]=((b.getInt16(r*h.rec+s.off+2*i,true)-s.d0)*s.gain+s.p0)*s.unit;return o}),i0=Math.round((start-a*h.dur)*h.fs),n=Math.min(tot-i0,Math.round(seconds*h.fs));
+ return {x:x.map(r=>r.slice(i0,i0+n)),fs:h.fs,start,names:h.found}}
+// ---- filters: second order, forwards and backwards, with the edges mirrored
+function biquad(x,fs,f,high,q=Math.SQRT2){const w=Math.tan(Math.PI*Math.min(f,fs*.45)/fs),n=1/(1+q*w+w*w),b=high?[n,-2*n,n]:[w*w*n,2*w*w*n,w*w*n],a1=2*(w*w-1)*n,a2=(1-q*w+w*w)*n,y=new Float64Array(x.length);let x1=x[0],x2=x[0],y1=high?0:x[0],y2=y1;for(let i=0;i<x.length;i++){const v=b[0]*x[i]+b[1]*x1+b[2]*x2-a1*y1-a2*y2;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v}return y}
+// order: 2 for the curves, 8 for a rhythm, so that its neighbours do not leak in
+function bandpass(x,fs,lo,hi,order=2){const qs=Array.from({length:order/2},(_,k)=>2*Math.cos(Math.PI*(2*k+1)/(2*order)));const p=Math.min(x.length-1,Math.round(2*fs)),n=x.length,e=new Float64Array(n+2*p);for(let i=0;i<p;i++){e[i]=2*x[0]-x[p-i];e[n+p+i]=2*x[n-1]-x[n-2-i]}for(let i=0;i<n;i++)e[p+i]=x[i];let y=e;for(let k=0;k<2;k++){for(const q of qs){y=biquad(y,fs,lo,true,q);if(hi<fs*.45)y=biquad(y,fs,hi,false,q)}y.reverse()}return Float32Array.from(y.subarray(p,p+n))}
+function average(x){const n=x[0].length,o=x.map(()=>new Float32Array(n));for(let i=0;i<n;i++){let m=0;for(const r of x)m+=r[i];m/=x.length;for(let k=0;k<x.length;k++)o[k][i]=x[k][i]-m}return o}
+// strength of a rhythm: root mean square of the band, about half a second around every moment
+function strength(x,fs,band){const [lo,hi]=FBAND[band],s=Math.max(.25,1/lo);return x.map(r=>{const y=bandpass(r,fs,lo,hi,8),n=y.length,w=Math.max(1,Math.round(s*fs/2)),c=new Float64Array(n+1),o=new Float32Array(n);for(let i=0;i<n;i++)c[i+1]=c[i]+y[i]*y[i];for(let i=0;i<n;i++){const a=Math.max(0,i-w),b=Math.min(n,i+w+1);o[i]=Math.sqrt((c[b]-c[a])/(b-a))}return o})}
+// ---- from the electrodes to the surface: spherical spline (Perrin 1989, m=4, 7 terms, lambda 1e-7: the surface keeps the voltage of the electrode above it)
+const fg=c=>{let p0=1,p1=c,s=3/16*c;for(let n=2;n<8;n++){const p=((2*n-1)*c*p1-(n-1)*p0)/n;s+=(2*n+1)/(n*(n+1))**4*p;p0=p1;p1=p}return s/(4*Math.PI)},dot3=(a,b)=>Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]));
+function splineWeights(E,Q){const n=E.length,N=n+1,M=Array.from({length:N},(_,i)=>Array.from({length:2*N},(_,j)=>j<N?(i<n&&j<n?fg(dot3(E[i],E[j]))+(i===j?1e-7:0):i===n&&j===n?0:1):+(j-N===i)));
+ for(let c=0;c<N;c++){let p=c;for(let r=c+1;r<N;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*N;j++)M[c][j]/=d;for(let r=0;r<N;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*N;j++)M[r][j]-=f*M[c][j]}}
+ const W=new Float32Array(Q.length*n),t=new Float64Array(N);Q.forEach((q,i)=>{for(let k=0;k<n;k++)t[k]=fg(dot3(q,E[k]));t[n]=1;for(let j=0;j<n;j++){let s=0;for(let k=0;k<N;k++)s+=t[k]*M[k][N+j];W[i*n+j]=s}});return W}
+// the centre of the sphere that lies best through the electrodes
+function centre(P){const A=Array.from({length:4},()=>new Float64Array(5));for(const p of P){const r=[2*p[0],2*p[1],2*p[2],1],b=p[0]**2+p[1]**2+p[2]**2;for(let i=0;i<4;i++){for(let j=0;j<4;j++)A[i][j]+=r[i]*r[j];A[i][4]+=r[i]*b}}for(let c=0;c<4;c++){let p=c;for(let r=c+1;r<4;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];for(let r=0;r<4;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let j=c;j<5;j++)A[r][j]-=f*A[c][j]}}return [0,1,2].map(i=>A[i][4]/A[i][i])}
+const funit=(p,c)=>{const d=[p[0]-c[0],p[1]-c[1],p[2]-c[2]],l=Math.hypot(...d)||1;return d.map(v=>v/l)};
+function directions(M,names=F19){const at=Object.fromEntries(M.electrodes.map(e=>[e.name,e.at])),c=centre(M.electrodes.map(e=>e.at));return names.map(n=>funit(at[n],c))}
+if(typeof module!=='undefined')module.exports={openEdf,readPiece,bandpass,average,strength,splineWeights,centre,directions,funit,F19,FBAND};
