@@ -18,7 +18,9 @@ from test_device_exports import eeg  # noqa: E402
 
 
 def analysed(kind, configs):
-    x = spoil(eeg(), list(STANDARD_1020), 200, kind, 1).astype(np.float32)
+    x = eeg()
+    x = x + 25 * np.sin(2 * np.pi * 9.5 * np.arange(x.shape[1]) / 200 + np.linspace(0, 1, len(x))[:, None])      # neighbours look alike, as on a head
+    x = spoil(x, list(STANDARD_1020), 200, kind, 1).astype(np.float32)
     out = Pipeline(provider_pref="deterministic").analyze_signal(UnifiedSignal(signal=x, sampling_rate_hz=200, channel_names=list(STANDARD_1020), patient=PatientInfo(age_years=40)))
     return out, build_case(out.result_json, load_dictionary(), configs.thresholds)
 
