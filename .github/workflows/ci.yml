@@ -19,7 +19,7 @@ jobs:
           pip install -r requirements.lock
           pip install -e ".[dev,ml,mne]"
       - name: Tests
-        run: python -m pytest
+        run: bash scripts/run_tests.sh
 
   docker:
     runs-on: ubuntu-latest
