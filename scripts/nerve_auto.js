@@ -1,10 +1,11 @@
 // Reading of pulse, pressure and sweat (increment 214). Pure function, tested in node.
-// v: {age,sex, s0,d0,h0 lying; s1.. s3.. s10.. standing at 1, 3, 10 min; ei, vr, r30; "foot|L".. "hand|R"; rhythm,pills,dry,bleed:'yes'|'no', faint:'stand'|'bad'}
+// v: {age,sex, s0,d0,h0 lying; s1.. s3.. s10.. standing at 1, 3, 10 min; ei, vr, r30; "foot|L".. "hand|R"; rhythm,pills,dry,bleed,ill,preg:'yes'|'no', faint:'stand'|'bad'}
 const unr=x=>x===''||x===undefined||x===null||isNaN(+x)?null:+x;
 function autoRead(D,v){
  const g=k=>unr(v[k]),age=g('age'),places=[],notes=[],urgent=[],cells={},adult=age!==null&&age>=18,rhythm=v.rhythm!=='no',known=v.rhythm==='yes'&&v.pills==='no'&&(age===null||age>=18),dry=v.dry==='yes'||v.bleed==='yes';let odd=false;
  const put=(id,sure,refs)=>places.push({id,text:id,name:D.text[id][0],why:D.text[id][1],sure,refs:refs||[]});
  if(v.faint==='bad')urgent.push('Обморок при нагрузке, лёжа, с болью в груди, одышкой или после перебоев сердца: вызывайте скорую, причина может быть в сердце.');
+ if(v.ill==='yes')urgent.push('Человеку плохо сейчас: вызывайте скорую, пробы подождут.');
  if(v.bleed==='yes')urgent.push('Признаки кровотечения: вызывайте скорую. Вставать для пробы нельзя.');
  // lying and standing
  const at=t=>{const s=g('s'+t),d=g('d'+t),h=g('h'+t);if(s!==null&&d!==null&&s<=d){odd=true;notes.push(`Проверьте давление ${t?`на ${t}-й минуте`:'лёжа'}: верхнее должно быть больше нижнего.`);return {h}}return {s,d,h}},L=at(0),U={1:at(1),3:at(3),10:at(10)};
@@ -12,7 +13,10 @@ function autoRead(D,v){
  const low0=L.s!=null&&L.s<90,pulses=[L.h,U[1].h,U[3].h,U[10].h].filter(x=>x!=null),crawl=pulses.some(x=>x<40),sink=[1,3,10].some(t=>U[t].s!=null&&U[t].s<80);
  if(low0||crawl||L.h>130)urgent.push('Опасные числа в покое: давление ниже 90, пульс реже 40 или чаще 130. Покажите человека врачу сейчас; если ему плохо, вызывайте скорую.');
  if(L.s>=180||L.d>=120)urgent.push('Очень высокое давление: при головной боли, боли в груди, слабости или нарушении зрения вызывайте скорую, без жалоб к врачу в тот же день.');
+ if(v.preg==='yes'&&(L.s>=140||L.d>=90))urgent.push('Высокое давление при беременности: к врачу в тот же день. При головной боли, мушках перед глазами или боли в животе вызывайте скорую.');
+ if([1,3,10].some(t=>U[t].h>130&&(f0(t)||dry)))urgent.push('Стоя пульс чаще 130, а давление падает или потеряна жидкость: нужна срочная помощь.');
  if(sink)urgent.push('Стоя давление ниже 80: человека сразу уложить и показать врачу.');
+ function f0(t){const u=U[t];return (L.s!=null&&u.s!=null&&L.s-u.s>=20)||(L.d!=null&&u.d!=null&&L.d-u.d>=10)}
  const high=L.s>=140||L.d>=90,lim=high?30:20,falls=t=>{const u=U[t],a=L.s!=null&&u.s!=null?L.s-u.s:null,b=L.d!=null&&u.d!=null?L.d-u.d:null;return a===null&&b===null?null:{a,b,full:a!==null&&b!==null,bad:a>=lim||(b!==null&&b>=10)}},f={1:falls(1),3:falls(3),10:falls(10)};
  const rise=t=>L.h!=null&&U[t].h!=null?U[t].h-L.h:null;
  for(const t of [1,3,10])cells[t]={fall:f[t],rise:rise(t)};

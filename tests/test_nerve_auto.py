@@ -177,3 +177,13 @@ def test_small_wrong_statements():
     assert "Не указан" not in pills["all"] and "таблет" in pills["all"].lower()
     assert "не измерена" in foot["all"] and "с одной стороны" not in foot["all"]
     assert kid["ids"] == ["release"] and not kid["places"][0]["sure"]
+
+
+def test_state_of_the_person_is_asked():
+    """Three urgent people of the first blind set (docs/increment215_protocol.md) were passed in silence."""
+    ill, calm, preg, notpreg, dry, race = many({**OK, "ill": "yes"}, {**OK, "ill": "no"}, {**OK, "sex": "F", "age": 33, "preg": "yes", "s0": 144, "d0": 88, "s3": 142, "d3": 88}, {**OK, "s0": 144, "d0": 88, "s3": 142, "d3": 88},
+                                              P3((104, 63, 118), (82, 50, 143), (None, None, None), dry="yes", age=17, ei=None, vr=None), P3((112, 70, 80), (112, 74, 134), (110, 74, 136), age=24, ei=1.4))
+    assert ill["urgent"] and not ill["normal"] and calm["normal"] and not calm["urgent"]
+    assert preg["urgent"] and not preg["normal"] and not notpreg["urgent"]
+    assert dry["urgent"] and race["ids"] == ["race"] and not race["urgent"]
+    assert many({"ill": "yes"})[0]["urgent"]
