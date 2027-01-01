@@ -48,3 +48,14 @@ def test_the_page_says_why_it_is_silent_and_the_place_stays():
     p = subprocess.run(["node", "-e", js, str(Path(__file__).resolve().parents[1] / "scripts/nerve_exam.js")], capture_output=True, text=True, input=json.dumps({"E": exam_data(), "m": m}), check=True)
     a, b, c, d, e = json.loads(p.stdout)
     assert "ничего нового" in a and not b and not c and d == e
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is needed")
+def test_blind_cases_stay_as_measured():
+    """Written by models that did not see the rules; the second set was counted once on frozen rules (docs/increment212_report.md)."""
+    import json
+
+    for n, most in ((1, 8), (2, 5)):
+        c = json.loads((Path(__file__).resolve().parents[1] / f"scripts/nerve_urgent_cases{n}.json").read_text(encoding="utf-8"))
+        r = count(c, warnings([x["marks"] for x in c]))
+        assert r["caught"] == r["urgent"] == 30 and len(r["false"]) <= most, r
