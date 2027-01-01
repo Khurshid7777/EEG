@@ -58,7 +58,8 @@ function autoRead(D,v){
  if(dry&&!places.length)notes.push('Есть потеря жидкости или малокровие: повторите пробы, когда это пройдёт.');
  if(!race&&!oh&&need===40&&[3,10].some(t=>rise(t)>=30&&rise(t)<40))notes.push('Пульс вырос на 30–39: для подростка это ещё не много, но близко к границе.')
  if((g('s0')!==null||g('s1')!==null)&&!third&&!odd&&!when)notes.push('Для вывода о давлении нужны верхнее и нижнее лёжа и на 3-й минуте стоя.');
- const enough=Object.keys(cells).some(k=>!['1','3','10','ratio'].includes(k))||[1,3,10].some(t=>f[t]),normal=!places.length&&!odd&&!skipped&&!odd1.length&&!!f[3]?.full&&rise(3)!==null&&!urgent.length&&rhythm&&![1,10].some(t=>f[t]?.bad)&&!edge.length&&v.faint!=='stand'&&v.pills!=='yes'&&!dry;
+ const enough=Object.keys(cells).some(k=>!['1','3','10','ratio'].includes(k))||[1,3,10].some(t=>f[t]),normal0=!places.length&&!odd&&!skipped&&!odd1.length&&!!f[3]?.full&&rise(3)!==null&&!urgent.length&&rhythm&&![1,10].some(t=>f[t]?.bad)&&!edge.length&&v.faint!=='stand'&&v.pills!=='yes'&&!dry,normal=normal0&&v.ill==='no';
+ if(normal0&&!v.ill)notes.push('Числа спокойные, но не отмечено, как человек чувствует себя сейчас. Ответьте на этот вопрос.');
  if(normal)notes.push('Измеренное в норме. Это не исключает болезнь тонких волокон: пробы пульса и давления находят её редко.');
  return {places,notes:[...new Set(notes)],urgent,cells,enough,normal,odd,high}}
 if(typeof module!=='undefined')module.exports={autoRead};

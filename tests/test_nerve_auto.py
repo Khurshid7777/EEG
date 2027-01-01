@@ -187,3 +187,15 @@ def test_state_of_the_person_is_asked():
     assert preg["urgent"] and not preg["normal"] and not notpreg["urgent"]
     assert dry["urgent"] and race["ids"] == ["race"] and not race["urgent"]
     assert many({"ill": "yes"})[0]["urgent"]
+
+
+def test_no_calm_until_the_state_is_asked():
+    r = many({k: v for k, v in {**OK, "ill": "no"}.items() if k != "ill"}, {**OK, "ill": "no"})
+    assert not r[0]["normal"] and "как человек чувствует себя сейчас" in r[0]["all"] and r[1]["normal"]
+
+
+def test_blind_sets_stay_as_measured():
+    """Written by models that did not see the rules (docs/increment215_report.md)."""
+    for n, missed, extra in ((1, 2, 3), (2, 0, 2)):
+        p = subprocess.run([sys.executable, str(ROOT / "scripts/assess_auto_panel.py"), str(ROOT / f"scripts/nerve_auto_cases{n}.json")], capture_output=True, text=True, check=True)
+        assert p.stdout.startswith(f"срочных поймано {20 - missed} из 20; лишних {extra} из 40; ложное «в норме» 0;"), p.stdout[:120]
