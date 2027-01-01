@@ -29,7 +29,7 @@ def analysed(kind, configs):
 def test_silent_electrodes_are_named_first_everywhere(configs, kind, names):
     out, case = analysed(kind, configs)
     assert set(out.result_json["electrodes"]["silent"]) == set(names)
-    first = case["warnings"][0]
+    first = case["electrodes_first"]
     assert all(n in first[g] for n in names for g in ("ru", "uz", "en")) and "ничего не доказывает" in first["ru"]
     assert first["ru"][:60] in render_protocol(out.report)
 

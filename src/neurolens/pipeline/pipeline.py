@@ -153,11 +153,11 @@ def apply_record_score(report, summary: dict, p: float, icfg, reasons: list | No
     if icfg.record_model_decides and borderline and report.impression is not None:
         rules_ru, rules_uz, rules_en = _rule_findings(report.impression)
         report.impression = Bilingual(
-            ru=f"Заключение: пограничная совокупная оценка записи ({p:.2f} при пороге {thr:.2f}) — "
+            ru=f"Заключение: пограничная совокупная оценка записи ({near(p, thr)} при пороге {near(thr, p)}) — "
                f"вывод «норма/отклонения» неустойчив и требует решения врача. Находки по правилам: {rules_ru}",
-            uz=f"Xulosa: yozuvning chegaraviy umumiy bahosi ({p:.2f}, chegara {thr:.2f}) — "
+            uz=f"Xulosa: yozuvning chegaraviy umumiy bahosi ({near(p, thr)}, chegara {near(thr, p)}) — "
                f"«norma/og‘ish» xulosasi beqaror, shifokor qarori zarur. Qoidalar bo‘yicha topilmalar: {rules_uz}",
-            en=rules_en and f"Conclusion: borderline overall score of the recording ({p:.2f}, threshold {thr:.2f}): the "
+            en=rules_en and f"Conclusion: borderline overall score of the recording ({near(p, thr)}, threshold {near(thr, p)}): the "
                             "normal/abnormal result is unstable and needs a physician's decision. "
                             f"Findings by the rules: {rules_en}")
         return score
@@ -288,14 +288,52 @@ def _loud_start(features) -> float | None:
     return round(times, 1) if times >= LOUD_START else None
 
 
-def _electrodes(signal: UnifiedSignal, bad: list[str]) -> dict:
-    """Increment 220: what the quality map and the bad-channel check already know, in a form that reaches the physician."""
+def _electrodes(signal: UnifiedSignal, filtered: UnifiedSignal, bad: list[str]) -> dict:
+    """Increments 220, 221: what the quality map and the bad-channel check already know, in a form that reaches the physician.
+    Mains noise alone is not silence: under it the 1-30 Hz signal must be nearly gone too (and not on the whole head at once)."""
+    from scipy.signal import butter, sosfiltfilt
+
     from ..layer3_features.regional import STANDARD_1020, canonical
     from ..outputs.quality import quality_map
 
-    q = quality_map(np.asarray(signal.signal), signal.channel_names, signal.sampling_rate_hz)
-    silent = [] if q is None else [c for i, c in enumerate(q["channels"]) if sum(q["share"][k][i] for k in ("flat", "missing", "mains")) >= 0.5]
-    return {"silent": silent, "unreliable": len({canonical(b) for b in bad} & set(STANDARD_1020) - set(silent))}
+    q, silent = quality_map(np.asarray(signal.signal), signal.channel_names, signal.sampling_rate_hz), []
+    if q is not None:
+        share, fs, names = q["share"], float(filtered.sampling_rate_hz), [canonical(c) for c in filtered.channel_names]
+        none = {c: share["flat"][i] + share["missing"][i] for i, c in enumerate(q["channels"])}
+        mains = {c: none[c] + share["mains"][i] for i, c in enumerate(q["channels"])}
+        silent = [c for c in q["channels"] if none[c] >= 0.5]
+        noisy = [c for c in q["channels"] if c not in silent and mains[c] >= 0.5]
+        if noisy:
+            rows = [names.index(c) for c in q["channels"]]
+            x = np.nan_to_num(np.asarray(filtered.signal, float)[rows])
+            x = sosfiltfilt(butter(4, [1, min(30, 0.45 * fs)], "bandpass", fs=fs, output="sos"), x, axis=1)
+            w = int(2 * fs)
+            size = np.median(np.ptp(x[:, :x.shape[1] // w * w].reshape(len(x), -1, w), axis=2), axis=1)
+            size = dict(zip(q["channels"], size))
+            silent = [c for c in q["channels"] if c in silent or (c in noisy and size[c] < 10 and size[c] < 0.5 * np.median(list(size.values())))]
+    return {"silent": silent, "unreliable": len({canonical(b) for b in bad} & set(STANDARD_1020) - set(silent)), "map": q}
+
+
+def tag_silent(result_json: dict) -> None:
+    """A mark made only on silent electrodes, or by comparing with a silent one, stays but says so (increment 221)."""
+    from ..contracts.events import event_channels
+    from ..layer3_features.regional import HOMOLOGOUS_PAIRS, canonical
+
+    silent = set((result_json.get("electrodes") or {}).get("silent") or [])
+    if not silent:
+        return
+    other = {a: b for p in HOMOLOGOUS_PAIRS for a, b in (p, p[::-1])}
+    for e in result_json.get("events") or []:
+        ch = {canonical(c) for c in event_channels(e)}
+        if ch and ch <= silent:
+            e.setdefault("metadata", {})["silent_electrodes"] = "own"
+        elif ch and e.get("code") in ("focal_slowing", "asymmetry") and all(other.get(c) in silent for c in ch):
+            e.setdefault("metadata", {})["silent_electrodes"] = "partner"
+
+
+def near(x: float, other: float) -> str:
+    """Two decimals, or more when two would make different numbers look equal."""
+    return next((f"{x:.{d}f}" for d in (2, 3, 4) if f"{x:.{d}f}" != f"{other:.{d}f}"), f"{x:.4f}")
 
 
 def _add_reason(report, note: dict) -> None:
@@ -791,11 +829,23 @@ class Pipeline:
         pauses = recording_pauses(signal.markers)
         if pauses:                                                     # increment 175: times in the PDF and the protocol
             _add_reason(report, pause_note(pauses))
-        electrodes = _electrodes(signal, bad)                         # increment 220
-        from ..outputs.case_model import electrode_note
+        electrodes = _electrodes(signal, filtered, bad)               # increments 220, 221
+        quality = electrodes.pop("map")
+        from ..outputs.case_model import electrode_note, no_signal_note, quality_notes, child_note
 
+        sleep = self._sleep_staging(signal)
+        montage = self._montage_check(analysis, sleep)
         if note := electrode_note(electrodes):
             _add_reason(report, note)
+        for note in quality_notes(filtered.quality.flags, [e.code for e in detection.events] + [c.code for c in [*report.critical_findings, *report.review_findings]],
+                                  bool(montage.get("suspect")), bool(analysis.context.sedatives)):
+            _add_reason(report, note)
+        if (age := analysis.patient.age_years) is not None and analysis.patient.postmenstrual_age_weeks is None and age < 18:
+            _add_reason(report, child_note("protocol"))
+        if len(electrodes["silent"]) >= 17:                            # the alarm stays, but it says that there is nothing to read here
+            note = no_signal_note()
+            report.critical_findings = [cf if "suppression" not in cf.code else cf.model_copy(update={"text": Bilingual(
+                ru=f"{cf.text.ru} {note['ru']}", uz=f"{cf.text.uz} {note['uz']}", en=cf.text.en and f"{cf.text.en} {note['en']}")}) for cf in report.critical_findings]
         loud = _loud_start(features) if self._ml_detector is not None and analysis.patient.postmenstrual_age_weeks is None else None
         second_look = bool(loud) and len(features.epoch_rms) < self._ml_detector.cfg.loud_start_max_epochs
         if loud:                                                       # increment 185
@@ -814,6 +864,8 @@ class Pipeline:
         )
         result_json["pauses"] = pauses
         result_json["electrodes"] = electrodes
+        result_json["quality_map"] = quality
+        tag_silent(result_json)
         result_json["loud_start"] = loud
         result_json["loud_start_second_look"] = second_look
         result_json["record_summary"] = summary
@@ -829,9 +881,9 @@ class Pipeline:
         procedures = analyze_procedures(analysis)
         if procedures is not None:
             result_json["procedures"] = procedures
-        sleep = self._sleep_staging(signal)
         if sleep is not None:
             result_json["sleep_staging"] = sleep
+        result_json["montage_check"] = montage
         try:  # regional (lobe / hemisphere) scalp summary, increments 73-76; never breaks the run
             from ..outputs.regional_view import build_view, regional_summary
 
@@ -846,16 +898,6 @@ class Pipeline:
                                                          analysis.context.handedness)
         except Exception as exc:  # noqa: BLE001 - e.g. fewer than 8 standard electrodes (neonatal montage)
             result_json["regional"] = {"available": False, "reason": str(exc)}
-        try:  # electrode-label plausibility (increment 86, D125): a warning only, for awake eyes-closed recordings
-            from ..layer3_features.regional import montage_sanity
-
-            if sleep is not None and sleep.get("hypnogram"):
-                result_json["montage_check"] = {"available": False, "suspect": None, "reason": "sleep recording"}
-            else:
-                result_json["montage_check"] = montage_sanity(analysis.signal, list(analysis.channel_names),
-                                                              analysis.sampling_rate_hz, version=2)
-        except Exception as exc:  # noqa: BLE001
-            result_json["montage_check"] = {"available": False, "suspect": None, "reason": str(exc)}
 
         return PipelineOutput(
             signal=analysis,
@@ -869,6 +911,18 @@ class Pipeline:
             artifacts=artifacts,
             result_json=result_json,
         )
+
+    @staticmethod
+    def _montage_check(analysis: UnifiedSignal, sleep: dict | None) -> dict:
+        """Electrode-label plausibility (increment 86, D125): a warning only, for awake eyes-closed recordings."""
+        try:
+            from ..layer3_features import regional
+
+            if sleep is not None and sleep.get("hypnogram"):
+                return {"available": False, "suspect": None, "reason": "sleep recording"}
+            return regional.montage_sanity(analysis.signal, list(analysis.channel_names), analysis.sampling_rate_hz, version=2)
+        except Exception as exc:  # noqa: BLE001
+            return {"available": False, "suspect": None, "reason": str(exc)}
 
     # -- output helpers --------------------------------------------------
     def save_outputs(self, output: PipelineOutput, out_dir: str | Path) -> dict[str, Path]:
@@ -911,7 +965,8 @@ class Pipeline:
                 from ..outputs.regional_view import build_view, plot_regional_static, render_html
 
                 a = output.signal
-                view = build_view(a.signal, list(a.channel_names), a.sampling_rate_hz, output.result_json)
+                view = build_view(a.signal, list(a.channel_names), a.sampling_rate_hz, output.result_json,
+                                  age_years=a.patient.age_years if a.patient else None, pma_weeks=a.patient.postmenstrual_age_weeks if a.patient else None)
                 (out_dir / "regional_view.html").write_text(render_html(view), encoding="utf-8")
                 paths["regional_view"] = out_dir / "regional_view.html"
                 paths["regional_static"] = plot_regional_static(view, out_dir / "regional_static.png")

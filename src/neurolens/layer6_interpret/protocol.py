@@ -98,7 +98,9 @@ def render_protocol(report: LLMReport, sleep: dict | None = None, procedures: di
     lines.append(f"  RU: {report.impression.ru}")
     lines.append(f"  UZ: {report.impression.uz}")
     c = report.overall_confidence
-    lines.append(f"  Уверенность / Ishonch: {c.value} ({c.label_ru} / {c.label_uz})")
+    if c.value > 0:                                     # increment 221: it was read as the trust in the conclusion
+        lines.append(f"  Наибольшая оценка одной находки: {c.value}. Это не вероятность того, что заключение верно.")
+        lines.append(f"  Bitta topilmaning eng yuqori bahosi: {c.value}. Bu xulosaning to‘g‘ri bo‘lish ehtimoli emas.")
 
     if report.reasoning_trace:
         lines.append("")

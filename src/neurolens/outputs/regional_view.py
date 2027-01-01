@@ -22,7 +22,7 @@ from ..layer3_features.regional import HOMOLOGOUS_PAIRS, REGIONS, canonical, reg
 _ROOT = Path(__file__).resolve().parents[3]
 CAVEAT = {
     "ru": "Скальповое картирование по электродам 10-20 (доли и полушария), не локализация источников и не диагноз. "
-          "Сторона очага не определяется (инкремент 75). Нормативный коридор асимметрии применим к записи целиком.",
+          "Сторона очага не определяется. Нормативный коридор асимметрии применим к записи целиком.",
     "uz": "10-20 elektrodlari bo‘yicha bosh terisi xaritasi (bo‘laklar va yarimsharlar), manba lokalizatsiyasi va tashxis emas. "
           "O‘choq tomoni aniqlanmaydi (75-bosqich). Assimetriya me’yor koridori butun yozuvga tegishli.",
 }
@@ -217,6 +217,12 @@ def _best_event_times(events: list[dict]) -> list[float]:
     return [e["t0"] for e in sorted(best.values(), key=lambda e: -e["conf"])]
 
 
+def _told(report: Mapping, lang: str) -> list[str]:
+    """The alarms and the reasons for a physician's look, as the protocol gives them (increment 221)."""
+    out = [(c.get("text") or {}).get(lang) for c in report.get("critical_findings") or []] + [(report.get("escalation_reason") or {}).get(lang)]
+    return [x for x in out if x]
+
+
 def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: Mapping | None = None,
                win_s: float = 10.0, norms: Mapping | None = None, title: str = "", monitor: Mapping | None = None,
                age_years: float | None = None, pma_weeks: float | None = None, live: Mapping | None = None) -> dict:
@@ -241,7 +247,7 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         "version": "regional_view_v1", "title": title or "Региональная карта коры", "caveat": CAVEAT,
         "record": {"duration_s": series["duration_s"], "n_channels": len(series["channels"]), "win_s": series["win_s"],
                    "reference": series["reference"],
-                   "impression_ru": imp.get("ru"), "impression_uz": imp.get("uz"),
+                   "impression_ru": imp.get("ru"), "impression_uz": imp.get("uz"), "told_ru": _told(rep, "ru"), "told_uz": _told(rep, "uz"),
                    "critical": [str(c.get("code", c)) if isinstance(c, dict) else str(c) for c in (result_json.get("critical_findings") or [])]},
         "series": series, "coords": _coords(), "regions": {k: list(v) for k, v in REGIONS.items()},
         "pairs": [f"{l}-{r}" for l, r in HOMOLOGOUS_PAIRS], "asymmetry_record": _record_asymmetry(series, norms),
@@ -302,7 +308,7 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         try:  # increment 144: recording-quality map; a failure leaves only this card out
             from .quality import quality_map
 
-            view["qual"] = quality_map(signal, channels, fs)
+            view["qual"] = result_json.get("quality_map") or quality_map(signal, channels, fs)      # of the recording as it came, before the average reference
         except Exception as exc:  # noqa: BLE001
             view["qual"], view["qual_error"] = None, str(exc)
     except Exception as exc:  # noqa: BLE001
@@ -398,7 +404,8 @@ def plot_regional_static(view: Mapping, out_path: str | Path) -> Path:
     ax.set_yticks(range(len(pairs)))
     ax.set_yticklabels(pairs, fontsize=8)
     ax.invert_yaxis()
-    ax.set_xlim(-2, 2)
+    far = max([2.0] + [1.1 * abs(r[k]) for r in view["asymmetry_record"].values() if r for k in ("ai", "low", "high") if np.isfinite(r[k])])
+    ax.set_xlim(-far, far)
     ax.set_xlabel("ln(P правое / P левое), альфа;  ← левое сильнее | правое сильнее →;  коридор — нормативные пределы здоровых", fontsize=8)
     ax.set_title("Межполушарная асимметрия альфа-ритма (вся запись; ромб — значение, полоса — норма 2.5–97.5%)", fontsize=9)
     # timeline: events + regional alpha strip

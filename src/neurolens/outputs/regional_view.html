@@ -129,7 +129,7 @@ const $=id=>document.getElementById(id);
 const LV=V.live||null;st.follow=!!LV;
 try{const q=new URLSearchParams(location.hash.slice(1));const bb=q.get('b'),mm=q.get('m'),vv=q.get('v'),ll=q.get('l');
  if(bb&&BANDS.includes(bb))st.band=bb;if(mm&&['rel','abs','z','g'].includes(mm))st.metric=mm;if(vv&&['topo','cells'].includes(vv))st.view=vv;if(ll&&['ru','uz'].includes(ll))st.lang=ll;
- if(q.get('w')!==null&&!isNaN(+q.get('w')))st.w=Math.max(0,Math.min(NW-1,+q.get('w')));if(LV&&q.get('f')==='0')st.follow=false;if(q.get('t')==='1')st.teachInit=true}catch(e){}
+ if(q.get('r')==='1')window.__toRaw=true;if(q.get('w')!==null&&!isNaN(+q.get('w')))st.w=Math.max(0,Math.min(NW-1,+q.get('w')));if(LV&&q.get('f')==='0')st.follow=false;if(q.get('t')==='1')st.teachInit=true}catch(e){}
 if(LV&&st.follow)st.w=NW-1;
 function saveHash(){try{const q=new URLSearchParams({b:st.band,m:st.metric,v:st.view,l:st.lang,w:String(st.w),f:st.follow?'1':'0',t:st.teach?'1':'0',sd:st.sd||'both',sm:st.sm||'p',ra:String(st.rAmp||100),rc:st.rCar?'1':'0'});history.replaceState(null,'','#'+q.toString())}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -361,7 +361,7 @@ function ui(){const L=T[st.lang];document.documentElement.lang=st.lang;$('ttl').
  $('lconf').textContent=L.conf+':';$('vconf').textContent=st.minConf.toFixed(2)+' · '+L.shown(visEv().length,V.events.length);
  mkbtn($('glang'),'l_ru','RU',st.lang==='ru',()=>{st.lang='ru';ui();refresh()});mkbtn($('glang'),'l_uz','UZ',st.lang==='uz',()=>{st.lang='uz';ui();refresh()});
  ['h_tl','h_map','h_cap','h_as','h_ev','h_imp'].forEach(k=>$(k).textContent=L[k]);
- const imp=st.lang==='uz'?V.record.impression_uz:V.record.impression_ru;$('imp').textContent=(V.hypnogram&&V.hypnogram.length)?L.noimpsleep:(imp||L.noimp);
+ const imp=st.lang==='uz'?V.record.impression_uz:V.record.impression_ru;$('imp').textContent=(V.hypnogram&&V.hypnogram.length)?L.noimpsleep:(imp||L.noimp);for(const x of (st.lang==='uz'?V.record.told_uz:V.record.told_ru)||[]){const p=document.createElement('p');p.textContent='⚠ '+x;p.style.cssText='background:#fff8e1;color:#16202a;border:1px solid #e0b200;border-radius:8px;padding:6px 10px;margin:6px 0';$('imp').append(p)}
  $('foot').textContent=`${L.foot} ${V.norms.version}; ${V.norms.fit}. ${V.norms.checked_on}.`}
 const TE=V.teaching;st.teach=!!st.teachInit;st.tReg=null;st.quiz={open:false,answered:false,n:0,ok:0,key:''};
 function stateOfWindow(w){const a=w*WS,b=(w+1)*WS,c=(a+b)/2;if(V.hypnogram&&V.hypnogram.length){const s=V.hypnogram[Math.min(V.hypnogram.length-1,Math.floor(c/30))];return{k:{W:'wake_ec',N1:'drowsy',N2:'n2',N3:'n3',REM:'rem'}[s]||'wake_ec',src:'hyp'}}
@@ -540,6 +540,8 @@ $('slider').addEventListener('input',e=>setW(+e.target.value));
 $('conf').addEventListener('input',e=>{st.minConf=+e.target.value;refresh()});
 window.addEventListener('resize',()=>{drawTL();asym();drawRaster();drawContext()});
 refresh();
+// «show on the traces» of the case page lands on the traces themselves
+if(window.__toRaw)setTimeout(()=>{const r=document.getElementById('rawcard');if(r&&!r.hidden)r.scrollIntoView({block:'start'})},60);
 })();
 </script>
 </body>

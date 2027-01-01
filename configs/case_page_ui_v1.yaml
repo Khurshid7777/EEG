@@ -188,6 +188,22 @@ ui:
     ru: "Находка относится ко всей записи — отдельного момента нет."
     uz: "Topilma butun yozuvga tegishli — alohida lahza yo‘q."
     en: "The finding applies to the whole recording; there is no single moment."
+  silent:
+    ru: "Эта отметка сделана на датчиках, которые молчали, или сравнением с ними. Скорее всего она ложная: проверьте по кривым."
+    uz: "Bu belgi signal bermagan datchiklarda yoki ular bilan solishtirib qo‘yilgan. Ehtimol, u yolg‘on: egri chiziqlarda tekshiring."
+    en: "This mark was made on electrodes that gave no signal, or by comparison with them. Most likely it is false: check on the traces."
+  rec:
+    ru: "Запись"
+    uz: "Yozuv"
+    en: "Recording"
+  years:
+    ru: "возраст"
+    uz: "yosh"
+    en: "age"
+  code:
+    ru: "код или номер карты"
+    uz: "kod yoki karta raqami"
+    en: "code or chart number"
   nocurve:
     ru: "кривая этого момента не вложена"
     uz: "bu lahzaning egri chizig‘i kiritilmagan"

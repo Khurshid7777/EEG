@@ -105,16 +105,24 @@ def build_pdf_report(
     story.append(_table(ctx_rows))
     story.append(Spacer(1, 8))
 
+    # increment 221: what limits the reading stands before the findings, in both languages
+    if report.escalation_reason:
+        story.append(Paragraph("⚠ Требуется просмотр врача: " + report.escalation_reason.ru, st["crit"]))
+        story.append(Paragraph("<i>UZ:</i> " + report.escalation_reason.uz, st["small"]))
+        story.append(Spacer(1, 6))
+
     # critical findings
     if report.critical_findings:
         story.append(Paragraph("Критические находки", st["h"]))
         for cf in report.critical_findings:
-            story.append(Paragraph(f"‼ [{cf.code}] {cf.text.ru}", st["crit"]))
+            story.append(Paragraph(f"‼ {cf.text.ru}", st["crit"]))
+            story.append(Paragraph(f"<i>UZ:</i> {cf.text.uz}", st["small"]))
         story.append(Spacer(1, 6))
     if report.review_findings:
         story.append(Paragraph("Посмотреть (не критично)", st["h"]))
         for f in report.review_findings:
             story.append(Paragraph(f"△ {f.text.ru}", st["review"]))
+            story.append(Paragraph(f"<i>UZ:</i> {f.text.uz}", st["small"]))
         story.append(Spacer(1, 6))
 
     # protocol sections
@@ -138,7 +146,9 @@ def build_pdf_report(
         story.append(Paragraph("События", st["h"]))
         rows = [["Код", "Локализация", "Время, с", "Увер.", "ACNS"]]
         for e in detection.events[:24]:
-            loc = e.localization.lateralization or (e.localization.region or "—")
+            from ..layer6_interpret.deterministic_provider import side_words
+
+            loc = side_words(e.localization.lateralization, list(e.localization.channels or []))[0]
             acns = ""
             if e.acns:
                 bits = []
@@ -181,10 +191,8 @@ def build_pdf_report(
     story.append(Paragraph(report.impression.ru, st["body"]))
     story.append(Paragraph(f"<i>UZ:</i> {report.impression.uz}", st["small"]))
     conf = report.overall_confidence
-    story.append(Paragraph(
-        f"Уверенность: {conf.value} ({conf.label_ru})", st["body"]))
-    if report.escalation_reason:
-        story.append(Paragraph("⚠ Требуется просмотр врача: " + report.escalation_reason.ru, st["crit"]))
+    if conf.value > 0:
+        story.append(Paragraph(f"Наибольшая оценка одной находки: {conf.value}. Это не вероятность того, что заключение верно.", st["small"]))
 
     # figures
     for name, cap in [("curves", "Размеченные кривые"), ("dsa_aeeg", "DSA + aEEG"),

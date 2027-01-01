@@ -177,7 +177,7 @@ def test_export_events_tsv_and_edf_roundtrip(tmp_path):
     from neurolens.outputs.export_events import event_rows, write_events_edf, write_events_tsv
 
     res = {"events": [{"code": "spike", "t_start": 12.5, "t_end": 12.6, "confidence": 0.8, "channels": ["T7", "Fz"],
-                       "evidence": {"ied_probability_learned": 0.123}},
+                       "metadata": {"ied_probability_learned": 0.123}},
                       {"code": "ictal_ml", "t_start": 3.0, "t_end": 9.0, "confidence": 0.4, "channels": []}]}
     rows = event_rows(res)
     assert [r["trial_type"] for r in rows] == ["ictal_ml", "spike"]                 # sorted by onset

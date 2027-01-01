@@ -140,9 +140,26 @@ TEXT = {
     "amplitude": _t("неправдоподобная амплитуда сигнала (ошибка файла или крайнее подавление)",
                     "signal amplitudasi haqiqatga to‘g‘ri kelmaydi (fayl xatosi yoki o‘ta bostirilish)",
                     "implausible signal amplitude (file error or extreme suppression)"),
-    "montage": _t("Возможно, перепутаны подписи электродов (монтаж). Под седативными препаратами это предупреждение часто ложное (под пропофолом у 14 из 20 здоровых).",
-                  "Elektrod nomlari chalkashgan bo‘lishi mumkin (montaj). Sedativ dorilar ta’sirida bu ogohlantirish ko‘pincha yolg‘on bo‘ladi (propofol bilan 20 sog‘lom kishidan 14 tasida).",
-                  "The electrode labels may be swapped (montage). Under sedative drugs this warning is often false (in 14 of 20 healthy people under propofol)."),
+    "montage": _t("Возможно, перепутаны подписи электродов (монтаж). Пока это не проверено, стороне и области находок не доверяйте.",
+                  "Elektrod nomlari chalkashgan bo‘lishi mumkin (montaj). Bu tekshirilmaguncha topilmalarning tomoni va sohasiga ishonmang.",
+                  "The electrode labels may be swapped (montage). Until this is checked, do not trust the side and the region of the findings."),
+    "montage_sedated": _t("Под седативными препаратами предупреждение о подписях часто ложное (под пропофолом у 14 из 20 здоровых).",
+                          "Sedativ dorilar ta’sirida nomlar haqidagi ogohlantirish ko‘pincha yolg‘on bo‘ladi (propofol bilan 20 sog‘lom kishidan 14 tasida).",
+                          "Under sedative drugs the warning about the labels is often false (in 14 of 20 healthy people under propofol)."),
+    "pops": _t("У части датчиков были щелчки контакта. Острые волны на них могут быть помехой: проверьте по кривым.",
+               "Ba’zi datchiklarda kontakt shiqillashlari bo‘lgan. Ulardagi o‘tkir to‘lqinlar shovqin bo‘lishi mumkin: egri chiziqlarda tekshiring.",
+               "Some electrodes had contact pops. Sharp waves on them may be an artefact: check on the traces."),
+    "child_page": _t("Автоматический вывод для этого возраста в клинике не проверен, поэтому здесь его нет. В протоколе он есть как черновик: не опирайтесь на него, запись должен прочитать врач, который читает детскую ЭЭГ.",
+                     "Bu yosh uchun avtomatik xulosa klinikada tekshirilmagan, shuning uchun bu yerda yo‘q. Bayonnomada u qoralama sifatida bor: unga tayanmang, yozuvni bolalar EEGsini o‘qiydigan shifokor o‘qishi kerak.",
+                     "The automatic conclusion was not checked in a clinic for this age, so it is not given here. The protocol holds it as a draft: do not rely on it; the recording must be read by a physician who reads EEG of children."),
+    "child_protocol": _t("Пациент младше 18 лет: вывод программы для этого возраста в клинике не проверен, страница случая его не показывает. Запись должен прочитать врач, который читает детскую ЭЭГ.",
+                         "Bemor 18 yoshdan kichik: dasturning bu yosh uchun xulosasi klinikada tekshirilmagan, hodisa sahifasi uni ko‘rsatmaydi. Yozuvni bolalar EEGsini o‘qiydigan shifokor o‘qishi kerak.",
+                         "The patient is under 18: the conclusion of the program was not checked in a clinic for this age, and the case page does not show it. The recording must be read by a physician who reads EEG of children."),
+    "no_signal": _t("На этом участке сигнала нет совсем: чаще всего это отключённый прибор или сбой выгрузки. Проверьте датчики и файл; если человек без сознания, сначала осмотрите его.",
+                    "Bu qismda signal umuman yo‘q: ko‘pincha bu o‘chirilgan asbob yoki eksport xatosi. Datchiklar va faylni tekshiring; odam behush bo‘lsa, avval uni ko‘ring.",
+                    "There is no signal at all in this part: most often the device was off or the export failed. Check the electrodes and the file; if the person is unconscious, examine them first."),
+    "nothing_urgent": _t("Срочных отметок программа не нашла. Это не исключает приступ.", "Dastur shoshilinch belgilar topmadi. Bu xurujni istisno qilmaydi.",
+                         "The program found no urgent marks. This does not rule out a seizure."),
     "from_image": _t("Сигнал восстановлен из изображения: только для просмотра.", "Signal rasmdan tiklangan: faqat ko‘rish uchun.",
                      "The signal was restored from an image: for viewing only."),
     "artifacts": _t("Больше половины записи занято артефактами.", "Yozuvning yarmidan ko‘pi artefakt.",
@@ -191,6 +208,22 @@ def _band_lines(flags: list, result_json: Mapping) -> list[dict]:
     return lines + [TEXT["band_advice"]] if lines else []
 
 
+def no_signal_note() -> dict:
+    return TEXT["no_signal"]
+
+
+def child_note(where: str) -> dict:
+    return TEXT["child_" + where]
+
+
+def quality_notes(flags: list, codes: list[str], swapped: bool, sedated: bool) -> list[dict]:
+    """Increment 221: one list for the page, the protocol and the PDF."""
+    out = ([TEXT["montage"]] + ([TEXT["montage_sedated"]] if sedated else [])) if swapped else []
+    if any(f.startswith("electrode_pop:") for f in flags):
+        out.append(TEXT["pops"])
+    return out + _band_lines(flags, {"events": [{"code": c} for c in codes]})
+
+
 def _unsupported(rec: Mapping, thresholds) -> dict | None:
     p, ctx = rec.get("patient") or {}, rec.get("context") or {}
     age = p.get("age_years")
@@ -237,7 +270,7 @@ def side_of(e: Mapping) -> str:
     return _SIDE.get(lat, "none")
 
 
-_BASIS = {"ru": (" (Разделение", " (Автоматическое разделение", " (Заключение сформировано"), "uz": (" (Rutin EEG", " (Xulosa qoidalar"),
+_BASIS = {"ru": (" (Разделение", " (Автоматическое разделение", " (Заключение сформировано"), "uz": (" («Norma/og‘ish»", " (Rutin EEG", " (Xulosa qoidalar"),
           "en": (" (Normal/abnormal separation", " (Automatic normal/abnormal separation", " (The conclusion was made by rules")}
 
 
@@ -260,7 +293,13 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
             "critical": list(result_json.get("critical_findings") or []), "review": list(result_json.get("review_findings") or []), "verdict": None, "warnings": [],
             "findings": [], "minor": [], "places": [], "unexplained_symptoms": [], "clinic": None, "surgeon_missing": [TEXT[k] for k in ("mri", "video", "neuropsychology")],
             "asymmetry": (result_json.get("features") or {}).get("asymmetry_by_pair"),
-            "reviewed_by_doctor": bool(dictionary.get("reviewed_by_doctor")), "uz_reviewed": bool(dictionary.get("uz_reviewed")), "en_reviewed": bool(dictionary.get("en_reviewed"))}
+            "reviewed_by_doctor": bool(dictionary.get("reviewed_by_doctor")), "uz_reviewed": bool(dictionary.get("uz_reviewed")), "en_reviewed": bool(dictionary.get("en_reviewed")), "unsupported_note": None, "empty_first": None, "electrodes_first": None,
+            "recording": {"minutes": round(float(rec.get("duration_s") or 0) / 60), "age": (rec.get("patient") or {}).get("age_years"), "started": rec.get("start_time")}}
+    case["nothing_urgent"] = None if case["critical"] or case["review"] else TEXT["nothing_urgent"]
+    if reason is TEXT["child"]:
+        case["unsupported_note"] = TEXT["child_page"]
+    if len((result_json.get("electrodes") or {}).get("silent") or []) >= 17:
+        case["empty_first"], case["nothing_urgent"] = electrode_note(result_json["electrodes"]), None
     if reason:
         return case
     flags = (rec.get("quality") or {}).get("flags") or []
@@ -280,17 +319,19 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
 
         case["change"] = build_change(result_json, thresholds)
     events = result_json.get("events") or []
-    if note := electrode_note(result_json.get("electrodes")):
-        case["warnings"].append(note)
-    if (result_json.get("montage_check") or {}).get("suspect"):
-        case["warnings"].append(TEXT["montage"])
+    if (note := electrode_note(result_json.get("electrodes"))) and not case["empty_first"]:
+        if len(result_json["electrodes"]["silent"]) >= 4:         # a third of a side or more: it must be read before the conclusion
+            case["electrodes_first"] = note
+        else:
+            case["warnings"].append(note)
     if note := pause_note(result_json.get("pauses") or []):
         case["warnings"].append(note)
     if result_json.get("loud_start"):
         case["warnings"].append(loud_start_note(result_json["loud_start"], bool(result_json.get("loud_start_second_look"))))
     if (rec.get("context") or {}).get("sedatives"):
         case["warnings"].append(TEXT["sedatives"])
-    case["warnings"] += _band_lines(flags, result_json)
+    codes = [str(x.get("code")) for k in ("events", "critical_findings", "review_findings") for x in result_json.get(k) or []]
+    case["warnings"] += quality_notes(flags, codes, bool((result_json.get("montage_check") or {}).get("suspect")), bool((rec.get("context") or {}).get("sedatives")))
     if "digitized_from_image" in flags:
         case["warnings"].append(TEXT["from_image"])
     if ((result_json.get("regional") or {}).get("artefact_window_fraction") or 0) > 0.5:
@@ -311,7 +352,8 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
         regions = sorted({w["region"] for e in es for w in _event_regions(event_channels(e))})
         f = {"code": code, "side": side, "regions": regions, "n": len(es), "t0_best": float(best.get("t_start") or 0),
              "conf_best": float(best.get("confidence") or 0), "entry": entry,
-             "whole_record": float(best.get("t_end") or 0) - float(best.get("t_start") or 0) >= 0.5 * (rec.get("duration_s") or float("inf")),
+             "whole_record": float(best.get("t_end") or 0) - float(best.get("t_start") or 0) >= 0.95 * (rec.get("duration_s") or float("inf")),
+             "silent": bool(es) and all((e.get("metadata") or {}).get("silent_electrodes") for e in es),
              "title": entry["title"] if entry else _t(ru, uz, LABELS_EN.get(code, code)),
              "reliability": entry["reliability"] if entry else "not_checked",
              "urgent": best.get("group") in NEVER_MINOR, **_places(es)}
@@ -321,7 +363,7 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
             why = best["metadata"]["periodic_doubt"]
             f["urgent"] = False
             f["entry"] = entry and {**entry, "plain": TEXT[why + "_plain"], "ask_neurologist": TEXT[why + "_ask"]}
-        f["focal_evidence"] = (f["reliability"] != "failed" or f["urgent"]) and not doubtful and (f["conf_best"] >= MINOR_CONF or code in PERIODIC_CODES)
+        f["focal_evidence"] = not f["silent"] and (f["reliability"] != "failed" or f["urgent"]) and not doubtful and (f["conf_best"] >= MINOR_CONF or code in PERIODIC_CODES)
         weak = doubtful or code == "wicket" or (f["conf_best"] < MINOR_CONF and best.get("group") not in NEVER_MINOR)
         case["places" if place else "minor" if weak else "findings"].append(f)
     case["findings"].sort(key=lambda f: (f["reliability"] == "failed" and not f["urgent"], not f["urgent"], -f["conf_best"]))

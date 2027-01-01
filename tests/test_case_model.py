@@ -142,6 +142,10 @@ def test_stated_sedatives_are_named_next_to_the_conclusion(configs):
 def test_the_electrode_swap_warning_says_it_is_often_false_under_sedatives(configs):
     r = result()
     r["montage_check"] = {"suspect": True}                       # increment 170: 14 of 20 healthy under propofol, 0 of 20 awake
-    (w,) = build_case(r, load_dictionary(), configs.thresholds)["warnings"]
-    assert "перепутаны подписи" in w["ru"] and "седативными" in w["ru"] and "14 из 20" in w["ru"]
-    assert "14" in w["uz"] and "14 of 20" in w["en"]
+    (awake,) = build_case(r, load_dictionary(), configs.thresholds)["warnings"]
+    assert "перепутаны подписи" in awake["ru"] and "седативными" not in awake["ru"]          # increment 221: only where it applies
+    r["recording"]["context"] = {**(r["recording"].get("context") or {}), "sedatives": ["propofol"]}
+    w = build_case(r, load_dictionary(), configs.thresholds)["warnings"]
+    assert any("перепутаны подписи" in x["ru"] for x in w)
+    (w,) = [x for x in w if "14 из 20" in x["ru"]]
+    assert "седативными" in w["ru"] and "14" in w["uz"] and "14 of 20" in w["en"]

@@ -36,7 +36,7 @@ def _regions(channels: Sequence[str]) -> str:
 def event_rows(result_json: Mapping) -> list[dict]:
     rows = []
     for e in sorted(result_json.get("events") or [], key=lambda x: x["t_start"]):
-        ev = e.get("evidence") or {}
+        ev = e.get("metadata") or {}
         ch = event_channels(e)
         rows.append({"onset": f"{float(e['t_start']):.3f}", "duration": f"{max(0.0, float(e['t_end']) - float(e['t_start'])):.3f}",
                      "trial_type": e["code"], "channels": ",".join(ch) if ch else "n/a", "regions": _regions(ch) or "n/a",

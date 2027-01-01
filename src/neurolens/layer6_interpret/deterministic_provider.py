@@ -19,6 +19,26 @@ from ..contracts.report import (
 from .llm_base import LLMInput, LLMProvider
 
 
+_SIDES = {"left": ("слева", "chapda"), "right": ("справа", "o‘ngda"), "bilateral": ("с двух сторон", "ikki tomonda"), "both": ("с двух сторон", "ikki tomonda"), "generalized": ("по всей голове", "butun boshda")}
+_REGIONS = {"frontal": ("лоб", "peshona"), "central": ("центр", "markaz"), "temporal": ("висок", "chakka"), "parietal": ("темя", "tepa"), "occipital": ("затылок", "ensa")}
+
+
+def side_words(lateralization: str | None, channels: list[str]) -> tuple[str, str]:
+    """The side of an event in words; from its electrodes when the detector named none (increment 221)."""
+    if lateralization not in _SIDES:
+        sides = {"left" if int(c[-1]) % 2 else "right" for c in channels if c[-1:].isdigit()}
+        lateralization = "bilateral" if len(sides) > 1 else next(iter(sides), None)
+    return _SIDES.get(lateralization, ("сторона не определена", "tomoni aniqlanmagan"))
+
+
+def region_words(regions: list[str], lang: int) -> str:
+    return ", ".join(_REGIONS.get(r, (r, r))[lang] for r in regions)
+
+
+def clock(t: float) -> str:
+    return f"{int(t) // 60}:{int(t) % 60:02d}"
+
+
 def _confidence(value: float) -> Confidence:
     if value >= 0.75:
         ru, uz = "высокая", "yuqori"
@@ -166,11 +186,11 @@ class DeterministicProvider(LLMProvider):
                 # places to look at, never a finding.
                 txt = Bilingual(
                     ru=f"Кандидаты в эпилептиформные разряды (спайки/острые волны), автоматическая "
-                       f"разметка: {len(ied)}; локализация: {', '.join(regions)}. Детектор разрядов не прошёл "
+                       f"разметка: {len(ied)}; локализация: {region_words(regions, 0)}. Детектор разрядов не прошёл "
                        "проверку на размеченной ЭЭГ (много ложных меток, в том числе на нормальной ЭЭГ) — "
                        "наличие разрядов устанавливается только визуальной оценкой врача." + extra_ru,
                     uz=f"Epileptiform razryad nomzodlari (spike/o‘tkir to‘lqin), avtomatik belgilash: "
-                       f"{len(ied)}; lokalizatsiya: {', '.join(regions)}. Razryad detektori belgilangan EEG "
+                       f"{len(ied)}; lokalizatsiya: {region_words(regions, 1)}. Razryad detektori belgilangan EEG "
                        "tekshiruvidan o‘tmadi (ko‘p soxta belgilar, shu jumladan normal EEGda) — razryadlar "
                        "faqat shifokorning vizual bahosi bilan aniqlanadi." + extra_uz,
                 )
@@ -183,7 +203,8 @@ class DeterministicProvider(LLMProvider):
         ictal = [e for e in data.events if e["group"] in ("ictal", "periodic")]
         for e in ictal:
             dur = e["t_end"] - e["t_start"]
-            lat = e["localization"].get("lateralization") or "?"
+            lat_ru, lat_uz = side_words(e["localization"].get("lateralization"), list(e["localization"].get("channels") or []))
+            at = clock(e["t_start"])
             acns = e.get("acns") or {}
             mods = []
             if acns.get("frequency_hz") is not None:
@@ -211,8 +232,8 @@ class DeterministicProvider(LLMProvider):
                 ReportSection(
                     key="ictal_acns",
                     text=Bilingual(
-                        ru=f"{pre_ru}{e['label_ru']} ~{dur:.0f} с, латерализация: {lat}{mod_ru}.",
-                        uz=f"{pre_uz}{e['label_uz']} ~{dur:.0f} s, lateralizatsiya: {lat}{mod_uz}.",
+                        ru=f"{pre_ru}{e['label_ru']} {at}, ~{dur:.0f} с, {lat_ru}{mod_ru}.",
+                        uz=f"{pre_uz}{e['label_uz']} {at}, ~{dur:.0f} s, {lat_uz}{mod_uz}.",
                     ),
                     grounding_refs=[e["code"]],
                     confidence=_confidence(e["confidence"]),
