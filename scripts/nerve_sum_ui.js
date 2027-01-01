@@ -10,9 +10,9 @@ function startPanel(){if(tab!=='start')return;const s=sown(),n={exam:Object.keys
  const c=$('st_why');if(!c.options.length){c.innerHTML='<option value="">Выбрать жалобу…</option>'+Object.keys(E.complaints).map(x=>`<option>${x}</option>`).join('');c.onchange=()=>{if(!c.value)return;why=c.value;c.value='';goTab('exam');$('why').value=why;$('why').scrollIntoView({block:'start'})}}
  for(const b of $('t_start').querySelectorAll('[data-go]'))b.onclick=()=>goTab(b.dataset.go,b.dataset.at)}
 function anew(){if(!confirm('Стереть всё внесённое во всех разделах и начать нового человека? Вернуть будет нельзя.'))return;
- if(ownMarks)endCase();marks={};mback=null;mfrom='';why='';ev={};eback=null;epre='';av={};aback=null;apre='';vv={};vback=null;vpre='';we={};wex='';paint.fill(0);$('sm_code').value='';
+ clearAll();
  for(const k of ['nerve_exam','nerve_enmg','nerve_ear','nerve_auto','nerve_whole_eeg'])keep(k,{});try{localStorage.removeItem('nerve_skin')}catch(e){}
- $('why').value='';skinDirty=true;tab='start';mode='exam';ui();scrollTo(0,0)}
+ for(const i of ['sm_msg','st_msg'])$(i).textContent='';skinDirty=true;tab='start';mode='exam';ui();scrollTo(0,0)}
 function sumPanel(){document.body.dataset.tab=tab;if(tab!=='sum')return;const r=sumRead(WH,WB,sown(),SF),st=t=>({ok:['ok','в норме'],bad:['bad','отклонение'],unsure:['skip','вывода нет']})[t.state];$('sm_date').textContent=new Date().toLocaleDateString('ru-RU');
  let h=r.urgent.map(x=>`<div class="red" role="alert">${x}</div>`).join('')+(r.quiet?`<div class="warn">${r.quiet}</div>`:'')+(r.source?`<div class="warn">${r.source}</div>`:'');
  if(r.empty)h+='<p>Пока ничего не внесено. Откройте «Начало» и выберите, что у вас есть.</p>';else{
@@ -25,4 +25,14 @@ function sumPanel(){document.body.dataset.tab=tab;if(tab!=='sum')return;const r=
   h+=`<p class="n"><b>Сделано:</b> ${r.tests.map(t=>`${low1(t.name)} (${st(t)[1]})`).join(', ')||'ничего'}. <b>Не внесено:</b> ${r.missing.map(low1).join(', ')||'всё внесено'}.</p>`}
  $('sum_out').innerHTML=h}
 const low1=x=>/^[A-Za-z]|^ЭЭГ|^ЭНМГ/.test(x)?x:x[0].toLowerCase()+x.slice(1),WH_CALM='Во всём, что внесено, отклонений нет. Это не значит, что человек здоров: часть болезней эти исследования не видят.';
+const clearAll=()=>{if(ownMarks)endCase();marks={};mback=null;mfrom='';why='';ev={};eback=null;epre='';av={};aback=null;apre='';vv={};vback=null;vpre='';we={};wex='';paint.fill(0);$('why').value='';$('sm_code').value=''};
+const skinText=()=>{if(!painted())return '';const u=new Uint8Array(Math.ceil(paint.length/8));for(let i=0;i<paint.length;i++)if(paint[i])u[i>>3]|=1<<(i&7);let t='';for(const x of u)t+=String.fromCharCode(x);return btoa(t)};
+function saveAll(){const t=personPack({...sown(),skin:skinText()}),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='itog_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove()}
+async function openAll(e){const f=e.target.files[0];e.target.value='';if(!f)return;const r=personRead(WH,WB,f.size>3e6?'':await f.text()),msg=x=>{for(const i of ['sm_msg','st_msg'])$(i).textContent=x};if(!r.ok){msg(r.why);return}
+ const s=sown(),any=[s.marks,s.enmg,s.ear,s.veg,s.eeg].some(x=>Object.keys(x).length)||painted();if(any&&!confirm('Внесённое сейчас будет заменено данными из файла. Открыть файл?'))return;
+ clearAll();const q=r.state;marks=q.marks;mfrom=q.from;ev=q.enmg;av=q.ear;vv=q.veg;we=q.eeg;eset=q.norm;if(Object.keys(q.own).length)eown=q.own;
+ try{const u=q.skin?b8(q.skin):null;if(u&&u.length===Math.ceil(paint.length/8))for(let i=0;i<paint.length;i++)paint[i]=u[i>>3]>>(i&7)&1}catch(x){}
+ keep('nerve_exam',marks);keep('nerve_enmg',ev);keep('nerve_ear',av);keep('nerve_auto',vv);keep('nerve_whole_eeg',we);if(eset==='own')keep('nerve_enmg_norm',eown);if(painted())keepSkin();else try{localStorage.removeItem('nerve_skin')}catch(x){}
+ skinDirty=true;tab='sum';mode='exam';ui();scrollTo(0,0);msg(r.skipped?`Файл открыт. Непонятных значений пропущено: ${r.skipped}. Сверьте с бумагой.`:'Файл открыт.')}
+$('sm_save').onclick=saveAll;for(const [b,f] of [['sm_open','sm_file'],['st_open','st_file']]){$(b).onclick=()=>$(f).click();$(f).onchange=openAll}
 $('sm_new').onclick=anew;$('sm_print').onclick=()=>print();

@@ -88,3 +88,37 @@ def test_a_value_without_judgement_is_not_called_normal():
     assert next(x for x in a[
         "rows"] if x["key"] == "fibular.cve|R")["state"] == "skip"
     assert b["rows"][0]["state"] == "info"
+
+
+# ---- increment 219: the sheet goes into a file and comes back
+PACK = """const S=require(process.argv[1]+'/nerve_sum.js'),d=JSON.parse(require('fs').readFileSync(0)),B={exam:d.E,enmg:d.N,ear:d.A,veg:d.V};
+console.log(JSON.stringify(d.asks.map(a=>a.text!==undefined?S.personRead(d.D,B,a.text):S.personRead(d.D,B,S.personPack(a)))))"""
+
+
+def back(*asks):
+    p = subprocess.run(["node", "-e", PACK, str(ROOT / "scripts")], capture_output=True, text=True, input=json.dumps({"D": whole.data(), "E": exam_data(), "N": enmg.data(), "A": ear.data(), "V": auto.data(), "asks": asks}))
+    assert p.returncode == 0, p.stderr[-900:]
+    return json.loads(p.stdout)
+
+
+def test_a_person_comes_back_exactly():
+    asks = [*P.values(), *[{"enmg": p["v"]} for p in enmg.presets().values()], *[{"ear": p["v"]} for p in ear.presets().values()], *[{"veg": p["v"]} for p in auto.presets().values()]]
+    asks += [{"enmg": c["v"]} for c in json.loads((ROOT / "scripts/nerve_enmg_cases2.json").read_text())] + [{"ear": c["v"]} for c in json.loads((ROOT / "scripts/nerve_ear_cases2.json").read_text())] + [{"veg": c["v"]} for c in json.loads((ROOT / "scripts/nerve_auto_cases2.json").read_text())]
+    for a, r in zip(asks, back(*asks)):
+        assert r["ok"] and r["skipped"] == 0 and all((r["state"][k] or {}) == (a.get(k) or {}) for k in ("marks", "enmg", "ear", "veg", "eeg")), a
+    r = back({"marks": {"foot_up|L": "bad"}, "from": "закрылась артерия", "norm": "own", "own": {"median.dml": 4.1}})[0]["state"]
+    assert r["from"] == "закрылась артерия" and r["norm"] == "own" and r["own"] == {"median.dml": 4.1}
+
+
+def test_a_strange_file_is_refused_and_strange_values_are_left_out_aloud():
+    good = {"kind": "nerve_person", "version": 1, "marks": {"foot_up|L": "bad", "foot_up|Q": "bad", "hack|L": "bad", "r_knee|L": "bad", "sudden|M": "low"}, "enmg": {"median.dml|L": 3.3, "median.dml|R": "<img>", "median.cv|L": 9999, "needle.biceps|L": "x", "__proto__": 1, "age": 50},
+            "ear": {"i|L": 1.5, "sex": "X"}, "veg": {"s0": 120, "ill": "maybe"}, "eeg": {"kind": "slow", "area": "moon"}, "from": "<b>x</b>"}
+    bad, empty, other, r, newer = back({"text": "не json"}, {"text": ""}, {"text": json.dumps({"kind": "nerve_exam", "marks": {}})}, {"text": json.dumps(good)}, {"text": json.dumps({**good, "version": 9})})
+    assert not bad["ok"] and not empty["ok"] and not other["ok"] and not newer["ok"]
+    s = r["state"]
+    assert r["ok"] and s["marks"] == {"foot_up|L": "bad"} and s["enmg"] == {"median.dml|L": 3.3, "age": 50} and s["ear"] == {"i|L": 1.5} and s["veg"] == {"s0": 120} and r["skipped"] >= 9 and "<" not in s["from"]
+
+
+def test_the_file_holds_no_name_and_no_code():
+    ui = (ROOT / "scripts/nerve_sum_ui.js").read_text(encoding="utf-8")
+    assert "personPack(" in ui and "sm_code" not in ui.split("personPack(")[1].split("\n")[0]
