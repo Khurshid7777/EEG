@@ -14,9 +14,9 @@ STUDIES = {
     "motor": {"name": "Двиг. ответ", "sees": ["nerve"], "what": "Ответ мышцы на ток. Медленный ответ говорит о нерве, просто слабый бывает при болезни мышцы, нерва, корешка и двигательной клетки."},
     "late": {"name": "F и H", "sees": ["nerve", "plexus", "root"], "what": "F-волна и H-рефлекс идут до спинного мозга и обратно, поэтому видят и корешок."},
     "needle": {"name": "Игла", "sees": ["muscle", "nerve", "plexus", "root", "cord"], "what": "Видит мышцу и её двигательную клетку в спинном мозге. Путь от головного мозга к этой клетке не видит."},
-    "rns": {"name": "Частая стимуляция", "sees": ["junction"], "what": "Видит, устаёт ли передача с нерва на мышцу."},
-    "ssep": {"name": "Ответ с руки или ноги", "sees": ["nerve", "plexus", "root", "cord", "stem", "brain"], "what": "Вызванный потенциал: путь вибрации и положения до коры. Путь боли и движения не видит."},
-    "tms": {"name": "Магнитная стимуляция", "sees": ["nerve", "plexus", "root", "cord", "stem", "brain"], "what": "Путь движения от коры до мышцы. Делают не везде и не всем: о противопоказаниях решает врач."},
+    "rns": {"name": "Частая стим.", "sees": ["junction"], "what": "Частая стимуляция: видит, устаёт ли передача с нерва на мышцу."},
+    "ssep": {"name": "Вызв. ответ", "sees": ["nerve", "plexus", "root", "cord", "stem", "brain"], "what": "Вызванный потенциал с руки или ноги: путь вибрации и положения до коры. Путь боли и движения не видит."},
+    "tms": {"name": "Магн. стим.", "sees": ["nerve", "plexus", "root", "cord", "stem", "brain"], "what": "Магнитная стимуляция: путь движения от коры до мышцы. Делают не везде и не всем: о противопоказаниях решает врач."},
     "eeg": {"name": "ЭЭГ", "sees": ["brain"], "what": "Видит только работу коры. Глубину мозга, ствол, спинной мозг и нервы не видит."},
 }
 TMS = [["", "не делали"], ["ok", "норма"], ["central", "задержка от коры до шеи или поясницы"], ["low", "задержка от позвоночника до мышцы"]]
@@ -58,7 +58,7 @@ EXPECTED = {"wrist": ("hand", "R", ["nerve"]), "root": ("leg", "R", ["root"]), "
             "junction": ("hand", "R", ["junction"]), "epilepsy": ("hand", "R", []), "against": ("hand", "L", ["nerve"]), "feet": ("leg", "L", []), "small": ("leg", "L", ["nerve"]), "neck": ("hand", "R", ["cord"]), "c6": ("hand", "R", ["root"])}
 
 
-SAY = False           # increment 226: the blind check of "where it meets" failed (20 of 24), so the page does not say it
+SAY = True            # "where it meets": failed in increment 226 (20 of 24), accepted in 227 with a new rule and a new set (23 of 24)
 
 
 def data() -> dict:

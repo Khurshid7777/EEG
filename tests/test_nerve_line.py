@@ -126,8 +126,8 @@ def test_the_first_blind_set_is_kept_with_its_result():
 
     inside, wrong, _ = count(json.loads((ROOT / "scripts/nerve_line_cases1.json").read_text(encoding="utf-8")))
     assert (inside, wrong) == (22, 1)
-    ui = (ROOT / "scripts/nerve_line_ui.js").read_text(encoding="utf-8")
-    assert "if(LN.say)h+=" in ui and line.SAY is False
+    inside, wrong, rows = count(json.loads((ROOT / "scripts/nerve_line_cases2.json").read_text(encoding="utf-8")))
+    assert (inside, wrong) == (23, 1) and all(len(x[2] or []) <= 2 for x in rows), "increment 227, counted once on the frozen rules"
 
 
 def test_the_examination_hints_and_the_measurement_decides():
@@ -136,3 +136,8 @@ def test_the_examination_hints_and_the_measurement_decides():
     assert two["meet"] == ["nerve"] and two["clash"] == ["cord"] and not wrist["clash"] and only["alone"] and not wrist["alone"]
     s = {"marks": {}, "enmg": {**enmg.HEALTHY, "median.samp|R": 4, "rns.hand": 20}}
     assert many((s, "hand", "R"))[0]["meet"] is None, "two measurements that disagree"
+
+
+def test_hidden_words_do_not_push_the_page_sideways():
+    """The words for a screen reader are placed absolutely: without a positioned cell they widened the whole page."""
+    assert ".ln td{position:relative" in (ROOT / "scripts/nerve_page.html").read_text(encoding="utf-8")
