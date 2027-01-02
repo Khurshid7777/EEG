@@ -94,3 +94,27 @@ def test_the_blind_check_of_children_stays_passed():
     for n in (1, 2):
         got, ok, _ = assess(json.loads((ROOT / f"scripts/nerve_event_kid_cases{n}.json").read_text(encoding="utf-8")))
         assert ok and got["пропущено"] == 0, (n, got)
+
+
+@pytest.mark.parametrize("v", [
+    {"age": "tod", "times": "before", "body": ["fever", "febrile"], "move": "stiff"}, {"age": "tod", "times": "before", "body": ["fever", "febrile"], "move": "stiff", "aware": "no", "after": "nap"}, {"age": "tod", "body": ["fever"], "move": "shiver", "signs": ["blue"]},
+    {"age": "kid", "times": "before", "body": ["epi"], "move": "stiff"}, {"age": "kid", "now": "often", "times": "before", "body": ["epi"], "move": "stiff", "dur": "min"}, {"age": "kid", "now": "well", "times": "before", "body": ["epi"], "before": ["effort"], "move": "stiff", "dur": "min", "after": "nap"},
+    {"age": "inf", "before": ["hit"]}, {"age": "new", "before": ["hit"], "now": "well"}, {"age": "inf", "body": ["head"]}, {"age": "tod", "before": ["hit"], "now": "ill"}, {"age": "teen", "body": ["heart"], "before": ["effort"], "signs": ["pale"]},
+    {"age": "teen", "body": ["heart"], "before": ["touch"], "move": "limp"}, {"age": "kid", "body": ["sugar"], "move": "freeze"}, {"age": "inf", "before": ["wake"], "move": "jerk", "now": "often"}, {"age": "inf", "body": ["regress"]},
+    {"age": "new", "dur": "min"}, {"age": "inf", "signs": ["pale"]}, {"age": "kid", "body": ["head"], "move": "jerk"}, {"move": "nod"}])
+def test_missing_answers_never_soften(v):
+    """Amendment: milder words only when it is stated that all is over, how long it lasted and that the child came round."""
+    assert read([v])[0]["red"], v
+
+
+@pytest.mark.parametrize("v, word", [
+    ({"age": "teen", "body": ["heart"]}, "ЭКГ"), ({"age": "kid", "times": "day"}, "сегодня"), ({"age": "new", "move": "shiver"}, "сегодня"), ({"age": "kid", "move": "freeze", "signs": ["eyes"]}, "сегодня"), ({"age": "teen", "before": ["wake"], "move": "jerk"}, "ЭЭГ")])
+def test_a_term_is_always_given(v, word):
+    r = read([v])[0]
+    assert any(word in x for x in r["red"] + r["soon"]), r
+
+
+def test_what_is_common_is_not_an_alarm():
+    assert not read([{"age": "kid", "now": "often", "times": "day", "move": "freeze", "dur": "sec", "after": "clear"}])[0]["red"]
+    assert not any("впервые" in x for x in read([{"age": "tod", "now": "often", "before": ["cry"], "move": "limp", "signs": ["pale"]}])[0]["red"])
+    assert not read([{"age": "kid", "now": "still", "aware": "yes", "body": ["fever"], "move": "shiver"}])[0]["red"]

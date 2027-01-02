@@ -64,46 +64,54 @@ function eventRead(D,v){
  if(!notes.length)notes.push('По ответам это не диагноз. Решают врач и исследование.');
  return {ambulance,today,list,notes}}
 // children (increment 242): only what cannot wait; the event is never named. red: an ambulance or the hospital today; soon: a physician
+// A milder answer needs it to be stated that all is over, how long it lasted and that the child came round: a missing answer never softens.
 function kidRead(v){const has=(k,x)=>Array.isArray(v[k])?v[k].includes(x):v[k]===x,any=(k,l)=>l.some(x=>has(k,x)),red=[],soon=[],R=t=>{if(!red.includes(t))red.push(t)},S=t=>{if(!soon.includes(t))soon.push(t)};
- const fever=has('body','fever'),loss=any('aware',['no','part']),baby=any('age',['new','inf']),over=!any('now',['still','dazed','ill']),calmEnd=!any('after',['fog','weak']),short=!has('dur','long'),one=has('move','one')||has('signs','eyes'),hard=any('move',['stiff','one','limp','freeze'])||loss||any('after',['nap']);
- const plain=over&&calmEnd&&short&&!has('times','day')&&!any('body',['sick','poison','head','regress']);
- const usual=plain&&has('body','epi')&&!has('times','first')&&!fever;                                                     // his usual seizure
- const again=plain&&fever&&has('age','tod')&&!one&&(has('body','febrile')||has('times','before'))&&!has('times','first');    // febrile seizures the physician knows
- const cried=plain&&!fever&&any('before',['cry','hit'])&&any('age',['inf','tod'])&&!has('dur','min')&&!has('after','nap')&&!any('move',['one','nod','freeze'])&&!has('signs','eyes');
- const stood=plain&&!fever&&any('before',['stand','needle'])&&any('age',['kid','teen'])&&!has('dur','min')&&!any('move',['stiff','one','freeze'])&&!has('before','effort')&&!has('signs','eyes');
- const stare=plain&&!fever&&has('move','freeze')&&any('age',['tod','kid','teen'])&&!has('dur','min')&&!has('after','nap')&&!has('signs','blue');
- const dozing=plain&&!fever&&has('move','jerk')&&any('before',['sleep'])&&!any('signs',['blue','eyes','unheld']);
- if(has('now','still'))R('Трясёт или без сознания прямо сейчас: вызывайте скорую.');
+ const fever=has('body','fever'),loss=any('aware',['no','part']),yes=has('aware','yes'),baby=any('age',['new','inf']),eyes=has('signs','eyes'),one=has('move','one')||(eyes&&!has('move','freeze')),blue=has('signs','blue'),pale=has('signs','pale'),chill=has('move','shiver')&&yes&&!blue;
+ const hard=any('move',['stiff','one','limp'])||(loss&&!has('move','freeze'))||has('after','nap')||one;
+ const ended=has('now','well')&&any('after',['clear','nap'])&&any('dur',['sec','min'])&&!any('body',['sick','poison','head','regress','sugar','heart']),quick=ended&&has('dur','sec')&&has('after','clear');
+ const usual=ended&&has('body','epi')&&has('times','before')&&!fever&&!baby&&!has('before','effort');                        // his usual seizure, the physician knows
+ const again=ended&&fever&&has('age','tod')&&has('body','febrile')&&has('times','before')&&!one&&!blue;                       // febrile seizures the physician knows
+ const cried=quick&&!fever&&any('before',['cry','hit'])&&has('age','tod')&&any('times',['before','unseen'])&&!one&&!any('move',['nod','freeze']);
+ const stood=quick&&!fever&&any('before',['stand','needle'])&&!has('before','effort')&&any('age',['kid','teen'])&&!one&&!has('move','stiff')&&!blue;
+ const stare=has('move','freeze')&&any('age',['tod','kid','teen'])&&!fever&&!any('now',['still','dazed','ill'])&&!any('dur',['min','long'])&&!any('after',['nap','fog','weak'])&&!blue&&!pale&&!any('body',['sugar','heart','head','poison','sick','regress'])&&!has('before','effort');
+ const dozing=has('move','jerk')&&has('before','sleep')&&!any('before',['wake','effort'])&&!fever&&!any('now',['still','dazed','ill'])&&!any('signs',['blue','pale','eyes','unheld'])&&!any('after',['nap','fog','weak'])&&!any('body',['head','sick','poison','regress','sugar','heart']);
+ if(has('now','still')&&!chill)R('Трясёт или без сознания прямо сейчас: вызывайте скорую.');
  if(baby&&has('now','ill'))R('Малыш до 6 месяцев вялый или плохо ест: вызывайте скорую. Так бывает при низком сахаре и инфекции.');
- if(has('dur','long')&&!(has('move','shiver')&&has('aware','yes')))R('Дольше 5 минут: вызывайте скорую, даже если раньше проходило само.');
- if(has('now','dazed')||has('after','fog'))R('Ребёнок остаётся вялым или не узнаёт: вызывайте скорую.');
+ if(has('dur','long')&&!chill)R('Дольше 5 минут: вызывайте скорую, даже если раньше проходило само.');
+ if(has('now','dazed'))R('Ребёнок остаётся вялым или не узнаёт: вызывайте скорую.');else if(has('after','fog'))R('Был вялым дольше часа: вызывайте скорую.');
  if(has('after','weak'))R('Ослабла рука, нога или половина лица: вызывайте скорую.');
  if(has('body','sick'))R('Шея не гнётся, выбух родничок, сыпь не бледнеет или сильная рвота: вызывайте скорую. Это может быть менингит или давление внутри головы.');
- if(has('body','poison'))R('Мог проглотить лекарство или яд: вызывайте скорую, упаковку сохраните.');
- if(has('body','head')&&(hard||any('now',['ill','dazed'])||one))R('После удара головой: вызывайте скорую.');
- if(has('body','sugar')&&(loss||any('move',['tremble','shiver','stiff','limp'])||!over))R('Диабет: может быть низкий сахар. Сразу измерьте сахар и вызывайте скорую.');
- if(fever&&baby)R('Жар у малыша до 6 месяцев: врач нужен сейчас же. До 3 месяцев и при вялости вызывайте скорую.');
- if(fever&&has('now','ill'))R('Жар, и ребёнок выглядит больным: срочно врач, вызывайте скорую.');
- if(has('times','day')&&(hard||one||fever))R('Второй раз за сутки: вызывайте скорую.');
- if(fever&&(hard||one)&&!has('move','shiver')&&!again)R(one?'Судороги при жаре с одной стороны или глаза увело: вызывайте скорую.':'Судороги или потеря сознания при жаре: вызывайте скорую.');
- if(has('move','nod')&&any('age',['new','inf','tod']))R('Серии кивков или сгибаний у малыша: в больницу сегодня же, снимите видео.');
- if(has('body','regress')&&v.move)R('Вздрагивания или приступы, и малыш теряет умения: в больницу сегодня же.');
- if(has('age','new')&&(hard||one||has('move','nod')||(has('move','jerk')&&!dozing)||has('signs','blue')))R('Судороги, посинение или замирание у новорождённого: вызывайте скорую.');
- if(has('signs','unheld'))R('Дрожь не прекращается, если придержать: вызывайте скорую, это может быть приступ.');
- if(loss&&has('before','effort'))R('Потерял сознание при беге, спорте или в воде: вызывайте скорую, причина может быть в сердце.');
- if((loss||has('move','limp'))&&has('body','heart'))R('Потеря сознания при болезни сердца или внезапной смерти у родных: вызывайте скорую.');
- if(cried&&!any('times',['before','unseen'])&&(loss||has('move','limp')||any('signs',['blue','pale'])))R('Ребёнок впервые перестал дышать или обмяк: вызывайте скорую, даже если всё прошло.');
- if(!fever&&(hard||one||has('signs','blue'))&&!usual&&!cried&&!stood&&!stare&&!dozing)R('Судороги, посинение или потеря сознания у ребёнка: вызывайте скорую.');
+ if(has('body','poison'))R('Мог проглотить лекарство или яд: вызывайте скорую, даже если сейчас ему хорошо. Упаковку сохраните.');
+ if(has('body','head')&&(baby||v.move||loss||blue||pale||eyes||any('now',['ill','dazed','often'])))R('После удара головой: вызывайте скорую.');
+ if(has('before','hit')&&(baby||has('now','ill')))R('Ушибся, и это малыш до 6 месяцев или он выглядит больным: вызывайте скорую.');
+ if(has('body','sugar')&&(loss||v.move||pale||any('now',['still','dazed','ill'])))R('Диабет: может быть низкий сахар. Сразу измерьте сахар и вызывайте скорую.');
+ if(fever&&baby)R('Жар у малыша до 6 месяцев: вызывайте скорую.');
+ if(fever&&has('now','ill'))R('Жар, и ребёнок выглядит больным: вызывайте скорую.');
+ if(has('times','day')&&(hard||has('move','nod')||fever))R('Второй раз за сутки: вызывайте скорую.');
+ if(fever&&(hard||blue||has('move','freeze')||has('move','nod'))&&!again&&!(chill&&!hard))R(one?'Судороги при жаре с одной стороны или глаза увело: вызывайте скорую.':'Судороги, посинение или потеря сознания при жаре: вызывайте скорую.');
+ if(has('move','nod')&&!any('age',['kid','teen']))R('Серии кивков или сгибаний у малыша: в больницу сегодня же, снимите видео.');
+ if(has('body','regress')&&(baby||v.move))R('Малыш теряет умения: в больницу сегодня же.');
+ if(has('move','jerk')&&baby&&!dozing)R('Вздрагивания наяву у малыша до 6 месяцев: в больницу сегодня же, снимите видео.');
+ if(has('age','new')&&(hard||any('move',['nod','freeze'])||blue||pale||any('dur',['min','long'])))R('Судороги, посинение, бледность или замирание у новорождённого: вызывайте скорую.');
+ if(has('age','inf')&&(pale||has('move','freeze')))R('Побледнел или замер малыш до 6 месяцев: вызывайте скорую.');
+ if(has('signs','unheld')&&(!any('age',['kid','teen'])||!yes))R('Дрожь не прекращается, если придержать: вызывайте скорую, это может быть приступ.');
+ if((loss||any('move',['stiff','limp','one'])||blue||pale)&&has('before','effort'))R('Приступ или потеря сознания при беге, спорте или в воде: вызывайте скорую, причина может быть в сердце.');
+ if(has('body','heart')&&(loss||any('move',['limp','stiff','freeze'])||pale||blue||any('before',['effort','touch'])))R('Болезнь сердца или внезапная смерть у родных: вызывайте скорую.');
+ if(!red.length&&(hard||blue)&&!usual&&!again&&!cried&&!stood)R(any('before',['cry','hit'])&&has('age','tod')&&!fever?'Ребёнок перестал дышать или обмяк: вызывайте скорую, даже если всё прошло.':'Судороги, посинение или потеря сознания у ребёнка: вызывайте скорую.');
  if(!red.length){
-  if(fever)S('Жар: к врачу сегодня, найти причину. Если станет вялым, появится сыпь или судороги, вызывайте скорую.');
+  if(again)S('Судороги при жаре, о которых врач знает: покажите ребёнка врачу сегодня, найти причину жара. Повтор за сутки, дольше 5 минут или вялость: вызывайте скорую.');
+  else if(fever)S('Жар: к врачу сегодня, найти причину. Если станет вялым, появится сыпь или судороги, вызывайте скорую.');
   if(cried)S('Такое после плача или ушиба: покажите врачу в ближайшие дни, нужны осмотр, ЭКГ и анализ на железо. Если не задышал за минуту или случилось без причины, вызывайте скорую.');
   if(stood)S('После потери сознания нужна ЭКГ в ближайшие дни. Если это случится при беге, лёжа или без предупреждения, вызывайте скорую.');
-  if(stare)S('Замирания: к неврологу и на ЭЭГ в ближайшие недели. Не отпускайте одного в воду и на дорогу. Если замрёт дольше 5 минут, вызывайте скорую.');
+  if(has('move','freeze')&&(!stare||eyes))S('Замер, и глаза увело или данных мало: к врачу сегодня.');
+  else if(stare)S('Замирания: к неврологу и на ЭЭГ в ближайшие недели. Не отпускайте одного в воду и на дорогу. Если замрёт дольше 5 минут, вызывайте скорую.');
   if(usual)S('Сообщите врачу, который ведёт ребёнка. Дольше 5 минут, подряд или не приходит в себя: вызывайте скорую.');
-  if(has('move','tremble'))S('Дрожь у малыша: покажите врачу сегодня, проверяют сахар и кальций. Если не прекращается при удержании или малыш вялый, вызывайте скорую.');
-  if(has('move','jerk')||dozing)S('Снимите вздрагивания на видео и покажите врачу. Если идут сериями, бывают наяву или малыш стал хуже, в больницу сегодня же.');
-  if(has('body','regress'))S('Ребёнок теряет умения: к врачу на этой неделе.');if(has('now','ill'))S('Ребёнок выглядит больным: к врачу сегодня.');if(has('body','sugar'))S('Диабет: измерьте сахар сейчас.');if(has('body','head'))S('После удара головой покажите ребёнка врачу сегодня.');
-  if(has('move','nod'))S('Серии кивков: к неврологу, снимите видео.');if(has('times','unseen'))S('Бывало раньше, а врач не знает: запишитесь к врачу на этой неделе.')}
+  if(has('move','tremble')||(has('move','shiver')&&!fever))S(any('age',['kid','teen'])?'Дрожь: покажите врачу на этой неделе. Если появилась внезапно или с одной стороны, вызывайте скорую.':'Дрожь у малыша: покажите врачу сегодня, проверяют сахар и кальций. Если не прекращается при удержании или малыш вялый, вызывайте скорую.');
+  if(has('move','jerk'))S(dozing?'Вздрагивания при засыпании и во сне: снимите видео и покажите врачу. Если идут сериями или бывают наяву, в больницу сегодня же.':any('age',['kid','teen'])?'Вздрагивания наяву: к неврологу и на ЭЭГ на этой неделе. Если будет приступ с потерей сознания, вызывайте скорую.':'Вздрагивания наяву у малыша: к врачу сегодня, снимите видео.');
+  if(has('move','nod'))S('Серии кивков: к неврологу на этой неделе, снимите видео.');
+  if(has('body','regress'))S('Ребёнок теряет умения: к врачу на этой неделе.');if(has('now','ill')||any('before',['hit'])&&!cried)S(has('now','ill')?'Ребёнок выглядит больным: к врачу сегодня.':'После ушиба покажите ребёнка врачу сегодня, если появились рвота, сонливость или головная боль, вызывайте скорую.');
+  if(has('body','sugar'))S('Диабет: измерьте сахар сейчас.');if(has('body','head'))S('После удара головой покажите ребёнка врачу сегодня.');if(has('body','heart'))S('Болезнь сердца или внезапная смерть у родных: нужна ЭКГ в ближайшие дни.');
+  if(has('times','day')&&!stare&&!dozing)S('Второй раз за сутки: к врачу сегодня.');else if(has('times','unseen'))S('Бывало раньше, а врач не знает: запишитесь к врачу на этой неделе.')}
  return {red,soon}}
 // four recordings of one moment; seconds from -10 to 50, drawn by formulas
 function eventTracks(kind){const N=1500,t=[],o={t,aware:[],eeg:[],bp:[],ecg:[],emg:[]};let z=7,ph=0,mp=0;const rnd=()=>{z=(z*16807)%2147483647;return z/2147483647*2-1},S=(x,a,s)=>1/(1+Math.exp(-(x-a)/s)),on=(x,a,b,s=.5)=>S(x,a,s)*(1-S(x,b,s)),sin=(f,x)=>Math.sin(2*Math.PI*f*x),pls=(f,x,p=3)=>Math.max(0,sin(f,x))**p;
