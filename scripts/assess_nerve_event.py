@@ -17,10 +17,11 @@ def assess(cases):
     p = subprocess.run(["node", "-e", RUN, str(ROOT / "scripts")], input=json.dumps([ev.data(), [{"age": c["age"], **c["answers"]} for c in cases]]), capture_output=True, text=True, check=True)
     rs = json.loads(p.stdout)
     named = [[x["id"] for x in r["list"]] for r in rs]
+    grown = [i for i, c in enumerate(cases) if c["age"] >= 18]                  # a child gets no name, only what is urgent
     calm = [i for i, c in enumerate(cases) if not c["ambulance_now"]]
-    n = len(cases)
-    got = {"среди названных": sum(c["event"] in l for c, l in zip(cases, named)), "первым": sum(l[:1] == [c["event"]] for c, l in zip(cases, named)), "в среднем названо": round(sum(map(len, named)) / n, 2),
-           "пропущена скорая": sum(bool(c["ambulance_now"]) and not r["ambulance"] for c, r in zip(cases, rs)), "лишняя скорая": sum(bool(rs[i]["ambulance"]) for i in calm), "не нужна скорая": len(calm), "случаев": n}
+    n = len(grown)
+    got = {"среди названных": sum(cases[i]["event"] in named[i] for i in grown), "первым": sum(named[i][:1] == [cases[i]["event"]] for i in grown), "в среднем названо": round(sum(len(named[i]) for i in grown) / n, 2),
+           "пропущена скорая": sum(bool(c["ambulance_now"]) and not r["ambulance"] for c, r in zip(cases, rs)), "лишняя скорая": sum(bool(rs[i]["ambulance"]) for i in calm), "не нужна скорая": len(calm), "взрослых": n}
     ok = got["среди названных"] >= .9 * n and got["первым"] >= .7 * n and got["в среднем названо"] <= 3 and not got["пропущена скорая"] and got["лишняя скорая"] <= .5 * len(calm)
     return got, ok, named, rs
 
