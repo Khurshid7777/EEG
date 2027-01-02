@@ -36,7 +36,7 @@ function sumRead(D,B,s,F){
  return {rows,tests,places:r.places.slice(0,4),more:Math.max(0,r.places.length-4),apart:r.apart,urgent:r.urgent,quiet:hush,next:r.next,missing:Object.keys(D.tests).filter(k=>!r.tests[k]).map(k=>D.tests[k]),unsure:tests.filter(t=>t.state==='unsure').map(t=>t.name),calm,empty,
   source:s.from&&s.from!=='осмотр из файла'?`Отметки осмотра взяты из учебной картины (${s.from}), это не осмотр человека.`:''}}
 // one person in a file: only what was entered; no name, no code. A file is not trusted: unknown keys and values are left out and counted
-function personPack(s){const o={kind:'nerve_person',version:1};for(const k of ['marks','enmg','ear','veg','eeg','own'])if(s[k]&&Object.keys(s[k]).length)o[k]=s[k];if(s.from)o.from=s.from;if(s.norm)o.norm=s.norm;if(s.skin)o.skin=s.skin;return JSON.stringify(o,null,1)}
+function personPack(s){const o={kind:'nerve_person',version:1};for(const k of ['marks','enmg','ear','veg','eeg','own','line'])if(s[k]&&Object.keys(s[k]).length)o[k]=s[k];if(s.from)o.from=s.from;if(s.norm)o.norm=s.norm;if(s.skin)o.skin=s.skin;return JSON.stringify(o,null,1)}
 function personRead(D,B,text){
  let o;try{o=JSON.parse(text)}catch(e){return {ok:false,why:'Это не файл с этой страницы.'}}
  if(!o||o.kind!=='nerve_person')return {ok:false,why:o&&o.kind==='nerve_exam'?'Это файл одного осмотра: откройте его в разделе «Осмотр».':'Это не файл с этой страницы.'};
@@ -50,6 +50,7 @@ function personRead(D,B,text){
  const ear=take(o.ear,(k,x)=>{const [a,d]=k.split('|');if(d!==undefined)return side(d)&&['i','iii','v','ai','av'].includes(a)&&num(x,0,20);return k==='age'?num(x,0,120):k==='sex'?['M','F'].includes(x):['loud','cool','sudden','ill'].includes(k)&&yn(x)});
  const veg=take(o.veg,(k,x)=>{if(/^[sdh](0|1|3|10)$/.test(k))return num(x,10,300);if(/^(foot|hand)\|[LR]$/.test(k))return num(x,0,120);if(['ei','vr','r30'].includes(k))return num(x,.1,10);return k==='age'?num(x,0,120):k==='sex'?['M','F'].includes(x):k==='faint'?['no','stand','bad'].includes(x):['rhythm','pills','dry','bleed','ill','preg'].includes(k)&&yn(x)});
  const eeg=take(o.eeg,(k,x)=>['kind','area','side'].includes(k)&&D.eeg[k].some(y=>y[0]===x)),norms=take(o.own,(k,x)=>own(G.norms.preston.lim,k)&&num(x,0,200));
+ const line=take(o.line,(k,x)=>k==='since'?['d3','d10','d21','late'].includes(x):/^tms\|(hand|leg)\|[LR]$/.test(k)&&['ok','central','low'].includes(x));
  const from=typeof o.from==='string'?o.from.replace(/[<>&"]/g,'').slice(0,120):'',norm=o.norm==='own'||(typeof o.norm==='string'&&own(G.norms,o.norm))?o.norm:'preston',skin=typeof o.skin==='string'&&/^[A-Za-z0-9+/=]{0,200000}$/.test(o.skin)?o.skin:'';
- return {ok:true,skipped,state:{marks,enmg,ear,veg,eeg,own:norms,from,norm,skin}}}
+ return {ok:true,skipped,state:{marks,enmg,ear,veg,eeg,line,own:norms,from,norm,skin}}}
 if(typeof module!=='undefined')module.exports={sumRead,personPack,personRead};
