@@ -1,5 +1,5 @@
 // Panel "the whole person": what the investigations say together. Examples never touch the numbers of the other panels.
-const WH=D.whole,WF={rank,urgent,enmgRead,earRead,autoRead},WB={exam:E,enmg:D.enmg,ear:D.ear,veg:D.auto};let we=keep('nerve_whole_eeg')||{},wex='',wr=null;
+const WH=D.whole,WF={rank,urgent,enmgRead,earRead,autoRead},WB={exam:E,enmg:D.enmg,ear:D.ear,veg:D.auto,event:D.event,event_kid:D.event_kid};let we=keep('nerve_whole_eeg')||{},wex='',wr=null;
 // the EEG is kept here; an older mark in the examination is read too, so that the two places never disagree
 const wown=()=>{if(we.kind)return we;const m=ownMarks||marks,s=['L','R'].filter(x=>m['eeg|'+x]==='bad');return s.length===1?{kind:'slow',area:'central',side:s[0]}:s.length?{kind:'diffuse'}:['L','R'].some(x=>m['eeg|'+x]==='ok')?{kind:'ok'}:{}};
 const wstate=()=>wex?WH.people[wex]:{marks:ownMarks||marks,enmg:eback||ev,ear:aback||av,veg:vback||vv,eeg:wown(),norm:eset,own:eown,line:wl};

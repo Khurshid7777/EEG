@@ -1,3 +1,26 @@
+// What happened (increment 244): the answers in words, what cannot wait, and how the examinations already done belong to the event. The event is not named (D292).
+// e: {who:'adult'|'kid', v}; null when nothing is told
+function eventSum(B,s,F){const e=s.event;if(!e||!e.v||!Object.keys(e.v).some(k=>k!=='age'))return null;
+ const kid=e.who==='kid',v=e.v,Z=kid?B.event_kid:B.event,r=kid?F.kidRead(v):F.eventRead(Z,v),has=(k,x)=>Array.isArray(v[k])?v[k].includes(x):v[k]===x,any=(k,l)=>l.some(x=>has(k,x)),rows=[],links=[],L=t=>links.push(t);
+ if(!kid&&v.age!==undefined)rows.push({q:'Возраст',answers:String(v.age)});
+ for(const [k,q,m,l] of Z.questions){const a=l.filter(([x])=>has(k,x)).map(x=>x[1]);if(a.length)rows.push({q,answers:a.join('; ')})}
+ const loss=any('aware',['no','part'])||has('move','limp')||has('move','twitch'),shake=any('move',['rhythm','tremble','jerk','shiver'])&&!loss,g=(s.eeg||{}).kind,w=s.veg||{},m=s.marks||{};
+ if(Object.keys(m).some(k=>m[k]==='bad'&&B.exam.tests[k.split('|')[0]]?.kind==='power'))L('В осмотре есть слабость. Если она появилась вместе с событием, вызывайте скорую.');
+ if(!g)L('ЭЭГ не внесена. Она нужна, если думают о приступе.');
+ else if(g==='ok')L('ЭЭГ без изменений приступ не исключает: между приступами она часто такая.');
+ else if(g==='spike')L('Разряды на ЭЭГ говорят о склонности к приступам. Что это событие было приступом, они не доказывают.');
+ else if(g==='seizure')L('Во время записи был приступ. Сравните, похож ли он на описанное событие.');
+ else L('Замедление на ЭЭГ бывает после приступа, при болезни мозга и от лекарств. Причину события оно не называет.');
+ if(loss){const a=Object.keys(w).length?F.autoRead(B.veg,w):null,f=a&&a.places.some(p=>['release','fluid','drop','late'].includes(p.id)),c=a&&a.cells[3]&&a.cells[3].fall;
+  if(f)L('Стоя давление падает: это могло вызвать потерю сознания. Приступ и болезнь сердца это не исключает.');
+  else if(c&&c.full&&!c.bad)L('Стоя давление не упало. Обморок это не исключает: в обычный день проба бывает спокойной.');
+  else L('Давление лёжа и стоя не внесено или внесено не полностью. После потери сознания его измеряют лёжа и на 1-й и 3-й минуте стоя.');
+  L('ЭКГ на этой странице не вносится. После потери сознания она нужна всем.')}
+ if(shake)L((Object.keys(s.enmg||{}).length?'ЭНМГ проверяет нерв и мышцу, откуда идёт дрожь, она не показывает. ':'')+'Для дрожи и вздрагиваний нужна запись датчиком на мышце, при вздрагиваниях вместе с ЭЭГ.');
+ const ages=[w.age,(s.enmg||{}).age,(s.ear||{}).age].filter(x=>typeof x==='number');
+ if(!kid&&(ages.some(x=>x<18)||v.age<18))L('Указан возраст до 18 лет, а рассказ внесён в анкету взрослого. Выберите «Ребёнок» и ответьте заново.');
+ if(kid&&ages.some(x=>x>=18))L('В других разделах указан возраст от 18 лет, а рассказ внесён в детскую анкету. Выберите «Взрослый» и ответьте заново.');
+ return {who:e.who,rows,red:kid?r.red:r.ambulance,soon:kid?r.soon:r.today,links}}
 // The sheet about one person (increment 217). Pure function, tested in node. It invents nothing: it only gathers what the sections say.
 // s: {marks, from, enmg, ear, veg, eeg, norm, own}; every entered value becomes one row {test,key,name,value,norm,state:'bad'|'ok'|'skip'|'info',why}
 function sumRead(D,B,s,F){
@@ -32,11 +55,11 @@ function sumRead(D,B,s,F){
    else put('veg',k,A[k]||k,yn[x]||x,worry[k]===x?'bad':k==='preg'&&x==='yes'?'info':'ok')}}
  const g=s.eeg||{};if(g.kind){const f=(l,k)=>l.find(x=>x[0]===k)?.[1];put('eeg','kind','Заключение ЭЭГ',f(D.eeg.kind,g.kind)+(g.area&&g.side?`: ${f(D.eeg.area,g.area)} ${SD[g.side]}`:''),g.kind==='ok'?'ok':'bad')}
  const r=F.wholeRead(D,B,{marks,enmg:v,ear:e,veg:w,eeg:g,norm:s.norm,own:s.own},F),tests=Object.entries(r.tests).map(([k,t])=>({key:k,name:D.tests[k],state:t.state,text:t.text})),hush=F.quiet(marks);
- const empty=!rows.length,calm=!!r.calm&&!r.urgent.length&&!hush&&rows.every(x=>x.state!=='skip'&&x.state!=='bad');
- return {rows,tests,places:r.places.slice(0,4),more:Math.max(0,r.places.length-4),apart:r.apart,urgent:r.urgent,quiet:hush,next:r.next,missing:Object.keys(D.tests).filter(k=>!r.tests[k]).map(k=>D.tests[k]),unsure:tests.filter(t=>t.state==='unsure').map(t=>t.name),calm,empty,
+ const event=eventSum(B,s,F),empty=!rows.length&&!event,calm=!event&&!!r.calm&&!r.urgent.length&&!hush&&rows.every(x=>x.state!=='skip'&&x.state!=='bad');
+ return {rows,tests,places:r.places.slice(0,4),more:Math.max(0,r.places.length-4),apart:r.apart,urgent:[...new Set([...(event?event.red:[]),...r.urgent])],quiet:hush,next:r.next,missing:Object.keys(D.tests).filter(k=>!r.tests[k]).map(k=>D.tests[k]),unsure:tests.filter(t=>t.state==='unsure').map(t=>t.name),calm,empty,event,
   source:s.from&&s.from!=='осмотр из файла'?`Отметки осмотра взяты из учебной картины (${s.from}), это не осмотр человека.`:''}}
 // one person in a file: only what was entered; no name, no code. A file is not trusted: unknown keys and values are left out and counted
-function personPack(s){const o={kind:'nerve_person',version:1};for(const k of ['marks','enmg','ear','veg','eeg','own','line'])if(s[k]&&Object.keys(s[k]).length)o[k]=s[k];if(s.from)o.from=s.from;if(s.norm)o.norm=s.norm;if(s.skin)o.skin=s.skin;return JSON.stringify(o,null,1)}
+function personPack(s){const o={kind:'nerve_person',version:1};for(const k of ['marks','enmg','ear','veg','eeg','own','line'])if(s[k]&&Object.keys(s[k]).length)o[k]=s[k];if(s.event&&s.event.v&&Object.keys(s.event.v).length)o.event={who:s.event.who,v:s.event.v};if(s.from)o.from=s.from;if(s.norm)o.norm=s.norm;if(s.skin)o.skin=s.skin;return JSON.stringify(o,null,1)}
 function personRead(D,B,text){
  let o;try{o=JSON.parse(text)}catch(e){return {ok:false,why:'Это не файл с этой страницы.'}}
  if(!o||o.kind!=='nerve_person')return {ok:false,why:o&&o.kind==='nerve_exam'?'Это файл одного осмотра: откройте его в разделе «Осмотр».':'Это не файл с этой страницы.'};
@@ -51,6 +74,9 @@ function personRead(D,B,text){
  const veg=take(o.veg,(k,x)=>{if(/^[sdh](0|1|3|10)$/.test(k))return num(x,10,300);if(/^(foot|hand)\|[LR]$/.test(k))return num(x,0,120);if(['ei','vr','r30'].includes(k))return num(x,.1,10);return k==='age'?num(x,0,120):k==='sex'?['M','F'].includes(x):k==='faint'?['no','stand','bad'].includes(x):['rhythm','pills','dry','bleed','ill','preg'].includes(k)&&yn(x)});
  const eeg=take(o.eeg,(k,x)=>['kind','area','side'].includes(k)&&D.eeg[k].some(y=>y[0]===x)),norms=take(o.own,(k,x)=>own(G.norms.preston.lim,k)&&num(x,0,200));
  const line=take(o.line,(k,x)=>k==='since'?['d3','d10','d21','late'].includes(x):/^tms\|(hand|leg)\|[LR]$/.test(k)&&['ok','central','low'].includes(x));
+ let event=null;if(o.event!==undefined){const w=o.event&&o.event.who,Z=w==='adult'?B.event:w==='kid'?B.event_kid:null;if(!Z)skipped++;else{const Q=Object.fromEntries(Z.questions.map(q=>[q[0],q])),r={},src=o.event.v&&typeof o.event.v==='object'?o.event.v:{};
+  for(const k of Object.keys(src)){const q=own(Q,k)?Q[k]:null,x=src[k],ok=y=>q[3].some(z=>z[0]===y);if(w==='adult'&&k==='age'){if(num(x,0,110))r.age=x;else skipped++}else if(!q)skipped++;else if(q[2]){if(!Array.isArray(x)){skipped++;continue}const l=[...new Set(x.filter(y=>ok(y)))];skipped+=x.length-l.length;if(l.length)r[k]=l}else if(ok(x))r[k]=x;else skipped++}
+  if(Object.keys(r).length)event={who:w,v:r}}}
  const from=typeof o.from==='string'?o.from.replace(/[<>&"]/g,'').slice(0,120):'',norm=o.norm==='own'||(typeof o.norm==='string'&&own(G.norms,o.norm))?o.norm:'preston',skin=typeof o.skin==='string'&&/^[A-Za-z0-9+/=]{0,200000}$/.test(o.skin)?o.skin:'';
- return {ok:true,skipped,state:{marks,enmg,ear,veg,eeg,line,own:norms,from,norm,skin}}}
+ return {ok:true,skipped,state:{marks,enmg,ear,veg,eeg,line,event,own:norms,from,norm,skin}}}
 if(typeof module!=='undefined')module.exports={sumRead,personPack,personRead};
