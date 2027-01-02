@@ -170,3 +170,26 @@ def test_the_pressure_row():
     assert beats("heart") == 0 < beats("faint"), "a plain faint slows the heart, a cardiac one stops it"
     jolts = np.array(T["big"]["emg"])
     assert min(T["tremor"]["bp"]) > .9 and len(jolts) == len(t)
+
+
+def test_a_new_tremor_of_one_side_cannot_wait():
+    """Missed in the second blind set; the warning was added, the names stay off."""
+    assert one(now="often", times="first", aware="yes", move="rhythm", where="one", when="reach")["ambulance"]
+    assert not one(now="often", times="before", aware="yes", move="rhythm", where="one", when="rest")["ambulance"]
+
+
+def test_while_the_names_are_off_the_page_gives_no_hint():
+    """The answers must not choose the pictures, the bar or the remarks that name an event."""
+    page = (ROOT / "docs/nerve_path.html").read_text(encoding="utf-8")
+    js = r"""const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),g=await b.newPage();g.on('pageerror',e=>{console.error(String(e));process.exit(3)});await g.goto('file://'+process.argv[1]);await g.waitForTimeout(400);
+    const out=await g.evaluate(l=>l.map(v=>{qv=v;qpick=null;tab='evt';ui();return [document.getElementById('evt_out').innerText,document.getElementById('evt_bar').textContent,document.getElementById('evt_a').value+document.getElementById('evt_b').value]}),JSON.parse(process.argv[2]));console.log(JSON.stringify(out));await b.close()})()"""
+    if subprocess.run(["node", "-e", "require('fs').accessSync(require('playwright').chromium.executablePath())"], capture_output=True).returncode:
+        pytest.skip("a browser for node is needed")
+    cases = [{"age": 40, **c["answers"]} for n in (1, 2) for c in json.loads((ROOT / f"scripts/nerve_event_cases{n}.json").read_text(encoding="utf-8")) if c["age"] >= 18]
+    p = subprocess.run(["node", "-e", js, str(ROOT / "docs/nerve_path.html"), json.dumps(cases)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr[-500:]
+    assert not ev.SAY and len(page) > 1e6
+    for c, (out, bar, pair) in zip(cases, json.loads(p.stdout)):
+        assert pair == "bigfaint" and "не называет" in out, c
+        for name in ev.EVENTS.values():
+            assert name.lower() not in out.lower() and name.lower() not in bar.lower(), (name, c)

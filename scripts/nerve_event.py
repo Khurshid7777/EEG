@@ -106,4 +106,4 @@ def data() -> dict:
             "sources": [{"name": a, "url": b, "read": c} for a, b, c in SOURCES]}
 
 
-SAY = False            # whether the page names the events: only after the second blind check (docs/increment240_protocol.md, amendment)
+SAY = False            # whether the page names the events: off until a physician answers; the second blind check missed one ambulance (docs/increment240_report.md)
