@@ -22,6 +22,7 @@ import nerve_enmg as enmg  # noqa: E402
 import nerve_auto as veg  # noqa: E402
 import nerve_ear as ear  # noqa: E402
 import nerve_event as event  # noqa: E402
+import nerve_event_kid as event_kid  # noqa: E402
 import nerve_whole as whole  # noqa: E402
 import nerve_line as line  # noqa: E402
 import nerve_exam as exam  # noqa: E402
@@ -291,7 +292,7 @@ def data() -> dict:
     nerves = {k: {**dict(zip(keys, TEXT[k])), "lines": c[0], "skin": c[1], "part": c[2], "sites": SITES.get(k, [])} for k, c in COURSE.items()}
     areas = skin.areas(v, n)
     return {"skin": {"nerve": b64(areas["nerve"], "u1"), "root": b64(areas["root"], "u1"), "names": skin.NERVE_AREAS, "roots": skin.ROOT_AREAS, "points": skin.POINTS}, "body": pack(v, n, f_), "bones": pack(vb, nb, fb), "brain": {**{k: m[k] for k in "pfsc"}, "electrodes": m["electrodes"], "sens": m["centers"].index("sensation") + 1, "mot": m["centers"].index("movement") + 1, **place},
-            "nerves": nerves, "cord_line": CORD, "plexus": PLEXUS, "cord": cord.data(), "event": event.data(), "whole": whole.data(), "line": line.data(), "joint": json.loads((ROOT / "scripts/nerve_joint.json").read_text(encoding="utf-8")), "auto": {**veg.data(), "stand": json.loads((ROOT / "scripts/nerve_stand_samples.json").read_text())}, "ear": {**ear.data(), "real": json.loads((ROOT / "scripts/nerve_ear_samples.json").read_text())}, "enmg": {**enmg.data(), "samples": json.loads((ROOT / "scripts/nerve_enmg_samples.json").read_text())}, "vessels": {**ves.data(), "t": ves.b64(ves.territories(ves.mesh()))}, "cauda": CAUDA, "spots": spots, "ways": ways, "exam": exam_data(), "review": review_items(), "ills": [dict(zip(("name", "places", "onset", "typical", "proof", "eeg", "urgent"), c)) for c in CONDITIONS] + syn.data(), "cases": json.loads(CASES.read_text(encoding="utf-8")) if CASES.exists() else []}
+            "nerves": nerves, "cord_line": CORD, "plexus": PLEXUS, "cord": cord.data(), "event": event.data(), "event_kid": event_kid.data(), "whole": whole.data(), "line": line.data(), "joint": json.loads((ROOT / "scripts/nerve_joint.json").read_text(encoding="utf-8")), "auto": {**veg.data(), "stand": json.loads((ROOT / "scripts/nerve_stand_samples.json").read_text())}, "ear": {**ear.data(), "real": json.loads((ROOT / "scripts/nerve_ear_samples.json").read_text())}, "enmg": {**enmg.data(), "samples": json.loads((ROOT / "scripts/nerve_enmg_samples.json").read_text())}, "vessels": {**ves.data(), "t": ves.b64(ves.territories(ves.mesh()))}, "cauda": CAUDA, "spots": spots, "ways": ways, "exam": exam_data(), "review": review_items(), "ills": [dict(zip(("name", "places", "onset", "typical", "proof", "eeg", "urgent"), c)) for c in CONDITIONS] + syn.data(), "cases": json.loads(CASES.read_text(encoding="utf-8")) if CASES.exists() else []}
 
 
 def exam_data() -> dict:

@@ -86,3 +86,11 @@ def test_drawings_of_children():
 def test_on_the_page():
     page, ui = ((ROOT / "scripts" / n).read_text(encoding="utf-8") for n in ("nerve_page.html", "nerve_event_ui.js"))
     assert 'id="evt_who"' in page and "kidRead" in ui and "nerve_event_kid" in ui and "nerve_event_kid" in (ROOT / "scripts/nerve_sum_ui.js").read_text(encoding="utf-8")
+
+
+def test_the_blind_check_of_children_stays_passed():
+    from assess_nerve_event_kid import assess
+
+    for n in (1, 2):
+        got, ok, _ = assess(json.loads((ROOT / f"scripts/nerve_event_kid_cases{n}.json").read_text(encoding="utf-8")))
+        assert ok and got["пропущено"] == 0, (n, got)

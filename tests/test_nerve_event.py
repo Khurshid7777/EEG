@@ -123,7 +123,7 @@ def test_the_blind_check_stays_passed():
 def test_the_section_is_on_the_page_and_forgets_the_last_person():
     page, ui, summ = ((ROOT / "scripts" / n).read_text(encoding="utf-8") for n in ("nerve_page.html", "nerve_event_ui.js", "nerve_sum_ui.js"))
     assert "['evt','Что это было?']" in page and 'id="t_evt"' in page and 'data-go="evt"' in page
-    assert summ.count("nerve_event") == 1 and "qv={}" in summ and "врач раздел не проверял" in page.lower() and "QE.say" in ui
+    assert summ.count("nerve_event") == 2 and "qv={}" in summ and "врач раздел не проверял" in page.lower() and "QE.say" in ui
     assert all(len(x) == 4 and all(x) for x in ev.STUDIES) and set(ev.KEY) == set(ev.EVENTS) == set(ev.TELL) == set(ev.TESTS)
 
 
