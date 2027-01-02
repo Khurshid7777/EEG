@@ -74,7 +74,8 @@ function kidRead(v){const has=(k,x)=>Array.isArray(v[k])?v[k].includes(x):v[k]==
  const stare=plain&&!fever&&has('move','freeze')&&any('age',['tod','kid','teen'])&&!has('dur','min')&&!has('after','nap')&&!has('signs','blue');
  const dozing=plain&&!fever&&has('move','jerk')&&any('before',['sleep'])&&!any('signs',['blue','eyes','unheld']);
  if(has('now','still'))R('Трясёт или без сознания прямо сейчас: вызывайте скорую.');
- if(has('dur','long'))R('Дольше 5 минут: вызывайте скорую, даже если раньше проходило само.');
+ if(baby&&has('now','ill'))R('Малыш до 6 месяцев вялый или плохо ест: вызывайте скорую. Так бывает при низком сахаре и инфекции.');
+ if(has('dur','long')&&!(has('move','shiver')&&has('aware','yes')))R('Дольше 5 минут: вызывайте скорую, даже если раньше проходило само.');
  if(has('now','dazed')||has('after','fog'))R('Ребёнок остаётся вялым или не узнаёт: вызывайте скорую.');
  if(has('after','weak'))R('Ослабла рука, нога или половина лица: вызывайте скорую.');
  if(has('body','sick'))R('Шея не гнётся, выбух родничок, сыпь не бледнеет или сильная рвота: вызывайте скорую. Это может быть менингит или давление внутри головы.');

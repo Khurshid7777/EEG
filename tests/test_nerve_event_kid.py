@@ -33,7 +33,7 @@ CRY = {"age": "tod", "now": "well", "times": "before", "aware": "no", "before": 
     {"age": "inf", "body": ["fever"]}, {"age": "new", "body": ["fever"]}, {"age": "tod", "body": ["sick"]}, {"age": "tod", "body": ["poison"]}, {"age": "inf", "move": "nod"}, {"age": "tod", "move": "nod", "body": ["regress"]},
     {"age": "new", "move": "one"}, {"age": "new", "move": "tremble", "signs": ["unheld"]}, {"age": "teen", "aware": "no", "before": ["effort"], "move": "limp", "after": "clear"}, {"age": "teen", "aware": "no", "before": ["stand"], "body": ["heart"], "after": "clear"},
     {"age": "kid", "now": "still"}, {"age": "kid", "now": "dazed"}, {"age": "kid", "aware": "no", "move": "stiff", "times": "first"}, {"age": "kid", "aware": "no"}, {**CRY, "times": "first"}, {**CRY, "dur": "min"}, {**CRY, "before": ["nothing"]},
-    {"age": "kid", "body": ["epi"], "times": "before", "move": "stiff", "dur": "long"}, {"age": "kid", "body": ["sugar"], "aware": "part"}, {"age": "kid", "body": ["head"], "aware": "part"}, {"age": "tod", "body": ["fever"], "now": "ill"}])
+    {"age": "kid", "body": ["epi"], "times": "before", "move": "stiff", "dur": "long"}, {"age": "kid", "body": ["sugar"], "aware": "part"}, {"age": "kid", "body": ["head"], "aware": "part"}, {"age": "tod", "body": ["fever"], "now": "ill"}, {"age": "new", "now": "ill", "move": "tremble", "signs": ["held"]}])
 def test_what_cannot_wait(v):
     assert read([v])[0]["red"], v
 
@@ -41,7 +41,7 @@ def test_what_cannot_wait(v):
 @pytest.mark.parametrize("v", [
     CRY, {**FEB, "times": "before", "body": ["fever", "febrile"]}, {"age": "kid", "now": "well", "times": "before", "body": ["epi"], "aware": "no", "move": "stiff", "dur": "min", "after": "nap"},
     {"age": "teen", "now": "well", "times": "first", "aware": "no", "before": ["stand"], "move": "limp", "dur": "sec", "signs": ["pale"], "after": "clear"}, {"age": "kid", "now": "often", "aware": "no", "move": "freeze", "dur": "sec", "after": "clear"},
-    {"age": "new", "now": "well", "move": "tremble", "before": ["touch"], "signs": ["held"]}, {"age": "inf", "before": ["sleep"], "move": "jerk", "now": "well"}, {"age": "tod", "aware": "yes", "body": ["fever"], "move": "shiver"}])
+    {"age": "new", "now": "well", "move": "tremble", "before": ["touch"], "signs": ["held"]}, {"age": "inf", "before": ["sleep"], "move": "jerk", "now": "well"}, {"age": "tod", "aware": "yes", "body": ["fever"], "move": "shiver"}, {"age": "kid", "now": "well", "aware": "yes", "body": ["fever"], "move": "shiver", "dur": "long"}])
 def test_what_needs_a_physician_but_no_ambulance(v):
     r = read([v])[0]
     assert not r["red"] and r["soon"], (v, r)
