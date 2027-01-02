@@ -69,3 +69,10 @@ def test_letters_keep_their_tables_and_places_to_fill(z):
     with z.open(n) as f:
         assert len(docx.Document(f).tables) == 2
     assert "**" not in "".join(words(z, n) for n in z.namelist() if "Письмо" in n)
+
+
+def test_the_example_pdf_goes_with_the_texts_to_check(z):
+    """Increment 239: the physician who checks the texts also judges the first sheet of the PDF."""
+    assert "5 Врачу, который проверит тексты/uchebnyy_protokol.pdf" in z.namelist()
+    t = words(z, "5 Врачу, который проверит тексты/Письмо.docx")
+    assert "uchebnyy_protokol.pdf" in t and "первый лист" in t.lower()

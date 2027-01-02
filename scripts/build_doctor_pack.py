@@ -1,6 +1,6 @@
 """One archive with everything to send to the physicians and the clinic, and without our answers (increment 209).
 
-    python scripts/build_doctor_pack.py OUT.zip uchebnyy_primer.html dva_mesta_vrachu.png"""
+    python scripts/build_doctor_pack.py OUT.zip uchebnyy_primer.html dva_mesta_vrachu.png uchebnyy_protokol.pdf"""
 import re
 import sys
 import tempfile
@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 D = ROOT / "docs"
-EXTRA = ("uchebnyy_primer.html", "dva_mesta_vrachu.png")
+EXTRA = ("uchebnyy_primer.html", "dva_mesta_vrachu.png", "uchebnyy_protokol.pdf")
 LATER = "Открыть после листа/"
 # folder, letter, files (path in the folder; the source is docs/NAME or one of EXTRA)
 FOLDERS = [
@@ -17,7 +17,7 @@ FOLDERS = [
     ("2 Врачу ЭНМГ", "letter_enmg_sheet3_ru.md", ["nerve_doctor_sheet3_ru.docx", LATER + "nerve_path.html"]),
     ("3 Врачу ЭЭГ", "letter_eeg_two_places_ru.md", ["dva_mesta_vrachu.png"]),
     ("4 Нейрофизиологу", "letter_neurophysiologist_signal_path.md", ["arm_path_example.png"]),
-    ("5 Врачу, который проверит тексты", "letter_doctor_review_ru.md", ["case_dictionary_review.docx", "uchebnyy_primer.html"]),
+    ("5 Врачу, который проверит тексты", "letter_doctor_review_ru.md", ["case_dictionary_review.docx", "uchebnyy_primer.html", "uchebnyy_protokol.pdf"]),
     ("6 Клинике", "letter_clinic_retrospective_ru.md", ["ethics_synopsis_ru.docx", "technician_memo_ru.docx"]),
     ("7 Неврологу, вторым письмом", "letter_neurologist_sheet4_ru.md", ["nerve_doctor_sheet4_ru.docx", LATER + "nerve_path.html", LATER + "brain_film.html"]),
     ("8 Неврологу или нейрофизиологу, болезни", "letter_neurologist_sheet5_ru.md", ["nerve_doctor_sheet5_ru.docx", LATER + "nerve_path.html"]),
@@ -107,4 +107,4 @@ def build(out: Path, extra: dict[str, Path]) -> None:
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]), dict(zip(EXTRA, map(Path, sys.argv[2:4]))))
+    build(Path(sys.argv[1]), dict(zip(EXTRA, map(Path, sys.argv[2:5]), strict=True)))
