@@ -90,7 +90,8 @@ def picture(kind: str) -> BytesIO:
     return out
 
 
-def build(out: Path) -> None:
+def start():
+    """An empty landscape sheet and the table of it (used by sheet 7 too)."""
     from docx import Document
     from docx.enum.section import WD_ORIENT
     from docx.oxml import OxmlElement
@@ -127,6 +128,21 @@ def build(out: Path) -> None:
                     else:
                         run.text, run.bold, run.font.size = str(part).removeprefix("**"), r == 0 or str(part).startswith("**"), Pt(size)
 
+    return d, table
+
+
+def finish(d, questions: list[str], out: Path) -> None:
+    d.add_heading("Последние вопросы", 2)
+    for q in questions:
+        x = d.add_paragraph(q, style="List Number")
+        x.paragraph_format.keep_with_next = True
+        d.add_paragraph("_" * 100)
+    d.add_paragraph("Спасибо! Можно сфотографировать заполненный лист и прислать фото.")
+    d.save(out)
+
+
+def build(out: Path) -> None:
+    d, table = start()
     d.add_heading("Лист 6. Что это было: приступ, обморок, дрожь", 1)
     d.add_paragraph("Для невролога. Это раздел учебной страницы, в лечении она не используется. Люди придуманы, тексты и рисунки составила программа, врач их ещё не видел.")
     p = d.add_paragraph()
@@ -161,13 +177,7 @@ def build(out: Path) -> None:
     d.add_heading("Часть 5. Какое исследование что видит", 2)
     table(["Исследование", "Как проводят", "Что видит", "Чего не видит", "Поправка"], [["**" + s[0], *s[1:], ""] for s in ev.STUDIES], [4.0, 7.6, 5.0, 5.4, 5.0], 10)
     d.add_paragraph()
-    d.add_heading("Последние вопросы", 2)
-    for q in QUESTIONS:
-        x = d.add_paragraph(q, style="List Number")
-        x.paragraph_format.keep_with_next = True
-        d.add_paragraph("_" * 100)
-    d.add_paragraph("Спасибо! Можно сфотографировать заполненный лист и прислать фото.")
-    d.save(out)
+    finish(d, QUESTIONS, out)
 
 
 if __name__ == "__main__":

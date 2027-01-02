@@ -22,6 +22,7 @@ FOLDERS = [
     ("7 Неврологу, вторым письмом", "letter_neurologist_sheet4_ru.md", ["nerve_doctor_sheet4_ru.docx", LATER + "nerve_path.html", LATER + "brain_film.html"]),
     ("8 Неврологу или нейрофизиологу, болезни", "letter_neurologist_sheet5_ru.md", ["nerve_doctor_sheet5_ru.docx", LATER + "nerve_path.html"]),
     ("9 Неврологу, приступы и обмороки", "letter_neurologist_sheet6_ru.md", ["nerve_doctor_sheet6_ru.docx", LATER + "nerve_path.html"]),
+    ("10 Детскому неврологу или педиатру", "letter_child_neurologist_sheet7_ru.md", ["nerve_doctor_sheet7_ru.docx", LATER + "nerve_path.html"]),
 ]
 GUIDE = [
     ("1 Неврологу", "Два листа, около 50 минут в разные дни", "Сначала листы, потом страница"), ("2 Врачу ЭНМГ", "Лист 3, около полутора часов в три приёма", "Попросите один отчёт прибора без имени"),
@@ -30,6 +31,7 @@ GUIDE = [
     ("7 Неврологу, вторым письмом", "Лист 4, около часа", "Когда вернутся листы из папки 1"),
     ("8 Неврологу или нейрофизиологу, болезни", "Лист 5, около полутора часов в три приёма", "Не вместе с папкой 1. Лучше другому врачу"),
     ("9 Неврологу, приступы и обмороки", "Лист 6, около часа в два приёма", "Не вместе с папкой 1. Можно тому же неврологу, когда вернутся её листы"),
+    ("10 Детскому неврологу или педиатру", "Лист 7, около 50 минут", "Можно отправить сразу: это другой врач"),
 ]
 
 
@@ -90,7 +92,7 @@ def guide(out: Path) -> None:
               "Страницу nerve_path.html можно послать сразу, но попросите открыть её только после листа. Ещё лучше послать её вторым письмом, когда лист вернётся."):
         d.add_paragraph(x, style="List Number")
     d.add_heading("Не отправляйте", 2)
-    d.add_paragraph("Отчёты с нашими ответами: increment197_report.md, increment199_report.md, increment202_report.md, increment212_report.md, increment213_report.md, increment227_report.md, increment228_report.md, increment230_report.md, increment240_report.md, increment241_report.md, increment231_report.md. Иначе сравнение будет нечестным. В этом архиве их нет.")
+    d.add_paragraph("Отчёты с нашими ответами: increment197_report.md, increment199_report.md, increment202_report.md, increment212_report.md, increment213_report.md, increment227_report.md, increment228_report.md, increment230_report.md, increment240_report.md, increment241_report.md, increment242_report.md, increment243_report.md, increment231_report.md. Иначе сравнение будет нечестным. В этом архиве их нет.")
     d.add_heading("Когда ответы придут", 2)
     d.add_paragraph("Пришлите мне фото или файл. Закройте имена пациентов, если они есть. Я сравню ответы с нашими и исправлю страницу там, где врач не согласен.")
     d.save(out)

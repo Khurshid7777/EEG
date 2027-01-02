@@ -18,6 +18,7 @@ import nerve_doctor_sheet3 as s3
 import nerve_doctor_sheet4 as s4
 import nerve_doctor_sheet5 as s5
 import nerve_doctor_sheet6 as s6
+import nerve_doctor_sheet7 as s7
 import nerve_ear as ear
 import nerve_enmg as enmg
 import nerve_vessels as ves
@@ -25,7 +26,7 @@ import nerve_whole as whole
 from assess_urgent_alarms import warnings
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = {1: "nerve_doctor_sheet_ru.docx", 2: "nerve_doctor_sheet2_ru.docx", 3: "nerve_doctor_sheet3_ru.docx", 4: "nerve_doctor_sheet4_ru.docx", 5: "nerve_doctor_sheet5_ru.docx", 6: "nerve_doctor_sheet6_ru.docx"}
+FILES = {1: "nerve_doctor_sheet_ru.docx", 2: "nerve_doctor_sheet2_ru.docx", 3: "nerve_doctor_sheet3_ru.docx", 4: "nerve_doctor_sheet4_ru.docx", 5: "nerve_doctor_sheet5_ru.docx", 6: "nerve_doctor_sheet6_ru.docx", 7: "nerve_doctor_sheet7_ru.docx"}
 HEAD = ["код", "вопрос", "ответ врача", "срочно", "совпало", "замечание"]
 VERDICT = {"да", "нет", "частично", "?"}
 # docs/increment197_report.md and increment199_report.md, written before any answer
@@ -75,6 +76,13 @@ def items(n: int) -> list[dict]:
         rules("Р", [(f"рисунок {i}", s6.ev.EVENTS[k]) for i, k in enumerate(s6.PICTURES, 1)])
         rules("Н", [(x, "верно") for x in s6.warnings()])
         rules("К", [(v, s6.ev.TELL[k]) for k, v in s6.ev.EVENTS.items()])
+    elif n == 7:
+        for i, (c, r) in enumerate(zip(s7.people(), s7.page(s7.people())), 1):
+            add(f"С{i}", c["story"], s7.kid.EVENTS[c["event"]].lower() + "; " + (r["red"] or r["soon"] or ["срочного нет"])[0], bool(r["red"]))
+        rules("Р", [(f"рисунок {i}", s7.kid.EVENTS[k]) for i, k in enumerate(s7.PICTURES, 1)])
+        rules("Н", [(x, "верно") for x in s7.warnings()[0]])
+        rules("В", [(x, "верно") for x in s7.warnings()[1]])
+        rules("К", [(v, s7.kid.TELL[k]) for k, v in s7.kid.EVENTS.items()])
     else:
         st = s4.stories()
         for i, (x, w) in enumerate(zip(st, warnings([x["marks"] for x in st])), 1):
