@@ -63,6 +63,47 @@ function eventRead(D,v){
  if(has('signs','tip'))notes.push('Прикушенный кончик языка бывает при любом падении, он ничего не решает.');if(has('signs','wet'))notes.push('Упущенная моча бывает и при обмороке.');
  if(!notes.length)notes.push('По ответам это не диагноз. Решают врач и исследование.');
  return {ambulance,today,list,notes}}
+// children (increment 242): only what cannot wait; the event is never named. red: an ambulance or the hospital today; soon: a physician
+function kidRead(v){const has=(k,x)=>Array.isArray(v[k])?v[k].includes(x):v[k]===x,any=(k,l)=>l.some(x=>has(k,x)),red=[],soon=[],R=t=>{if(!red.includes(t))red.push(t)},S=t=>{if(!soon.includes(t))soon.push(t)};
+ const fever=has('body','fever'),loss=any('aware',['no','part']),baby=any('age',['new','inf']),over=!any('now',['still','dazed','ill']),calmEnd=!any('after',['fog','weak']),short=!has('dur','long'),one=has('move','one')||has('signs','eyes'),hard=any('move',['stiff','one','limp','freeze'])||loss||any('after',['nap']);
+ const plain=over&&calmEnd&&short&&!has('times','day')&&!any('body',['sick','poison','head','regress']);
+ const usual=plain&&has('body','epi')&&!has('times','first')&&!fever;                                                     // his usual seizure
+ const again=plain&&fever&&has('age','tod')&&!one&&(has('body','febrile')||has('times','before'))&&!has('times','first');    // febrile seizures the physician knows
+ const cried=plain&&!fever&&any('before',['cry','hit'])&&any('age',['inf','tod'])&&!has('dur','min')&&!has('after','nap')&&!any('move',['one','nod','freeze'])&&!has('signs','eyes');
+ const stood=plain&&!fever&&any('before',['stand','needle'])&&any('age',['kid','teen'])&&!has('dur','min')&&!any('move',['stiff','one','freeze'])&&!has('before','effort')&&!has('signs','eyes');
+ const stare=plain&&!fever&&has('move','freeze')&&any('age',['tod','kid','teen'])&&!has('dur','min')&&!has('after','nap')&&!has('signs','blue');
+ const dozing=plain&&!fever&&has('move','jerk')&&any('before',['sleep'])&&!any('signs',['blue','eyes','unheld']);
+ if(has('now','still'))R('Трясёт или без сознания прямо сейчас: вызывайте скорую.');
+ if(has('dur','long'))R('Дольше 5 минут: вызывайте скорую, даже если раньше проходило само.');
+ if(has('now','dazed')||has('after','fog'))R('Ребёнок остаётся вялым или не узнаёт: вызывайте скорую.');
+ if(has('after','weak'))R('Ослабла рука, нога или половина лица: вызывайте скорую.');
+ if(has('body','sick'))R('Шея не гнётся, выбух родничок, сыпь не бледнеет или сильная рвота: вызывайте скорую. Это может быть менингит или давление внутри головы.');
+ if(has('body','poison'))R('Мог проглотить лекарство или яд: вызывайте скорую, упаковку сохраните.');
+ if(has('body','head')&&(hard||any('now',['ill','dazed'])||one))R('После удара головой: вызывайте скорую.');
+ if(has('body','sugar')&&(loss||any('move',['tremble','shiver','stiff','limp'])||!over))R('Диабет: может быть низкий сахар. Сразу измерьте сахар и вызывайте скорую.');
+ if(fever&&baby)R('Жар у малыша до 6 месяцев: врач нужен сейчас же. До 3 месяцев и при вялости вызывайте скорую.');
+ if(fever&&has('now','ill'))R('Жар, и ребёнок выглядит больным: срочно врач, вызывайте скорую.');
+ if(has('times','day')&&(hard||one||fever))R('Второй раз за сутки: вызывайте скорую.');
+ if(fever&&(hard||one)&&!has('move','shiver')&&!again)R(one?'Судороги при жаре с одной стороны или глаза увело: вызывайте скорую.':'Судороги или потеря сознания при жаре: вызывайте скорую.');
+ if(has('move','nod')&&any('age',['new','inf','tod']))R('Серии кивков или сгибаний у малыша: в больницу сегодня же, снимите видео.');
+ if(has('body','regress')&&v.move)R('Вздрагивания или приступы, и малыш теряет умения: в больницу сегодня же.');
+ if(has('age','new')&&(hard||one||has('move','nod')||(has('move','jerk')&&!dozing)||has('signs','blue')))R('Судороги, посинение или замирание у новорождённого: вызывайте скорую.');
+ if(has('signs','unheld'))R('Дрожь не прекращается, если придержать: вызывайте скорую, это может быть приступ.');
+ if(loss&&has('before','effort'))R('Потерял сознание при беге, спорте или в воде: вызывайте скорую, причина может быть в сердце.');
+ if((loss||has('move','limp'))&&has('body','heart'))R('Потеря сознания при болезни сердца или внезапной смерти у родных: вызывайте скорую.');
+ if(cried&&!any('times',['before','unseen'])&&(loss||has('move','limp')||any('signs',['blue','pale'])))R('Ребёнок впервые перестал дышать или обмяк: вызывайте скорую, даже если всё прошло.');
+ if(!fever&&(hard||one||has('signs','blue'))&&!usual&&!cried&&!stood&&!stare&&!dozing)R('Судороги, посинение или потеря сознания у ребёнка: вызывайте скорую.');
+ if(!red.length){
+  if(fever)S('Жар: к врачу сегодня, найти причину. Если станет вялым, появится сыпь или судороги, вызывайте скорую.');
+  if(cried)S('Такое после плача или ушиба: покажите врачу в ближайшие дни, нужны осмотр, ЭКГ и анализ на железо. Если не задышал за минуту или случилось без причины, вызывайте скорую.');
+  if(stood)S('После потери сознания нужна ЭКГ в ближайшие дни. Если это случится при беге, лёжа или без предупреждения, вызывайте скорую.');
+  if(stare)S('Замирания: к неврологу и на ЭЭГ в ближайшие недели. Не отпускайте одного в воду и на дорогу. Если замрёт дольше 5 минут, вызывайте скорую.');
+  if(usual)S('Сообщите врачу, который ведёт ребёнка. Дольше 5 минут, подряд или не приходит в себя: вызывайте скорую.');
+  if(has('move','tremble'))S('Дрожь у малыша: покажите врачу сегодня, проверяют сахар и кальций. Если не прекращается при удержании или малыш вялый, вызывайте скорую.');
+  if(has('move','jerk')||dozing)S('Снимите вздрагивания на видео и покажите врачу. Если идут сериями, бывают наяву или малыш стал хуже, в больницу сегодня же.');
+  if(has('body','regress'))S('Ребёнок теряет умения: к врачу на этой неделе.');if(has('now','ill'))S('Ребёнок выглядит больным: к врачу сегодня.');if(has('body','sugar'))S('Диабет: измерьте сахар сейчас.');if(has('body','head'))S('После удара головой покажите ребёнка врачу сегодня.');
+  if(has('move','nod'))S('Серии кивков: к неврологу, снимите видео.');if(has('times','unseen'))S('Бывало раньше, а врач не знает: запишитесь к врачу на этой неделе.')}
+ return {red,soon}}
 // four recordings of one moment; seconds from -10 to 50, drawn by formulas
 function eventTracks(kind){const N=1500,t=[],o={t,aware:[],eeg:[],bp:[],ecg:[],emg:[]};let z=7,ph=0,mp=0;const rnd=()=>{z=(z*16807)%2147483647;return z/2147483647*2-1},S=(x,a,s)=>1/(1+Math.exp(-(x-a)/s)),on=(x,a,b,s=.5)=>S(x,a,s)*(1-S(x,b,s)),sin=(f,x)=>Math.sin(2*Math.PI*f*x),pls=(f,x,p=3)=>Math.max(0,sin(f,x))**p;
  const slow=x=>kind==='stuck'?pls(.55,x):Math.max(0,Math.sin(2*Math.PI*11*(1-Math.exp(-(x-12)/14))))**3;      // jolts come more and more rarely
@@ -76,6 +117,12 @@ function eventTracks(kind){const N=1500,t=[],o={t,aware:[],eeg:[],bp:[],ecg:[],e
   if(kind==='jerks')for(const c of [-6,1,5,14,22,25,37,46]){m+=2.6*on(x,c,c+.35,.05);e+=.5*on(x,c-.9,c-.45,.06)}
   if(kind==='chills'){rate+=.35;m+=.35+.8*Math.abs(Math.sin(.9*x)*Math.sin(.37*x+1))}
   if(kind==='carotid'){e=al*(1-.45*on(x,0,26,2))+on(x,1,26,2)*.28*sin(.35,x);m+=1.6*on(x,2,24)*pls(.7,x,2);bp=1-.55*on(x,-4,26,2)}
+  if(kind==='absence'){const q=on(x,0,10,.15);a=1-q;e=al*(1-q)+q*(1.1*pls(.9,x,8)-.45*Math.max(0,-sin(.9,x)))}
+  if(kind==='spasm')for(let c=0;c<42;c+=6){m+=1.6*on(x,c,c+1.1,.12);e+=on(x,c,c+.7,.1)*.8*sin(.8,x-c);a-=.25*on(x,c,c+1.5,.2)}
+  if(kind==='spasm')e+=.35*sin(.37,x)+.25*sin(.9,x+1.3)*Math.sin(1.7*x);
+  if(kind==='breath'){a=1-on(x,8,19);e=al*(1-on(x,6,22))+(on(x,6,11)+on(x,17,22))*.6*sin(.6,x);rate=.8*(1-.85*on(x,1,16,.6));bp=1-.6*on(x,3,16,1);m+=.9*on(x,-9,0)*(.4+pls(.4,x,1))+1.6*on(x,11,13.5,.2)}
+  if(kind==='jitter'){rate=.95;m+=1.7*on(x,0,21,.3)*pls(1.1,x,2)}
+  if(kind==='nod_sleep'){e=.55*sin(.33,x)+.2*sin(.6,x+.7);a=.25;for(const c of [-3,9,13,31])m+=2.2*on(x,c,c+.4,.06)}
   const was=Math.floor(ph);ph+=rate*60/N;o.aware.push(+a.toFixed(3));o.eeg.push(+e.toFixed(3));o.bp.push(+bp.toFixed(3));o.ecg.push(Math.floor(ph)>was?1:0);o.emg.push(+(m*rnd()).toFixed(3))}
  return o}
-if(typeof module!=='undefined')module.exports={eventRead,eventTracks};
+if(typeof module!=='undefined')module.exports={eventRead,eventTracks,kidRead};
