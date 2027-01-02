@@ -118,3 +118,13 @@ def test_the_line_is_saved_with_the_person_and_a_bad_file_is_not_trusted():
     assert p.returncode == 0, p.stderr[-500:]
     r = json.loads(p.stdout)
     assert r["state"]["line"] == good and r["skipped"] == 3
+
+
+def test_the_first_blind_set_is_kept_with_its_result():
+    """Increment 226: 20 of 24, the limit was 85 %. Any change of the rules shows here."""
+    from assess_nerve_line import count
+
+    inside, wrong, _ = count(json.loads((ROOT / "scripts/nerve_line_cases1.json").read_text(encoding="utf-8")))
+    assert (inside, wrong) == (20, 1)
+    ui = (ROOT / "scripts/nerve_line_ui.js").read_text(encoding="utf-8")
+    assert "if(LN.say)h+=" in ui and line.SAY is False

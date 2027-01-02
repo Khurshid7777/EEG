@@ -58,5 +58,8 @@ EXPECTED = {"wrist": ("hand", "R", ["nerve"]), "root": ("leg", "R", ["root"]), "
             "junction": ("hand", "R", ["junction"]), "epilepsy": ("hand", "R", []), "against": ("hand", "L", ["nerve"]), "feet": ("leg", "L", []), "small": ("leg", "L", ["nerve"]), "neck": ("hand", "R", ["cord"]), "c6": ("hand", "R", ["root"])}
 
 
+SAY = False           # increment 226: the blind check of "where it meets" failed (20 of 24), so the page does not say it
+
+
 def data() -> dict:
-    return {"stations": STATIONS, "studies": STUDIES, "tms": TMS, "since": SINCE, "time": TIME, "pairs": PAIRS, "sources": SOURCES, "people": people()}
+    return {"say": SAY, "stations": STATIONS, "studies": STUDIES, "tms": TMS, "since": SINCE, "time": TIME, "pairs": PAIRS, "sources": SOURCES, "people": people()}

@@ -1,0 +1,702 @@
+[
+ {
+  "id": 1,
+  "story": "Женщина 52 лет, два месяца всё труднее подниматься по лестнице и вставать со стула, мышцы бёдер побаливают.",
+  "limb": "leg",
+  "side": "R",
+  "station": "muscle",
+  "marks": {
+   "chair|M": "bad",
+   "hip_flex|R": "bad",
+   "hip_flex|L": "bad",
+   "knee_ext|R": "bad",
+   "hip_abd|R": "bad",
+   "foot_up|R": "ok",
+   "r_knee|R": "ok",
+   "r_ankle|R": "ok",
+   "s_thigh|R": "ok",
+   "s_foot_top|R": "ok",
+   "babinski|R": "ok"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "needle.iliopsoas|R": "myo",
+   "needle.quadriceps|R": "fresh",
+   "needle.tibialis|R": "ok"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Симметричная проксимальная слабость без чувствительных расстройств, проведение нормальное, игла показывает мышечный тип с разрядами в покое (миозит)."
+ },
+ {
+  "id": 2,
+  "story": "Мужчина 27 лет, несколько лет трудно поднимать левую руку над головой, лопатка торчит, во сне глаза закрываются не полностью.",
+  "limb": "hand",
+  "side": "L",
+  "station": "muscle",
+  "marks": {
+   "old|M": "bad",
+   "sh_abd|L": "bad",
+   "elb_flex|L": "bad",
+   "eye|L": "bad",
+   "eye|R": "bad",
+   "smile|L": "bad",
+   "fing_abd|L": "ok",
+   "s_shoulder|L": "ok",
+   "s_outer_arm|L": "ok",
+   "r_biceps|L": "low",
+   "r_triceps|L": "ok"
+  },
+  "enmg_done": false,
+  "enmg": {
+   "median.amp|L": 10,
+   "median.cv|L": 57,
+   "ulnar.amp|L": 9.5,
+   "ulnar.samp|L": 35,
+   "needle.biceps|L": "myo",
+   "needle.deltoid|L": "ok",
+   "needle.interossei|L": "ok"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Давняя асимметричная слабость мышц плеча и лица без нарушения чувствительности, мышечный тип на игле (лице-лопаточно-плечевая дистрофия)."
+ },
+ {
+  "id": 3,
+  "story": "Мужчина 38 лет, годами не может сразу разжать правую кисть после рукопожатия, пальцы стали слабеть.",
+  "limb": "hand",
+  "side": "R",
+  "station": "muscle",
+  "marks": {
+   "old|M": "bad",
+   "fing_ext|R": "bad",
+   "ring|R": "bad",
+   "fing_abd|R": "bad",
+   "ptosis|R": "bad",
+   "ptosis|L": "bad",
+   "s_index|R": "ok",
+   "s_little|R": "ok",
+   "r_radius|R": "low"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "needle.fing_ext|R": "myot",
+   "needle.interossei|R": "myot",
+   "needle.thenar|R": "myo"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Миотония и мышечный тип изменений в дистальных мышцах при нормальном проведении (миотоническая дистрофия)."
+ },
+ {
+  "id": 4,
+  "story": "Женщина 31 года, к вечеру опускается левое веко, двоится, левая рука устаёт при расчёсывании.",
+  "limb": "hand",
+  "side": "L",
+  "station": "junction",
+  "marks": {
+   "fatigue|M": "bad",
+   "diplopia|M": "bad",
+   "ptosis|L": "bad",
+   "sh_abd|L": "bad",
+   "elb_ext|L": "bad",
+   "eye|L": "bad",
+   "s_shoulder|L": "ok",
+   "s_index|L": "ok",
+   "r_biceps|L": "ok",
+   "r_triceps|L": "ok"
+  },
+  "enmg_done": false,
+  "enmg": {
+   "median.amp|L": 9.5,
+   "median.samp|L": 38,
+   "rns.shoulder|L": 24,
+   "rns.face|L": 19
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Утомляемая слабость с нормальной чувствительностью и рефлексами и падением ответа при частой стимуляции (миастения)."
+ },
+ {
+  "id": 5,
+  "story": "Мужчина 63 лет, курильщик, полгода слабеют ноги, во рту сухо, после нескольких шагов идти ненадолго легче.",
+  "limb": "leg",
+  "side": "L",
+  "station": "junction",
+  "marks": {
+   "chair|M": "bad",
+   "hip_flex|L": "bad",
+   "hip_flex|R": "bad",
+   "knee_ext|L": "bad",
+   "r_knee|L": "low",
+   "r_ankle|L": "low",
+   "r_knee|R": "low",
+   "s_foot_top|L": "ok",
+   "vibration|L": "ok"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "median.amp|L": 2.4,
+   "median.ampp|L": 2.2,
+   "ulnar.amp|L": 2.8,
+   "ulnar.ampp|L": 2.7,
+   "ulnar.ampe|L": 2.6,
+   "tibial.amp|L": 2.6,
+   "tibial.ampp|L": 2.1,
+   "fibular.amp|L": 1.1,
+   "fibular.ampp|L": 1.0,
+   "fibular.ampe|L": 0.9,
+   "rns.hand|L": 28
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Низкие мышечные ответы при нормальных чувствительных и скоростях и декремент при редкой стимуляции (синдром Ламберта-Итона)."
+ },
+ {
+  "id": 6,
+  "story": "Женщина 68 лет, три недели к концу дня трудно жевать и держать на весу правую руку, утром почти здорова.",
+  "limb": "hand",
+  "side": "R",
+  "station": "junction",
+  "marks": {
+   "fatigue|M": "bad",
+   "breath|M": "bad",
+   "bite|R": "bad",
+   "bite|L": "bad",
+   "sh_abd|R": "bad",
+   "elb_ext|R": "bad",
+   "fing_ext|R": "bad",
+   "s_web|R": "ok",
+   "r_triceps|R": "ok",
+   "hoffmann|R": "ok"
+  },
+  "enmg_done": false,
+  "enmg": {
+   "rns.hand|R": 6,
+   "rns.shoulder|R": 31,
+   "needle.deltoid|R": "ok"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Колеблющаяся слабость жевательных и проксимальных мышц с декрементом в плече (миастения)."
+ },
+ {
+  "id": 7,
+  "story": "Швея 49 лет, несколько месяцев по ночам немеют пальцы правой руки, приходится встряхивать кисть.",
+  "limb": "hand",
+  "side": "R",
+  "station": "nerve",
+  "marks": {
+   "thumb_abd|R": "bad",
+   "s_index|R": "bad",
+   "s_middle|R": "bad",
+   "s_little|R": "ok",
+   "tinel_wrist|R": "bad",
+   "r_biceps|R": "ok",
+   "r_triceps|R": "ok",
+   "spurling|R": "ok"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "median.dml|R": 5.6,
+   "median.samp|R": 11,
+   "median.scv|R": 38,
+   "median.slat|R": 4.3,
+   "median.ring|R": 1.6,
+   "median.palm|R": 1.3,
+   "needle.thenar|R": "neuro"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Замедление только на запястье по срединному нерву (синдром запястного канала)."
+ },
+ {
+  "id": 8,
+  "story": "Мужчина 24 лет после резкого похудения заметил, что левая стопа шлёпает при ходьбе.",
+  "limb": "leg",
+  "side": "L",
+  "station": "nerve",
+  "marks": {
+   "foot_up|L": "bad",
+   "toe_up|L": "bad",
+   "foot_out|L": "bad",
+   "foot_in|L": "ok",
+   "hip_abd|L": "ok",
+   "foot_down|L": "ok",
+   "s_foot_top|L": "bad",
+   "s_sole|L": "ok",
+   "r_ankle|L": "ok",
+   "r_knee|L": "ok",
+   "tinel_knee|L": "bad",
+   "slr|L": "ok"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "fibular.cve|L": 28,
+   "fibular.ampe|L": 1.8,
+   "fibular.samp|L": 8,
+   "needle.tibialis|L": "fresh",
+   "needle.tibialis_post|L": "ok",
+   "needle.gluteus|L": "ok"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Блок и замедление малоберцового нерва у головки малоберцовой кости при сохранных мышцах вне его зоны."
+ },
+ {
+  "id": 9,
+  "story": "Водитель 55 лет полгода замечает онемение левого мизинца и неловкость кисти.",
+  "limb": "hand",
+  "side": "L",
+  "station": "nerve",
+  "marks": {
+   "fing_abd|L": "bad",
+   "little_flex|L": "bad",
+   "thumb_abd|L": "ok",
+   "s_little|L": "bad",
+   "s_inner_arm|L": "ok",
+   "tinel_elbow|L": "bad",
+   "r_triceps|L": "ok"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "ulnar.cve|L": 36,
+   "ulnar.ampe|L": 5.1,
+   "ulnar.samp|L": 8,
+   "ulnar.scv|L": 47,
+   "needle.interossei|L": "neuro",
+   "needle.thenar|L": "ok"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Локальное замедление и падение ответа локтевого нерва на локте."
+ },
+ {
+  "id": 10,
+  "story": "Мужчина 22 лет два месяца назад упал с мотоцикла на левое плечо, рука не поднимается и не сгибается.",
+  "limb": "hand",
+  "side": "L",
+  "station": "plexus",
+  "marks": {
+   "sh_abd|L": "bad",
+   "sh_ext|L": "bad",
+   "elb_flex|L": "bad",
+   "elb_ext|L": "ok",
+   "fing_abd|L": "ok",
+   "s_shoulder|L": "bad",
+   "s_outer_arm|L": "bad",
+   "s_web|L": "bad",
+   "s_little|L": "ok",
+   "r_biceps|L": "low",
+   "r_radius|L": "low",
+   "r_triceps|L": "ok"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "radial.samp|L": 9,
+   "median.samp|L": 17,
+   "needle.deltoid|L": "fresh",
+   "needle.biceps|L": "fresh",
+   "needle.triceps|L": "ok"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Выпадения зоны C5-C6 из нескольких нервов со сниженными чувствительными ответами, то есть поражение дистальнее ганглия (верхний ствол сплетения)."
+ },
+ {
+  "id": 11,
+  "story": "Женщина 58 лет, перенёсшая лучевую терапию по поводу рака груди, год слабеет правая кисть и немеет внутренняя сторона руки.",
+  "limb": "hand",
+  "side": "R",
+  "station": "plexus",
+  "marks": {
+   "fing_abd|R": "bad",
+   "thumb_abd|R": "bad",
+   "little_flex|R": "bad",
+   "sh_abd|R": "ok",
+   "elb_flex|R": "ok",
+   "s_little|R": "bad",
+   "s_inner_arm|R": "bad",
+   "s_index|R": "ok",
+   "r_biceps|R": "ok"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "ulnar.amp|R": 3.5,
+   "ulnar.ampp|R": 3.3,
+   "ulnar.ampe|R": 3.1,
+   "ulnar.samp|R": 6,
+   "median.amp|R": 3.4,
+   "median.ampp|R": 3.2,
+   "needle.interossei|R": "neuro",
+   "needle.thenar|R": "neuro"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Страдают мышцы срединного и локтевого нервов зоны C8-T1 и чувствительный ответ локтевого, а срединный чувствительный сохранён (нижний ствол сплетения)."
+ },
+ {
+  "id": 12,
+  "story": "Мужчина 71 года на антикоагулянтах: месяц назад появилась боль в паху, после чего ослабла левая нога и стала подкашиваться.",
+  "limb": "leg",
+  "side": "L",
+  "station": "plexus",
+  "marks": {
+   "hip_flex|L": "bad",
+   "knee_ext|L": "bad",
+   "hip_add|L": "bad",
+   "foot_up|L": "ok",
+   "foot_down|L": "ok",
+   "s_thigh|L": "bad",
+   "s_outer_thigh|L": "bad",
+   "s_inner_shin|L": "bad",
+   "r_knee|L": "low",
+   "r_ankle|L": "ok"
+  },
+  "enmg_done": false,
+  "enmg": {
+   "fibular.amp|L": 5.8,
+   "sural.samp|L": 14,
+   "needle.iliopsoas|L": "fresh",
+   "needle.quadriceps|L": "fresh"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Затронуты сразу бедренный, запирательный и кожный нерв бедра, то есть поясничное сплетение (забрюшинная гематома)."
+ },
+ {
+  "id": 13,
+  "story": "Мужчина 44 лет, две недели боль от шеи в правую руку и слабость при отжимании.",
+  "limb": "hand",
+  "side": "R",
+  "station": "root",
+  "marks": {
+   "elb_ext|R": "bad",
+   "wrist_ext|R": "bad",
+   "sh_abd|R": "ok",
+   "s_middle|R": "bad",
+   "s_little|R": "ok",
+   "r_triceps|R": "low",
+   "r_biceps|R": "ok",
+   "spurling|R": "bad"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "needle.triceps|R": "fresh",
+   "needle.deltoid|R": "ok"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Боль при наклоне головы, выпадение зоны C7 и нормальные чувствительные ответы говорят о корешке."
+ },
+ {
+  "id": 14,
+  "story": "Женщина 47 лет после подъёма тяжести: боль из поясницы по левой ноге и шлёпающая стопа третью неделю.",
+  "limb": "leg",
+  "side": "L",
+  "station": "root",
+  "marks": {
+   "foot_up|L": "bad",
+   "toe_up|L": "bad",
+   "foot_in|L": "bad",
+   "hip_abd|L": "bad",
+   "s_foot_top|L": "bad",
+   "r_knee|L": "ok",
+   "r_ankle|L": "ok",
+   "slr|L": "bad"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "needle.tibialis|L": "fresh",
+   "needle.tibialis_post|L": "neuro",
+   "needle.gluteus|L": "neuro"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Страдают мышцы L5 из разных нервов при сохранном чувствительном ответе малоберцового."
+ },
+ {
+  "id": 15,
+  "story": "Мужчина 36 лет, боль по задней поверхности правой ноги до пятки, не может встать на носок.",
+  "limb": "leg",
+  "side": "R",
+  "station": "root",
+  "marks": {
+   "foot_down|R": "bad",
+   "foot_up|R": "ok",
+   "s_foot_edge|R": "bad",
+   "s_sole|R": "bad",
+   "r_ankle|R": "low",
+   "r_knee|R": "ok",
+   "slr|R": "bad"
+  },
+  "enmg_done": false,
+  "enmg": {
+   "sural.samp|R": 15,
+   "sural.scv|R": 50,
+   "tibial.amp|R": 11,
+   "tibial.f|R": 53
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Корешковая боль, низкий ахиллов рефлекс и нормальный икроножный чувствительный ответ при онемении в зоне S1."
+ },
+ {
+  "id": 16,
+  "story": "Мужчина 33 лет после ножевого ранения в спину слаб на левую ногу, а правой не чувствует горячую воду.",
+  "limb": "leg",
+  "side": "L",
+  "station": "cord",
+  "marks": {
+   "hip_flex|L": "bad",
+   "knee_flex|L": "bad",
+   "foot_up|L": "bad",
+   "r_knee|L": "high",
+   "r_ankle|L": "high",
+   "babinski|L": "bad",
+   "clonus|L": "bad",
+   "vibration|L": "bad",
+   "pain_leg|R": "bad",
+   "level|M": "bad"
+  },
+  "enmg_done": false,
+  "enmg": {
+   "ssep_leg|L": "late",
+   "ssep_leg|R": "ok"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Центральный парез и потеря вибрации на одной стороне с потерей боли на другой ниже уровня (половинное поражение грудного отдела)."
+ },
+ {
+  "id": 17,
+  "story": "Мужчина 66 лет год роняет мелкие предметы из правой руки, походка стала скованной.",
+  "limb": "hand",
+  "side": "R",
+  "station": "cord",
+  "marks": {
+   "fing_abd|R": "bad",
+   "fing_ext|R": "bad",
+   "r_biceps|R": "high",
+   "r_triceps|R": "high",
+   "r_triceps|L": "high",
+   "r_knee|R": "high",
+   "hoffmann|R": "bad",
+   "hoffmann|L": "bad",
+   "babinski|R": "bad",
+   "tone|R": "bad",
+   "s_index|R": "bad",
+   "vibration|R": "bad"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "ssep_hand|R": "brain"
+  },
+  "eeg": {},
+  "line": {
+   "tms|hand|R": "central"
+  },
+  "why": "Двусторонние пирамидные знаки в руках и ногах без лица и черепных нервов при нормальных нервах (шейная миелопатия)."
+ },
+ {
+  "id": 18,
+  "story": "Женщина 35 лет несколько лет обжигает левую руку, не замечая этого, кисть постепенно худеет.",
+  "limb": "hand",
+  "side": "L",
+  "station": "cord",
+  "marks": {
+   "old|M": "bad",
+   "pain_arm|L": "bad",
+   "fing_abd|L": "bad",
+   "thumb_abd|L": "bad",
+   "r_biceps|L": "low",
+   "r_triceps|L": "low",
+   "s_index|L": "ok",
+   "babinski|L": "bad",
+   "horner|L": "bad"
+  },
+  "enmg_done": true,
+  "enmg": {
+   "ulnar.amp|L": 5.0,
+   "ulnar.ampp|L": 4.8,
+   "ulnar.ampe|L": 4.6,
+   "needle.interossei|L": "neuro",
+   "needle.thenar|L": "neuro"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Диссоциированная потеря боли при сохранном осязании и чувствительных ответах плюс пирамидный знак (сирингомиелия)."
+ },
+ {
+  "id": 19,
+  "story": "Мужчина 69 лет внезапно проснулся с двоением и слабостью в правой руке.",
+  "limb": "hand",
+  "side": "R",
+  "station": "stem",
+  "marks": {
+   "sudden|M": "bad",
+   "diplopia|M": "bad",
+   "ptosis|L": "bad",
+   "pupil|L": "bad",
+   "sh_abd|R": "bad",
+   "elb_ext|R": "bad",
+   "fing_ext|R": "bad",
+   "smile|R": "bad",
+   "r_biceps|R": "high",
+   "r_triceps|R": "high",
+   "hoffmann|R": "bad"
+  },
+  "enmg_done": false,
+  "enmg": {
+   "median.amp|R": 9.8,
+   "median.samp|R": 37
+  },
+  "eeg": {
+   "kind": "ok"
+  },
+  "line": {},
+  "why": "Поражение глазодвигательного нерва слева и парез справа указывают на средний мозг (синдром Вебера)."
+ },
+ {
+  "id": 20,
+  "story": "Мужчина 57 лет внезапно закружился, появились рвота и неловкость в правой руке, голос осип.",
+  "limb": "hand",
+  "side": "R",
+  "station": "stem",
+  "marks": {
+   "sudden|M": "bad",
+   "vertigo|M": "bad",
+   "breath|M": "bad",
+   "ataxia_arm|R": "bad",
+   "ataxia_leg|R": "bad",
+   "horner|R": "bad",
+   "s_face|R": "bad",
+   "pain_arm|L": "bad",
+   "sh_abd|R": "ok",
+   "fing_abd|R": "ok",
+   "r_biceps|R": "ok",
+   "babinski|R": "ok"
+  },
+  "enmg_done": false,
+  "enmg": {
+   "ssep_hand|R": "ok"
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Перекрёстное выпадение боли на лице и теле с атаксией и синдромом Горнера (боковой отдел продолговатого мозга)."
+ },
+ {
+  "id": 21,
+  "story": "Женщина 64 лет с гипертонией: за час ослабла левая нога, речь стала смазанной.",
+  "limb": "leg",
+  "side": "L",
+  "station": "stem",
+  "marks": {
+   "sudden|M": "bad",
+   "speech|M": "bad",
+   "hip_flex|L": "bad",
+   "knee_flex|L": "bad",
+   "foot_up|L": "bad",
+   "sh_abd|L": "bad",
+   "tongue|R": "bad",
+   "vibration|L": "bad",
+   "r_knee|L": "high",
+   "babinski|L": "bad",
+   "smile|L": "ok"
+  },
+  "enmg_done": false,
+  "enmg": {
+   "ssep_leg|L": "late",
+   "fibular.amp|L": 5.5
+  },
+  "eeg": {},
+  "line": {},
+  "why": "Язык отклоняется вправо при левостороннем гемипарезе, значит очаг в продолговатом мозге справа."
+ },
+ {
+  "id": 22,
+  "story": "Мужчина 72 лет с мерцательной аритмией внезапно перестал пользоваться левой рукой и не замечает этого.",
+  "limb": "hand",
+  "side": "L",
+  "station": "brain",
+  "marks": {
+   "sudden|M": "bad",
+   "neglect|L": "bad",
+   "field|L": "bad",
+   "smile|L": "bad",
+   "fing_ext|L": "bad",
+   "sh_abd|L": "bad",
+   "s_index|L": "bad",
+   "r_biceps|L": "high",
+   "hoffmann|L": "bad"
+  },
+  "enmg_done": false,
+  "enmg": {},
+  "eeg": {
+   "kind": "slow",
+   "area": "parietal",
+   "side": "R"
+  },
+  "line": {},
+  "why": "Игнорирование, выпадение поля зрения и слабость лица и руки слева означают правое полушарие."
+ },
+ {
+  "id": 23,
+  "story": "Мужчина 51 года: приступы подёргиваний правой стопы, за два месяца нога стала слабеть.",
+  "limb": "leg",
+  "side": "R",
+  "station": "brain",
+  "marks": {
+   "seizure|M": "bad",
+   "foot_up|R": "bad",
+   "toe_up|R": "bad",
+   "knee_flex|R": "bad",
+   "r_knee|R": "high",
+   "r_ankle|R": "high",
+   "babinski|R": "bad",
+   "s_foot_top|R": "ok",
+   "slr|R": "ok"
+  },
+  "enmg_done": false,
+  "enmg": {
+   "fibular.amp|R": 5.9,
+   "fibular.cv|R": 50
+  },
+  "eeg": {
+   "kind": "spike",
+   "area": "central",
+   "side": "L"
+  },
+  "line": {},
+  "why": "Фокальные моторные приступы и центральный парез ноги указывают на кору слева у срединной линии (опухоль)."
+ },
+ {
+  "id": 24,
+  "story": "Женщина 59 лет внезапно не смогла подобрать слова, и правая кисть стала непослушной.",
+  "limb": "hand",
+  "side": "R",
+  "station": "brain",
+  "marks": {
+   "sudden|M": "bad",
+   "speech|M": "bad",
+   "smile|R": "bad",
+   "brow|R": "ok",
+   "fing_ext|R": "bad",
+   "ring|R": "bad",
+   "fing_abd|R": "bad",
+   "r_radius|R": "high",
+   "s_little|R": "ok"
+  },
+  "enmg_done": true,
+  "enmg": {},
+  "eeg": {
+   "kind": "slow",
+   "area": "frontal",
+   "side": "L"
+  },
+  "line": {
+   "tms|hand|R": "central"
+  },
+  "why": "Афазия с центральным парезом нижней части лица и кисти справа означает левое полушарие."
+ }
+]
