@@ -76,7 +76,12 @@ def build_pdf_report(
     image_paths: Mapping[str, Path],
     out_path: str | Path,
     sleep: dict | None = None,
+    lead: dict | None = None,
 ) -> Path:
+    """``lead``: ``case_model.lead_notes``, the warnings of the case page (increment 236)."""
+    from .case_model import unsaid
+
+    lead = lead or {}
     _register_fonts()
     st = _styles()
     out_path = Path(out_path)
@@ -105,10 +110,22 @@ def build_pdf_report(
     story.append(_table(ctx_rows))
     story.append(Spacer(1, 8))
 
-    # increment 221: what limits the reading stands before the findings, in both languages
+    def say(notes, style, mark=""):
+        for n in notes:
+            story.append(Paragraph(mark + n["ru"], st[style]))
+            story.append(Paragraph("<i>UZ:</i> " + n["uz"], st["small"]))
+
+    # increments 221, 236: what limits the reading stands before the findings, in both languages
+    state = unsaid(lead.get("state") or [], report.escalation_reason)
+    half = [n for n in state if n in (lead.get("half") or [])]
+    say(lead.get("first") or [], "crit", "‼ ")
+    if lead.get("first"):
+        story.append(Spacer(1, 6))
+    say(half, "crit", "⚠ ")
     if report.escalation_reason:
-        story.append(Paragraph("⚠ Требуется просмотр врача: " + report.escalation_reason.ru, st["crit"]))
-        story.append(Paragraph("<i>UZ:</i> " + report.escalation_reason.uz, st["small"]))
+        say([{"ru": report.escalation_reason.ru, "uz": report.escalation_reason.uz}], "crit", "⚠ Требуется просмотр врача: ")
+    say([n for n in state if n not in half] + (lead.get("side") or []), "crit", "⚠ ")
+    if report.escalation_reason or state or lead.get("side"):
         story.append(Spacer(1, 6))
 
     # critical findings
@@ -123,6 +140,10 @@ def build_pdf_report(
         for f in report.review_findings:
             story.append(Paragraph(f"△ {f.text.ru}", st["review"]))
             story.append(Paragraph(f"<i>UZ:</i> {f.text.uz}", st["small"]))
+        say(lead.get("review") or [], "review")
+        story.append(Spacer(1, 6))
+    if lead.get("calm"):
+        say(lead["calm"], "body")
         story.append(Spacer(1, 6))
 
     # protocol sections
@@ -188,6 +209,7 @@ def build_pdf_report(
 
     # impression + confidence
     story.append(Paragraph("Заключение", st["h"]))
+    say(lead.get("half") or [], "crit")
     story.append(Paragraph(report.impression.ru, st["body"]))
     story.append(Paragraph(f"<i>UZ:</i> {report.impression.uz}", st["small"]))
     conf = report.overall_confidence

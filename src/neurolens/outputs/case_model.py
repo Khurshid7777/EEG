@@ -350,6 +350,10 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
 
         case["change"] = build_change(result_json, thresholds)
     clinic_rows = (result_json.get("clinico_eeg") or {}).get("rows") or []
+    if not clinic_rows and (told := (rec.get("context") or {}).get("symptoms")):      # increment 236: too few electrodes for the comparison
+        from ..layer5_reasoning.clinico_eeg import correlate
+
+        clinic_rows = correlate(told, [])["rows"]
     if any(r.get("kb") in FOCAL_LOSS for r in clinic_rows):
         case["focal_note"] = TEXT["focal"]
     half = {s: sum(c in side for c in silent) for s, side in HALVES.items()}
@@ -416,3 +420,29 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
         case["unexplained_symptoms"] = [r["symptom"] for r in clinic.get("rows", [])
                                         if r.get("verdict") in ("unrecognised", "no_eeg_correlate")]
     return case
+
+
+def lead_notes(result_json: Mapping, thresholds) -> dict[str, list[dict]]:
+    """Increment 236: what the case page says before its conclusion, for the protocol and the PDF: one source, the same words.
+    ``first`` before everything, ``state`` of the recording, ``review`` with the marks to look at, ``calm`` after all of them,
+    ``half`` once more with the conclusion, ``side`` findings whose side is doubtful."""
+    from .case_dictionary import load_dictionary, ui_texts
+
+    case = build_case({**result_json, "serial_comparison": None}, load_dictionary(), thresholds)
+    out: dict[str, list[dict]] = {k: [] for k in ("first", "state", "review", "calm", "half", "side")}
+    if not case["supported"]:                                     # a child, a newborn: the page shows no such words either
+        return out
+    some = lambda *xs: [x for x in xs if x]  # noqa: E731
+    out["first"], out["review"] = some(case["focal_note"]), some(case["review_now"])
+    out["calm"], out["half"] = some(case["nothing_urgent"]), some(case["half_note"])
+    out["state"] = some(case["half_note"], case["empty_first"], case["electrodes_first"], *case["warnings"])
+    doubt = list({f["title"]["ru"]: f["title"] for k in ("findings", "minor", "places") for f in case[k] if f["side_doubt"]}.values())
+    if doubt:
+        ui = ui_texts()
+        out["side"] = [{g: ui[g]["sidedoubt"].capitalize() + ": " + "; ".join(t.get(g) or t["ru"] for t in doubt) + "." for g in ("ru", "uz", "en")}]
+    return out
+
+
+def unsaid(notes: list[dict], reason) -> list[dict]:
+    """Notes that the reason for a doctor's look does not hold yet."""
+    return [n for n in notes if reason is None or n["ru"] not in reason.ru]

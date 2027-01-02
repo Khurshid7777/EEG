@@ -14,21 +14,39 @@ _SECTION_TITLES = {
 
 
 def render_protocol(report: LLMReport, sleep: dict | None = None, procedures: dict | None = None,
-                    serial: dict | None = None) -> str:
+                    serial: dict | None = None, lead: dict | None = None) -> str:
     """``sleep``: ``result_json["sleep_staging"]`` when the recording was staged;
     ``procedures``: ``result_json["procedures"]`` when the recording has markers;
-    ``serial``: ``result_json["serial_comparison"]`` when a prior EEG was given."""
+    ``serial``: ``result_json["serial_comparison"]`` when a prior EEG was given;
+    ``lead``: ``case_model.lead_notes``, the warnings of the case page (increment 236)."""
+    from ..outputs.case_model import unsaid
+
+    lead = lead or {}
+
+    def say(notes, pad="   "):
+        for n in notes:
+            lines.append(f"{pad}RU: {n['ru']}")
+            lines.append(f"{pad}UZ: {n['uz']}")
+
     lines: list[str] = []
     lines.append("=" * 72)
     lines.append("ПРОТОКОЛ ЭЭГ / EEG BAYONNOMASI — NeuroLens")
     lines.append(f"Режим / Rejim: {report.mode.value}   Провайдер / Provayder: {report.provider}")
     lines.append("=" * 72)
 
-    if report.escalation_reason:
+    if lead.get("first"):
+        lines.append("")
+        lines.append("‼ ВАЖНО / MUHIM")
+        say(lead["first"])
+    state = unsaid(lead.get("state") or [], report.escalation_reason)
+    half = [n for n in state if n in (lead.get("half") or [])]
+    if report.escalation_reason or state:
         lines.append("")
         lines.append("⚠ ТРЕБУЕТСЯ ПРОСМОТР ВРАЧА / SHIFOKOR KO‘RIGI ZARUR")
-        lines.append(f"   RU: {report.escalation_reason.ru}")
-        lines.append(f"   UZ: {report.escalation_reason.uz}")
+        say(half)
+        if report.escalation_reason:
+            say([{"ru": report.escalation_reason.ru, "uz": report.escalation_reason.uz}])
+        say([n for n in state if n not in half] + (lead.get("side") or []))
 
     # critical findings first (hard safety)
     if report.critical_findings:
@@ -45,6 +63,10 @@ def render_protocol(report: LLMReport, sleep: dict | None = None, procedures: di
         for f in report.review_findings:
             lines.append(f"  • RU: {f.text.ru}")
             lines.append(f"    UZ: {f.text.uz}")
+        say(lead.get("review") or [], "    ")
+    if lead.get("calm"):
+        lines.append("")
+        say(lead["calm"])
 
     # grouped sections in canonical order
     order = ["background", "epileptiform", "ictal_acns", "causal", "next_step"]
@@ -95,6 +117,7 @@ def render_protocol(report: LLMReport, sleep: dict | None = None, procedures: di
 
     lines.append("")
     lines.append("— Заключение / Xulosa —")
+    say(lead.get("half") or [], "  ")
     lines.append(f"  RU: {report.impression.ru}")
     lines.append(f"  UZ: {report.impression.uz}")
     c = report.overall_confidence

@@ -442,7 +442,7 @@ class PipelineOutput:
     @property
     def protocol_text(self) -> str:
         return render_protocol(self.report, self.result_json.get("sleep_staging"),  # skip note handled there
-                               self.result_json.get("procedures"), self.result_json.get("serial_comparison"))
+                               self.result_json.get("procedures"), self.result_json.get("serial_comparison"), self.result_json.get("lead_notes"))
 
 
 class Pipeline:
@@ -911,6 +911,9 @@ class Pipeline:
                                                          analysis.context.handedness, silent=electrodes["silent"])
         except Exception as exc:  # noqa: BLE001 - e.g. fewer than 8 standard electrodes (neonatal montage)
             result_json["regional"] = {"available": False, "reason": str(exc)}
+        from ..outputs.case_model import lead_notes
+
+        result_json["lead_notes"] = lead_notes(result_json, cfg.thresholds)      # increment 236
 
         return PipelineOutput(
             signal=analysis,
@@ -1008,6 +1011,7 @@ class Pipeline:
                 output.montage_name, paths, out_dir / "report.pdf",
                 sleep=(output.result_json.get("sleep_staging")
                        if output.result_json.get("sleep_staging", {}).get("hypnogram") else None),
+                lead=output.result_json.get("lead_notes"),
             )
         except Exception as exc:  # report generation must not break the run
             (out_dir / "pdf_error.txt").write_text(str(exc), encoding="utf-8")
