@@ -181,3 +181,10 @@ def test_a_bad_number_that_was_not_counted_is_never_called_clean():
     assert other["open"] == []
     ui = (ROOT / "scripts/nerve_line_ui.js").read_text(encoding="utf-8")
     assert ui.index("r.open.length") < ui.index("На этой линии отклонений не найдено")
+
+
+# ---- increment 234: false calm read from the screen
+def test_the_line_opens_where_a_bad_number_was_left_out():
+    """A bad number of the left leg, not counted: the line opened on the right arm and said «no abnormality found»."""
+    a, b = many(({"marks": {}, "enmg": {"fibular.cv|L": 30}}, "hand", "R"), ({"marks": {}, "enmg": {**enmg.HEALTHY, "ulnar.dml|L": 6, "dist": "no"}}, "hand", "R"))
+    assert a["start"] == ["leg", "L"] and b["start"] == ["hand", "L"]

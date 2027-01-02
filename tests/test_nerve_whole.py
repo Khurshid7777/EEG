@@ -90,3 +90,10 @@ def test_diffuse_slowing_has_no_side():
 def test_no_diagnosis_and_no_treatment():
     t = json.dumps(whole.data(), ensure_ascii=False).lower()
     assert not any(w in t for w in ("назнач", " мг", "принимать", "лечен"))
+
+
+def test_late_reflexes_are_never_called_normal():
+    """Increment 234: one late blink answer or a lost H reflex names no place, and the page said «everything done is normal»."""
+    for bad, k in (({"blink.r1|L": 14}, "ep"), ({"blink.r2|R": 0}, "ep"), ({"h|L": 0}, "nerves"), ({"h|R": 40}, "nerves"), ({"ssep_leg|L": "late"}, "ep")):
+        r = many({"marks": {}, "enmg": {**enmg.HEALTHY, **bad}})[0]
+        assert r["tests"][k]["state"] == "bad" and not r["calm"], bad
