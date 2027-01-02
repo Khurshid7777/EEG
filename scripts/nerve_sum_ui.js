@@ -3,7 +3,7 @@ const SF={rank,urgent,quiet,enmgRead,earRead,autoRead,wholeRead},SG=[['exam','О
 // only the reader's own numbers: an example opened in a section never gets on the sheet
 const sown=()=>({marks:ownMarks||marks,from:ownMarks?'':mfrom,enmg:eback||ev,ear:aback||av,veg:vback||vv,eeg:we.kind?we:{},line:wl,norm:eset,own:eown});
 const painted=()=>paint.some(x=>x);
-function goTab(k,id){$('tabs').querySelector(`[data-k=${k}]`).click();if(id)$(id).scrollIntoView({block:'start'});else scrollTo(0,0)}
+function goTab(k,id){$('tabs').querySelector(`[data-k=${k}]`).click();setTimeout(()=>{if(id)$(id).scrollIntoView({block:'start'});else totop()},0)}
 function startPanel(){if(tab!=='start')return;const s=sown(),n={exam:Object.keys(s.marks).length,enmg:Object.keys(s.enmg).length,ear:Object.keys(s.ear).length,veg:Object.keys(s.veg).length,eeg:s.eeg.kind?1:0},any=Object.values(n).some(x=>x)||painted()||Object.keys(s.line).length>0;
  $('st_have').hidden=!any;if(any)$('st_have').innerHTML=`<b>Уже внесено в этом браузере</b><p>${[...SG.filter(([k])=>n[k]).map(([k,t])=>`${t}: ${n[k]}`),...(painted()?['карта онемения закрашена']:[])].join('; ')}.</p><p class="n">Если это другой человек, начните заново: иначе данные двух людей смешаются.</p><div class="bar"><button id="st_sum" class="main">Открыть итог</button><button id="st_new">Начать нового человека</button></div>`;
  if(any){$('st_sum').onclick=()=>goTab('sum');$('st_new').onclick=anew}
@@ -12,7 +12,7 @@ function startPanel(){if(tab!=='start')return;const s=sown(),n={exam:Object.keys
 function anew(){if(!confirm('Стереть всё внесённое во всех разделах и начать нового человека? Вернуть будет нельзя.'))return;
  clearAll();
  for(const k of ['nerve_exam','nerve_enmg','nerve_ear','nerve_auto','nerve_whole_eeg','nerve_line'])keep(k,{});try{localStorage.removeItem('nerve_skin')}catch(e){}
- for(const i of ['sm_msg','st_msg'])$(i).textContent='';skinDirty=true;tab='start';mode='exam';ui();scrollTo(0,0)}
+ for(const i of ['sm_msg','st_msg'])$(i).textContent='';skinDirty=true;tab='start';mode='exam';ui();$('st_msg').textContent='Всё стёрто. Можно начинать нового человека.';totop()}
 function sumPanel(){document.body.dataset.tab=tab;if(tab!=='sum')return;const r=sumRead(WH,WB,sown(),SF),st=t=>({ok:['ok','в норме'],bad:['bad','отклонение'],unsure:['skip','вывода нет']})[t.state];$('sm_date').textContent=new Date().toLocaleDateString('ru-RU');
  let h=r.urgent.map(x=>`<div class="red" role="alert">${x}</div>`).join('')+(r.quiet?`<div class="warn">${r.quiet}</div>`:'')+(r.source?`<div class="warn">${r.source}</div>`:'');
  if(r.empty)h+='<p>Пока ничего не внесено. Откройте «Начало» и выберите, что у вас есть.</p>';else{
@@ -33,6 +33,6 @@ async function openAll(e){const f=e.target.files[0];e.target.value='';if(!f)retu
  clearAll();const q=r.state;marks=q.marks;mfrom=q.from;ev=q.enmg;av=q.ear;vv=q.veg;we=q.eeg;eset=q.norm;if(Object.keys(q.own).length)eown=q.own;
  try{const u=q.skin?b8(q.skin):null;if(u&&u.length===Math.ceil(paint.length/8))for(let i=0;i<paint.length;i++)paint[i]=u[i>>3]>>(i&7)&1}catch(x){}
  keep('nerve_exam',marks);keep('nerve_enmg',ev);keep('nerve_ear',av);keep('nerve_auto',vv);keep('nerve_whole_eeg',we);wl=q.line||{};keep('nerve_line',wl);if(eset==='own')keep('nerve_enmg_norm',eown);if(painted())keepSkin();else try{localStorage.removeItem('nerve_skin')}catch(x){}
- skinDirty=true;tab='sum';mode='exam';ui();scrollTo(0,0);msg(r.skipped?`Файл открыт. Непонятных значений пропущено: ${r.skipped}. Сверьте с бумагой.`:'Файл открыт.')}
+ skinDirty=true;tab='sum';mode='exam';ui();totop();msg(r.skipped?`Файл открыт. Непонятных значений пропущено: ${r.skipped}. Сверьте с бумагой.`:'Файл открыт.')}
 $('sm_save').onclick=saveAll;for(const [b,f] of [['sm_open','sm_file'],['st_open','st_file']]){$(b).onclick=()=>$(f).click();$(f).onchange=openAll}
 $('sm_new').onclick=anew;$('sm_print').onclick=()=>print();

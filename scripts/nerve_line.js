@@ -52,7 +52,9 @@ function lineRead(D,B,s,w,limb,side,F){
  // too early?
  const early=[],soon=k=>D.time[k].early.includes(x.since);if(x.since){if(soon('nerves')&&['sens','motor'].some(k=>by(k)?.state==='ok'))early.push('nerves');if(soon('needle')&&by('needle')?.state==='ok')early.push('needle');if(soon('fresh')&&nd.includes('fresh'))early.push('fresh');if(soon('acute')&&w.places.some(p=>p.id==='acute')&&['sens','motor','late'].some(k=>by(k)?.state==='ok'))early.push('acute');if(soon('eeg')&&by('eeg')?.state==='ok'&&m['seizure|M']==='bad')early.push('eeg')}
  const could=meet&&meet.length&&meet.length<LUP.length?Object.keys(D.studies).filter(k=>k!=='exam'&&!by(k)&&meet.some(q=>D.studies[k].sees.includes(q))):[];
- return {limb,side,rows,red:red.length,meet,clash,alone,pairs,early,could}}
+ // numbers beyond the limit that could not be counted: never to be read as «nothing found» (increment 233)
+ const open=rows.filter(q=>q.state==='unsure'&&['sens','motor','late'].includes(q.k)&&(kid||{sens:se,motor:mo,late:fw}[q.k].some(z=>z[2].state==='skip'||z[2].state==='bad'))).map(q=>q.k),why=!open.length?[]:kid?['kid']:[...new Set([...se,...mo,...fw].filter(z=>z[2].state==='skip').flatMap(z=>[z[2].why,...(z[2].also?['dist']:[])]))].filter(z=>z==='cold'||z==='dist');
+ return {limb,side,rows,red:red.length,meet,clash,alone,pairs,early,could,open,why}}
 // sight and hearing: every investigation answers for its own part, the place is taken from what the other sections have read
 function senseRead(D,B,s,w,limb,side,F){
  const rows=[],m=s.marks||{},g=s.eeg||{},order=D.sets[limb],put=(k,o)=>{const r={k,ok:[],bad:[],text:'',...o};r.state=o.state||(r.bad.length?'bad':'ok');rows.push(r)},sd={L:'слева',R:'справа'};
@@ -64,7 +66,7 @@ function senseRead(D,B,s,w,limb,side,F){
    if(p)put('baep',{bad:at[p.text],text:p.name});else if(r.enough&&r.normal)put('baep',{ok:order,text:'норма'});else if(r.enough&&r.places.length)put('baep',{state:'unsure',text:`отклонение с другой стороны, ${sd[side]} не названо`});else put('baep',{state:'unsure',text:'вывода нет'})}}
  const red=rows.filter(q=>q.bad.length),hard=red.filter(q=>q.k!=='exam'),ex=red.find(q=>q.k==='exam'),inst=hard.length?order.filter(k=>hard.every(q=>q.bad.includes(k))):[],both=ex?inst.filter(k=>ex.bad.includes(k)):[],alone=!!ex&&!hard.length,clash=ex&&inst.length&&!both.length?ex.bad:null,meet=alone?ex.bad:hard.length&&!inst.length?null:both.length?both:inst,by=k=>rows.find(q=>q.k===k);
  const pairs=limb==='eye'&&ex&&by('vep')?.state==='ok'?['field']:[],could=meet&&meet.length?Object.keys(D.studies).filter(k=>k!=='exam'&&!by(k)&&meet.some(q=>D.studies[k].sees.includes(q))):[];
- return {limb,side,rows,red:red.length,meet,clash,alone,pairs,early:[],could}}
+ return {limb,side,rows,red:red.length,meet,clash,alone,pairs,early:[],could,open:[],why:[]}}
 // the arm or the leg the page opens on: where most investigations are abnormal, then where the examination has most marks
 function lineStart(D,B,s,w,F){const m=s.marks||{},ill=(l,x)=>Object.entries(m).filter(([k,v])=>v!=='ok'&&k.endsWith('|'+x)&&B.exam.tests[k.split('|')[0]]?.part===l).length,score=([l,x])=>lineRead(D,B,s,w,l,x,F).red*100+ill(l,x);
  return [['hand','R'],['hand','L'],['leg','R'],['leg','L'],['eye','R'],['eye','L'],['ear','R'],['ear','L']].map(a=>[a,score(a)]).reduce((a,b)=>b[1]>a[1]?b:a)[0]}

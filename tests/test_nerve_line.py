@@ -166,3 +166,18 @@ def test_sight_and_hearing_stand_on_their_own_line():
 def ear_places(v):
     run = "const A=require(process.argv[1]+'/nerve_ear.js'),d=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(A.earRead(d.D,d.v).places))"
     return json.loads(subprocess.run(["node", "-e", run, str(ROOT / "scripts")], capture_output=True, text=True, input=json.dumps({"D": ear.data(), "v": v})).stdout)
+
+
+# ---- increment 233
+def test_a_bad_number_that_was_not_counted_is_never_called_clean():
+    """5.4 ms at the wrist without the temperature was left out, and the line said «no abnormality found»."""
+    one = {"marks": {}, "enmg": {"median.dml|R": 5.4}}
+    dist = {"marks": {}, "enmg": {**enmg.HEALTHY, "median.dml|R": 5.4, "dist": "no"}}
+    kid = {"marks": {}, "enmg": {**enmg.presets()["wrist"]["v"], "age": 9}}
+    ok, a, b, c = many(({"marks": {}, "enmg": enmg.HEALTHY}, "hand", "R"), (one, "hand", "R"), (dist, "hand", "R"), (kid, "hand", "R"))
+    assert ok["open"] == [] and ok["why"] == []
+    assert a["open"] == ["motor"] and set(a["why"]) == {"cold", "dist"} and "dist" in b["why"] and c["open"] and c["why"] == ["kid"]
+    other = many((one, "leg", "R"))[0]
+    assert other["open"] == []
+    ui = (ROOT / "scripts/nerve_line_ui.js").read_text(encoding="utf-8")
+    assert ui.index("r.open.length") < ui.index("На этой линии отклонений не найдено")
