@@ -164,6 +164,13 @@ TEXT = {
                     "There is no signal at all in this part: most often the device was off or the export failed. Check the electrodes and the file; if the person is unconscious, examine them first."),
     "nothing_urgent": _t("Срочных отметок программа не нашла. Это не исключает приступ.", "Dastur shoshilinch belgilar topmadi. Bu xurujni istisno qilmaydi.",
                          "The program found no urgent marks. This does not rule out a seizure."),
+    # increment 235: what the absence of an urgent mark means when the search did not run or could not see
+    "not_searched": _t("Приступы и разряды программа не искала: датчиков слишком мало. Запись должен посмотреть врач.",
+                       "Dastur xuruj va razryadlarni qidirmadi: datchiklar juda kam. Yozuvni shifokor ko‘rishi kerak.",
+                       "The program did not look for seizures or discharges: there are too few electrodes. A physician must look at the recording."),
+    "nothing_urgent_weak": _t("Срочных отметок нет, но на такой записи это ничего не значит: приступ мог остаться незамеченным.",
+                              "Shoshilinch belgilar yo‘q, lekin bunday yozuvda bu hech narsani anglatmaydi: xuruj sezilmay qolgan bo‘lishi mumkin.",
+                              "There are no urgent marks, but on such a recording this means nothing: a seizure may have gone unnoticed."),
     "from_image": _t("Сигнал восстановлен из изображения: только для просмотра.", "Signal rasmdan tiklangan: faqat ko‘rish uchun.",
                      "The signal was restored from an image: for viewing only."),
     "artifacts": _t("Больше половины записи занято артефактами.", "Yozuvning yarmidan ko‘pi artefakt.",
@@ -318,6 +325,9 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
     else:
         case["verdict"], case["verdict_basis"] = _split_verdict((result_json.get("report") or {}).get("impression"))
 
+    silent, art = (result_json.get("electrodes") or {}).get("silent") or [], (result_json.get("regional") or {}).get("artefact_window_fraction") or 0
+    if case["nothing_urgent"]:
+        case["nothing_urgent"] = TEXT["not_searched" if case["blocked_reason"] is TEXT["few_channels"] else "nothing_urgent_weak" if case["blocked_reason"] or len(silent) >= 4 or art > 0.5 or "digitized_from_image" in flags else "nothing_urgent"]
     if result_json.get("serial_comparison"):                      # increment 194
         from .change_block import build_change
 

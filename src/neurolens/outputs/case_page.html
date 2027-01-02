@@ -163,12 +163,13 @@ function render(){
  if(C.critical.length){const d=add(app,el('div',null,'box crit'));d.id='critical';d.append(el('b',L.crit));for(const c of C.critical)d.append(el('p',t(c.text)||c.code),...bare(c.text))}
  if(C.review.length){const d=add(app,el('div',null,'box warn'));d.id='review';d.append(el('b',L.rev));for(const c of C.review)d.append(el('p',t(c.text)||c.code),...bare(c.text))}
  if(!C.supported){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.uns),el('p',t(C.unsupported_reason)),...(C.unsupported_note?[el('p',t(C.unsupported_note))]:[]),...trun.map(x=>el('div',x,'n')));add(app,el('p',L.foot,'n'));return}
- if(C.nothing_urgent)add(app,el('div',t(C.nothing_urgent),'box')).id='nothing-urgent';
  if(C.electrodes_first){const d=add(app,el('div',null,'box warn'));d.id='electrodes-first';d.append(el('b',L.warn),el('p',t(C.electrodes_first)))}
+ // the trouble with the recording comes before any calm word (increment 235)
+ if(C.warnings.length){const d=add(app,el('div',null,'box warn'));d.id='warnings';d.append(el('b',L.warn));for(const w of C.warnings)d.append(el('div',t(w)))}
+ const calm=()=>{if(C.nothing_urgent)add(app,el('div',t(C.nothing_urgent),'box')).id='nothing-urgent'};if(!C.blocked_reason)calm();
  const m=C.empty_first?el('div'):add(app,el('div',null,'box'));
- if(C.verdict){m.append(el('div',L.main,'k'),el('div',t(C.verdict)),...bare(C.verdict));if(C.verdict_basis)m.append(el('div',L.basis,'k'),el('div',t(C.verdict_basis),'n'))}else{m.append(el('b',L.blk),el('p',t(C.blocked_reason)))}
+ if(C.verdict){m.append(el('div',L.main,'k'),el('div',t(C.verdict)),...bare(C.verdict));if(C.verdict_basis)m.append(el('div',L.basis,'k'),el('div',t(C.verdict_basis),'n'))}else{m.append(el('b',L.blk),el('p',t(C.blocked_reason)))}if(C.blocked_reason)calm();
  if(notes.length)add(app,el('div',notes.join(' · '),'box warn'));
- if(C.warnings.length){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.warn));for(const w of C.warnings)d.append(el('div',t(w)))}
  if(C.change)drawChange(app,L,t);
  const head=f=>`${t(f.title)} — ${L.side[f.side]}${f.regions.length?' ('+f.regions.map(r=>L.reg[r]||r).join(', ')+')':''}`;
  const card=f=>{const d=el('div',null,'box');d.append(el('b',head(f)));if(f.silent)d.append(el('div',L.silent,'box warn'));const e=f.entry,row=(k,v)=>d.append(el('div',k,'k'),el('div',v));
