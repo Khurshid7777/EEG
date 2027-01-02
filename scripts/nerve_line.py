@@ -54,7 +54,7 @@ def people() -> dict:
 
 
 # limb, side, the stations where everything abnormal meets; [] no abnormality on this line; None: they do not meet
-EXPECTED = {"wrist": ("hand", "R", ["nerve"]), "root": ("leg", "R", ["root"]), "stroke": ("hand", "R", ["brain"]), "foot": ("leg", "R", ["brain"]), "acute": ("leg", "L", ["nerve"]), "stem": ("hand", "R", ["stem"]), "two": ("hand", "R", None),
+EXPECTED = {"wrist": ("hand", "R", ["nerve"]), "root": ("leg", "R", ["root"]), "stroke": ("hand", "R", ["brain"]), "foot": ("leg", "R", ["brain"]), "acute": ("leg", "L", ["nerve"]), "stem": ("hand", "R", ["stem"]), "two": ("hand", "R", ["nerve"]),
             "junction": ("hand", "R", ["junction"]), "epilepsy": ("hand", "R", []), "against": ("hand", "L", ["nerve"]), "feet": ("leg", "L", []), "small": ("leg", "L", ["nerve"]), "neck": ("hand", "R", ["cord"]), "c6": ("hand", "R", ["root"])}
 
 

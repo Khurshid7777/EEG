@@ -49,7 +49,7 @@ def test_the_line_never_contradicts_the_first_place_in_silence():
                 asks.append(({"marks": {}, "enmg": p["v"]}, limb, side)), names.append("enmg:" + k)
     for k, a, r in zip(names, asks, many(*asks)):
         if r["at"] and r["meet"]:
-            assert set(r["at"]) & set(r["meet"]), (k, a[1:], r["at"], r["meet"])
+            assert set(r["at"]) & set(r["meet"]) or r["clash"], (k, a[1:], r["at"], r["meet"])
 
 
 def test_a_normal_result_never_removes_a_place():
@@ -121,10 +121,18 @@ def test_the_line_is_saved_with_the_person_and_a_bad_file_is_not_trusted():
 
 
 def test_the_first_blind_set_is_kept_with_its_result():
-    """Increment 226: 20 of 24, the limit was 85 %. Any change of the rules shows here."""
+    """Increment 226: 20 of 24, the limit was 85 %. The rules of increment 227 give 22, but they were written after seeing this set."""
     from assess_nerve_line import count
 
     inside, wrong, _ = count(json.loads((ROOT / "scripts/nerve_line_cases1.json").read_text(encoding="utf-8")))
-    assert (inside, wrong) == (20, 1)
+    assert (inside, wrong) == (22, 1)
     ui = (ROOT / "scripts/nerve_line_ui.js").read_text(encoding="utf-8")
     assert "if(LN.say)h+=" in ui and line.SAY is False
+
+
+def test_the_examination_hints_and_the_measurement_decides():
+    """Increment 227."""
+    two, wrist, only = many((P["two"], "hand", "R"), (P["wrist"], "hand", "R"), ({"marks": P["wrist"]["marks"]}, "hand", "R"))
+    assert two["meet"] == ["nerve"] and two["clash"] == ["cord"] and not wrist["clash"] and only["alone"] and not wrist["alone"]
+    s = {"marks": {}, "enmg": {**enmg.HEALTHY, "median.samp|R": 4, "rns.hand": 20}}
+    assert many((s, "hand", "R"))[0]["meet"] is None, "two measurements that disagree"

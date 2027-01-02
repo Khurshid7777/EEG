@@ -43,12 +43,16 @@ def count(cases):
     return inside, sure_wrong, rows
 
 
+def narrow(rows):
+    return sum(bool(x[2]) and len(x[2]) <= 2 for x in rows)
+
+
 def form():
     E = exam_data()
     f = {"stations": line.STATIONS, "limb": {"hand": "рука", "leg": "нога"}, "side": "L или R: сторона больной руки или ноги",
          "marks": {"ключ": "проба|L или проба|R; признаки без стороны: признак|M. Значения: bad или ok; для рефлексов low, high или ok", "пробы": {k: f"{t['name']} ({t['kind']})" for k, t in E["tests"].items() if k != "eeg"}, "без стороны": {k: v["name"] for k, v in E["midline"].items()}},
          "enmg": {"ключ": "нерв.показатель|L или R; 0 означает «нет ответа»", "нервы и показатели": enmg.ROWS, "показатели": {k: v[:2] for k, v in enmg.MEASURES.items()}, "пределы нормы на бланке": enmg.NORMS["preston"]["lim"], "здоровый человек": enmg.HEALTHY,
-                  "игла": {"ключ": "needle.мышца|L или R", "мышцы": enmg.MUSCLES, "значения": enmg.NEEDLE}, "частая стимуляция": {"ключ": "rns.место, падение ответа в процентах", "места": enmg.RNS}, "вызванные потенциалы": enmg.EP},
+                  "игла": {"ключ": "needle.мышца|L или R", "мышцы": enmg.MUSCLES, "значения": enmg.NEEDLE}, "частая стимуляция": {"ключ": "rns.место, без стороны (не rns.hand|L); падение ответа в процентах", "места": enmg.RNS}, "вызванные потенциалы": enmg.EP},
          "eeg": {k: v for k, v in whole.EEG.items()}, "line": {"ключ": "tms|hand или leg|L или R", "значения": line.TMS}}
     print(json.dumps(f, ensure_ascii=False, indent=1))
 
@@ -61,4 +65,4 @@ if __name__ == "__main__":
         a, b, rows = count(cs)
         for x in rows:
             print(*x)
-        print(f"верный участок внутри названного: {a} из {len(cs)}; уверенно неверно: {b}")
+        print(f"верный участок внутри названного: {a} из {len(cs)}; уверенно неверно: {b}; участок не шире двух: {narrow(rows)}")

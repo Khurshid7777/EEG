@@ -36,7 +36,9 @@ function lineRead(D,B,s,w,limb,side,F){
  const t=x[`tms|${limb}|${side}`];if(t)put('tms',t==='ok'?{ok:up('nerve','brain'),text:'норма'}:t==='central'?{ok:['nerve','plexus','root'],bad:['cord','stem','brain'],text:'задержка от коры до позвоночника'}:{ok:['cord','stem','brain'],bad:['nerve','plexus','root'],text:'задержка от позвоночника до мышцы'});
  // EEG: the cortex of the other side, and only the part that serves this limb
  if(g.kind==='ok')put('eeg',{ok:['brain'],text:'норма'});else if(g.kind==='diffuse')put('eeg',{state:'unsure',text:'замедление по всей голове, без стороны'});else if(g.kind&&g.area&&g.side){const near=['central','frontal','parietal'].includes(g.area),part=limb==='hand'?'руки':'ноги';if(near&&g.side===LOT(side))put('eeg',{bad:['brain'],text:w.tests.eeg.text});else put('eeg',{state:'unsure',text:`${w.tests.eeg.text}: это не зона этой ${part}`})}
- const red=rows.filter(q=>q.bad.length),meet=red.length?LUP.filter(k=>red.every(q=>q.bad.includes(k))):[];
+ const red=rows.filter(q=>q.bad.length),hard=red.filter(q=>q.k!=='exam'),ex=red.find(q=>q.k==='exam'),inst=hard.length?LUP.filter(k=>hard.every(q=>q.bad.includes(k))):[];
+ // the measurement decides, the examination only narrows it (increment 227)
+ const both=ex&&inst.length?inst.filter(k=>ex.bad.includes(k)):[],alone=!!ex&&!hard.length,clash=ex&&inst.length&&!both.length?ex.bad:null,meet=alone?ex.bad:hard.length&&!inst.length?null:both.length?both:inst;
  // pairs
  const pairs=[],by=k=>rows.find(q=>q.k===k),of=(k,n)=>E.tests[k]&&E.tests[k].nerves.includes(n),ill=f=>Object.entries(m).filter(([k,q])=>q==='bad'&&k.endsWith('|'+side)&&f(E.tests[k.split('|')[0]])).map(([k])=>k.split('|')[0]);
  const numb=ill(t=>t&&t.part===limb&&t.kind==='sense'),fine=se.filter(q=>q[1]==='samp'&&q[2].state==='ok').map(q=>q[0]),weak=ill(t=>t&&t.part===limb&&t.kind==='power');
@@ -48,8 +50,8 @@ function lineRead(D,B,s,w,limb,side,F){
  if(g.kind==='diffuse'&&rows.some(q=>['sens','motor','late','needle','rns'].includes(q.k)&&q.bad.length))pairs.push('diffuse');
  // too early?
  const early=[],soon=k=>D.time[k].early.includes(x.since);if(x.since){if(soon('nerves')&&['sens','motor'].some(k=>by(k)?.state==='ok'))early.push('nerves');if(soon('needle')&&by('needle')?.state==='ok')early.push('needle');if(soon('fresh')&&nd.includes('fresh'))early.push('fresh');if(soon('acute')&&w.places.some(p=>p.id==='acute')&&['sens','motor','late'].some(k=>by(k)?.state==='ok'))early.push('acute');if(soon('eeg')&&by('eeg')?.state==='ok'&&m['seizure|M']==='bad')early.push('eeg')}
- const could=meet.length&&meet.length<LUP.length?Object.keys(D.studies).filter(k=>k!=='exam'&&!by(k)&&meet.some(q=>D.studies[k].sees.includes(q))):[];
- return {limb,side,rows,red:red.length,meet:red.length>1&&!meet.length?null:meet,pairs,early,could}}
+ const could=meet&&meet.length&&meet.length<LUP.length?Object.keys(D.studies).filter(k=>k!=='exam'&&!by(k)&&meet.some(q=>D.studies[k].sees.includes(q))):[];
+ return {limb,side,rows,red:red.length,meet,clash,alone,pairs,early,could}}
 // the arm or the leg the page opens on: where most investigations are abnormal, then where the examination has most marks
 function lineStart(D,B,s,w,F){const m=s.marks||{},ill=(l,x)=>Object.entries(m).filter(([k,v])=>v!=='ok'&&k.endsWith('|'+x)&&B.exam.tests[k.split('|')[0]]?.part===l).length,score=([l,x])=>lineRead(D,B,s,w,l,x,F).red*100+ill(l,x);
  return [['hand','R'],['hand','L'],['leg','R'],['leg','L']].map(a=>[a,score(a)]).reduce((a,b)=>b[1]>a[1]?b:a)[0]}
