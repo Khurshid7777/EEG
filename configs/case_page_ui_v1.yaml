@@ -228,6 +228,12 @@ ui:
     ru: "ЭЭГ-находки без клинического объяснения"
     uz: "Klinik izohsiz EEG topilmalari"
     en: "EEG findings with no clinical explanation"
+  again: {ru: "Повторите запись.", uz: "Yozuvni takrorlang.", en: "Repeat the recording."}
+  bedside: {ru: "Что проверить у постели", uz: "Yotoq yonida nimani tekshirish kerak", en: "What to check at the bedside"}
+  basisshort: {ru: "Проверено только деление «норма или отклонения». Причина, сторона и приступы не проверены.", uz: "Faqat «norma yoki og‘ish» ajratish tekshirilgan. Sababi, tomoni va xurujlar tekshirilmagan.", en: "Only the split “normal or abnormal” was checked. The cause, the side and the seizures were not."}
+  when: {ru: "Когда (мин:с)", uz: "Qachon (daq:s)", en: "When (min:s)"}
+  more: {ru: "и другие", uz: "va boshqalar", en: "and others"}
+  sidedoubt: {ru: "сторона под вопросом", uz: "tomoni shubhali", en: "side is doubtful"}
   places:
     ru: "Места, которые стоит посмотреть"
     uz: "Ko‘rib chiqishga arziydigan joylar"
@@ -533,9 +539,9 @@ ui:
       uz: "mos keladi"
       en: "consistent"
     weak:
-      ru: "слабое совпадение"
-      uz: "zaif moslik"
-      en: "weak match"
+      ru: "не подтверждает и не опровергает"
+      uz: "tasdiqlamaydi ham, inkor ham etmaydi"
+      en: "neither confirms nor refutes"
     discordant:
       ru: "не согласуется"
       uz: "mos kelmaydi"

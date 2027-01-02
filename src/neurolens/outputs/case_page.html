@@ -23,7 +23,7 @@ summary{cursor:pointer;font-weight:600}
 .off{display:none}#licenses pre{white-space:pre-wrap;font-size:12px}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}#map .col:not(.flat) .f2,#map .col.flat .f3{display:none}
 @media (pointer:coarse){button,summary,.box a{min-height:40px;box-sizing:border-box}summary{padding:8px 0}.box a{display:inline-flex;align-items:center}}
-@media print{#licenses,#stage,#lang,.bar{display:none!important}#map svg.head{display:block!important}#map .col .f2{display:inline!important}#map .col .f3{display:none!important}
+@media print{.show,#licenses,#stage,#lang,.bar{display:none!important}#map svg.head{display:block!important}#map .col .f2{display:inline!important}#map .col .f3{display:none!important}
 button{border:0;background:none!important;color:#16202a!important;padding:0;font-weight:600}.test .bar{display:flex!important}.test .bar button[aria-pressed=false]{display:none}}
 </style></head><body>
 <div id="app"></div>
@@ -32,7 +32,7 @@ const C=/*__DATA__*/null;
 /*__BRAIN__*/
 const T=/*__UI__*/{};
 const NAMES={ru:'Русский',en:'English',uz:'O‘zbekcha'};
-let lang='ru',zsel=null,fsel=null;
+let lang='ru',zsel=null,fsel=null,openSide=null;
 const svg=(tag,attrs,text)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e};
 // top view, nose up, the patient's left on the left; zone = [x, y, width, height]
 const Z={frontal_L:[62,42,86,70],frontal_R:[152,42,86,70],temporal_L:[14,118,54,108],temporal_R:[232,118,54,108],central_L:[72,118,76,62],central_R:[152,118,76,62],parietal_L:[72,186,76,54],parietal_R:[152,186,76,54],occipital_L:[82,246,66,44],occipital_R:[152,246,66,44]};
@@ -43,7 +43,7 @@ function drawMap(app,L,t){
  g.append(svg('ellipse',{cx:150,cy:166,rx:146,ry:142,fill:'none',stroke:M.whole_head.length?'#1d3557':'#b8c0ca','stroke-width':M.whole_head.length?5:1.5}),svg('path',{d:'M138 25 L150 8 L162 25',fill:'none',stroke:'#7b8794'}),svg('text',{x:20,y:30},L.l),svg('text',{x:280,y:30},L.r));
  const shapes={},marks=[];let brain=null;
  const items=z=>z.findings.map(i=>M.items[i]);
- const block=(f,compact)=>{const d=el('div',null,'box');if(compact)d.setAttribute('data-compact','');if(f.silent&&!compact)d.append(el('div',L.silent,'box warn'));const b=el('button',t(f.title));b.setAttribute('aria-pressed',String(fsel===f));b.onclick=()=>{fsel=fsel===f?null:f;show()};d.append(b);
+ const block=(f,compact)=>{const d=el('div',null,'box');if(compact){d.setAttribute('data-compact','');if(f.side_doubt)d.append(el('div',L.sidedoubt,'n'))}if(f.silent&&!compact)d.append(el('div',L.silent,'box warn'));const b=el('button',t(f.title));b.setAttribute('aria-pressed',String(fsel===f));b.onclick=()=>{fsel=fsel===f?null:f;show()};d.append(b);
   const tags=[];if(f.minor)tags.push(L.weak);const sel=M.zones.find(x=>x.id===zsel);if(!compact&&sel&&sel.midline_only.includes(M.items.indexOf(f)))tags.push(L.midl);if(tags.length)d.append(el('div',tags.join(' · '),'n'));
   if(compact&&fsel!==f){d.append(el('div',L.rl[f.reliability],'n'));return d}
   const e=f.entry,row=(k,v)=>d.append(el('div',k,'k'),el('div',v));if(e){row(L.plain,t(e.plain));row(L.not,t(e.not_means))}else d.append(el('p',L.noentry));row(L.rel,L.rl[f.reliability]+` · ${L.n}: ${f.n}`);
@@ -61,7 +61,7 @@ function drawMap(app,L,t){
  for(const z of M.zones){const [x,y,w,hh]=Z[z.id],r=svg('rect',{x,y,width:w,height:hh,rx:14,'data-zone':z.id,'data-state':z.state,'data-level':z.level||(z.findings.length&&z.midline_only.length===z.findings.length?'midline':'none'),tabindex:0,role:'button','aria-label':t(z.name)});
   r.onclick=()=>{zsel=z.id;fsel=null;show()};const over=z.poor&&z.state==='found'?svg('rect',{x,y,width:w,height:hh,rx:14,fill:'url(#hatch)',opacity:.55,'pointer-events':'none'}):null;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.onclick()}};shapes[z.id]=r;g.append(r,...(over?[over]:[]),svg('text',{x:x+w/2,y:y+16},L.reg[z.id.split('_')[0]]));
   const sided=z.findings.length-z.midline_only.length;if(z.findings.length)g.append(svg('text',{x:x+w/2,y:y+hh/2+12},'●'.repeat(Math.min(3,sided))+(z.midline_only.length?'┆':'')));if(z.expected.length)g.append(svg('text',{x:x+w-12,y:y+hh-7},'○'))}
- if(!zsel){const own=(M.items.find(f=>!f.minor&&!f.silent&&f.zones.length)||{zones:[]}).zones[0],first=M.zones.find(z=>z.id===own)||M.zones.find(z=>z.state==='found');zsel=first?first.id:null}
+ if(!zsel){const own=(M.items.find(f=>!f.minor&&!f.silent&&f.zones.length)||{zones:[]}).zones[0],first=M.zones.find(z=>z.id===own)||M.zones.find(z=>z.state==='found')||M.zones.find(z=>z.expected.some(e=>e.first))||M.zones.find(z=>z.expected.length);zsel=first?first.id:null;openSide=zsel}
  const cap=el('div',null,'n'),leg=el('div',null,'n');cap.append(el('span',L.cap,'f2'));leg.append(el('span',L.legend,'f2'));const col=el('div',null,'col flat');col.append(g,cap,leg);wrap.append(col,panel);box.append(wrap);
  if(C.cortex){brain=mountBrain(col,g,cap,leg,L,t,i=>{zsel=M.zones[i].id;fsel=null;show()});if(!brain)box.insertBefore(el('div',L.lost,'n'),wrap)}if(!M.quality_known)box.append(el('div',L.noq,'box warn'));if(!M.coverage_known)box.append(el('div',L.nocov,'box warn'));if(!M.reviewed_by_doctor)box.append(el('div',L.unrevz,'n'));
  const timed=M.items.filter(f=>f.times.length);
@@ -90,6 +90,8 @@ function mountBrain(col,g,cap,leg,L,t,pick){
   press(sw,bflat?L.solid:L.flat,null,()=>{bflat=!bflat;H.bar()}).id='flat';
   stage.classList.toggle('off',bflat);g.classList.toggle('off',!bflat);col.classList.toggle('flat',bflat);for(const x of [cap,leg])x.querySelector('.f3')?.remove();cap.append(el('span',L.bcap+' '+L.cap+'.','f3'));const s=el('span',bmode==='anatomy'?L.leganat:L.legeeg,'f3');leg.append(s);
   if(bmode==='anatomy')for(const k of BRAIN_MESH.centers){const w=el('span',null,'sw');w.style.background=css(TINT[k]);s.append(w,sign(k)+t(C.cortex.centers[k].name))}};
+ // once: turn to the side of the zone that is open, so a finding on the right is not shown on the left (increment 235)
+ if(openSide){BRAIN.view(openSide.endsWith('_R')?'right':'left');openSide=null}
  paint();H.bar();return BRAIN}
 // bedside checks: marks live in this browser only, under the number of this very page
 const KEY='neurolens:'+C.page_id;let store=true,marksOf={};
@@ -161,19 +163,27 @@ function render(){
  if(C.empty_first){const d=add(app,el('div',null,'box crit'));d.id='empty-first';d.append(el('b',L.blk),el('p',t(C.empty_first)))}
  const trun=lang==='ru'||C[lang+'_reviewed']?[]:[L.trun],notes=(C.reviewed_by_doctor?[]:[L.unrev]).concat(trun),bare=x=>x&&!x[lang]?[el('div',L.noen,'n')]:[];
  if(C.critical.length){const d=add(app,el('div',null,'box crit'));d.id='critical';d.append(el('b',L.crit));for(const c of C.critical)d.append(el('p',t(c.text)||c.code),...bare(c.text))}
- if(C.review.length){const d=add(app,el('div',null,'box warn'));d.id='review';d.append(el('b',L.rev));for(const c of C.review)d.append(el('p',t(c.text)||c.code),...bare(c.text))}
+ // the trouble with the recording comes before any calm word; a loss that may be a stroke comes first of all (increment 235)
+ if(C.supported&&C.focal_note)add(app,el('div',t(C.focal_note),'box crit')).id='focal-note';
+ if(C.supported&&C.electrodes_first){const d=add(app,el('div',null,'box warn'));d.id='electrodes-first';d.append(el('b',C.half_note?t(C.half_note)+' '+L.again:L.warn),el('p',t(C.electrodes_first)))}
+ if(C.review.length){const d=add(app,el('div',null,'box warn'));d.id='review';d.append(el('b',L.rev));for(const c of C.review)d.append(el('p',t(c.text)||c.code),...bare(c.text));if(C.review_now)d.append(el('p',t(C.review_now)))}
  if(!C.supported){const d=add(app,el('div',null,'box warn'));d.append(el('b',L.uns),el('p',t(C.unsupported_reason)),...(C.unsupported_note?[el('p',t(C.unsupported_note))]:[]),...trun.map(x=>el('div',x,'n')));add(app,el('p',L.foot,'n'));return}
- if(C.electrodes_first){const d=add(app,el('div',null,'box warn'));d.id='electrodes-first';d.append(el('b',L.warn),el('p',t(C.electrodes_first)))}
- // the trouble with the recording comes before any calm word (increment 235)
- if(C.warnings.length){const d=add(app,el('div',null,'box warn'));d.id='warnings';d.append(el('b',L.warn));for(const w of C.warnings)d.append(el('div',t(w)))}
+ if(C.warnings.length){const d=add(app,el('div',null,'box warn'));d.id='warnings';d.append(el('b',L.warn));const u=el('ul');for(const w of C.warnings)u.append(el('li',t(w)));d.append(u)}
  const calm=()=>{if(C.nothing_urgent)add(app,el('div',t(C.nothing_urgent),'box')).id='nothing-urgent'};if(!C.blocked_reason)calm();
  const m=C.empty_first?el('div'):add(app,el('div',null,'box'));
- if(C.verdict){m.append(el('div',L.main,'k'),el('div',t(C.verdict)),...bare(C.verdict));if(C.verdict_basis)m.append(el('div',L.basis,'k'),el('div',t(C.verdict_basis),'n'))}else{m.append(el('b',L.blk),el('p',t(C.blocked_reason)))}if(C.blocked_reason)calm();
+ if(C.verdict){m.append(el('div',L.main,'k'),...(C.half_note?[el('b',t(C.half_note))]:[]),el('div',t(C.verdict)),...bare(C.verdict));if(C.verdict_basis)m.append(el('div',L.basis,'k'),el('div',L.basisshort),el('div',t(C.verdict_basis),'n'))}else{m.append(el('b',L.blk),el('p',t(C.blocked_reason)))}if(C.blocked_reason)calm();
  if(notes.length)add(app,el('div',notes.join(' · '),'box warn'));
+ if(C.clinic){add(app,el('h2',L.sym));const d=add(app,el('div',null,'box'));d.append(el('div',L.symnote,'n'));
+  for(const r of C.clinic.rows||[]){d.append(el('p',`${r.symptom}: ${L.verdict[r.verdict]||r.verdict}${r.note?' — '+r.note:''}`));}
+  if(C.map&&C.map.zones.some(z=>z.expected.length)){const a=el('a',L.bedside),p=el('p');a.href='#map';p.append(a);d.append(p)}
+  if(C.unexplained_symptoms.length)d.append(el('p',L.unex+': '+C.unexplained_symptoms.join('; ')));
+  const u=C.clinic.unexplained||[];if(u.length)d.append(el('p',L.noeeg+': '+u.map(x=>[L.reg[x.region]||x.region,L.side[x.side]].filter(Boolean).join(' ')).join('; ')))}
  if(C.change)drawChange(app,L,t);
- const head=f=>`${t(f.title)} — ${L.side[f.side]}${f.regions.length?' ('+f.regions.map(r=>L.reg[r]||r).join(', ')+')':''}`;
+ const ms=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+ const head=f=>`${t(f.title)} — ${L.side[f.side]}${f.regions.length?' ('+f.regions.map(r=>L.reg[r]||r).join(', ')+')':''}${f.side_doubt?' · '+L.sidedoubt:''}`;
  const card=f=>{const d=el('div',null,'box');d.append(el('b',head(f)));if(f.silent)d.append(el('div',L.silent,'box warn'));const e=f.entry,row=(k,v)=>d.append(el('div',k,'k'),el('div',v));
   if(e){row(L.plain,t(e.plain));row(L.not,t(e.not_means))}else d.append(el('p',L.noentry));
+  if(f.times&&f.times.length)row(L.when,f.times.slice(0,5).map(ms).join(', ')+(f.n>5?` ${L.more}`:''));
   row(L.rel,L.rl[f.reliability]+` · ${L.n}: ${f.n}`);
   if(e)row(L.ask,t(e.ask_neurologist));
   if(f.heart){row(L.hrby,pulseText(f.heart,L));d.append(el('div',L.hrchk,'n'))}
@@ -186,10 +196,6 @@ function render(){
  if(C.map)drawMap(app,L,t);
  if(C.heart)drawHeart(app,L);
  if(C.risk)drawRisk(app,L,t);
- if(C.clinic){add(app,el('h2',L.sym));const d=add(app,el('div',null,'box'));d.append(el('div',L.symnote,'n'));
-  for(const r of C.clinic.rows||[]){d.append(el('p',`${r.symptom}: ${L.verdict[r.verdict]||r.verdict}${r.note?' — '+r.note:''}`));}
-  if(C.unexplained_symptoms.length)d.append(el('p',L.unex+': '+C.unexplained_symptoms.join('; ')));
-  const u=C.clinic.unexplained||[];if(u.length)d.append(el('p',L.noeeg+': '+u.map(x=>[L.reg[x.region]||x.region,L.side[x.side]].filter(Boolean).join(' ')).join('; ')))}
  const fold=(title,build)=>{const x=add(app,el('details',null,'box'));x.append(el('summary',title));build(x)};
  if(C.minor.length)fold(`${L.minor} (${C.minor.reduce((s,f)=>s+f.n,0)})`,x=>{for(const f of C.minor)x.append(card(f))});
  const all=C.findings.concat(C.minor,C.places);

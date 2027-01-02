@@ -164,6 +164,18 @@ TEXT = {
                     "There is no signal at all in this part: most often the device was off or the export failed. Check the electrodes and the file; if the person is unconscious, examine them first."),
     "nothing_urgent": _t("Срочных отметок программа не нашла. Это не исключает приступ.", "Dastur shoshilinch belgilar topmadi. Bu xurujni istisno qilmaydi.",
                          "The program found no urgent marks. This does not rule out a seizure."),
+    "half_L": _t("Левая половина головы не оценена: её датчики молчали. Вывод ниже относится только к правой половине.",
+                 "Boshning chap yarmi baholanmagan: uning datchiklari signal bermagan. Quyidagi xulosa faqat o‘ng yarmiga tegishli.",
+                 "The left half of the head was not assessed: its electrodes were silent. The conclusion below concerns the right half only."),
+    "half_R": _t("Правая половина головы не оценена: её датчики молчали. Вывод ниже относится только к левой половине.",
+                 "Boshning o‘ng yarmi baholanmagan: uning datchiklari signal bermagan. Quyidagi xulosa faqat chap yarmiga tegishli.",
+                 "The right half of the head was not assessed: its electrodes were silent. The conclusion below concerns the left half only."),
+    "review_now": _t("Если сознание нарушено или есть подёргивания, покажите эти места специалисту по ЭЭГ сейчас.",
+                     "Agar hushi buzilgan yoki tortishishlar bo‘lsa, bu joylarni EEG mutaxassisiga hozir ko‘rsating.",
+                     "If consciousness is impaired or there is twitching, show these places to an EEG specialist now."),
+    "focal": _t("ЭЭГ не исключает инсульт. Слабость, онемение, нарушение речи или зрения появились внезапно: скорая и снимок мозга, ЭЭГ не ждут.",
+                "EEG insultni istisno qilmaydi. Holsizlik, uvishish, nutq yoki ko‘rish buzilishi to‘satdan paydo bo‘lgan bo‘lsa: tez yordam va miya tasviri, EEG kutilmaydi.",
+                "An EEG does not rule out a stroke. If weakness, numbness, loss of speech or of vision came on suddenly: call an ambulance and image the brain, do not wait for the EEG."),
     # increment 235: what the absence of an urgent mark means when the search did not run or could not see
     "not_searched": _t("Приступы и разряды программа не искала: датчиков слишком мало. Запись должен посмотреть врач.",
                        "Dastur xuruj va razryadlarni qidirmadi: datchiklar juda kam. Yozuvni shifokor ko‘rishi kerak.",
@@ -200,6 +212,9 @@ TEXT = {
     "unsure_ask": _t("Попросите посмотреть это место: разряды это или помехи.", "Shu joyni ko‘rib chiqishni so‘rang: razryadlarmi yoki xalaqitmi.",
                      "Ask to look at this place: discharges or interference."),
 }
+# a loss that may be a stroke (ids of the symptom base); an aura or a seizure is not one of them
+FOCAL_LOSS = {"motor_deficit", "sensory_deficit", "aphasia", "visual_field", "neglect"}
+HALVES = {"L": {"Fp1", "F7", "F3", "T3", "C3", "T5", "P3", "O1"}, "R": {"Fp2", "F8", "F4", "T4", "C4", "T6", "P4", "O2"}}
 _SIDE = {"left": "L", "right": "R", "bilateral": "both"}
 
 
@@ -304,8 +319,10 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
             "critical": list(result_json.get("critical_findings") or []), "review": list(result_json.get("review_findings") or []), "verdict": None, "warnings": [],
             "findings": [], "minor": [], "places": [], "unexplained_symptoms": [], "clinic": None, "surgeon_missing": [TEXT[k] for k in ("mri", "video", "neuropsychology")],
             "asymmetry": (result_json.get("features") or {}).get("asymmetry_by_pair"),
-            "reviewed_by_doctor": bool(dictionary.get("reviewed_by_doctor")), "uz_reviewed": bool(dictionary.get("uz_reviewed")), "en_reviewed": bool(dictionary.get("en_reviewed")), "unsupported_note": None, "empty_first": None, "electrodes_first": None,
+            "reviewed_by_doctor": bool(dictionary.get("reviewed_by_doctor")), "uz_reviewed": bool(dictionary.get("uz_reviewed")), "en_reviewed": bool(dictionary.get("en_reviewed")), "unsupported_note": None, "empty_first": None, "electrodes_first": None, "half_note": None, "focal_note": None, "review_now": None,
             "recording": {"minutes": round(float(rec.get("duration_s") or 0) / 60), "age": (rec.get("patient") or {}).get("age_years"), "started": rec.get("start_time")}}
+    if any("ictal" in str(c.get("code")) or "seizure" in str(c.get("code")) for c in case["review"]):
+        case["review_now"] = TEXT["review_now"]
     case["nothing_urgent"] = None if case["critical"] or case["review"] else TEXT["nothing_urgent"]
     if reason is TEXT["child"]:
         case["unsupported_note"] = TEXT["child_page"]
@@ -332,6 +349,14 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
         from .change_block import build_change
 
         case["change"] = build_change(result_json, thresholds)
+    clinic_rows = (result_json.get("clinico_eeg") or {}).get("rows") or []
+    if any(r.get("kb") in FOCAL_LOSS for r in clinic_rows):
+        case["focal_note"] = TEXT["focal"]
+    half = {s: sum(c in side for c in silent) for s, side in HALVES.items()}
+    for s, other in (("L", "R"), ("R", "L")):
+        if half[s] >= 6 and half[other] < 6 and not case["empty_first"]:
+            case["half_note"] = TEXT["half_" + s]
+    swapped = bool((result_json.get("montage_check") or {}).get("suspect"))
     events = result_json.get("events") or []
     if (note := electrode_note(result_json.get("electrodes"))) and not case["empty_first"]:
         if len(result_json["electrodes"]["silent"]) >= 4:         # a third of a side or more: it must be read before the conclusion
@@ -371,6 +396,7 @@ def build_case(result_json: Mapping, dictionary: Mapping, thresholds) -> dict:
              "title": entry["title"] if entry else _t(ru, uz, LABELS_EN.get(code, code)),
              "reliability": entry["reliability"] if entry else "not_checked",
              "urgent": best.get("group") in NEVER_MINOR, **_places(es)}
+        f["side_doubt"] = side in ("L", "R") and (swapped or f["silent"] or max(half.values()) >= 3)      # a side is a comparison of two sides
         f["times"] = [] if f["whole_record"] else _thin(sorted(float(e.get("t_start") or 0) for e in es))
         doubtful = all((e.get("metadata") or {}).get("periodic_doubt") for e in es)       # a heartbeat is no urgent finding (D205)
         if doubtful:

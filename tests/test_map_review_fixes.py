@@ -7,7 +7,7 @@ from test_findings_map import map_of  # noqa: F401
 def test_expected_mark_carries_the_verdict_and_handedness(map_of):  # noqa: F811
     rows = [{"symptom": "x", "verdict": "weak", "expected_regions": ["central"], "expected_sides": ["L"]}]
     m = map_of([], rows=rows)
-    assert m["zones_by_id"]["central_L"]["expected"] == [{"symptom": "x", "verdict": "weak"}]
+    assert m["zones_by_id"]["central_L"]["expected"] == [{"symptom": "x", "verdict": "weak", "first": True}]
     assert "handedness" in m
 
 

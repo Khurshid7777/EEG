@@ -22,7 +22,7 @@ def _curve(view: Mapping | None, finding: Mapping) -> dict | None:
     t = finding["t0_best"]
     raw = view.get("raw") or {}
     has = any(s["t0"] <= t < s["t0"] + s["n"] / raw["fs"] for s in raw.get("segments", []))
-    return {"href": f"regional_view.html#w={int(t // view['record']['win_s'])}&r=1", "embedded": has}
+    return {"href": f"regional_view.html#w={int(t // view['record']['win_s'])}&r=1&at={round(float(t), 1)}&code={finding['code']}", "embedded": has}
 
 
 def _heart(result_json: Mapping, view: Mapping | None, finding: Mapping) -> dict | None:

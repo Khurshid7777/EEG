@@ -28,7 +28,7 @@ def test_a_search_that_did_not_run_found_nothing_is_not_said(configs):
 
 def test_the_order_of_the_page():
     page = (ROOT / "src/neurolens/outputs/case_page.html").read_text(encoding="utf-8")
-    place = [page.index(x) for x in ("d.id='critical'", "d.id='review'", "d.id='electrodes-first'", "d.id='warnings'", "id='nothing-urgent'", "el('div',L.main,'k')")]
+    place = [page.index(x) for x in ("d.id='critical'", "id='focal-note'", "d.id='electrodes-first'", "d.id='review'", "d.id='warnings'", "id='nothing-urgent'", "el('div',L.main,'k')")]
     assert place == sorted(place)
 
 

@@ -155,11 +155,12 @@ def warning_samples():
 
     left = ["Fp1", "F7", "F3", "T3", "C3", "T5", "P3", "O1"]
     return [("2", electrode_note({"silent": left[2:5:2], "unreliable": 0})), ("8–11", electrode_note({"silent": left, "unreliable": 0, "left_out": True}))] + [
-        (k, TEXT[k]) for k in ("no_signal", "nothing_urgent", "montage", "montage_sedated", "pops", "child_page", "child_protocol")]
+        (k, TEXT[k]) for k in ("no_signal", "nothing_urgent", "montage", "montage_sedated", "pops", "child_page", "child_protocol", "not_searched", "nothing_urgent_weak", "half_L", "focal", "review_now")]
 
 
 WHEN = {"2": "Молчат два датчика", "8–11": "Молчат 8–11 датчиков", "no_signal": "Сигнала нет совсем", "nothing_urgent": "Срочных отметок нет", "montage": "Похоже, перепутаны подписи",
-        "montage_sedated": "То же под седацией", "pops": "Щелчки контакта", "child_page": "Младше 18 лет, страница", "child_protocol": "Младше 18 лет, протокол"}
+        "montage_sedated": "То же под седацией", "pops": "Щелчки контакта", "child_page": "Младше 18 лет, страница", "child_protocol": "Младше 18 лет, протокол", "not_searched": "Датчиков слишком мало",
+        "nothing_urgent_weak": "Срочного нет, но запись плохая", "half_L": "Молчит вся левая половина", "focal": "Жалоба похожа на инсульт", "review_now": "Есть места, похожие на приступ"}
 
 
 def page(doc):

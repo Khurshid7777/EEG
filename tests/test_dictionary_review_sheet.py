@@ -66,7 +66,7 @@ def test_review_sheet_holds_the_warnings_and_the_open_wording_questions(tmp_path
 
     from neurolens.outputs.case_model import TEXT, electrode_note
 
-    notes = [TEXT[k] for k in ("no_signal", "nothing_urgent", "montage", "montage_sedated", "pops", "child_page", "child_protocol")]
+    notes = [TEXT[k] for k in ("no_signal", "nothing_urgent", "montage", "montage_sedated", "pops", "child_page", "child_protocol", "not_searched", "nothing_urgent_weak", "half_L", "focal", "review_now")]
     notes += [electrode_note({"silent": ["F3", "C3"], "unreliable": 0}), electrode_note({"silent": ["Fp1", "F7", "F3", "T3", "C3", "T5", "P3", "O1"], "unreliable": 0, "left_out": True})]
     for lang in ("uz", "en"):
         out = tmp_path / f"{lang}.docx"

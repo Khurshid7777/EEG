@@ -255,6 +255,7 @@ def build_view(signal: np.ndarray, channels: list[str], fs: float, result_json: 
         "montage_check": result_json.get("montage_check"),
         "procedures": _procedures(result_json.get("procedures")),
         "events": events,
+        "silent": (result_json.get("electrodes") or {}).get("silent") or [],
         "monitor": _monitor(monitor, series),
         "common_alpha": None if (isinstance(sleep, dict) and sleep.get("hypnogram")) else _common_alpha(series),
         "clinical": result_json.get("clinico_eeg"),
