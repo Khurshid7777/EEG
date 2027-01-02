@@ -34,3 +34,58 @@ EVENTS = {
 def form() -> dict:
     """What the writer of the blind cases sees: questions, answers and names, no rules."""
     return {"questions": [{"key": k, "question": q, "several": m, "answers": dict(a)} for k, q, m, a in QUESTIONS], "events": EVENTS}
+
+
+# how much an answer speaks for (+) or against (-) an event; the person sees the answers, not the numbers
+WEIGHTS = {
+    "big": {"now.still": 1, "now.series": 1, "now.dazed": 1, "now.often": -3, "aware.no": 2, "aware.yes": -4, "aware.part": -1, "before.sleepless": 1, "before.aura": 1, "before.sleep": 2, "before.warm": -1, "before.stand": -2, "before.rose": -1,
+            "before.pain": -1, "before.strain": -1, "body.epi": 2, "move.stiff": 4, "move.twitch": -1, "move.limp": -2, "move.chaos": -1, "move.freeze": -2, "move.jerk": -1, "move.rhythm": -1, "move.shiver": -3, "where.all": 1, "where.one": -2,
+            "dur.min": 2, "dur.five": 1, "dur.sec": -1, "dur.always": -4, "signs.side": 3, "signs.wet": 1, "signs.blue": 2, "signs.turn": 1, "signs.shut": -2, "signs.hurt": 1, "signs.pale": -1, "after.fog": 3, "after.clear": -3, "after.tired": -1, "after.deficit": 1, "after.none": -3},
+    "focal": {"aware.part": 3, "aware.yes": 1, "before.aura": 3, "before.sleep": 1, "before.rose": -1, "body.epi": 2, "move.beat": 3, "move.freeze": 4, "move.twitch": -1, "move.limp": -2, "move.shiver": -3, "where.one": 2, "where.spread": 4, "where.all": -2, "where.hands": -1,
+              "dur.min": 2, "dur.sec": 1, "dur.five": 1, "dur.always": -4, "signs.face": 2, "signs.turn": 2, "signs.side": 1, "signs.shut": -1, "after.fog": 1, "after.deficit": 2, "now.often": -1},
+    "faint": {"aware.no": 1, "aware.yes": -4, "aware.part": -2, "before.stand": 3, "before.rose": 2, "before.pain": 3, "before.warm": 3, "before.strain": 3, "before.effort": -1, "before.chest": -1, "before.nothing": -1, "before.sleep": -2, "before.aura": -2,
+              "move.twitch": 3, "move.limp": 3, "move.stiff": -2, "move.rhythm": -3, "move.freeze": -3, "move.jerk": -1, "move.chaos": -2, "move.shiver": -3, "move.beat": -3, "where.one": -3, "where.spread": -4, "dur.sec": 2, "dur.five": -2, "dur.long": -3, "dur.always": -5,
+              "signs.pale": 2, "signs.tip": 1, "signs.side": -2, "signs.blue": -2, "signs.turn": -2, "signs.shut": -1, "after.clear": 2, "after.tired": 2, "after.fog": -3, "after.deficit": -3, "now.often": -3, "now.still": -3},
+    "heart": {"aware.no": 1, "aware.yes": -4, "aware.part": -2, "before.effort": 4, "before.chest": 4, "before.nothing": 1, "before.warm": -1, "before.stand": -1, "before.pain": -1, "before.strain": -1, "before.aura": -2, "body.heart": 4,
+              "move.limp": 2, "move.twitch": 2, "move.stiff": -2, "move.rhythm": -3, "move.freeze": -3, "move.jerk": -2, "move.chaos": -3, "move.shiver": -3, "move.beat": -3, "where.one": -3, "where.spread": -4, "dur.sec": 2, "dur.long": -3, "dur.always": -5,
+              "signs.pale": 1, "signs.hurt": 1, "signs.blue": 1, "signs.turn": -2, "signs.side": -2, "after.clear": 2, "after.tired": 1, "after.fog": -2, "now.often": -3},
+    "func": {"aware.part": 1, "before.upset": 2, "before.sleep": -2, "move.chaos": 4, "move.stiff": -1, "move.freeze": -1, "where.all": 1, "dur.long": 3, "dur.five": 1, "dur.sec": -2, "dur.always": -1, "signs.shut": 3, "signs.side": -2, "signs.blue": -2, "signs.hurt": -1,
+             "after.clear": 2, "after.none": 1, "after.fog": -2, "times.before": 1, "now.still": 1, "now.series": 1, "turnoff.yes": 5, "turnoff.no": -2, "when.any": 2, "body.fever": -1},
+    "tremor": {"now.often": 3, "now.over": -1, "aware.yes": 2, "aware.no": -5, "aware.part": -2, "move.rhythm": 4, "move.shiver": -1, "move.jerk": -2, "move.stiff": -5, "move.chaos": -2, "move.twitch": -4, "move.limp": -5, "move.freeze": -5, "where.hands": 2, "where.one": 1, "where.spread": -2,
+               "dur.always": 3, "dur.long": 1, "dur.sec": -2, "dur.min": -1, "when.rest": 2, "when.hold": 2, "when.reach": 2, "body.family": 2, "body.drug": 1, "turnoff.no": 1, "turnoff.yes": -6, "before.rose": -1, "body.fever": -2},
+    "jerks": {"move.jerk": 5, "move.twitch": -1, "move.rhythm": -1, "move.stiff": -3, "move.limp": -3, "move.chaos": -3, "move.freeze": -3, "move.shiver": -3, "aware.yes": 1, "aware.no": -2, "dur.sec": 1, "dur.always": 1, "now.often": 2, "body.organ": 2, "body.arrest": 3, "body.drug": 1,
+              "before.sleep": 1, "before.sleepless": 1, "where.hands": 1},
+    "chills": {"body.fever": 3, "move.shiver": 5, "move.rhythm": -1, "move.stiff": -4, "move.twitch": -3, "move.limp": -3, "move.chaos": -3, "move.freeze": -3, "move.jerk": -3, "move.beat": -3, "aware.yes": 3, "aware.no": -5, "aware.part": -2, "where.all": 1, "where.one": -4, "dur.long": 1, "signs.side": -3},
+    "carotid": {"before.rose": 4, "before.stand": 1, "aware.yes": 2, "aware.no": -3, "move.beat": 3, "move.rhythm": 2, "move.jerk": 1, "move.stiff": -3, "move.twitch": -3, "move.limp": -3, "move.chaos": -3, "move.freeze": -3, "move.shiver": -3, "where.one": 3, "where.all": -4, "where.spread": -3, "where.hands": -2,
+                "dur.sec": 1, "dur.min": 2, "dur.always": -3, "signs.face": -3, "signs.turn": -2, "after.deficit": 2, "body.epi": -1, "now.often": -2},
+}
+ACUTE = ["alcohol", "drug", "sugar", "head", "preg", "organ", "arrest", "neck", "fever"]        # causes that can provoke a seizure now
+TESTS = {
+    "big": "Сахар из пальца сразу, ЭКГ, рассказ очевидца и видео; потом ЭЭГ, лучше со сном, и МРТ.", "focal": "ЭЭГ, лучше с видео и со сном; МРТ. Сначала исключить инсульт, если слабость осталась.",
+    "provoked": "Сахар сразу; натрий, кальций, магний, почки, печень; при ударе головой, жаре или сильной головной боли срочный снимок мозга.", "stuck": "Скорая. Сахар сразу. ЭЭГ срочно: по виду не понять, кончился ли приступ.",
+    "faint": "ЭКГ всем. Давление и пульс лёжа и стоя на 3-й минуте. ЭЭГ сразу не нужна.", "heart": "ЭКГ сразу, потом запись на сутки и дольше, УЗИ сердца.",
+    "func": "ЭЭГ с видео во время самого события: только она показывает, что разрядов нет.", "tremor": "Осмотр в покое, с вытянутыми руками и при движении к цели; щитовидная железа; список лекарств; датчик на мышце. До 40 лет ещё и медь.",
+    "jerks": "ЭЭГ вместе с датчиком на мышце; почки, печень, список лекарств.", "chills": "Температура, осмотр, поиск инфекции.", "carotid": "Срочно снимок сосудов шеи и мозга. Это может быть предвестник инсульта.",
+}
+TELL = {
+    "big": "Первым меняется мозг: вся кора разряжается сразу. Мышцы сначала каменеют, потом бьют толчками всё реже. Сознание возвращается минутами.", "focal": "Разряд начинается в одном месте, поэтому дёргается одна часть тела или человек замирает. Сознание может остаться.",
+    "provoked": "Сам приступ такой же, но рядом есть острая причина: низкий сахар, отмена алкоголя, удар головой, инфекция.", "stuck": "Разряды не кончаются. Судорог может уже не быть, а мозг всё ещё в приступе.",
+    "faint": "Первыми падают давление и пульс, мозгу не хватает крови. Несколько подёргиваний бывают и при простом обмороке.", "heart": "Сердце остановилось на секунды или бьётся слишком быстро. Снаружи похоже на простой обморок, но без предупреждения.",
+    "func": "Движения настоящие, человек их не изображает, но разрядов в коре нет.", "tremor": "Ровный ритм в мышце, сознание ясное.", "jerks": "Отдельные короткие толчки. Если толчок идёт из коры, на ЭЭГ перед ним есть маленькая волна.",
+    "chills": "Мышцы мелко дрожат, чтобы согреть тело. Человек отвечает.", "carotid": "Человек встал, давление упало, и половине мозга не хватило крови через суженную артерию. Лицо не дёргается.",
+}
+LINKS = {"big": "ill", "focal": "fit", "stuck": "ill", "faint": "veg", "func": "ill", "tremor": "ill", "jerks": "ill", "carotid": "ves"}
+SOURCES = [
+    ("Потеря сознания у взрослых, NICE CG109", "https://www.nice.org.uk/guidance/cg109/chapter/Recommendations", True), ("Обморок, справочник Merck", "https://www.merckmanuals.com/professional/cardiovascular-disorders/symptoms-of-cardiovascular-disorders/syncope", True),
+    ("Приступы, справочник Merck", "https://www.merckmanuals.com/professional/neurologic-disorders/seizure-disorders/seizure-disorders", True), ("Дрожание, справочник Merck", "https://www.merckmanuals.com/professional/neurologic-disorders/movement-and-cerebellar-disorders/tremor", True),
+    ("Миоклонус, справочник Merck", "https://www.merckmanuals.com/professional/neurologic-disorders/movement-and-cerebellar-disorders/myoclonus", True), ("Приборы при дрожании и вздрагиваниях, 2023", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10654828", True),
+    ("Дрожание конечности при болезни сонной артерии", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7294898/", False),
+]
+
+
+def data() -> dict:
+    return {"questions": [[k, q, m, a] for k, q, m, a in QUESTIONS], "events": EVENTS, "weights": WEIGHTS, "acute": ACUTE, "tests": TESTS, "tell": TELL, "links": LINKS, "say": SAY,
+            "sources": [{"name": a, "url": b, "read": c} for a, b, c in SOURCES]}
+
+
+SAY = False            # whether the page names the events; only after the blind check (docs/increment240_protocol.md)
