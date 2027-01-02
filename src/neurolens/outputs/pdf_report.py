@@ -105,6 +105,8 @@ def first_sheet(report: LLMReport, signal: UnifiedSignal, lead: dict, st: dict, 
     from .case_dictionary import ui_texts
 
     story: list = []
+    # smaller gaps, not smaller letters: the signature has to stay on this page
+    st = {**st, "h": ParagraphStyle("h1", parent=st["h"], spaceBefore=6, spaceAfter=3), "title": ParagraphStyle("t1", parent=st["title"], spaceAfter=4)}
 
     def say(notes, style, mark="", uz=True):
         for n in notes:
@@ -115,11 +117,14 @@ def first_sheet(report: LLMReport, signal: UnifiedSignal, lead: dict, st: dict, 
     story.append(Paragraph("Протокол ЭЭГ — NeuroLens", st["title"]))
     story.append(Paragraph("⚕ " + report.disclaimer_ru, st["small"]))
     p, c = signal.patient, signal.context
+    # increment 238: the number is written by hand, the program never puts it into a file
+    story += [Spacer(1, 6), Paragraph("Код или номер карты: " + "_" * 32, st["body"])]
     cells = [["Возраст", _fmt(p.age_years), "ПМВ (нед)", _fmt(p.postmenstrual_age_weeks), "Температура", _fmt(c.temperature_c)],
              ["Седация", ", ".join(c.sedatives) or "—", "ПЭП", ", ".join(c.antiseizure_meds) or "—", "Клин. вопрос", c.clinical_question or "—"]]
     cell = ParagraphStyle("cell", parent=st["body"], fontSize=7.5, leading=9.5)
     widths = [w * cm for w in (1.8, 4.1, 1.9, 4.1, 2.3, 3.5)]
-    story += [Spacer(1, 4), _table([[Paragraph(escape(x), cell) for x in row] for row in cells], widths=widths), Spacer(1, 6)]      # wrapped, never cut
+    story += [Spacer(1, 4), _table([[Paragraph(escape(x), cell) for x in row] for row in cells], widths=widths), Spacer(1, 4),      # wrapped, never cut
+              Paragraph("Жалоба / Shikoyat: " + (escape("; ".join(c.symptoms)) or "не указана / ko‘rsatilmagan"), st["body"]), Spacer(1, 6)]
     say(lead.get("first") or [], "crit", "‼ ")
     if report.critical_findings:
         story.append(Paragraph("Критические находки", st["h"]))
@@ -144,6 +149,9 @@ def first_sheet(report: LLMReport, signal: UnifiedSignal, lead: dict, st: dict, 
     if basis:
         ui = ui_texts()
         say([{g: ui[g]["basisshort"] for g in ("ru", "uz")}], "body")
+    # under the conclusion of the program: who looked at the recording, not who agrees with it
+    story += [Spacer(1, 16), Paragraph("Запись просмотрел врач: " + "_" * 30 + " &nbsp; Подпись: " + "_" * 14 + " &nbsp; Дата: " + "_" * 12, st["body"]),
+              Paragraph("<i>UZ:</i> Yozuvni ko‘rgan shifokor, imzo, sana", st["small"])]
     return story
 
 

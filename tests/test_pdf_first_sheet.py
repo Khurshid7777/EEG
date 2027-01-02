@@ -138,3 +138,18 @@ def test_everything_bad_at_once_still_fits(configs, said, tmp_path):
             assert all(n["ru"] in last for n in lead["state"]) and all(any(n["uz"] in x for x in said) for n in lead["state"])
             moved += any(pdf_report.UZ_NEXT in x for x in said[:cut])
     assert moved
+
+
+def test_complaint_card_number_and_signature(said):
+    """Increment 238. The complaint is whole; the card number and the signature are written by hand."""
+    from neurolens.contracts.signal import ClinicalContext
+
+    told = ["слабость правой руки", "нарушение речи <2 часов"]
+    r = LLMReport(mode="A", impression=Bilingual(ru="Заключение: x", uz="Xulosa: x"), overall_confidence=Confidence(value=0, label_ru="н", label_uz="p"))
+    assert pdf_report.first_sheet_pages(r, SIG.model_copy(update={"context": ClinicalContext(symptoms=told)})) == 1
+    t = "\n".join(said)
+    assert "слабость правой руки; нарушение речи &lt;2 часов" in t
+    assert t.index("Код или номер карты: ___") < t.index("Жалоба") < t.index("Заключение: x") < t.index("Запись просмотрел врач: ___") < t.index("Подпись: ___")
+    said.clear()
+    pdf_report.first_sheet_pages(r, SIG)
+    assert "не указана" in "\n".join(said)
