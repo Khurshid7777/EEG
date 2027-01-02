@@ -13,6 +13,17 @@ from neurolens.contracts.signal import ClinicalContext  # noqa: E402
 from neurolens.outputs.case_dictionary import load_dictionary  # noqa: E402
 from neurolens.outputs.case_model import TEXT, build_case, lead_notes  # noqa: E402
 
+@pytest.fixture(autouse=True)
+def read_once(monkeypatch):
+    """The dictionaries are read from disk once, not for each of the 595 states."""
+    from functools import lru_cache
+
+    from neurolens.outputs import case_dictionary as d
+
+    for name in ("load_dictionary", "ui_texts"):
+        monkeypatch.setattr(d, name, lru_cache(getattr(d, name)))
+
+
 flat = lambda s: "".join(s.split())  # noqa: E731
 
 
@@ -27,11 +38,11 @@ def pdf_said(monkeypatch):
 
 
 def test_the_same_words_as_on_the_page_in_every_state(configs):
-    n = 0
+    n, words = 0, load_dictionary()
     for code, conf, made in h.marks():
         for ch, _ in [({}, None), *h.SPOILED.values()]:
             r = h.result(made, ch)
-            c, lead = build_case(r, load_dictionary(), configs.thresholds), lead_notes(r, configs.thresholds)
+            c, lead = build_case(r, words, configs.thresholds), lead_notes(r, configs.thresholds)
             page = [c[k] for k in ("focal_note", "half_note", "empty_first", "electrodes_first", "review_now", "nothing_urgent") if c[k]] + c["warnings"]
             said = [x["ru"] for x in lead["first"] + lead["state"] + lead["review"] + lead["calm"]]
             assert all(any(p["ru"] in s for s in said) for p in page), (code, ch)
@@ -44,7 +55,7 @@ def test_the_same_words_as_on_the_page_in_every_state(configs):
 def test_a_weak_arm_and_a_dead_half_in_the_protocol_and_the_pdf(tmp_path, pdf_said):
     s = head("left6_flat")
     out, paths, _ = run(s.model_copy(update={"context": ClinicalContext(symptoms=["слабость правой руки"])}), tmp_path)
-    for text in (Path(paths["protocol"]).read_text(encoding="utf-8"), " ".join(pdf_said)):
+    for text in (Path(paths["protocol"]).read_text(encoding="utf-8"), " ".join(pdf_said[len(pdf_said) - 1 - pdf_said[::-1].index("Протокол ЭЭГ — NeuroLens"):])):
         t = flat(text)
         at = [t.index(flat(x)) for x in (TEXT["focal"]["ru"], TEXT["half_L"]["ru"], "не меньше половины записи молчали")]
         assert at == sorted(at)
@@ -57,7 +68,7 @@ def test_a_clean_recording_gets_only_the_plain_phrase(tmp_path, pdf_said):
     out, paths, case = run(head(), tmp_path)
     assert case["nothing_urgent"] is TEXT["nothing_urgent"]
     assert Path(paths["pdf"]).stat().st_size > 1000
-    for text in (out.protocol_text, " ".join(pdf_said)):
+    for text in (out.protocol_text, " ".join(pdf_said[len(pdf_said) - 1 - pdf_said[::-1].index("Протокол ЭЭГ — NeuroLens"):])):
         t = flat(text)
         assert t.count(flat(TEXT["nothing_urgent"]["ru"])) == 1 and flat(TEXT["focal"]["ru"]) not in t and "половинаголовы" not in t
 

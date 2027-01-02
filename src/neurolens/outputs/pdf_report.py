@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Mapping, Optional
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -68,6 +69,104 @@ def _img(path: str | Path, max_w: float = 17 * cm, max_h: float = 23 * cm):
     return Image(str(path), width=w * scale, height=hgt * scale)
 
 
+DETAILS = "Подробности"
+UZ_NEXT = "Ogohlantirishlarning o‘zbekcha matni keyingi varaqda."
+_MARGINS = {"leftMargin": 1.6 * cm, "rightMargin": 1.6 * cm, "topMargin": 1.4 * cm, "bottomMargin": 1.4 * cm}
+
+
+def _verdict(report: LLMReport):
+    from .case_model import _split_verdict
+
+    return _split_verdict(report.impression.model_dump())
+
+
+def _rest_of_reason(report: LLMReport, notes: list[dict]) -> dict | None:
+    """What the reason for a doctor's look says beyond the warnings and the conclusion that have lines of their own."""
+    if not report.escalation_reason:
+        return None
+    left = {}
+    for g in ("ru", "uz"):
+        text = getattr(report.escalation_reason, g)
+        for known in [getattr(report.impression, g), *(n[g] for n in notes)]:
+            text = text.replace(known, " ")
+        left[g] = " ".join(text.split())
+    return left if left["ru"] else None
+
+
+def _state_lines(report: LLMReport, lead: Mapping) -> list[dict]:
+    state = lead.get("state") or []
+    rest = _rest_of_reason(report, state)
+    return [*state, *([rest] if rest else []), *(lead.get("side") or [])]
+
+
+def first_sheet(report: LLMReport, signal: UnifiedSignal, lead: dict, st: dict, uz_next: bool = False) -> list:
+    """Increment 237: everything a doctor needs first on one page: the warnings whole, a line each, and the conclusion.
+    ``uz_next``: the Uzbek of the warnings about the recording stands on the next sheet."""
+    from .case_dictionary import ui_texts
+
+    story: list = []
+
+    def say(notes, style, mark="", uz=True):
+        for n in notes:
+            story.append(Paragraph(mark + n["ru"], st[style]))
+            if uz:
+                story.append(Paragraph("<i>UZ:</i> " + n["uz"], st["small"]))
+
+    story.append(Paragraph("Протокол ЭЭГ — NeuroLens", st["title"]))
+    story.append(Paragraph("⚕ " + report.disclaimer_ru, st["small"]))
+    p, c = signal.patient, signal.context
+    cells = [["Возраст", _fmt(p.age_years), "ПМВ (нед)", _fmt(p.postmenstrual_age_weeks), "Температура", _fmt(c.temperature_c)],
+             ["Седация", ", ".join(c.sedatives) or "—", "ПЭП", ", ".join(c.antiseizure_meds) or "—", "Клин. вопрос", c.clinical_question or "—"]]
+    cell = ParagraphStyle("cell", parent=st["body"], fontSize=7.5, leading=9.5)
+    widths = [w * cm for w in (1.8, 4.1, 1.9, 4.1, 2.3, 3.5)]
+    story += [Spacer(1, 4), _table([[Paragraph(escape(x), cell) for x in row] for row in cells], widths=widths), Spacer(1, 6)]      # wrapped, never cut
+    say(lead.get("first") or [], "crit", "‼ ")
+    if report.critical_findings:
+        story.append(Paragraph("Критические находки", st["h"]))
+        say([f.text.model_dump() for f in report.critical_findings], "crit", "‼ ")
+    notes = _state_lines(report, lead)
+    if notes:
+        story.append(Paragraph("Можно ли верить записи: требуется просмотр врача", st["h"]))
+        say(notes, "crit", "⚠ ", uz=not uz_next)
+        if uz_next:
+            story.append(Paragraph("<i>UZ:</i> " + UZ_NEXT, st["small"]))
+    if report.review_findings:
+        story.append(Paragraph("Посмотреть (не критично)", st["h"]))
+        say([f.text.model_dump() for f in report.review_findings], "review", "△ ")
+        say(lead.get("review") or [], "review")
+    if lead.get("calm"):
+        story.append(Spacer(1, 6))
+        say(lead["calm"], "body")
+    verdict, basis = _verdict(report)
+    story.append(Paragraph("Заключение", st["h"]))
+    say(lead.get("half") or [], "crit")
+    say([verdict], "body")
+    if basis:
+        ui = ui_texts()
+        say([{g: ui[g]["basisshort"] for g in ("ru", "uz")}], "body")
+    return story
+
+
+def _pages(story: list) -> int:
+    from io import BytesIO
+
+    doc = SimpleDocTemplate(BytesIO(), pagesize=A4, **_MARGINS)
+    doc.build(story)
+    return doc.page
+
+
+def _uz_moves(report: LLMReport, signal: UnifiedSignal, lead: dict, st: dict) -> bool:
+    """Whether the Uzbek of the warnings has to move to the next sheet for the first one to stay one page."""
+    return _pages(first_sheet(report, signal, lead, st)) > 1
+
+
+def first_sheet_pages(report: LLMReport, signal: UnifiedSignal, lead: dict | None = None) -> int:
+    """How many pages the first sheet takes as it is printed; it must be one."""
+    _register_fonts()
+    st, lead = _styles(), lead or {}
+    return _pages(first_sheet(report, signal, lead, st, _uz_moves(report, signal, lead, st)))
+
+
 def build_pdf_report(
     report: LLMReport,
     detection: DetectionResult,
@@ -79,72 +178,20 @@ def build_pdf_report(
     lead: dict | None = None,
 ) -> Path:
     """``lead``: ``case_model.lead_notes``, the warnings of the case page (increment 236)."""
-    from .case_model import unsaid
-
     lead = lead or {}
     _register_fonts()
     st = _styles()
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    doc = SimpleDocTemplate(str(out_path), pagesize=A4,
-                            leftMargin=1.6 * cm, rightMargin=1.6 * cm,
-                            topMargin=1.4 * cm, bottomMargin=1.4 * cm)
-    story = []
-
-    story.append(Paragraph("Протокол ЭЭГ — NeuroLens", st["title"]))
-    story.append(Paragraph(
+    doc = SimpleDocTemplate(str(out_path), pagesize=A4, **_MARGINS)
+    uz_next = _uz_moves(report, signal, lead, st)
+    story = first_sheet(report, signal, lead, st, uz_next)
+    story += [PageBreak(), Paragraph(DETAILS, st["title"]), Paragraph(
         f"Режим: {report.mode.value} &nbsp;&nbsp; Провайдер: {report.provider} &nbsp;&nbsp; "
-        f"Монтаж: {montage_name} &nbsp;&nbsp; Референс: {signal.reference}", st["small"]))
-    story.append(Spacer(1, 6))
-    story.append(Paragraph("⚕ " + report.disclaimer_ru, st["small"]))
-    story.append(Spacer(1, 8))
-
-    # patient / context
-    p = signal.patient
-    c = signal.context
-    ctx_rows = [
-        ["Возраст", _fmt(p.age_years), "ПМВ (нед)", _fmt(p.postmenstrual_age_weeks)],
-        ["Седация", ", ".join(c.sedatives) or "—", "ПЭП", ", ".join(c.antiseizure_meds) or "—"],
-        ["Температура", _fmt(c.temperature_c), "Клин. вопрос", (c.clinical_question or "—")[:60]],
-    ]
-    story.append(_table(ctx_rows))
-    story.append(Spacer(1, 8))
-
-    def say(notes, style, mark=""):
-        for n in notes:
-            story.append(Paragraph(mark + n["ru"], st[style]))
-            story.append(Paragraph("<i>UZ:</i> " + n["uz"], st["small"]))
-
-    # increments 221, 236: what limits the reading stands before the findings, in both languages
-    state = unsaid(lead.get("state") or [], report.escalation_reason)
-    half = [n for n in state if n in (lead.get("half") or [])]
-    say(lead.get("first") or [], "crit", "‼ ")
-    if lead.get("first"):
-        story.append(Spacer(1, 6))
-    say(half, "crit", "⚠ ")
-    if report.escalation_reason:
-        say([{"ru": report.escalation_reason.ru, "uz": report.escalation_reason.uz}], "crit", "⚠ Требуется просмотр врача: ")
-    say([n for n in state if n not in half] + (lead.get("side") or []), "crit", "⚠ ")
-    if report.escalation_reason or state or lead.get("side"):
-        story.append(Spacer(1, 6))
-
-    # critical findings
-    if report.critical_findings:
-        story.append(Paragraph("Критические находки", st["h"]))
-        for cf in report.critical_findings:
-            story.append(Paragraph(f"‼ {cf.text.ru}", st["crit"]))
-            story.append(Paragraph(f"<i>UZ:</i> {cf.text.uz}", st["small"]))
-        story.append(Spacer(1, 6))
-    if report.review_findings:
-        story.append(Paragraph("Посмотреть (не критично)", st["h"]))
-        for f in report.review_findings:
-            story.append(Paragraph(f"△ {f.text.ru}", st["review"]))
-            story.append(Paragraph(f"<i>UZ:</i> {f.text.uz}", st["small"]))
-        say(lead.get("review") or [], "review")
-        story.append(Spacer(1, 6))
-    if lead.get("calm"):
-        say(lead["calm"], "body")
-        story.append(Spacer(1, 6))
+        f"Монтаж: {montage_name} &nbsp;&nbsp; Референс: {signal.reference}", st["small"])]
+    if uz_next:
+        story.append(Paragraph("Ogohlantirishlar (UZ)", st["h"]))
+        story += [Paragraph("⚠ " + n["uz"], st["body"]) for n in _state_lines(report, lead)]
 
     # protocol sections
     section_titles = {
@@ -207,12 +254,14 @@ def build_pdf_report(
             story.append(img)
         story.append(Spacer(1, 6))
 
-    # impression + confidence
-    story.append(Paragraph("Заключение", st["h"]))
-    say(lead.get("half") or [], "crit")
-    story.append(Paragraph(report.impression.ru, st["body"]))
-    story.append(Paragraph(f"<i>UZ:</i> {report.impression.uz}", st["small"]))
+    # how well such conclusions were checked; the conclusion itself is on the first sheet
+    basis = _verdict(report)[1]
     conf = report.overall_confidence
+    if basis or conf.value > 0:
+        story.append(Paragraph("Насколько проверено заключение", st["h"]))
+    if basis:
+        story.append(Paragraph(basis["ru"] or "", st["body"]))
+        story.append(Paragraph(f"<i>UZ:</i> {basis['uz'] or ''}", st["small"]))
     if conf.value > 0:
         story.append(Paragraph(f"Наибольшая оценка одной находки: {conf.value}. Это не вероятность того, что заключение верно.", st["small"]))
 
@@ -249,8 +298,8 @@ def _fmt(v) -> str:
     return "—" if v is None else str(v)
 
 
-def _table(rows, header: bool = False) -> Table:
-    t = Table(rows, hAlign="LEFT")
+def _table(rows, header: bool = False, widths=None) -> Table:
+    t = Table(rows, colWidths=widths, hAlign="LEFT")
     style = [
         ("FONTNAME", (0, 0), (-1, -1), _FONT),
         ("FONTSIZE", (0, 0), (-1, -1), 7.5),
