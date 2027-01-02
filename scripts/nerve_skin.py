@@ -109,13 +109,13 @@ def areas(v: np.ndarray, n: np.ndarray) -> dict[str, np.ndarray]:
     put(shin & (ang > -45) & (ang <= 95), "Малоберцовый", "L5")
     put(shin & (ang <= -45) & (ang >= -130), "Икроножный", "S1")
     put(shin & (ang < -90) & (ang >= -130), r="S2")
-    sole = foot & (n[:, 1] < -.35) & (y < .035)
+    sole = foot & (n[:, 1] < np.where(x > .134, -.7, -.35)) & (y < .035)      # the outer edge of a real foot is round
     put(foot, "Малоберцовый", "L5")
     put(foot & (x < .082 + .06 * np.maximum(0, z)) & (z < .04) & (y > .03), "Подкожный нерв голени", "L4")
     put(foot & (x > .134 - .12 * np.maximum(0, .05 - z) * (z < .05)) & (z < .10), "Икроножный", "S1")
     put(foot & (z < -.055), "Большеберцовый", "S1")
     put(sole, "Большеберцовый", "S1")
-    put(sole & (x < .112) & (z > -.02), r="L5")
+    put(sole & (x < .109) & (z > -.02), r="L5")
     put(sole & (x < .098) & (z <= .045) & (z > -.02), r="L4")
     put(saddle, "Половой", "S3–S5")
     return {"nerve": nerve, "root": root}

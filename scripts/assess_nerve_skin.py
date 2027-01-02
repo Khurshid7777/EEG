@@ -15,8 +15,7 @@ import nerve_skin as skin  # noqa: E402
 
 RUN = """const X=require(process.argv[1]),fs=require('fs'),d=JSON.parse(fs.readFileSync(process.argv[2])),P=X.skinPlaces(d.S,d.pos),W=X.skinWeights(d.pos,d.faces);
 console.log(JSON.stringify(d.paint.map(l=>{const a=new Uint8Array(W.length);for(const i of l)a[i]=1;return X.rankSkin(P,a,W).slice(0,3).map(h=>[h.id,h.kind])})))"""
-v, n, f = b.surface(b.body, (-.46, -.02, -.16), (.46, 1.78, .18), b.STEP)
-v, n, f = b.finer(b.body, v, f, b.fine_parts)
+v, n, f = b.figure()
 a, rng, left = skin.areas(v, n), np.random.default_rng(183), v[:, 0] > 0
 paint, want = [], []
 for kind, ids, names in (("n", a["nerve"], [x[1] for x in skin.NERVE_AREAS]), ("r", a["root"], skin.ROOT_AREAS)):

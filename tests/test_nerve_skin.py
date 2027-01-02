@@ -22,8 +22,7 @@ console.log(JSON.stringify({places:d.want?P.map(p=>[p.id,Array.from(p.mask).flat
 def figure():
     import build_nerve_page as b
 
-    v, n, f = b.surface(b.body, (-.46, -.02, -.16), (.46, 1.78, .18), b.STEP)
-    v, n, f = b.finer(b.body, v, f, b.fine_parts)
+    v, n, f = b.figure()
     return v, n, f, skin.areas(v, n)
 
 
@@ -59,10 +58,13 @@ def test_the_map_agrees_with_the_points_of_the_examination(figure):
 
 
 def test_both_sides_are_the_same(figure):
-    v, _, _, a = figure
+    v, _, f, a = figure                                                   # a real body: not the count of points but the surface
+    w = np.zeros(len(v))
+    for k in range(3):
+        np.add.at(w, f[:, k], np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1) / 6)
     for k in a:
-        left, right = (np.bincount(a[k][s], minlength=30) for s in (v[:, 0] > .002, v[:, 0] < -.002))
-        assert (np.abs(left - right) <= 12 + .06 * left).all(), k
+        left, right = (np.bincount(a[k][s], w[s], minlength=30) * 1e4 for s in (v[:, 0] > .002, v[:, 0] < -.002))
+        assert (np.abs(left - right) <= 2 + .10 * left).all(), (k, left, right)
 
 
 def test_a_whole_area_is_recognised(ask):

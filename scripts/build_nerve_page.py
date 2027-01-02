@@ -33,9 +33,18 @@ from nerve_atlas import BRAINSTEM, CAUDA, CORD, COURSE, PLEXUS, SITES, TEXT, WAY
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/neurolens/outputs"
-STEP = 0.0078
 CASES = ROOT / "scripts/nerve_cases.json"            # teaching cases written without seeing the rules
+BODY = ROOT / "scripts/nerve_body.json"               # made by make_nerve_body.py from BodyParts3D
 REVIEW = ROOT / "scripts/nerve_review.json"          # answers of physicians, written by apply_nerve_review.py
+
+BODY_LICENSE = """Тело: кожа, кости и мышцы
+BodyParts3D, (c) The Database Center for Life Science, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Mitsuhashi N. et al. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37:D782-D785.
+Prepared for the web by Human Atlas (github.com/vinaysingh-05/human-atlas) and @dagno/anatomy-model 0.1.2 (npm), CC BY 4.0.
+Изменено здесь: модель подогнана под суставы нашей схемы, половые органы убраны, свод черепа не показан, веки закрыты, поверхность сглажена и упрощена.
+
+Мозг
+"""
 
 
 def _cone(p, a, b, ra, rb):
@@ -122,133 +131,11 @@ def body(p):
     return _join(_join(_join(_trunk(q), _head(q), .025), _arm(q), .03), _leg(q), .025)
 
 
-def _settle(f, v):
-    """Points moved onto the true surface, with their normals."""
-    e = 5e-4
-    for _ in range(3):
-        g = np.stack([f(v + e * np.eye(3)[k]) - f(v - e * np.eye(3)[k]) for k in range(3)], -1) / (2 * e)
-        v = v - np.clip(f(v) / np.maximum((g ** 2).sum(1), .2), -.003, .003)[:, None] * g
-    return v, g / np.linalg.norm(g, axis=1, keepdims=True)
-
-
-def finer(f, v, faces, where):
-    """Edges whose middle lies in ``where`` are split; triangles follow without cracks."""
-    e = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1)
-    pairs = np.unique(e, axis=0)
-    pairs = pairs[where((v[pairs[:, 0]] + v[pairs[:, 1]]) / 2)]
-    at = {(int(a), int(b)): len(v) + i for i, (a, b) in enumerate(pairs)}
-    v = np.concatenate([v, (v[pairs[:, 0]] + v[pairs[:, 1]]) / 2])
-    out = []
-    for a, b, c in faces.tolist():
-        m = [at.get((min(p, q), max(p, q))) for p, q in ((a, b), (b, c), (c, a))]
-        n = sum(x is not None for x in m)
-        if n == 0:
-            out.append((a, b, c))
-        elif n == 3:
-            out += [(a, m[0], m[2]), (m[0], b, m[1]), (m[2], m[1], c), (m[0], m[1], m[2])]
-        else:
-            while m[0] is None or (n == 2 and m[1] is None):          # turn so that the first (and second) edge is split
-                a, b, c, m = b, c, a, [m[1], m[2], m[0]]
-            out += [(a, m[0], c), (m[0], b, c)] if n == 1 else [(a, m[0], c), (m[0], b, m[1]), (m[0], m[1], c)]
-    v, g = _settle(f, v)
-    return v, g, np.array(out)
-
-
-def fine_parts(p):
-    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
-    return (x > .25) & (y < .87) & (y > .65) | (y < .075) & (z > .01) | (y > 1.53) & (y < 1.70) & (z > .035)
-
-
-# the bones of the arm and the leg and the nerves lie where they lay before: only the surface became finer
-def surface(f, lo, hi, h):
-    """Naive surface nets: one vertex in every cell the surface crosses."""
-    ax = [np.arange(a, b, h) for a, b in zip(lo, hi)]
-    v = np.stack([f(np.stack(np.meshgrid(ax[0], ax[1], [z], indexing="ij"), -1)[:, :, 0]) for z in ax[2]], -1)
-    corner = np.array([[i, j, k] for i in (0, 1) for j in (0, 1) for k in (0, 1)])
-    c = np.stack([v[i:v.shape[0] - 1 + i, j:v.shape[1] - 1 + j, k:v.shape[2] - 1 + k] for i, j, k in corner], -1)
-    cells = np.argwhere((c < 0).any(-1) & (c >= 0).any(-1))
-    ids = -np.ones(c.shape[:3], int)
-    ids[tuple(cells.T)] = np.arange(len(cells))
-    val = c[tuple(cells.T)]
-    acc, n = np.zeros((len(cells), 3)), np.zeros(len(cells))
-    for a in range(8):
-        for b in range(a + 1, 8):
-            if np.abs(corner[a] - corner[b]).sum() == 1:
-                on = (val[:, a] < 0) != (val[:, b] < 0)
-                t = val[on, a] / (val[on, a] - val[on, b])
-                acc[on] += corner[a] + t[:, None] * (corner[b] - corner[a])
-                n[on] += 1
-    verts = (cells + acc / n[:, None]) * h + np.array(lo)
-    faces = []
-    for axis in range(3):
-        u, w = [k for k in range(3) if k != axis]
-        s = np.moveaxis(v, axis, 0)
-        for e in np.argwhere((s[:-1] < 0) != (s[1:] < 0)):
-            p = np.zeros(3, int)
-            p[axis], p[u], p[w] = e
-            if p[u] < 1 or p[w] < 1:
-                continue
-            quad = []
-            for du, dw in ((1, 1), (0, 1), (0, 0), (1, 0)):
-                r = p.copy()
-                r[u] -= du
-                r[w] -= dw
-                quad.append(ids[tuple(r)] if (r < ids.shape).all() else -1)
-            if min(quad) >= 0:
-                faces += [[quad[0], quad[1], quad[2]], [quad[0], quad[2], quad[3]]]
-    e = 1e-3
-    grad = np.stack([f(verts + e * np.eye(3)[k]) - f(verts - e * np.eye(3)[k]) for k in range(3)], -1)
-    grad /= np.linalg.norm(grad, axis=1, keepdims=True)
-    faces = np.array(faces)
-    a, b, c3 = verts[faces].transpose(1, 0, 2)
-    back = (np.cross(b - a, c3 - a) * grad[faces[:, 0]]).sum(1) < 0
-    faces[back] = faces[back][:, ::-1]
-    return verts, grad, faces
-
-
-def bones(p):
-    """A sketch of the skeleton for orientation; no skull, so that the brain is seen."""
-    q = p.copy()
-    q[..., 0] = np.abs(q[..., 0])
-    parts = []
-    add = lambda f, *a: parts.append(f(q, *a))  # noqa: E731
-    for i in range(24):                                                   # vertebrae in front of the cord
-        y = .985 + i * .0235
-        z = np.interp(y, [.98, 1.09, 1.22, 1.34, 1.45, 1.54], [-.030, -.030, -.028, -.022, -.012, .002])
-        r = np.interp(y, [.98, 1.54], [.022, .012])
-        add(_ball, (0, y, z), (r, .0092, r * .8))
-        add(_cone, (0, y, z - .03), (0, y - .008, z - .048), .004, .003)
-    add(_cone, (0, .965, -.045), (0, .87, -.062), .030, .008)                # sacrum
-    add(_ball, (.082, .955, -.018), (.052, .052, .013))                       # iliac wing
-    add(_cone, (.105, .905, .0), (.012, .872, .045), .014, .010)
-    add(_cone, (.085, .895, -.02), (.055, .835, -.035), .017, .013)
-    for i in range(10):                                                    # ribs: half an ellipse from the spine to the front
-        y, w, dp = 1.385 - i * .029, np.interp(i, [0, 4, 9], [.062, .125, .118]), np.interp(i, [0, 4, 9], [.045, .078, .070])
-        ang = np.linspace(-1.45, 1.25 if i < 7 else .35, 9)
-        pts = [(w * np.cos(t), y - .032 * (t + 1.45) / 2.7, dp * np.sin(t)) for t in ang]
-        for u, v in zip(pts[:-1], pts[1:]):
-            add(_cone, u, v, .0042, .0042)
-    add(_cone, (0, 1.36, .055), (0, 1.22, .083), .012, .010)                  # breastbone
-    add(_cone, (.015, 1.385, .045), (.155, 1.405, .0), .0065, .0065)           # collar bone
-    add(_ball, (.115, 1.33, -.062), (.034, .055, .007))                       # shoulder blade
-    for a in ((_ball, (.172, 1.378, -.008), (.024, .024, .024)), (_cone, (.180, 1.36, -.008), (.256, 1.135, -.004), .0115, .0105), (_cone, (.238, 1.122, -.006), (.282, 1.122, -.002), .013, .013),
-              (_cone, (.276, 1.10, .0), (.350, .895, .036), .009, .0095), (_cone, (.255, 1.115, -.014), (.322, .895, .032), .011, .0065), (_cone, (.330, .872, .041), (.355, .868, .043), .010, .010)):
-        add(*a)
-    for dx, y, _ in FINGERS:       # hand
-        k = (.355 + dx, .795, .046)
-        add(_cone, (.345 + dx * .55, .858, .043), k, .0045, .005)
-        add(_cone, k, (.362 + dx * 1.35, y + .004, .055), .0045, .003)
-    add(_cone, (.362, .862, .048), (.424, .783, .070), .005, .0035)
-    for a in ((_ball, (.090, .885, -.004), (.023, .023, .023)), (_cone, (.090, .885, -.004), (.132, .858, -.008), .012, .015), (_cone, (.128, .85, -.006), (.102, .53, .004), .0145, .0145),
-              (_cone, (.080, .512, -.004), (.122, .512, -.004), .021, .021), (_ball, (.100, .515, .038), (.017, .019, .008)), (_cone, (.082, .478, -.002), (.120, .478, -.002), .018, .018),
-              (_cone, (.096, .46, .004), (.094, .095, -.012), .0135, .0115), (_cone, (.134, .455, -.012), (.119, .085, -.022), .0065, .0075), (_cone, (.104, .062, -.02), (.106, .040, -.062), .019, .016),
-              (_cone, (.104, .062, -.015), (.110, .048, .035), .017, .013)):
-        add(*a)
-    for i in range(5):
-        x = .095 + i * .0105
-        add(_cone, (.103 + (i - 2) * .006, .044, .035), (x, .028, .105 - i * .006), .005, .0045)
-        add(_cone, (x, .028, .105 - i * .006), (x + .001, .025, .140 - i * .009), .0042, .0035)
-    return np.min(parts, axis=0)
+def figure():
+    """The skin of the figure: points, normals, triangles. A real body since increment 245; ``body`` above only divides it into parts."""
+    d = json.loads(BODY.read_text(encoding="utf-8"))["body"]
+    v, n, f = (np.frombuffer(base64.b64decode(d[k]), t).reshape(-1, 3) for k, t in (("p", "<i2"), ("n", "i1"), ("f", "<u2")))
+    return v / 1e4, n / 127, f.astype(int)
 
 
 def b64(a, t):
@@ -256,10 +143,8 @@ def b64(a, t):
 
 
 def data() -> dict:
-    v, n, f_ = surface(body, (-.46, -.02, -.16), (.46, 1.78, .18), STEP)
-    v, n, f_ = finer(body, v, f_, fine_parts)
-    if len(v) > 65535:
-        raise ValueError("too many points for 16-bit indices")
+    real = json.loads(BODY.read_text(encoding="utf-8"))
+    v, n, _ = figure()
     m = json.loads((OUT / "brain_mesh.json").read_text(encoding="utf-8"))
     p = np.frombuffer(base64.b64decode(m["p"]), "<i2").reshape(-1, 3) / 2e4
     cen = np.frombuffer(base64.b64decode(m["c"]), "u1")
@@ -284,14 +169,10 @@ def data() -> dict:
     for k, (name, pieces, stations, times, start, said) in WAYS.items():
         pieces = [auto[x] if isinstance(x, str) else x for x in pieces]
         ways[k] = {"name": name, "pieces": pieces, "stations": stations, "times": times, "start": [start[0], start[1] or pieces[0][0]], "said": said}
-    vb, nb, fb = surface(bones, (-.46, .0, -.12), (.46, 1.56, .16), .0075)
-    if len(vb) > 65535:
-        raise ValueError("too many points for 16-bit indices")
-    pack = lambda v, n, f: {"p": b64(np.round(v * 1e4), "<i2"), "n": b64(np.round(n * 127), "i1"), "f": b64(f, "<u2")}  # noqa: E731
     keys = ("name", "roots", "moves", "feels", "test", "lost", "twin", "eeg")
     nerves = {k: {**dict(zip(keys, TEXT[k])), "lines": c[0], "skin": c[1], "part": c[2], "sites": SITES.get(k, [])} for k, c in COURSE.items()}
     areas = skin.areas(v, n)
-    return {"skin": {"nerve": b64(areas["nerve"], "u1"), "root": b64(areas["root"], "u1"), "names": skin.NERVE_AREAS, "roots": skin.ROOT_AREAS, "points": skin.POINTS}, "body": pack(v, n, f_), "bones": pack(vb, nb, fb), "brain": {**{k: m[k] for k in "pfsc"}, "electrodes": m["electrodes"], "sens": m["centers"].index("sensation") + 1, "mot": m["centers"].index("movement") + 1, **place},
+    return {"skin": {"nerve": b64(areas["nerve"], "u1"), "root": b64(areas["root"], "u1"), "names": skin.NERVE_AREAS, "roots": skin.ROOT_AREAS, "points": skin.POINTS}, "body": real["body"], "bones": real["bones"], "flesh": real["flesh"], "brain": {**{k: m[k] for k in "pfsc"}, "electrodes": m["electrodes"], "sens": m["centers"].index("sensation") + 1, "mot": m["centers"].index("movement") + 1, **place},
             "nerves": nerves, "cord_line": CORD, "plexus": PLEXUS, "cord": cord.data(), "event": event.data(), "event_kid": event_kid.data(), "whole": whole.data(), "line": line.data(), "joint": json.loads((ROOT / "scripts/nerve_joint.json").read_text(encoding="utf-8")), "auto": {**veg.data(), "stand": json.loads((ROOT / "scripts/nerve_stand_samples.json").read_text())}, "ear": {**ear.data(), "real": json.loads((ROOT / "scripts/nerve_ear_samples.json").read_text())}, "enmg": {**enmg.data(), "samples": json.loads((ROOT / "scripts/nerve_enmg_samples.json").read_text())}, "vessels": {**ves.data(), "t": ves.b64(ves.territories(ves.mesh()))}, "cauda": CAUDA, "spots": spots, "ways": ways, "exam": exam_data(), "review": review_items(), "ills": [dict(zip(("name", "places", "onset", "typical", "proof", "eeg", "urgent"), c)) for c in CONDITIONS] + syn.data(), "cases": json.loads(CASES.read_text(encoding="utf-8")) if CASES.exists() else []}
 
 
@@ -354,7 +235,7 @@ def review_items() -> dict:
 
 def main(out: Path) -> None:
     html = (ROOT / "scripts/nerve_page.html").read_text(encoding="utf-8")
-    lic = (OUT / "BRAIN_LICENSES.txt").read_text(encoding="utf-8")
+    lic = BODY_LICENSE + (OUT / "BRAIN_LICENSES.txt").read_text(encoding="utf-8")
     rules = (ROOT / "scripts/nerve_exam.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_exam_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_skin.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_skin_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_fit.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_fit_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_cord.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_cord_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_vessels.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_vessels_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_enmg.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_enmg_waves.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_enmg_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_ear.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_ear_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_auto.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_auto_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_event.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_event_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_whole.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_whole_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_line.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_line_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_syn.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_syn_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_joint_ui.js").read_text(encoding="utf-8") + (ROOT / "scripts/nerve_sum.js").read_text(encoding="utf-8").split("if(typeof module")[0] + (ROOT / "scripts/nerve_sum_ui.js").read_text(encoding="utf-8")
     fill = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")  # noqa: E731
     out.write_text(html.replace("/*EXAM*/", rules).replace("/*DATA*/null", fill(data())).replace("/*LICENSES*/null", fill(lic)), encoding="utf-8")
