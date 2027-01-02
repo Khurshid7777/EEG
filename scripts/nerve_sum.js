@@ -55,11 +55,11 @@ function sumRead(D,B,s,F){
    else put('veg',k,A[k]||k,yn[x]||x,worry[k]===x?'bad':k==='preg'&&x==='yes'?'info':'ok')}}
  const g=s.eeg||{};if(g.kind){const f=(l,k)=>l.find(x=>x[0]===k)?.[1];put('eeg','kind','Заключение ЭЭГ',f(D.eeg.kind,g.kind)+(g.area&&g.side?`: ${f(D.eeg.area,g.area)} ${SD[g.side]}`:''),g.kind==='ok'?'ok':'bad')}
  const r=F.wholeRead(D,B,{marks,enmg:v,ear:e,veg:w,eeg:g,norm:s.norm,own:s.own},F),tests=Object.entries(r.tests).map(([k,t])=>({key:k,name:D.tests[k],state:t.state,text:t.text})),hush=F.quiet(marks);
- const event=eventSum(B,s,F),empty=!rows.length&&!event,calm=!event&&!!r.calm&&!r.urgent.length&&!hush&&rows.every(x=>x.state!=='skip'&&x.state!=='bad');
- return {rows,tests,places:r.places.slice(0,4),more:Math.max(0,r.places.length-4),apart:r.apart,urgent:[...new Set([...(event?event.red:[]),...r.urgent])],quiet:hush,next:r.next,missing:Object.keys(D.tests).filter(k=>!r.tests[k]).map(k=>D.tests[k]),unsure:tests.filter(t=>t.state==='unsure').map(t=>t.name),calm,empty,event,
+ const event=eventSum(B,s,F),spots=F.spotSum&&s.spots?F.spotSum(B.spot,s.spots):[],empty=!rows.length&&!event&&!spots.length,calm=!event&&!spots.length&&!!r.calm&&!r.urgent.length&&!hush&&rows.every(x=>x.state!=='skip'&&x.state!=='bad');
+ return {rows,tests,spots,places:r.places.slice(0,4),more:Math.max(0,r.places.length-4),apart:r.apart,urgent:[...new Set([...(event?event.red:[]),...spots.map(x=>x.red).filter(Boolean),...r.urgent])],quiet:hush,next:r.next,missing:Object.keys(D.tests).filter(k=>!r.tests[k]).map(k=>D.tests[k]),unsure:tests.filter(t=>t.state==='unsure').map(t=>t.name),calm,empty,event,
   source:s.from&&s.from!=='осмотр из файла'?`Отметки осмотра взяты из учебной картины (${s.from}), это не осмотр человека.`:''}}
 // one person in a file: only what was entered; no name, no code. A file is not trusted: unknown keys and values are left out and counted
-function personPack(s){const o={kind:'nerve_person',version:1};for(const k of ['marks','enmg','ear','veg','eeg','own','line'])if(s[k]&&Object.keys(s[k]).length)o[k]=s[k];if(s.event&&s.event.v&&Object.keys(s.event.v).length)o.event={who:s.event.who,v:s.event.v};if(s.from)o.from=s.from;if(s.norm)o.norm=s.norm;if(s.skin)o.skin=s.skin;return JSON.stringify(o,null,1)}
+function personPack(s){const o={kind:'nerve_person',version:1};for(const k of ['marks','enmg','ear','veg','eeg','own','line'])if(s[k]&&Object.keys(s[k]).length)o[k]=s[k];if(s.event&&s.event.v&&Object.keys(s.event.v).length)o.event={who:s.event.who,v:s.event.v};if(s.spots&&s.spots.length)o.spots=s.spots;if(s.from)o.from=s.from;if(s.norm)o.norm=s.norm;if(s.skin)o.skin=s.skin;return JSON.stringify(o,null,1)}
 function personRead(D,B,text){
  let o;try{o=JSON.parse(text)}catch(e){return {ok:false,why:'Это не файл с этой страницы.'}}
  if(!o||o.kind!=='nerve_person')return {ok:false,why:o&&o.kind==='nerve_exam'?'Это файл одного осмотра: откройте его в разделе «Осмотр».':'Это не файл с этой страницы.'};
@@ -77,6 +77,7 @@ function personRead(D,B,text){
  let event=null;if(o.event!==undefined){const w=o.event&&o.event.who,Z=w==='adult'?B.event:w==='kid'?B.event_kid:null;if(!Z)skipped++;else{const Q=Object.fromEntries(Z.questions.map(q=>[q[0],q])),r={},src=o.event.v&&typeof o.event.v==='object'?o.event.v:{};
   for(const k of Object.keys(src)){const q=own(Q,k)?Q[k]:null,x=src[k],ok=y=>q[3].some(z=>z[0]===y);if(w==='adult'&&k==='age'){if(num(x,0,110))r.age=x;else skipped++}else if(!q)skipped++;else if(q[2]){if(!Array.isArray(x)){skipped++;continue}const l=[...new Set(x.filter(y=>ok(y)))];skipped+=x.length-l.length;if(l.length)r[k]=l}else if(ok(x))r[k]=x;else skipped++}
   if(Object.keys(r).length)event={who:w,v:r}}}
+ const spots=spotClean(B.spot,o.spots);skipped+=spots.skipped;
  const from=typeof o.from==='string'?o.from.replace(/[<>&"]/g,'').slice(0,120):'',norm=o.norm==='own'||(typeof o.norm==='string'&&own(G.norms,o.norm))?o.norm:'preston',skin=typeof o.skin==='string'&&/^[A-Za-z0-9+/=]{0,200000}$/.test(o.skin)?o.skin:'';
- return {ok:true,skipped,state:{marks,enmg,ear,veg,eeg,line,event,own:norms,from,norm,skin}}}
-if(typeof module!=='undefined')module.exports={sumRead,personPack,personRead};
+ return {ok:true,skipped,state:{marks,enmg,ear,veg,eeg,line,event,spots:spots.list,own:norms,from,norm,skin}}}
+if(typeof module!=='undefined'){globalThis.spotClean=require('./nerve_spot.js').spotClean;module.exports={sumRead,personPack,personRead}}

@@ -1,0 +1,42 @@
+// Panel "place on a nerve": choose a place, what happened there, visits by day; the nerve as a bundle of fibres with running signals
+const PL=D.spot,SPD={L:'слева',R:'справа'},today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`},SNEW=()=>({d:today(),id:'',side:'L',kind:'',force:'',numb:'',note:''});
+let pv=SNEW(),pl=spotClean(PL,(x=>Array.isArray(x)?x:[])(keep('nerve_spots'))).list,pnear=true,pback=false,pshow=-1,pstep=0,pbuilt={},pclock=0;
+const keepSpots=()=>keep('nerve_spots',pl),phere=()=>pl.filter(v=>spotSame(v,pv)),pcur=()=>pshow>=0&&phere()[pshow]?phere()[pshow]:pv;
+function plook(){const p=PL.places[pv.id];if(!p){setView('all');return}const s=pv.side==='L'?1:-1,c=[p.at[0]*s,p.at[1],p.at[2]],y=(p.yaw+(pback?Math.PI:0))*s,big={hand:[[s*.24,1.12,0],.45],leg:[[s*.09,.50,0],.56],face:[[0,1.60,0],.19],trunk:[[0,1.15,0],.5]}[p.part];
+ view='spot';spin=false;goal=pnear?[c,p.part==='face'?.13:.115,y,.08]:[big[0],big[1],y,.05];if(still){[at,zoom,yaw,pitch]=[[...goal[0]],...goal.slice(1)];goal=null}}
+function pick(id,side){pv={...SNEW(),id,side};pshow=-1;pstep=0;pback=false;const h=phere();if(h.length)pshow=h.length-1;plook();ui()}
+function spotPanel(){if(tab!=='spot')return;const sel1=$('sp_place');if(!sel1.options.length)sel1.innerHTML='<option value="">Выбрать место…</option>'+PART.map(([k,n])=>`<optgroup label="${n}">${Object.entries(PL.places).filter(([,p])=>p.part===k).map(([i,p])=>`<option value="${i}">${p.name}: ${p.where}</option>`).join('')}</optgroup>`).join('');
+ sel1.value=pv.id;group('sp_side',[['R','Справа'],['L','Слева']],()=>pv.side,k=>{const q={...pv,side:k};if(pv.id)pick(pv.id,k);else pv=q});
+ const r0=enmgRead(G,E,eback||ev,eset,eown),hint=spotEnmg(PL,r0);$('sp_hint').hidden=!hint.length;$('sp_hint').innerHTML=hint.length?'<b>По внесённой ЭНМГ</b>'+hint.map((x,i)=>`<p>${PL.places[x.id].name}, ${SPD[x.side]}: ${PL.places[x.id].where}. ${x.why}</p><button data-ph="${i}">Показать это место</button>`).join(''):'';
+ for(const b of $('sp_hint').querySelectorAll('button'))b.onclick=()=>{const x=hint[b.dataset.ph];pick(x.id,x.side);pshow=-1;pv.kind=x.kind;ui()};
+ const on=!!pv.id;$('sp_form').hidden=!on;$('sp_out').hidden=!on;$('sp_zoom').hidden=!on;if(!on){$('sp_row').innerHTML=pl.length?'<b>Уже отмечено</b>'+pother():'';pbind();return}
+ const h=phere(),c=pcur(),past=pshow>=0;
+ group('sp_zoom',[['near','Место'],['far','Вся область'],['turn','Другая сторона']],()=>pnear?'near':'far',k=>{if(k==='turn')pback=!pback;else pnear=k==='near';plook()});
+ group('sp_kind',[['','Не знаю'],...Object.entries(PL.kinds).map(([k,x])=>[k,x[0]])],()=>c.kind,k=>{pfork();pv.kind=k});
+ const opt=(l,x)=>'<option value="">не смотрели</option>'+l.map(([k,n])=>`<option value="${k}"${k===x?' selected':''}>${n}</option>`).join('');$('sp_force').innerHTML=opt(PL.force,c.force);$('sp_numb').innerHTML=opt(PL.numb,c.numb);$('sp_day').value=c.d;if(document.activeElement!==$('sp_note'))$('sp_note').value=c.note;
+ $('sp_force').disabled=!PL.places[c.id].muscles.length;$('sp_numb').disabled=!PL.places[c.id].skin.length;
+ const r=spotRead(PL,c,G,we),k=PL.kinds[c.kind];
+ $('sp_out').innerHTML=(r.red?`<div class="red">${r.red}</div>`:'')+`<h3 style="margin:0">${r.name}, ${SPD[c.side]}</h3><div class="n">${r.where}${past?`. Осмотр ${spotDay(c.d)}`:''}</div>`+(k?`<p><b>${k[0]}.</b> ${k[1]}</p>`:'')+r.warn.map(x=>`<div class="warn">${x}</div>`).join('')
+  +`<dl><dt>Что замечает человек</dt><dd>${r.feels} ${r.kindfeel}</dd><dt>Что остаётся</dt><dd>${r.stays}</dd><dt>Чего ждать от ЭНМГ</dt><dd>${r.enmg}</dd><dt>Что на ЭЭГ</dt><dd>${r.eeg}</dd></dl>`;
+ $('sp_add').textContent=past?'Сохранить изменения':'Сохранить осмотр';
+ $('sp_row').innerHTML=(h.length?`<b>По дням</b><div class="bar">${h.map((v,i)=>`<button data-pv="${i}" aria-pressed="${i===pshow}">${spotDay(v.d)}</button>`).join('')}</div><div class="bar">${h.length>1?`<button id="sp_play">${pstep?'Остановить':'Показать по порядку'}</button>`:''}${past?'<button id="sp_new">Новый осмотр</button><button id="sp_del">Удалить этот</button>':''}</div>`+(pshow>0?`<div class="key"><b>${spotDay(h[pshow-1].d)} и ${spotDay(h[pshow].d)}</b><br>${spotCompare(PL,h[pshow-1],h[pshow]).join('<br>')}</div>`:h.length>1&&pshow===0?'<p class="n">Это первый осмотр. Нажмите следующий день, чтобы увидеть, что изменилось.</p>':''):'<p class="n">Сохранённых осмотров этого места пока нет.</p>')+(pl.length>h.length?'<b>Другие места</b>'+pother():'');pbind()}
+const pother=()=>{const s=new Map();for(const v of pl)if(!pv.id||!spotSame(v,pv))s.set(v.id+'|'+v.side,v);return `<div class="bar">${[...s.values()].map(v=>`<button data-pp="${v.id}|${v.side}">${PL.places[v.id].name}, ${SPD[v.side]}: ${PL.places[v.id].where}</button>`).join('')}</div>`};
+// a change of a saved visit goes into a draft until it is saved
+let pedit=null;function pfork(){if(pshow>=0){pedit=phere()[pshow];pv={...pedit};pshow=-1;pstep=0}}
+function pbind(){for(const b of $('sp_row').querySelectorAll('[data-pv]'))b.onclick=()=>{pshow=+b.dataset.pv;pstep=0;pedit=null;ui()};for(const b of $('sp_row').querySelectorAll('[data-pp]'))b.onclick=()=>pick(...b.dataset.pp.split('|'));
+ const q=(i,f)=>{if($(i))$(i).onclick=f};q('sp_play',()=>{if(pstep)pstep=0;else{pstep=1;pshow=0;pclock=0}ui()});q('sp_new',()=>{pv={...SNEW(),id:pv.id,side:pv.side};pshow=-1;pedit=null;ui()});
+ q('sp_del',()=>{const v=phere()[pshow];if(!confirm(`Удалить осмотр ${spotDay(v.d)}? Вернуть будет нельзя.`))return;pl=pl.filter(x=>x!==v);keepSpots();pshow=Math.min(pshow,phere().length-1);ui()})}
+$('sp_place').onchange=e=>{if(e.target.value)pick(e.target.value,pv.side);else{pv=SNEW();pshow=-1;plook();ui()}};
+for(const [i,k] of [['sp_force','force'],['sp_numb','numb']])$(i).onchange=e=>{const x=e.target.value;pfork();pv[k]=x;ui()};
+$('sp_day').onchange=e=>{const x=e.target.value;if(x){pfork();pv.d=x;ui()}};$('sp_note').oninput=e=>{const x=e.target.value;if(pshow>=0){pfork();pv.note=x;ui()}else pv.note=x};
+$('sp_add').onclick=()=>{const v=spotClean(PL,[{...pcur(),note:$('sp_note').value.trim()}]).list[0];if(!v){$('sp_say').textContent='Дата записана неверно.';return}if(v.d>today()){$('sp_say').textContent='Этот день ещё не наступил.';return}
+ const old=pedit||(pshow>=0?phere()[pshow]:null);if(!old&&pl.length>=60){$('sp_say').textContent='Больше 60 осмотров страница не хранит.';return}
+ pl=spotSort([...pl.filter(x=>x!==old),v]);pedit=null;keepSpots();pv={...SNEW(),id:v.id,side:v.side};pshow=phere().indexOf(v);$('sp_say').textContent='Сохранено в этом браузере. В файл: «Итог», «Сохранить в файл».';ui()};
+// ---- drawing: called from the frame of the figure
+const PF=7;                                                                                  // fibres in a bundle
+function pmeshes(){const key=pv.id+'|'+pv.side;if(pbuilt.key===key)return pbuilt;const p=PL.places[pv.id],s=pv.side==='L'?1:-1,raw=[p.nerve,...p.with].flatMap(n=>D.nerves[n].lines),L=raw.map(l=>VG.smooth(l)),T=spotTree(L,p.at),w=p.nerve==='sciatic'?1.5:p.part==='face'?.45:1;
+ const M1=s>0?L:L.map(l=>l.map(q=>[-q[0],q[1],q[2]])),thin=raw.map((l,i)=>w*(i===0||l.length>4||i>=D.nerves[p.nerve].lines.length?1:.62));pbuilt={key,near:p.part==='face'?.005:.009,
+  fib:Array.from({length:PF},(_,j)=>M1.map((l,i)=>VG.bundle(l,T[i],j,.0021*thin[i],.00078*thin[i]))),skin:M1.map((l,i)=>VG.bundle(l,T[i],0,0,.0036*thin[i])),ring:VG.ball([p.at[0]*s,p.at[1],p.at[2]],[.011*Math.min(1,w*1.1),.011*Math.min(1,w*1.1)])};return pbuilt}
+const pmuscle=f=>{const c=pcur(),p=PL.places[c.id];if(!p||f.s!==c.side||!p.muscles.includes(f.k))return null;const q=c.force===''?(c.kind===''?null:{slow:4.6,block:3,loss:3,none:0}[c.kind]):+c.force;if(q===null)return [.86,.62,.36];const k=q/5;return [.95-.69*k*k,.20+.52*k*k,.16+.26*k*k]};
+const pskin=()=>{const c=pcur(),p=PL.places[c.id];if(!p||c.numb==='no'||(c.numb===''&&c.kind===''))return [];const all=n=>D.nerves[n].skin.map(q=>[c.side==='L'?q[0]:-q[0],q[1],q[2],q[3]]);return all(p.nerve).filter((_,i)=>p.skin.includes(i)).concat(p.with.flatMap(all)).slice(0,16)};
+function spotClick(e,pos){const b=cv.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;let best=22,hit=null;for(const [k,p] of Object.entries(PL.places))for(const s of ['L','R']){const q=pos([s==='L'?p.at[0]:-p.at[0],p.at[1],p.at[2]]),w=Math.hypot(q[0]-X,q[1]-Y);if(w<best){best=w;hit=[k,s]}}if(hit)pick(...hit)}

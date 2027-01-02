@@ -404,6 +404,7 @@ def outer(v, f, src: Source):
 
 
 NOT_BONES = ("fibularis", "iliotibial", "tibialis", "subscapularis", "levator", "gingiva", "cartilage of", "arytenoid", "corniculate", "cuneiform cartilage", "alar")
+BIG = ("humerus", "radius", "ulna", "femur", "tibia", "fibula", "patella", "hip bone", "scapula", "clavicle", "calcaneus", "talus", "metacarpal", "phalanx")       # seen from near
 VAULT = ("Frontal bone", "Occipital bone", "Left parietal bone", "Right parietal bone", "Left temporal bone", "Right temporal bone", "Sphenoid bone", "Ethmoid", "Vomer")
 
 
@@ -493,7 +494,7 @@ def main(folder: Path, out: Path) -> None:
     for p in src.parts:
         if p["system"] == "skeletal" and p["name"] not in VAULT and not any(w in p["name"].lower() for w in NOT_BONES):
             x, g = src.mesh(p)
-            bones.append(simpler(move(x), g, max(60, int(len(g) * .15))))
+            bones.append(simpler(move(x), g, (min(len(g), 1400) if any(w in p["name"] for w in BIG) else max(60, int(len(g) * .15)))))
     v = cover(v, f, nerves_of_the_page())
     hard = np.concatenate([x for x, _ in bones])
     from scipy.spatial import cKDTree
