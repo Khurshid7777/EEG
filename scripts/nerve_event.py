@@ -75,6 +75,21 @@ TELL = {
     "chills": "Мышцы мелко дрожат, чтобы согреть тело. Человек отвечает.", "carotid": "Человек встал, давление упало, и половине мозга не хватило крови через суженную артерию. Лицо не дёргается.",
 }
 LINKS = {"big": "ill", "focal": "fit", "stuck": "ill", "faint": "veg", "func": "ill", "tremor": "ill", "jerks": "ill", "carotid": "ves"}
+# the row of the drawing that tells most
+KEY = {"big": "eeg", "focal": "eeg", "provoked": "eeg", "stuck": "eeg", "faint": "ecg", "heart": "ecg", "func": "eeg", "tremor": "emg", "jerks": "emg", "chills": "aware", "carotid": "emg"}
+# examination, how it is done, what it sees, what it does not
+STUDIES = [
+    ("Рассказ очевидца и видео", "Спросить, что было до, во время и после. Попросить снять следующее событие на телефон.", "Начало, сознание, длительность, восстановление", "Причину"),
+    ("ЭЭГ", "Датчики на голове, 20–30 минут, лучше со сном. Не больно.", "Работу коры в эту минуту", "Глубокие очаги. Между приступами часто без изменений"),
+    ("ЭЭГ с видео", "Часы или дни: пишут и голову, и движения.", "Был ли разряд в момент движения", "Событие, если оно за это время не случилось"),
+    ("ЭКГ и запись на сутки", "Датчики на груди. Прибор на поясе носят сутки и дольше.", "Ритм сердца", "Падение давления"),
+    ("Давление лёжа и стоя", "Измерить лёжа, потом стоя на 1-й и 3-й минуте.", "Обморок от падения давления", "Нарушение ритма"),
+    ("ЭМГ с датчиком движения", "Датчики на коже над мышцей: в покое, с вытянутыми руками, в движении.", "Частоту и длину вспышек в мышце", "Откуда пришла команда"),
+    ("ЭЭГ вместе с ЭМГ", "Обе записи сразу, много вздрагиваний складывают.", "Идёт ли толчок из коры", "Редкие вздрагивания"),
+    ("Анализы", "Сахар из пальца сразу. Из вены натрий, кальций, магний, почки, печень.", "Причину, которую можно найти быстро", "Место в мозге"),
+    ("МРТ, срочно КТ", "Снимок: лежать неподвижно, КТ несколько минут, МРТ около получаса.", "Строение: опухоль, рубец, инсульт", "Сам приступ"),
+    ("Сосуды шеи", "УЗИ датчиком по шее или снимок с контрастом.", "Сужение сонной артерии", "Приступ"),
+]
 SOURCES = [
     ("Потеря сознания у взрослых, NICE CG109", "https://www.nice.org.uk/guidance/cg109/chapter/Recommendations", True), ("Обморок, справочник Merck", "https://www.merckmanuals.com/professional/cardiovascular-disorders/symptoms-of-cardiovascular-disorders/syncope", True),
     ("Приступы, справочник Merck", "https://www.merckmanuals.com/professional/neurologic-disorders/seizure-disorders/seizure-disorders", True), ("Дрожание, справочник Merck", "https://www.merckmanuals.com/professional/neurologic-disorders/movement-and-cerebellar-disorders/tremor", True),
@@ -84,8 +99,8 @@ SOURCES = [
 
 
 def data() -> dict:
-    return {"questions": [[k, q, m, a] for k, q, m, a in QUESTIONS], "events": EVENTS, "weights": WEIGHTS, "acute": ACUTE, "tests": TESTS, "tell": TELL, "links": LINKS, "say": SAY,
+    return {"questions": [[k, q, m, a] for k, q, m, a in QUESTIONS], "events": EVENTS, "weights": WEIGHTS, "acute": ACUTE, "tests": TESTS, "tell": TELL, "links": LINKS, "say": SAY, "studies": STUDIES, "key": KEY,
             "sources": [{"name": a, "url": b, "read": c} for a, b, c in SOURCES]}
 
 
-SAY = False            # whether the page names the events; only after the blind check (docs/increment240_protocol.md)
+SAY = True             # whether the page names the events; the blind check was passed (docs/increment240_report.md)
