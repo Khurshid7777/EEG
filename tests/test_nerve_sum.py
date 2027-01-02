@@ -122,3 +122,12 @@ def test_a_strange_file_is_refused_and_strange_values_are_left_out_aloud():
 def test_the_file_holds_no_name_and_no_code():
     ui = (ROOT / "scripts/nerve_sum_ui.js").read_text(encoding="utf-8")
     assert "personPack(" in ui and "sm_code" not in ui.split("personPack(")[1].split("\n")[0]
+
+
+def test_a_bad_number_left_out_is_called_bad_on_the_sheet():
+    """Increment 233: the printed sheet said only «temperature is not given»."""
+    r = many({"enmg": {"median.dml|R": 5.4}})[0]
+    row = next(x for x in r["rows"] if x["key"] == "median.dml|R")
+    assert row["state"] == "skip" and "хуже нормы" in row["why"] and "температура" in row["why"] and "расстояния" in row["why"] and "4,4" in row["norm"] and not r["calm"]
+    ui = (ROOT / "scripts/nerve_sum_ui.js").read_text(encoding="utf-8")
+    assert "Это не значит, что всё в норме" in ui and "lshort(sown())" in ui
