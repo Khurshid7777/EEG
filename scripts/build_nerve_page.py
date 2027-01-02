@@ -325,7 +325,7 @@ def review_items() -> dict:
     for k, p in whole.people().items():
         items["whole:" + k] = ["Всё вместе: " + p["name"], "Первым названо: " + (p["main"] or "отклонений нет")]
     for k, x in line.STUDIES.items():
-        items["line:" + k] = ["Один путь: " + x["name"], f"{x['what']} Видит: {', '.join(line.STATIONS[q].lower() for q in x['sees'])}."]
+        items["line:" + k] = ["Один путь: " + x["name"], f"{x['what']} Видит: {', '.join(line.NAMES[q].lower() for q in x['sees'])}."]
     for k, x in {**{"pair:" + k: t for k, t in line.PAIRS.items()}, **{"time:" + k: t["text"] for k, t in line.TIME.items()}}.items():
         items["line:" + k] = ["Один путь: " + ("что видно вместе" if k.startswith("pair") else "сроки"), x]
     for k, (name, why) in veg.TEXT.items():

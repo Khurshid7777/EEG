@@ -141,3 +141,28 @@ def test_the_examination_hints_and_the_measurement_decides():
 def test_hidden_words_do_not_push_the_page_sideways():
     """The words for a screen reader are placed absolutely: without a positioned cell they widened the whole page."""
     assert ".ln td{position:relative" in (ROOT / "scripts/nerve_page.html").read_text(encoding="utf-8")
+
+
+# ---- increment 229: sight and hearing; the expected stations are in docs/increment229_protocol.md
+def test_sight_and_hearing_stand_on_their_own_line():
+    EP = ear.presets()
+    def side(k):
+        r = many(({"marks": {}, "ear": EP[k]["v"]}, "ear", "L"), ({"marks": {}, "ear": EP[k]["v"]}, "ear", "R"))
+        return sorted((x for x in r if x["red"]), key=lambda x: -x["red"])
+    late = {"marks": {}, "enmg": {"vep|R": "late", "vep|L": "ok"}}
+    field = {"marks": {"field|R": "bad", "sudden|M": "bad"}}
+    occ = {**field, "eeg": {"kind": "slow", "area": "occipital", "side": "L"}}
+    a, b, c, d, e, f = many((late, "eye", "R"), (late, "eye", "L"), (field, "eye", "L"), (occ, "eye", "R"), ({**field, "enmg": {"vep|R": "ok"}}, "eye", "R"), ({"marks": {}, "eeg": {"kind": "slow", "area": "temporal", "side": "L"}}, "ear", "R"))
+    assert a["meet"] == ["eye", "optic"] and b["meet"] == [] and c["meet"] == ["tract", "vcortex"] and d["meet"] == ["vcortex"]
+    assert e["meet"] == ["tract", "vcortex"] and "field" in e["pairs"] and not e["clash"] and f["meet"] == [] and not f["rows"]
+    stem = many((P["stem"], "ear", "L"))[0]
+    assert stem["meet"] == ["upper"] and stem["red"] == 2 and stem["start"] == ["ear", "L"]
+    want = {"nerve": ["n8", "lower"], "upper": ["upper"], "ear": ["ear"], "silent": ["ear", "n8"]}
+    for k, v in want.items():
+        name = next(p for p in EP if many(({"marks": {}, "ear": EP[p]["v"]}, "ear", "R"))[0] is not None and any(x["text"] == k for x in ear_places(EP[p]["v"])))
+        assert side(name)[0]["meet"] == v, (k, name)
+
+
+def ear_places(v):
+    run = "const A=require(process.argv[1]+'/nerve_ear.js'),d=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(A.earRead(d.D,d.v).places))"
+    return json.loads(subprocess.run(["node", "-e", run, str(ROOT / "scripts")], capture_output=True, text=True, input=json.dumps({"D": ear.data(), "v": v})).stdout)

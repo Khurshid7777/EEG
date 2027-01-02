@@ -14,6 +14,7 @@ function lineStations(E,p,limb,side){const [r,s]=p.id.replace(/^eeg:/,'eeg_').sp
  if(p.kind==='brain'){if(r==='cerebellum'||r==='brain_vision'||r==='brain_face')return null;if(r==='brain_hand'&&limb!=='hand'||r==='brain_leg'&&limb!=='leg')return null;return cross?['brain']:null}
  return {poly:['nerve'],cord:['cord'],neuron:['cord'],stem:['stem'],muscle:['muscle'],junction:['junction']}[p.kind]||null}
 function lineRead(D,B,s,w,limb,side,F){
+ if(limb==='eye'||limb==='ear')return senseRead(D,B,s,w,limb,side,F);
  const E=B.exam,m=s.marks||{},v=s.enmg||{},g=s.eeg||{},x=s.line||{},rows=[],seen=x=>x!==undefined&&x!==''&&x!==null,num=x=>seen(x)&&!isNaN(+x)?+x:null,N=LNERVE[limb],kid=num(v.age)!==null&&+v.age<18;
  const put=(k,o)=>{const r={k,ok:[],bad:[],state:'ok',text:'',...o};if(kid&&['sens','motor','late','needle','rns'].includes(k))Object.assign(r,{ok:[],bad:[],state:'unsure',text:'нормы только для взрослых'});else r.state=o.state||(r.bad.length?'bad':'ok');rows.push(r)},up=(a,b)=>LUP.slice(LUP.indexOf(a),LUP.indexOf(b)+1);
  // examination: every place it still allows, if the place lies on this line
@@ -52,7 +53,19 @@ function lineRead(D,B,s,w,limb,side,F){
  const early=[],soon=k=>D.time[k].early.includes(x.since);if(x.since){if(soon('nerves')&&['sens','motor'].some(k=>by(k)?.state==='ok'))early.push('nerves');if(soon('needle')&&by('needle')?.state==='ok')early.push('needle');if(soon('fresh')&&nd.includes('fresh'))early.push('fresh');if(soon('acute')&&w.places.some(p=>p.id==='acute')&&['sens','motor','late'].some(k=>by(k)?.state==='ok'))early.push('acute');if(soon('eeg')&&by('eeg')?.state==='ok'&&m['seizure|M']==='bad')early.push('eeg')}
  const could=meet&&meet.length&&meet.length<LUP.length?Object.keys(D.studies).filter(k=>k!=='exam'&&!by(k)&&meet.some(q=>D.studies[k].sees.includes(q))):[];
  return {limb,side,rows,red:red.length,meet,clash,alone,pairs,early,could}}
+// sight and hearing: every investigation answers for its own part, the place is taken from what the other sections have read
+function senseRead(D,B,s,w,limb,side,F){
+ const rows=[],m=s.marks||{},g=s.eeg||{},order=D.sets[limb],put=(k,o)=>{const r={k,ok:[],bad:[],text:'',...o};r.state=o.state||(r.bad.length?'bad':'ok');rows.push(r)},sd={L:'слева',R:'справа'};
+ if(limb==='eye'){const half=w.places.some(p=>p.by.includes('exam')&&/^(brain_vision|brain_space|hemisphere)/.test(p.id))&&['L','R'].some(x=>m['field|'+x]==='bad');if(half)put('exam',{bad:['tract','vcortex'],text:'выпала половина поля зрения: это бывает позади перекрёста, в обоих глазах сразу'});
+  const v=(s.enmg||{})['vep|'+side];if(v)put('vep',v==='late'?{bad:['eye','optic'],text:'поздний или нет: сначала проверяют сам глаз'}:{ok:['eye','optic'],text:'норма'});
+  if(g.kind==='ok')put('eeg',{ok:['vcortex'],text:'норма'});else if(g.area==='occipital'&&g.side&&['slow','spike','seizure'].includes(g.kind))put('eeg',{bad:['vcortex'],text:w.tests.eeg.text})}
+ else{const st=w.places.filter(p=>p.by.includes('exam')&&(p.id==='brainstem|'+side||p.id==='stem_both'));if(st.length)put('exam',{bad:['lower','upper'],text:st[0].name});
+  const e=s.ear||{};if(Object.entries(e).some(([k,x])=>k.endsWith('|'+side)&&x!==''&&x!==undefined)){const r=F.earRead(B.ear,e),p=r.places.find(p=>p.id.endsWith('|'+side)),at={nerve:['n8','lower'],upper:['upper'],both:['lower','upper'],ear:['ear'],silent:['ear','n8'],unclear:['ear','n8','lower','upper']};
+   if(p)put('baep',{bad:at[p.text],text:p.name});else if(r.enough&&r.normal)put('baep',{ok:order,text:'норма'});else if(r.enough&&r.places.length)put('baep',{state:'unsure',text:`отклонение с другой стороны, ${sd[side]} не названо`});else put('baep',{state:'unsure',text:'вывода нет'})}}
+ const red=rows.filter(q=>q.bad.length),hard=red.filter(q=>q.k!=='exam'),ex=red.find(q=>q.k==='exam'),inst=hard.length?order.filter(k=>hard.every(q=>q.bad.includes(k))):[],both=ex?inst.filter(k=>ex.bad.includes(k)):[],alone=!!ex&&!hard.length,clash=ex&&inst.length&&!both.length?ex.bad:null,meet=alone?ex.bad:hard.length&&!inst.length?null:both.length?both:inst,by=k=>rows.find(q=>q.k===k);
+ const pairs=limb==='eye'&&ex&&by('vep')?.state==='ok'?['field']:[],could=meet&&meet.length?Object.keys(D.studies).filter(k=>k!=='exam'&&!by(k)&&meet.some(q=>D.studies[k].sees.includes(q))):[];
+ return {limb,side,rows,red:red.length,meet,clash,alone,pairs,early:[],could}}
 // the arm or the leg the page opens on: where most investigations are abnormal, then where the examination has most marks
 function lineStart(D,B,s,w,F){const m=s.marks||{},ill=(l,x)=>Object.entries(m).filter(([k,v])=>v!=='ok'&&k.endsWith('|'+x)&&B.exam.tests[k.split('|')[0]]?.part===l).length,score=([l,x])=>lineRead(D,B,s,w,l,x,F).red*100+ill(l,x);
- return [['hand','R'],['hand','L'],['leg','R'],['leg','L']].map(a=>[a,score(a)]).reduce((a,b)=>b[1]>a[1]?b:a)[0]}
+ return [['hand','R'],['hand','L'],['leg','R'],['leg','L'],['eye','R'],['eye','L'],['ear','R'],['ear','L']].map(a=>[a,score(a)]).reduce((a,b)=>b[1]>a[1]?b:a)[0]}
 if(typeof module!=='undefined')module.exports={lineRead,lineStations,lineStart};
