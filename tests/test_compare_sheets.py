@@ -11,7 +11,7 @@ pytest.importorskip("docx")
 import compare_doctor_sheets as cmp  # noqa: E402
 
 
-@pytest.mark.parametrize("n", [1, 2, 3, 4])
+@pytest.mark.parametrize("n", [1, 2, 3, 4, 5])
 def test_every_question_of_the_sheet_has_a_row(n):
     import docx
 

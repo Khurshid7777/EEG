@@ -1,0 +1,8 @@
+// Drawings for the fifth doctor's sheet: node scripts/nerve_doctor_pictures5.js PAGE.html OUT_DIR
+// n_KIND: as on the page; q_KIND: one colour and no words that give the answer away.
+const {chromium}=require('playwright'),path=require('path');(async()=>{const [page,out]=process.argv.slice(2),b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']}),errs=[];
+const g=await b.newPage({viewport:{width:900,height:800},deviceScaleFactor:2});g.on('pageerror',e=>errs.push(String(e)));await g.goto('file://'+path.resolve(page));await g.waitForTimeout(700);
+const HIDE=[['Здоровый глаз','Левый глаз'],['Больной глаз: поздний','Правый глаз'],['Сразу после усилия 10 секунд','Сразу после усилия'],['ЭЭГ над другой стороной, сложено 100 вздрагиваний','ЭЭГ, сложено 100 вздрагиваний'],['Здоровая мышца','Мышца другого человека']];
+const kinds=await g.evaluate(()=>{document.body.innerHTML='<div id="p" style="background:#fff;width:640px;padding:4px"></div>';return D.ills.filter(x=>x.draw).map(x=>x.draw.kind)});
+for(const k of kinds)for(const q of [false,true]){await g.evaluate(([k,q,HIDE])=>{const x=D.ills.find(x=>x.draw&&x.draw.kind===k),p=document.getElementById('p');p.innerHTML=syfigure({...x,cap:''});p.innerHTML=p.querySelector('svg').outerHTML;if(q){let h=p.innerHTML.replaceAll('#b3261e','#35506b').replaceAll('font-weight:700;','').replace(/aria-label="[^"]*"/,'');for(const [a,c] of HIDE)h=h.replaceAll(a,c);p.innerHTML=h}},[k,q,HIDE]);await g.locator('#p').screenshot({path:`${out}/${q?'q':'n'}_${k}.png`})}
+console.log(kinds.length,errs);await b.close()})()

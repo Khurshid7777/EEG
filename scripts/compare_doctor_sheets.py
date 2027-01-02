@@ -16,6 +16,7 @@ import nerve_doctor_sheet as s1
 import nerve_doctor_sheet2 as s2
 import nerve_doctor_sheet3 as s3
 import nerve_doctor_sheet4 as s4
+import nerve_doctor_sheet5 as s5
 import nerve_ear as ear
 import nerve_enmg as enmg
 import nerve_vessels as ves
@@ -23,7 +24,7 @@ import nerve_whole as whole
 from assess_urgent_alarms import warnings
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = {1: "nerve_doctor_sheet_ru.docx", 2: "nerve_doctor_sheet2_ru.docx", 3: "nerve_doctor_sheet3_ru.docx", 4: "nerve_doctor_sheet4_ru.docx"}
+FILES = {1: "nerve_doctor_sheet_ru.docx", 2: "nerve_doctor_sheet2_ru.docx", 3: "nerve_doctor_sheet3_ru.docx", 4: "nerve_doctor_sheet4_ru.docx", 5: "nerve_doctor_sheet5_ru.docx"}
 HEAD = ["код", "вопрос", "ответ врача", "срочно", "совпало", "замечание"]
 VERDICT = {"да", "нет", "частично", "?"}
 # docs/increment197_report.md and increment199_report.md, written before any answer
@@ -59,6 +60,14 @@ def items(n: int) -> list[dict]:
         rules("К", [(f"кривая {i}", a) for i, (_, a) in enumerate(s3.CURVES, 1)])
         rules("П", [(x["rule"], x["source"]) for x in enmg.CRITERIA])
         rules("Т", [(a, b) for a, b in enmg.TEXT.values()])
+    elif n == 5:
+        for i, (k, t) in enumerate(s5.DRAWINGS, 1):
+            add(f"Р{i}", t, s5.BY[k]["name"], s5.BY[k]["urgent"])
+        for i, c in enumerate(s5.people(), 1):
+            add(f"У{i}", c["story"], "участок: " + s5.line.STATIONS[c["station"]].lower())
+        for i, s in enumerate(s5.SYNDROMES, 1):
+            add(f"Б{i}", s["name"], s["alert"], s["urgent"])
+        rules("В", [(x, "верно") for x in [*s5.line.PAIRS.values(), *(t["text"] for t in s5.line.TIME.values())]])
     else:
         st = s4.stories()
         for i, (x, w) in enumerate(zip(st, warnings([x["marks"] for x in st])), 1):

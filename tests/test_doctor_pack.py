@@ -56,12 +56,12 @@ def test_everything_a_letter_promises_lies_next_to_it(z):
 
 def test_the_page_is_kept_apart_until_the_sheet_is_filled(z):
     pages = [n for n in z.namelist() if n.endswith("nerve_path.html")]
-    assert len(pages) == 3 and all("Открыть после листа" in n for n in pages)
+    assert len(pages) == 4 and all("Открыть после листа" in n for n in pages)
 
 
 def test_the_guide_names_every_folder_and_what_not_to_send(z):
     t = words(z, "НАЧНИТЕ ЗДЕСЬ.docx")
-    assert all(f in t for f, _, _ in pack.FOLDERS) and "Не отправляйте" in t and "increment197" in t and "increment202" in t and "increment213" in t
+    assert all(f in t for f, _, _ in pack.FOLDERS) and "Не отправляйте" in t and "increment197" in t and "increment202" in t and "increment213" in t and "increment231" in t
 
 
 def test_letters_keep_their_tables_and_places_to_fill(z):
