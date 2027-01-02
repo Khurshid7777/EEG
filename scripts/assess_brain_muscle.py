@@ -38,7 +38,7 @@ def onset(env, led):
 def person(files):
     from scipy.io import loadmat
 
-    rng, P, M, late, hold = np.random.default_rng(0), {"C3": [], "C4": []}, [], [], []
+    rng, P, M, late, hold, size = np.random.default_rng(0), {"C3": [], "C4": []}, [], [], [], {"C3": [], "C4": []}
     seen = 0
     for f in files:
         w = loadmat(f, squeeze_me=True, struct_as_record=False)["ws"]
@@ -50,20 +50,24 @@ def person(files):
             n = len(emg) // 8
             env = smooth(emg[:n * 8].reshape(n, 8, -1).mean(1), 10)
             on = onset(env, led)
-            part = band(eeg, 8, 45, FS)[int((led - 1.5) * FS):int((led + 2.5) * FS)][:, [names.index(c) for c in ("C3", "C4", *NEAR["C3"], *NEAR["C4"])]]
-            if on is None or np.ptp(part, axis=0).max() > 200 or (on + 2.5) * FS > min(len(eeg), n):
+            if on is None or (on + 2.5) * FS > min(len(eeg), n):
                 continue
             late.append(on - led)
             at = ((on + T) * FS).astype(int)
             r0, r1 = int((led - 1.5) * FS), int((led - .5) * FS)
             for c in P:
                 lap = eeg[:, names.index(c)] - eeg[:, [names.index(q) for q in NEAR[c]]].mean(1)
-                p = smooth(band(lap, 8, 30, FS)[:, None] ** 2, int(.1 * FS))[:, 0]
+                b = band(lap, 8, 30, FS)
+                size[c].append(np.ptp(b[r0:int((led + 2.5) * FS)]))
+                p = smooth(b[:, None] ** 2, int(.1 * FS))[:, 0]
                 P[c].append((p[at], p[r0:r1].mean()))
                 if c == "C3":
                     off = int(float(x.LEDoff) * FS)
                     hold.append((lap[off - FS * 2:off], emg[:n * 8, 4].reshape(n, 8).mean(1)[off - FS * 2:off]))
             M.append(env[at][:, [3, 4]] / env[r0:r1][:, [3, 4]].mean(0))
+    # a trial three times rougher than usual for this person is left out
+    good = [i for i in range(len(late)) if all(size[c][i] <= 3 * np.median(size[c]) for c in P)]
+    P, M, late, hold = {c: [v[i] for i in good] for c, v in P.items()}, [M[i] for i in good], [late[i] for i in good], [hold[i] for i in good]
     rel = {c: np.mean([a for a, _ in v], 0) / np.mean([b for _, b in v]) for c, v in P.items()}
     mean = lambda c, a, b: float(rel[c][(T >= a) & (T < b)].mean() - 1)  # noqa: E731
     seg = lambda k: np.fft.rfft(np.stack([h[k][i:i + FS] - h[k][i:i + FS].mean() for h in hold for i in (0, FS)]) * np.hanning(FS), axis=1)[:, 15:31]  # noqa: E731
