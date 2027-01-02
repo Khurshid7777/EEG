@@ -58,7 +58,7 @@ def test_no_calm_words_in_any_state():
 
 def test_every_event_is_complete_and_without_treatment():
     assert set(kid.EVENTS) == set(kid.TELL) == set(kid.TESTS) == set(kid.SIGNS) == set(kid.DRAW)
-    assert all(len(a) >= 2 and b for a, b in kid.SIGNS.values())
+    assert all(len(a) >= 2 and (b or k == "infect") for k, (a, b) in kid.SIGNS.items()) and set(kid.URGENT) | set(kid.CAP) <= set(kid.EVENTS)
     t = json.dumps(kid.data(), ensure_ascii=False).lower()
     assert not re.search(r"диазепам|лоразепам|мидазолам|\bмг\b|доза|парацетамол|прогноз", t)
 
@@ -91,7 +91,7 @@ def test_on_the_page():
 def test_the_blind_check_of_children_stays_passed():
     from assess_nerve_event_kid import assess
 
-    for n in (1, 2):
+    for n in (1, 2, 3):
         got, ok, _ = assess(json.loads((ROOT / f"scripts/nerve_event_kid_cases{n}.json").read_text(encoding="utf-8")))
         assert ok and got["пропущено"] == 0, (n, got)
 

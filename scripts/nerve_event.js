@@ -128,7 +128,7 @@ function eventTracks(kind){const N=1500,t=[],o={t,aware:[],eeg:[],bp:[],ecg:[],e
   if(kind==='carotid'){e=al*(1-.45*on(x,0,26,2))+on(x,1,26,2)*.28*sin(.35,x);m+=1.6*on(x,2,24)*pls(.7,x,2);bp=1-.55*on(x,-4,26,2)}
   if(kind==='absence'){const q=on(x,0,10,.15);a=1-q;e=al*(1-q)+q*(1.1*pls(.9,x,8)-.45*Math.max(0,-sin(.9,x)))}
   if(kind==='spasm')for(let c=0;c<42;c+=6){m+=1.6*on(x,c,c+1.1,.12);e+=on(x,c,c+.7,.1)*.8*sin(.8,x-c);a-=.25*on(x,c,c+1.5,.2)}
-  if(kind==='spasm')e+=.35*sin(.37,x)+.25*sin(.9,x+1.3)*Math.sin(1.7*x);
+  if(kind==='spasm'){let flat=1;for(let c=0;c<42;c+=6)flat*=1-.9*on(x,c+.9,c+2.6,.12);e=(e+.5*sin(.37,x)+.4*sin(.9,x+1.3)*Math.sin(1.7*x))*flat}
   if(kind==='breath'){a=1-on(x,8,19);e=al*(1-on(x,6,22))+(on(x,6,11)+on(x,17,22))*.6*sin(.6,x);rate=.8*(1-.85*on(x,1,16,.6));bp=1-.6*on(x,3,16,1);m+=.9*on(x,-9,0)*(.4+pls(.4,x,1))+1.6*on(x,11,13.5,.2)}
   if(kind==='jitter'){rate=.95;m+=1.7*on(x,0,21,.3)*pls(1.1,x,2)}
   if(kind==='nod_sleep'){e=.55*sin(.33,x)+.2*sin(.6,x+.7);a=.25;for(const c of [-3,9,13,31])m+=2.2*on(x,c,c+.4,.06)}
